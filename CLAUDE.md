@@ -11,7 +11,7 @@
 ## 작업 규칙 (사용자 요구 — 꼭 지킬 것)
 1. **고칠 때마다 함께 갱신**: CHANGELOG.md(날짜+번호), README.md(사용법·구조가 바뀌면), HANDOFF.md(진행 메모), 앱 안 업데이트 이력(`src/index.template.html`의 `<template id="histTpl">` — 날짜 section, 기능은 `<h4>기능 업데이트 <small>n</small>`, 버그는 접힌 묶음 `<details class="hbug"><summary>버그 수정 <small>n건</small>…`, 개수 맞출 것), 앱 사용법 글, 화면이 바뀌면 사용설명서(`tools/manual/manual.html` → PDF, README 1-1-1)
 2. **배포 = main에 올리기**(GitHub Pages). 단위 작업이 끝날 때마다 배포하고 다음으로. 답은 짧게 + 실행 링크
-3. **롤백**: 배포 전 판을 `rollback/before-<번호>` 브랜치로 남김(태그 아님). 되돌리는 법은 HANDOFF '롤백'
+3. **롤백 브랜치는 더 만들지 않음**(사용자 11-30). 되돌릴 일이 있으면 git 이력의 커밋에서 파일만 되돌림(HANDOFF '롤백')
 4. **올리기 전**: `git fetch origin main && git rebase origin/main` — 앱이 GitHub API로 `settings/`에 바로 커밋하므로. 공통 조상이 잘려 충돌처럼 보이면 `git rebase --abort` 후 `git fetch --deepen=200 origin main`
 5. **문법은 ES2020까지**(`??=`·`||=`·`&&=`, private `#`, 정규식 lookbehind 금지) — 옛 브라우저에서 앱 전체가 멈춤. build.py가 검사함
 6. **시작 때 쓰는 전역 let/const는 그 앞에 선언**(113번 — 선언 전 접근 = 앱 멈춤). 화면 코드를 고치면 `node test/pwboot.cjs index.html`
