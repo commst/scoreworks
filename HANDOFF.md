@@ -71,6 +71,7 @@
 
 ## 210번(11-24) 타악 마디별 소리 — 끝남
 
+- 251(11-30): 젬베 글자(봉고 소리), percWordMarks — 장구·꽹과리·북 줄의 특수 악기 글자 뒤 음 자리가 바뀌면 줄 설정으로('back'), 타악 붙임줄(성부 상관없는 짝·남의 곡선 1pt·susX 마디 넘는 굴림). 시험 전용 `node test/percword.mjs`
 - percWordSound(악보 글자) + c.segs(줄 카드 표) + 수정 기록 ps → percSndMap → refreshPercSnd(e.snd, EV_SRC) → renderPlan·MIDI·MusicXML. 시험 `node test/percsnd.mjs`, `node test/pwpercsnd.cjs index.html [mobile]`(미락흘 Cymbals 파트보 004d79b5)
 - 남은 것: 칸 자리(오선 높이)별로 악기를 나누는 악보는 아직 윗·아랫성부·X 머리로만 — 사용자 악보가 이런 꼴이면 '칸 자리별 소리'를 더할 것
 

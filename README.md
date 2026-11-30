@@ -96,7 +96,7 @@
   2. **줄 카드의 구간별 소리 표**: 타악 줄을 펼치면 '악보에서 읽음' 목록과 표(시작 마디 · 두 성부/윗성부/아랫성부 · 소리, [+ 구간 추가]·[−]). 그 마디부터 다음 표시까지(같은 마디면 악보 글자보다 나중). 이 악보 설정·공유 설정에 저장(c.segs)
   3. **음 수정(✎)**: 타악 음마다 '소리: 그대로 / 이 음만 / 여기부터'와 소리
   - 바뀌지 않은 음은 줄 설정(윗성부·아랫성부 소리). 높이로 북을 나누는 규칙은 줄 설정 소리인 음만. MIDI·MusicXML은 바꾼 소리를 그 음의 악기(GM 드럼 번호)로 — 피날레·뮤즈스코어에서도 그 소리
-  - 앱: percSndMap(줄 해석 결과 → 음마다 소리), refreshPercSnd(재생·내보내기 직전에 합친 마디의 e.snd를 다시 정함, EV_SRC), 엔진 renderPlan은 e.snd가 있으면 그 소리. 시험 `node test/percsnd.mjs`, `node test/pwpercsnd.cjs <html> [mobile]`
+  - 앱: percWordMarks(악보 글자 → 소리 표시, 251번: 장구·꽹과리·북 줄의 특수 악기는 음 자리가 바뀌면 줄 설정으로 돌아감), percSndMap(줄 해석 결과 → 음마다 소리), refreshPercSnd(재생·내보내기 직전에 합친 마디의 e.snd를 다시 정함, EV_SRC), 엔진 renderPlan은 e.snd가 있으면 그 소리. 시험 `node test/percsnd.mjs`, `node test/pwpercsnd.cjs <html> [mobile]`
 - **타악 소리**: 장구 따·궁·덩, 꽹과리, 꽹과리 막음, 징, 북 (녹음, 낮고 길게), 북 (녹음, 짧게), 바라, 심벌 (크래시), 하이햇, 베이스드럼, 스네어드럼, 봉고, 팀파니(높은 음 G·낮은 음 C — 선율용 팀파니 녹음에서 한 번 친 소리를 samples.json '팀파니'로 잘라 높이를 바꿈)는 녹음이고 북 (합성음)·북 테는 합성, 그리고 클릭음.
   - 줄 이름으로 처음 소리를 정합니다(성부마다 바꿀 수 있음).
 
@@ -490,6 +490,7 @@ python3 tools/gen_outline_templates.py <fonts 폴더> src/outline-templates.js
 | `python3 test/levelref.py /tmp/levelref.musicxml` → `node test/levelstems.mjs <html> /tmp/levelref.musicxml <폴더>` → `python3 test/levelmeas.py <폴더>` | 악기 기본 음량 측정(곡과 상관없는 시험 악보로 악기·타악 소리마다 크기, 157번). 기본 음량(LV·GAIN)을 바꾸면 이것으로 확인 |
 | `node test/stems.mjs <html> <접두어> <폴더>` → `test/frontier/*.py` | 줄마다(크기 맞추기 없이) WAV를 받아 실제 연주 음원과 악기별 크기·대역·울림 비교 (test/frontier/README.md) |
 | `node test/pwsvscroll.cjs [html] [phone]` | 악보로 보기 스크롤 시험(187번): 소나기 총보를 일시정지한 채 끝까지·처음까지 스크롤해 보이는 쪽에 그림이 있는지(쪽 그림 지우기는 보이는 쪽을 빼고) |
+| `node test/percword.mjs` | 타악(251번, 시험 전용 — 악보를 다 열지 않고 고친 곳만): 젬베 글자, 장구·꽹과리·북 줄의 특수 악기가 글자 없이 주인 악기로 돌아오기(앱 percWordMarks), 줄 아래 꽹과리 붙임줄, 장고 옆 소금 붙임줄을 장고 것으로 안 읽기, 마디 넘는 굴림(susX), 음⌒꾸밈음은 붙임줄 아님 |
 | `node test/pizzmark.mjs [악보.pdf…]`, `node test/pwpizz.cjs <html> [desktop\|mobile]` | 아쟁 주법(208번): 악보 pizz.·arco 구간, 음 수정의 '주법', 재생 계획의 뜯는 소리, MusicXML pizz.·arco(`/tmp/pwpizz-*.musicxml` → xsdcheck.py). 기본 샘플은 월광 소아쟁(5139dcdd)·바르도 소아쟁(01391308) |
 | `node test/glissplan.mjs`, `node test/metrodiv.mjs` | 글리산도 재생 계획(프론티어 가야금 20·52마디), 메트로놈 치는 단위(209번) |
 | `node test/pwreadwarn.cjs [html]`, `node test/pwcfgfix.cjs <214번 전 html> [html]` | 음표를 거의 못 읽은 악보 경고·원인, 옛 저장 설정(저절로 타악이 된 줄) 바로잡기(216번). 신아리랑(73929564) 필요 |

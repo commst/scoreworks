@@ -30,9 +30,12 @@ ln -sf "$HERE/index.html" "$ROOT/web/deploy-hapju/index.html"
 # 3. 도구(Playwright·esbuild·acorn) — NODE_PATH=$NPM_TOOLS/node_modules 로 씀
 if [ ! -d "$NPM_TOOLS/node_modules/playwright" ]; then
   mkdir -p "$NPM_TOOLS" 2>/dev/null || { echo "$NPM_TOOLS 를 만들 수 없음 — NPM_TOOLS=\$HOME/npm-tools 로 다시 실행"; exit 1; }
-  npm install --prefix "$NPM_TOOLS" --no-audit --no-fund playwright esbuild acorn
-  (cd "$NPM_TOOLS" && npx playwright install --with-deps chromium || npx playwright install chromium)
+  # 클라우드 작업 공간처럼 Playwright·크롬이 미리 깔려 있으면 같은 판을 받음(새 판은 크롬을 따로 받아야 하는데 막힐 수 있음)
+  PWV=""; G="$(npm root -g 2>/dev/null)/playwright/package.json"; [ -f "$G" ] && PWV="@$(node -p "require('$G').version")"
+  npm install --prefix "$NPM_TOOLS" --no-audit --no-fund "playwright$PWV" esbuild acorn acorn-walk
+  if [ -z "$PWV" ]; then (cd "$NPM_TOOLS" && npx playwright install --with-deps chromium || npx playwright install chromium); fi
 fi
+[ -d "$NPM_TOOLS/node_modules/acorn-walk" ] || npm install --prefix "$NPM_TOOLS" --no-audit --no-fund acorn-walk   # test/tdzcheck.cjs
 
 # 4. Verovio(인식 악보 시험이 CDN 대신 씀)
 if [ ! -d "$ROOT/work/vrv/node_modules/verovio" ]; then mkdir -p "$ROOT/work/vrv"; npm install --prefix "$ROOT/work/vrv" --no-audit --no-fund verovio@6.4.1; fi

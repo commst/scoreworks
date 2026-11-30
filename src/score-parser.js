@@ -1504,10 +1504,15 @@ export function parseScore(pages, opts = {}) {
         if (o0 > 12 || o1 > 12) return false;
         const m0 = nearAt(mine, c.x0, -10, 6, ccy), m1 = nearAt(mine, c.x1, -6, 12, ccy);
         const spc = (st.bottom - st.top) / 4 || 3;   // 확실할 때만: 이 오선 머리가 다른 오선 머리보다 오선 간격 3칸 넘게 더 멀 때(애매한 곡선은 예전대로)
-        if (!(m0 > o0 + spc * 3 && m1 > o1 + spc * 3)) return false;
+        // 타악 오선(장구 등 — 한 줄이거나 흐린 작은 5줄)은 3칸(9pt) 기준이 너무 큼 — 아래 오선 덧줄 위 음(소나기 소금 93·97·192마디)의
+        // 붙임줄이 장고 머리 4.7pt(소금 머리 2.8pt) 옆을 지나 장고 붙임줄로 읽혀 장고 음이 빠지던 것(251번). 양 끝 모두 다른 오선 머리가 1pt 넘게 더 가까우면 남의 곡선
+        const gap = !pitchedStaff ? 1 : spc * 3;
+        if (!(m0 > o0 + gap && m1 > o1 + gap)) return false;
         // 이 오선에도 같은 자리(양 끝 ±8pt)에 곡선이 있으면 예전대로 둔다 — 그 곡선이 이음줄 모양이라 붙임줄로 못 잡던 것을
         // 남의 곡선이 대신 잡아 주던 마디(9203ad49 소금 79: 같은 음 E.~E)를 깨지 않게
-        return !curves.some(o => o !== c && Math.abs(o.x0 - c.x0) < 8 && Math.abs(o.x1 - c.x1) < 8 && (o.y0 + o.y1) / 2 > st.top - 25 && (o.y0 + o.y1) / 2 < st.bottom + 25);
+        // (타악 오선은 위아래 8pt 안만 — 25pt면 소금 아래 대금 줄 곡선까지 '이 오선 곡선'으로 세어 소금 곡선을 장고 것으로 두었음, 251번)
+        const band = !pitchedStaff ? 8 : 25;
+        return !curves.some(o => o !== c && Math.abs(o.x0 - c.x0) < 8 && Math.abs(o.x1 - c.x1) < 8 && (o.y0 + o.y1) / 2 > st.top - band && (o.y0 + o.y1) / 2 < st.bottom + band);
       };
       const scurves = curves.filter(c => !(st.top - 40 < c.y0 && c.y0 < st.bottom + 40) || !foreignCurve(c));
       // 화음 붙임줄 차례 짝짓기(172번): 같은 자리(양 끝 ±2pt)의 곡선 수가 양 끝 화음의 머리 수와 같고 양 끝 머리 높이가 하나하나 같으면,
@@ -1582,6 +1587,22 @@ export function parseScore(pages, opts = {}) {
             const st0 = headNotes.filter(o => !o.grace && Math.abs(o.y - en0.y) < 1 && c.x0 - 10 <= o.x && o.x <= c.x0 + 4);
             const sx = st0.length ? Math.max(...st0.map(o => o.x)) : c.x0;
             if (st0.length && c.x0 - sx < hd * 1.6 && !headNotes.some(o => !o.grace && o.x > sx + hd * 1.4 && o.x < en0.x - hd * 1.4)) { end.push(en0); start.push(...st0); added = true; } }
+        }
+        // 타악 오선(꽹과리·장구 등)의 붙임줄(251번): 기둥이 위인 음(윗성부)의 붙임줄을 줄 아래에 그리면 곡선 높이로 아랫성부를 찾아 못 잡고,
+        // 머리와 곡선 사이도 7pt 넘어 위 규칙에도 안 걸려 이어진 뒷음을 또 쳤음(미락흘 꽹과리 151·153마디 트라이앵글 ♩⌒♩.).
+        // 성부와 상관없이 양 끝 같은 높이(1pt 안) 머리 짝, 곡선에서 12pt 안, 사이에 다른 머리(꾸밈음 포함) 없을 때만 — 같은 성부 짝이 있으면 그것을
+        if (!end.length && !pitchedStaff && c.y1 - c.y0 <= 8) {
+          const hn = headNotes.filter(n => !n.grace && Math.abs(n.y - ccy) < 12);
+          const ens = hn.filter(n => c.x1 - 6 <= n.x && n.x <= c.x1 + 5 && n.x > c.x0 + 2);   // 끝 음은 곡선 끝 5pt 안(붙임줄은 0.7~2pt) — 9pt 뒤 음까지 잡던 것(프론티어 대고 83마디)
+          const prs = [];
+          for (const e of ens) for (const q of hn) if (q !== e && Math.abs(q.y - e.y) < 1 && c.x0 - 10 <= q.x && q.x <= c.x0 + 4 && q.x < e.x - 2) prs.push([q, e]);
+          if (prs.length) {
+            const ex = Math.min(...prs.map(p => p[1].x));
+            const cand = prs.filter(p => p[1].x < ex + 2).sort((a, b) => (a[1].voice === voice ? 0 : 1) - (b[1].voice === voice ? 0 : 1) || Math.abs(a[0].x - c.x0) - Math.abs(b[0].x - c.x0));
+            const [q, e] = cand[0];
+            // 사이에 꾸밈음이 있어도 아님 — 음 ⌒ 꾸밈음
+            if (!headNotes.some(o => o.x > q.x + 1.5 && o.x < e.x - 1.5)) { end.push(e); start.push(q); added = true; }
+          }
         }
         if (globalThis.__curveLog) globalThis.__curveLog.push({ pi, st: st.top, c: { x0: c.x0, y0: c.y0, x1: c.x1, y1: c.y1 }, voice, added, start: start.map(n => [n.x, n.y, n.voice]), end: end.map(n => [n.x, n.y, n.voice]) });
         // 단 맨 앞(왼쪽에 음표가 하나도 없음)에서 앞 단으로부터 넘어오는 붙임줄 끝: 성부와 상관없이 곡선 테두리 바로 바깥 머리에 잇는다
@@ -2191,6 +2212,8 @@ function timing(m, barLen) {
         // 타악 줄의 붙임줄(심벌 울림 잇기 등): 같은 자리의 앞 음을 길게 (MusicXML에 적힌 조각대로 이어 내보내기용). 앞 음이 없으면 예전처럼 치지 않는 음으로 둠
         const prev = evs.filter(e => e.voice === n.voice && !e.midis && e.pos === n.pos && e.t.lt(onset.get(n))).pop();
         if (prev && prev.t.add(prev.sus || prev.dur).eq(onset.get(n))) { prev.sus = (prev.sus || prev.dur).add(n.dur); prev.pcs = [...(prev.pcs || [prev.dur]), n.dur]; }
+        // 앞 마디에서 넘어온 붙임줄(251번): 치지 않는 음으로 두되 길이를 남겨 analyzeLine이 앞 마디 끝 음의 굴림을 이어 늘린다(susX)
+        else if (!prev) (evs.tieIn || (evs.tieIn = [])).push({ voice: n.voice, pos: n.pos, t: onset.get(n), dur: n.dur });
       }
       continue;
     }
@@ -2527,6 +2550,7 @@ export function resolveBars(measures, systemNumbers = []) {
       const slashes = m.notes.filter(n => n.slash).sort((a, b) => a.x - b.x);
       const unitS = slashes.length ? slashes[0].dur : F(1, 4);
       e.events = timing(m, barLen);
+      if (e.events.tieIn) e.tieIn = e.events.tieIn;
       // 박 되풀이 빗금: 빗금 바로 앞 한 박(모든 성부)의 음을 빗금 자리로 베낌
       for (const n of slashes) {
         if (n.onset == null) continue;
@@ -2852,6 +2876,30 @@ export function analyzeLine(score, line = null) {
   const bars = res.measures.length ? resolveBars(res.measures, res.systemNumbers) : [];
   const marks = bars.length ? resolveMarks(res.measures, res.marks) : { dyn: [], tempo: [] };
   carryTieAccidentals(bars);
+  // 마디를 넘는 타악 붙임줄(251번): 뒷마디 첫머리의 이어진 음은 치지 않으므로, 앞 마디 끝까지 울리는 같은 자리 음에 이어진 길이(온음표 단위 수)를
+  // susX로 더해 굴림(심벌·윈드차임 롤)이 마디 끝에서 끊기지 않게 한다 — 모듬북 102→103, 미락흘 윈드벨 96→97. 내보내기·대조는 쓰지 않음
+  {
+    const hold = new Map();   // 'voice|pos' → 앞 마디에서 이어 오는 음
+    bars.forEach((b, i) => {
+      const nx = new Map(), cur = new Map();
+      if (b.tieIn && i > 0) {
+        const pb = bars[i - 1];
+        for (const t of [...b.tieIn].sort((x, y) => x.t.v - y.t.v)) {
+          const k = t.voice + '|' + t.pos;
+          let pe = cur.get(k) || hold.get(k);
+          if (!pe && !t.t.v) pe = pb.events.filter(e => !e.midis && e.voice === t.voice && e.pos === t.pos && e.t.add(e.sus || e.dur).eq(pb.barLen)).pop();
+          if (!pe || Math.abs((pe._at || 0) - t.t.v) > 1e-9) continue;
+          pe.susX = (pe.susX || 0) + t.dur.v; pe._at = t.t.v + t.dur.v; cur.set(k, pe);
+          if (Math.abs(pe._at - b.barLen.v) < 1e-9 && !b.events.some(e => e.voice === t.voice && e.pos === t.pos)) nx.set(k, pe);
+        }
+      }
+      for (const pe of hold.values()) delete pe._at;
+      for (const pe of nx.values()) pe._at = 0;
+      hold.clear(); for (const [k, v] of nx) hold.set(k, v);
+      delete b.tieIn;
+    });
+    for (const b of bars) for (const e of b.events) delete e._at;
+  }
   // 인쇄된 마디 번호와 대조 (번호를 맞춘 뒤에도 다른 곳)
   const mismatches = res.systemNumbers.filter(([mi, printed]) => res.measures[mi] && bars[res.measures[mi]._first] && bars[res.measures[mi]._first].number !== printed);
   // 악보 보기용: 마디마다 PDF의 어느 쪽·어느 오선·가로 어디인지 (마디 지도 순번과 같은 순서)
