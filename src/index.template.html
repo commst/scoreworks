@@ -531,6 +531,8 @@ body.sv-lock #mini { display: none; }
 .sv-rev-pop .rev-none { padding: 6px 8px; font-size: 13px; color: var(--muted); }
 .sv-tools .sv-more { display: none; }
 /* 241번: 자주 안 바꾸는 보기 설정(따라가기·빨간 선·숨은 쉼표·마디 정보)은 [보기 설정 ▾] 안에 — PC는 떠 있는 작은 창, 휴대폰은 펼친 줄 */
+/* 254번(사용자 문제점 8): [연주 위치 따라가기]는 재생 중 자주 바꾸므로 [보기 설정 ▾] 바로 왼쪽에 밖으로. 좁은 화면은 '따라가기'만 */
+.sv-tools .sv-follow { white-space: nowrap; } @media (max-width: 600px) { .sv-tools .sv-follow-l { display: none; } }
 .sv-tools { position: relative; } .sv-tools .sv-more { display: inline-flex; }
 .sv-tools:not(.open) .sv-pop { display: none; }
 .sv-tools .sv-pop { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
@@ -559,8 +561,8 @@ body.sv-lock #mini { display: none; }
 .sv-info .si-chip.mark { color: var(--accent); } .sv-info .si-chip.edit { color: #7a4fd0; } .sv-info .si-chip.warn { color: #a32020; background: #fdecec; border-color: #f3c4c4; }
 .sv-info .si-w { overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1 1 auto; max-width: 48ch; }
 .sv-info .si-more { margin-left: auto; flex: none; min-height: 28px; padding: 2px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--btn-bg); color: var(--ink); font: inherit; cursor: pointer; }   /* 전체화면: 편집 안내 글은 숨겨 악보를 넓게(222번) */
-@media (max-width: 900px) { .score-view.sv-full .sv-tools .sv-more { display: inline-flex; } .score-view.sv-full .sv-tools:not(.open) > .chk { display: none; } }
-@media (max-width: 900px) { .score-view:not(.sv-full) .sv-tools .sv-more { display: inline-flex; } .score-view:not(.sv-full) .sv-tools:not(.open) > .chk, .score-view:not(.sv-full) .sv-tools:not(.open) > #svFull { display: none; } }
+@media (max-width: 900px) { .score-view.sv-full .sv-tools .sv-more { display: inline-flex; } .score-view.sv-full .sv-tools:not(.open) > .chk:not(.sv-follow) { display: none; } }
+@media (max-width: 900px) { .score-view:not(.sv-full) .sv-tools .sv-more { display: inline-flex; } .score-view:not(.sv-full) .sv-tools:not(.open) > .chk:not(.sv-follow), .score-view:not(.sv-full) .sv-tools:not(.open) > #svFull { display: none; } }   /* 254번: 따라가기는 접혀 있어도 보임 */
 .sv-tools .sv-warn-bad { color: #c5221f; font-weight: 700; }
 .warn-dlg .warnlist { max-height: 60vh; overflow: auto; }
 @media (max-width: 900px) { .sv-tools .sv-warn:not([hidden]) { display: inline-flex; align-items: center; gap: 4px; } }
@@ -1505,6 +1507,11 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 :root:not(#_) .pane2 .panel > .x, :root:not(#_) .pane2 .setbox > .x, :root:not(#_) .pane2 .setbox .x:not(.danger) { justify-self: start; border: 1px solid var(--line-2, var(--line)); border-radius: 999px; padding: 4px 12px; color: var(--ink); background: var(--card); font-size: 13px; }
 :root:not(#_) .pane2 table.tempo input[type="number"], :root:not(#_) .pane2 table.tempo input[type="text"] { min-height: 34px; padding: 3px 5px; border-radius: 8px; }
 :root:not(#_) .pane2 .lcard select { min-height: 32px; padding: 2px 20px 2px 7px; background-position: right 5px center; font-size: 13px; }
+/* 254번(사용자 문제점 5): 마우스를 쓰는 화면(PC)에서 브라우저 창을 줄이면 한 줄 고정·숨은 스크롤 줄(연주 막대 연습 번호, 편집 음표판)이 잘려
+   마우스로 끌어야 보이던 것 → 창 폭에 맞춰 줄을 바꿈. 위 막대 이력·설명서·신고는 휴대폰처럼 숨기던 것을 600px 넘으면 다시 보임. 손가락 화면은 예전대로(밀어서 보기) */
+@media (pointer: fine) { .dock .reh-row { overflow-x: visible; align-items: flex-start; } .dock .reh-btns { flex: 1 1 auto; min-width: 0; flex-wrap: wrap; } .dock .reh-row > select, .dock .reh-lab { flex: none; } .dock .reh-lab { padding-top: 4px; } }
+@media (max-width: 900px) and (pointer: fine) { .ed-pal { flex-wrap: wrap; overflow-x: visible; justify-content: center; } .ed-pal .pal-grp[data-l="되돌리기"] { order: 0; } }
+@media (min-width: 601px) and (max-width: 900px) and (pointer: fine) { .topbar .tb-btn#histBtn, .topbar .tb-btn#manualBtn, .topbar .tb-btn#reportBtn { display: inline-flex; } .topbar .tb-logo .wm, .topbar .tb-logo .wm-studio { display: none; } .topbar { grid-template-columns: minmax(0, 1fr) auto auto; } .topbar .tb-btn { padding-left: 9px; padding-right: 9px; } }
 </style>
 
 <div class="app2" id="app2">
@@ -2104,7 +2111,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
         <dl>
           <dt>원본 악보 · 인식 악보 · 나란히 보기 · 정간보 보기</dt>
           <dd>위의 단추로 보기를 고릅니다(악보를 내려도 단추 줄은 위에 붙어 있음). <b>원본 악보</b>는 올린 악보 PDF를 그대로, <b>인식 악보</b>는 읽어 낸 내용(내보낼 MusicXML)을 오선보로 그려, <b>나란히 보기</b>는 둘을 함께(컴퓨터는 좌우, 세로로 긴 화면은 위아래 — 한쪽을 넘기면 다른 쪽도 같은 마디로) 보여 줍니다. 쪽 그림이 없는 악보(MusicXML로 올린 악보·예시 장단)는 인식 악보로 봅니다.
-            연주하는 동안 지금 마디가 노란 칸, 지금 위치가 빨간 선으로 따라 움직이고, 다음 단·다음 쪽으로 넘어가면 악보 칸이 따라 내려갑니다(화면 전체는 움직이지 않음). [보기 설정 ▾] 안의 '연주 위치 따라가기'를 끄면 직접 넘겨 볼 수 있습니다.
+            연주하는 동안 지금 마디가 노란 칸, 지금 위치가 빨간 선으로 따라 움직이고, 다음 단·다음 쪽으로 넘어가면 악보 칸이 따라 내려갑니다(화면 전체는 움직이지 않음). [보기 설정 ▾] 왼쪽의 <b>연주 위치 따라가기</b>(휴대폰은 '따라가기')를 끄면 직접 넘겨 볼 수 있습니다.
             마디를 누르면 그 마디부터 재생하고, [−]·[+]로 크기를 바꿉니다. <b>[전체화면 보기]</b>를 누르면 화면 전체에 악보만 보이고, 아래 연주 막대로 연주를 다룹니다(✕ 닫기나 Esc로 돌아옴). 고른 보기와 크기는 이 기기에 기억됩니다.</dd>
           <dt>마디 미리보기</dt>
           <dd>컴퓨터는 마디 위에 마우스를 잠깐 두면, 휴대폰·태블릿은 마디를 길게 누르면 그 마디의 미리보기가 뜹니다. 위에는 마디 번호·박자·빠르기·반복·✎ 고침·⚠ 확인 필요 표시가, 아래에는 켠 악기마다 음이 나옵니다.
@@ -2132,9 +2139,9 @@ body, button, input, select, textarea { font-family: var(--font-body); }
           <label class="sv-base" id="svBaseLbl" hidden title="율명의 황종(黃)을 어느 음으로 볼지 — 정악은 보통 E♭4">황종 <select id="svBase" aria-label="황종 높이"><option value="57">A3</option><option value="58">B♭3</option><option value="59">B3</option><option value="60">C4</option><option value="61">C♯4</option><option value="62">D4</option><option value="63">E♭4 (정악)</option><option value="64">E4</option><option value="65">F4</option><option value="66">F♯4</option><option value="67">G4</option><option value="68">A♭4</option></select></label>
           <span class="sv-modes sv-mode-sw" id="svModes" role="group" aria-label="모드"><button type="button" class="btn" id="svPractice" aria-pressed="true" title="연습: 마디를 누르면 그 마디부터 재생합니다">연습</button><button type="button" class="btn" id="svEdit" aria-pressed="false" title="편집: 인식 악보에서 음을 눌러 고르고 검사기에서 높이·길이를 수정합니다. 원본 PDF에서 마디를 누르면 그 마디의 음 목록 창이 열립니다">✎ 편집</button></span>
           <span class="zoom">크기 <button type="button" id="svZoomOut" aria-label="작게">−</button><span id="svZoomVal">100%</span><button type="button" id="svZoomIn" aria-label="크게">+</button></span>
-          <button type="button" class="btn sv-more" id="svMore" aria-expanded="false" aria-controls="scoreView" title="따라가기·빨간 선·숨은 쉼표·마디 정보 같은 보기 설정을 펼치고 접습니다">보기 설정 ▾</button>
+          <label class="chk sv-follow" title="연주하는 동안 다음 단·다음 쪽으로 넘어가면 악보 칸이 따라 내려갑니다. 끄면 직접 넘겨 볼 수 있습니다"><input type="checkbox" id="svFollow" checked><span class="sv-follow-l">연주 위치 </span>따라가기</label>
+          <button type="button" class="btn sv-more" id="svMore" aria-expanded="false" aria-controls="scoreView" title="음표 따라가기·빨간 선·숨은 쉼표·마디 정보 같은 보기 설정을 펼치고 접습니다">보기 설정 ▾</button>
           <div class="sv-pop" id="svPop" role="group" aria-label="보기 설정">
-            <label class="chk"><input type="checkbox" id="svFollow" checked>연주 위치 따라가기</label>
             <label class="chk" title="재생하는 동안 지금 소리 나는 음표 머리를 악기 갈래 색으로 칠하며 따라갑니다(켠 줄, 'OO만' 보기면 그 줄)"><input type="checkbox" id="svNotes" checked>음표 따라가기</label>
             <label class="chk" title="빨간 선을 음표 자리를 따라 움직입니다. 끄면 마디 안에서 시간에 맞춰 고른 빠르기로 움직여 메트로놈 박과 맞습니다(음표 간격이 고르지 않은 악보에서 선이 멈칫하거나 휙 넘어가지 않음)"><input type="checkbox" id="svCurNotes">빨간 선 음표 따라</label>
             <label class="chk" title="해석기가 쉼표 자리를 추정한 마디에서, 성부마다 음도 쉼표도 적혀 있지 않은 빈 자리를 흐린 빗금 칸으로 보여 줍니다(윗성부는 오선 위쪽, 아랫성부는 아래쪽)"><input type="checkbox" id="svHidden" checked>숨은 쉼표</label>
@@ -2196,11 +2203,15 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>11월 30일</h3>
-    <h4>기능 업데이트 <small>2</small></h4><ul class="hlist">
+    <h4>기능 업데이트 <small>3</small></h4><ul class="hlist">
+      <li><details><summary>[연주 위치 따라가기]를 밖으로</summary><p>재생하면서 자주 켜고 끄는 <b>연주 위치 따라가기</b>를 [보기 설정 ▾] 안에서 꺼내 바로 왼쪽에 두었습니다(휴대폰은 '따라가기'). 끄면 재생 중에도 악보를 직접 넘겨 볼 수 있습니다.</p></details></li>
       <li><details><summary>화면이 덜 멈추게(속도)</summary><p>악보를 불러온 직후와 편집하는 동안 화면이 자주 멈추던 것을 줄였습니다. 재생 소리 미리 만들기는 손을 뗀 뒤에만 하고 스크롤·끌기를 시작하면 멈춥니다. 원본 PDF 쪽 그림은 스크롤을 멈춘 뒤에 그리고, 휴대폰·태블릿은 그림 크기를 줄였습니다. 휴대폰 기준으로 불러온 뒤 스크롤할 때 멈춤이 75번 → 7번으로 줄었습니다.</p></details></li>
       <li><details><summary>음표판 [↶ 되돌리기]·[마디 모두 되돌리기]</summary><p>편집 음표판 맨 오른쪽(휴대폰은 맨 앞) 되돌리기 묶음에 글자 단추를 달았습니다. <b>[↶ 되돌리기]</b>는 방금 한 편집을 하나씩 거꾸로 되돌리고(Ctrl+Z와 같음, 되돌릴 것이 없으면 흐림), <b>[마디 모두 되돌리기]</b>는 고른 음이 있는 악기의 그 마디 수정을 한 번에 원래대로 돌립니다. 잘못 눌렀으면 [↶ 되돌리기]로 다시 살립니다.</p></details></li>
     </ul>
-      <details class="hbug"><summary>버그 수정 <small>3건</small></summary><ul class="hlist bug">
+      <details class="hbug"><summary>버그 수정 <small>6건</small></summary><ul class="hlist bug">
+        <li><details><summary>창을 줄이면 메뉴가 잘려 끌어야 보이던 것</summary><p>컴퓨터에서 브라우저 창을 줄이면 연주 막대의 연습 번호 줄과 편집 음표판이 화면 밖으로 잘려 마우스로 끌어야 보였고, 900px보다 좁으면 위 막대의 이력·설명서·신고 단추가 사라졌습니다. 이제 창 폭에 맞춰 줄을 바꿔 모두 보입니다(휴대폰·태블릿은 예전처럼 밀어서 봄).</p></details></li>
+        <li><details><summary>신고 창이 마우스 끌기에 닫히던 것</summary><p>[문제점 신고하기] 창의 글 칸에서 마우스를 누른 채 끌어 창 바깥에서 놓으면 창이 닫히며 적던 글이 사라졌습니다. 이제 바깥을 눌렀다 뗄 때만 닫힙니다(음 수정 창 등 다른 창도 같음).</p></details></li>
+        <li><details><summary>마디 범위 칸에 숫자가 이어 붙던 것</summary><p>재생 막대의 마디 범위 칸(예: 12)을 누르고 4를 치면 124가 되었습니다. 이제 숫자 칸을 누르면 안의 숫자가 골라져, 치는 숫자로 바로 바뀝니다(앱의 모든 숫자 칸).</p></details></li>
         <li><details><summary>타악 줄 '젬베' 글자를 못 읽던 것, 특수 악기 소리가 계속 이어지던 것</summary><p>악보에 적힌 '젬베'('젬배'·'잼베')를 이제 읽어 그 마디부터 젬베 대신 봉고(낮은 쪽) 소리로 칩니다(젬베 녹음이 아직 없음). 장구·꽹과리·북 줄에 윈드벨·트라이앵글·젬베처럼 다른 악기가 적힌 곳은, 악기 이름이 다시 적혀 있지 않아도 음 자리가 원래 악기 자리로 돌아오면 그 마디부터 원래 악기로 칩니다(미락흘 장구 150마디 윈드벨 → 153마디 장구, 꽹과리 53마디 젬베 → 77마디 꽹과리). [악기] 탭 타악 줄의 '구간별 소리'에 '(악기 자리 바뀜)'으로 보입니다.</p></details></li>
         <li><details><summary>꽹과리·장구 붙임줄 뒤 음을 또 치던 것</summary><p>음 아래에 그린 타악 붙임줄(미락흘 꽹과리 151·153마디 트라이앵글)을 못 읽어 이어진 뒷음을 또 쳤습니다. 이제 이어 울리고, 마디를 넘는 심벌·모듬북 굴림도 끊기지 않고 이어집니다.</p></details></li>
         <li><details><summary>장고 음이 빠지던 것(아래 소금 줄 붙임줄)</summary><p>소나기 총보에서 장고 바로 아래 소금의 높은 음 붙임줄이 장고 음표 옆을 지나가는 곳(93·97·98·105·192마디 등)을 장고 붙임줄로 읽어 장고 음이 빠졌습니다. 이제 소금 것으로 보고 장고 음을 모두 칩니다.</p></details></li>
@@ -5544,6 +5555,15 @@ $('optRamp').addEventListener('change', () => {
 }));
 $('speed').addEventListener('input', () => { $('speedVal').textContent = $('speed').value + '%'; speedChanged(); });
 for (const id of ['from', 'to']) $(id).addEventListener('change', () => { clampRange(id); changed(); updateOut(); });
+// 254번(사용자 문제점 7): 숫자 칸을 누르면 안의 숫자를 모두 골라 치는 숫자로 바로 바뀌게 — 커서가 숫자 끝에 놓여 '12'에 4를 치면 '124'가 되던 것.
+// 누른 뒤 손을 떼는 순간(mouseup) 커서가 놓이며 고른 것이 풀리지 않게 그 한 번만 막는다
+document.addEventListener('focusin', ev => {
+  const t = ev.target; if (!(t instanceof HTMLInputElement) || t.type !== 'number' || t.readOnly || t.disabled) return;
+  t._selUp = true; clearTimeout(t._selT); t._selT = setTimeout(() => { try { if (document.activeElement === t) t.select(); } catch (e) {} }, 0);
+});
+document.addEventListener('keydown', ev => { const t = ev.target; if (t && t._selT) { clearTimeout(t._selT); t._selT = 0; } }, true);   // 고르기 전에 이미 치기 시작했으면 고르지 않음
+document.addEventListener('mouseup', ev => { const t = ev.target; if (t && t._selUp) { t._selUp = false; ev.preventDefault(); } }, true);
+document.addEventListener('focusout', ev => { if (ev.target) ev.target._selUp = false; });
 $('rangeAll').addEventListener('click', () => { $('from').value = 1; $('to').value = lastBar(); changed(); updateOut(); });
 // 마디 범위 맞추기: 정수로, 1~마지막 마디 안으로. 시작이 끝보다 뒤면 방금 고친 칸은 그대로 두고 다른 칸을 맞춘다
 function fixRange(fv, tv, edited) {
@@ -9156,6 +9176,11 @@ function reportEnv() {
   const sc = state.score || {}, nav = window.navigator || {};
   return [`앱 판: ${ver}`, `악보 파일: ${state.score ? (sc.fileName || state.fileName || '-') : '(예시 장단)'}`, `화면: ${window.innerWidth}×${window.innerHeight}`, `기기·브라우저: ${nav['user' + 'Agent'] || '-'}`].join('\n');
 }
+// 254번(사용자 문제점 6): 창(.edit-back 뒤판) 안의 글 칸 등에서 마우스를 누른 채 끌어 창 바깥에서 놓으면 브라우저가 그 클릭을 뒤판에 보내
+// '바깥을 누르면 닫기'로 창이 사라지던 것(신고 창에 적던 글도 함께) — 뒤판에서 누르기 시작한 클릭만 닫기로 보낸다(모든 창에 한 번에)
+let backDownT = null;
+document.addEventListener('pointerdown', ev => { backDownT = ev.target; }, true);
+document.addEventListener('click', ev => { const t = ev.target; if (t && t.classList && t.classList.contains('edit-back') && backDownT !== t) ev.stopImmediatePropagation(); }, true);
 function openReport() {
   const back = document.createElement('div'); back.className = 'edit-back';
   const dlg = tipNode('form', 'edit-dlg rep-dlg'); dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-labelledby', 'repTitle'); dlg.noValidate = true;
