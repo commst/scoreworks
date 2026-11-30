@@ -350,6 +350,8 @@ body.pal-dragging, body.pal-dragging * { cursor: grabbing !important; user-selec
 body.sv-lock .ed-pal, body.sv-lock .ed-insp, body.sv-lock .ed-dragtip { z-index: 1600; }
 @media (min-width: 1101px) { body.ed-open .score-view.sv-full { padding-right: 340px; } }
 @media (max-width: 900px) { .ed-pal { gap: 4px 6px; padding: 4px 6px; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; } .ed-pal .pal-grp { flex: none; } .ed-pal .pal-grp { padding-right: 6px; } .ed-pal button { min-height: 40px; min-width: 40px; padding: 2px 6px; font-size: 13px; } .ed-pal .pal-hint { display: none; } }
+/* 252번: 휴대폰 한 줄 음표판은 되돌리기 묶음을 맨 앞에(옆으로 밀지 않아도 보이게) */
+@media (max-width: 900px) { .ed-pal .pal-grp[data-l="되돌리기"] { order: -1; border-right: 1px solid var(--line); padding-right: 6px; } .ed-pal .pal-grp[data-l="잇기·성부"] { border-right: 0; } }
 .ed-insp .ei-ok[aria-pressed="true"] { background: #1e9e5a; border-color: #1e9e5a; color: #fff; }
 .ed-dragtip { position: fixed; z-index: 60; pointer-events: none; padding: 3px 9px; border-radius: 8px; background: #1f6feb; color: #fff; font: 700 14px/1.3 var(--font, system-ui); box-shadow: 0 2px 8px rgba(0,0,0,.2); }
 @media (pointer: fine) { .sv-editing .rec-chunk g.note[data-id] .notehead { cursor: ns-resize; } }
@@ -2118,7 +2120,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
           <dt>내 파트만 보기</dt>
           <dd>위쪽의 <b>보기</b> 단추를 누르면 켠 줄 목록이 열립니다. 하나를 체크하면 그 악기만('대금만'), 여러 개를 체크하면 고른 악기들만 함께('대금·해금') 보여 줍니다(원본 PDF는 그 오선만 단마다 잘라 이어서, 인식 악보는 그 파트만 다시 그려서). [총보 전체]로 돌아옵니다. 크기를 키우면 내 파트를 크게 볼 수 있습니다.</dd>
           <dt>음 수정 (✎)</dt>
-          <dd>악보 칸 위 <b>[연습 | ✎ 편집]</b>에서 <b>편집</b>을 켜면(컴퓨터는 나란히 보기로) 마디를 눌러도 재생하지 않고 고칩니다. <b>인식 악보에서 음을 누르면</b> 그 음이 파랗게 골라지고 원본 PDF의 같은 머리에 파란 동그라미, 오른쪽(휴대폰은 아래)에 <b>검사기</b>가 열립니다 — 높이(♭·♯·↓8·↑8), 길이(온~32분·점·잇단), 붙임줄, ◀ 앞 음·뒤 음 ▶, <b>[▶ 이 마디]</b>(고친 대로 그 마디만 듣기), ↺ 되돌리기. 고친 음은 보라색이고, 원본 PDF 음표와 견줘 <b>'악보대로'</b> 또는 <b>'악보와 다르게'</b>(메모 칸)가 저절로 붙습니다(♯·♭은 견주지 않음). 컴퓨터 자판: ← → 음 이동, ↑ ↓ 반음, Ctrl+↑↓ 옥타브, 1~6 길이, . 점, Space 이 마디 듣기, Esc 닫기. 원본 PDF의 <b>음표 머리를 눌러도</b> 그 음을 고르고, 마우스·펜으로는 인식 악보의 <b>음 머리를 위아래로 끌어</b> 높이를 바꿉니다(반 칸마다 한 음). 일부러 PDF와 다르게 고친 음은 겹쳐 보기에서 <b>주황 점선 ✎</b>로 보이고 확인할 곳에서 빠집니다 — 도구줄 <b>[✎ 악보와 다르게 n]</b>에서 모아 봅니다. 검사기의 <b>[✓ 이 마디 맞음]</b>은 그 악기 그 마디를 확인했다고 표시합니다(겹쳐 보기에 초록 ✓, 확인할 곳에서 빠짐). 편집 중에는 아래에 <b>음표판</b>이 나옵니다 — [✚ 음표 넣기]를 누르고 길이·성부를 고른 뒤 인식 악보 오선 위를 누르면 그 박·높이에 음이 들어가고(미리 보기, 같은 성부의 겹친 음은 덮어씀, [화음]이면 같은 박 음에 더함), [⌫ 지우기]는 누르는 음을 지웁니다. 음표판은 <b>도구 · 길이 · 높이(↓8 ♭ ♮ ♯ ↑8) · 잇기·성부(⌒ 성부 ⇅ 윗/아랫성부 화음) · 되돌리기(🗑 ↶)</b> 다섯 묶음이고, 고른 음의 높이·길이·붙임줄은 음표판으로 바꿉니다(검사기는 음 정보·판정·메모·구음, 화음의 음마다 높이와 잇단음표 같은 다른 길이만). 자판 N·R·H·Delete·Esc. 전체화면에서도 음표판·검사기를 씁니다. 원본 PDF에서 음표가 없는 곳을 누르거나 마디 미리보기의 <b>[✎ 수정]</b>을 누르면 그 마디의 모든 음을 한 창에서 고칩니다(아쟁 주법·타악 소리도). 선율 음은 ♭·♯(반음), ↓8·↑8(옥타브)로 높이를, 목록에서 음 길이를 고르고, 타악은 길이만 고릅니다. 길이를 바꾸면 같은 성부의 뒤 음들이 따라 밀립니다. 인식 악보는 고친 마디가 바로 다시 그려집니다.
+          <dd>악보 칸 위 <b>[연습 | ✎ 편집]</b>에서 <b>편집</b>을 켜면(컴퓨터는 나란히 보기로) 마디를 눌러도 재생하지 않고 고칩니다. <b>인식 악보에서 음을 누르면</b> 그 음이 파랗게 골라지고 원본 PDF의 같은 머리에 파란 동그라미, 오른쪽(휴대폰은 아래)에 <b>검사기</b>가 열립니다 — 높이(♭·♯·↓8·↑8), 길이(온~32분·점·잇단), 붙임줄, ◀ 앞 음·뒤 음 ▶, <b>[▶ 이 마디]</b>(고친 대로 그 마디만 듣기), ↺ 되돌리기. 고친 음은 보라색이고, 원본 PDF 음표와 견줘 <b>'악보대로'</b> 또는 <b>'악보와 다르게'</b>(메모 칸)가 저절로 붙습니다(♯·♭은 견주지 않음). 컴퓨터 자판: ← → 음 이동, ↑ ↓ 반음, Ctrl+↑↓ 옥타브, 1~6 길이, . 점, Space 이 마디 듣기, Esc 닫기. 원본 PDF의 <b>음표 머리를 눌러도</b> 그 음을 고르고, 마우스·펜으로는 인식 악보의 <b>음 머리를 위아래로 끌어</b> 높이를 바꿉니다(반 칸마다 한 음). 일부러 PDF와 다르게 고친 음은 겹쳐 보기에서 <b>주황 점선 ✎</b>로 보이고 확인할 곳에서 빠집니다 — 도구줄 <b>[✎ 악보와 다르게 n]</b>에서 모아 봅니다. 검사기의 <b>[✓ 이 마디 맞음]</b>은 그 악기 그 마디를 확인했다고 표시합니다(겹쳐 보기에 초록 ✓, 확인할 곳에서 빠짐). 편집 중에는 아래에 <b>음표판</b>이 나옵니다 — [✚ 음표 넣기]를 누르고 길이·성부를 고른 뒤 인식 악보 오선 위를 누르면 그 박·높이에 음이 들어가고(미리 보기, 같은 성부의 겹친 음은 덮어씀, [화음]이면 같은 박 음에 더함), [⌫ 지우기]는 누르는 음을 지웁니다. 음표판은 <b>도구 · 길이 · 높이(↓8 ♭ ♮ ♯ ↑8) · 잇기·성부(⌒ 성부 ⇅ 윗/아랫성부 화음) · 되돌리기(🗑 ↶ 되돌리기 · 마디 모두 되돌리기)</b> 다섯 묶음이고([↶ 되돌리기]는 방금 한 편집을 하나씩, [마디 모두 되돌리기]는 고른 음이 있는 악기의 그 마디 수정을 한 번에 — 다시 살리려면 ↶), 고른 음의 높이·길이·붙임줄은 음표판으로 바꿉니다(검사기는 음 정보·판정·메모·구음, 화음의 음마다 높이와 잇단음표 같은 다른 길이만). 자판 N·R·H·Delete·Esc. 전체화면에서도 음표판·검사기를 씁니다. 원본 PDF에서 음표가 없는 곳을 누르거나 마디 미리보기의 <b>[✎ 수정]</b>을 누르면 그 마디의 모든 음을 한 창에서 고칩니다(아쟁 주법·타악 소리도). 선율 음은 ♭·♯(반음), ↓8·↑8(옥타브)로 높이를, 목록에서 음 길이를 고르고, 타악은 길이만 고릅니다. 길이를 바꾸면 같은 성부의 뒤 음들이 따라 밀립니다. 인식 악보는 고친 마디가 바로 다시 그려집니다.
             고친 내용은 이 기기에 바로 저장되어 같은 악보 PDF를 다시 올리면 자동으로 적용됩니다. 음마다 [↺ 되돌리기], 마디마다 [이 마디 모두 되돌리기], 악보 전체는 [수정 모두 되돌리기]로 되돌리고, 방금 한 수정은 Ctrl+Z로 취소합니다.
             [수정 내보내기]로 파일을 받아 두었다가 다른 기기에서 같은 악보를 올린 뒤 [수정 가져오기]로 불러올 수 있습니다. 휴대폰 브라우저는 오래 쓰지 않으면 저장 내용을 지우기도 하니 많이 고쳤다면 내보내 두세요.</dd>
           <dt>확인 필요 마디</dt>
@@ -2202,6 +2204,9 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>11월 30일</h3>
+    <h4>기능 업데이트 <small>1</small></h4><ul class="hlist">
+      <li><details><summary>음표판 [↶ 되돌리기]·[마디 모두 되돌리기]</summary><p>편집 음표판 맨 오른쪽(휴대폰은 맨 앞) 되돌리기 묶음에 글자 단추를 달았습니다. <b>[↶ 되돌리기]</b>는 방금 한 편집을 하나씩 거꾸로 되돌리고(Ctrl+Z와 같음, 되돌릴 것이 없으면 흐림), <b>[마디 모두 되돌리기]</b>는 고른 음이 있는 악기의 그 마디 수정을 한 번에 원래대로 돌립니다. 잘못 눌렀으면 [↶ 되돌리기]로 다시 살립니다.</p></details></li>
+    </ul>
       <details class="hbug"><summary>버그 수정 <small>3건</small></summary><ul class="hlist bug">
         <li><details><summary>타악 줄 '젬베' 글자를 못 읽던 것, 특수 악기 소리가 계속 이어지던 것</summary><p>악보에 적힌 '젬베'('젬배'·'잼베')를 이제 읽어 그 마디부터 젬베 대신 봉고(낮은 쪽) 소리로 칩니다(젬베 녹음이 아직 없음). 장구·꽹과리·북 줄에 윈드벨·트라이앵글·젬베처럼 다른 악기가 적힌 곳은, 악기 이름이 다시 적혀 있지 않아도 음 자리가 원래 악기 자리로 돌아오면 그 마디부터 원래 악기로 칩니다(미락흘 장구 150마디 윈드벨 → 153마디 장구, 꽹과리 53마디 젬베 → 77마디 꽹과리). [악기] 탭 타악 줄의 '구간별 소리'에 '(악기 자리 바뀜)'으로 보입니다.</p></details></li>
         <li><details><summary>꽹과리·장구 붙임줄 뒤 음을 또 치던 것</summary><p>음 아래에 그린 타악 붙임줄(미락흘 꽹과리 151·153마디 트라이앵글)을 못 읽어 이어진 뒷음을 또 쳤습니다. 이제 이어 울리고, 마디를 넘는 심벌·모듬북 굴림도 끊기지 않고 이어집니다.</p></details></li>
@@ -10845,7 +10850,11 @@ function palRender() {
   grp('높이', btn('↓8', () => edPitch(-12), { disabled: !pit, title: '한 옥타브 내림 (Ctrl+↓)' }), btn('♭', () => edPitch(-1), { disabled: !pit, title: '반음 내림 (↓)' }), btn('♮', palNatural, { disabled: !pit, title: '조표대로' }), btn('♯', () => edPitch(1), { disabled: !pit, title: '반음 올림 (↑)' }), btn('↑8', () => edPitch(12), { disabled: !pit, title: '한 옥타브 올림 (Ctrl+↑)' }));
   grp('잇기·성부', btn('⌒', () => { const on = !!(c.rec && c.rec.tie === true); edPatch({ tie: !on }); }, { disabled: !pit, pressed: !!(pit && c.rec && c.rec.tie === true), title: '앞 음과 붙임줄로 잇기·풀기' }),
     btn('성부 ⇅', palVoice, { disabled: no, title: '고른 음을 다른 성부로' }), btn('윗성부', () => { PAL.voice = 'R'; palRender(); }, { pressed: PAL.voice === 'R', title: '넣을 성부: 윗성부(기둥 위)' }), btn('아랫성부', () => { PAL.voice = 'L'; palRender(); }, { pressed: PAL.voice === 'L', title: '넣을 성부: 아랫성부(기둥 아래)' }), btn('화음', () => { PAL.chord = !PAL.chord; palRender(); }, { pressed: PAL.chord, title: '같은 박에 음이 있으면 화음으로 더함 (H)' }));
-  grp('되돌리기', btn('🗑', palDelete, { disabled: no, cls: 'pal-del-b', title: '고른 음 지우기 (Delete)' }), btn('↶', () => { if (undoEdit()) showMsg('되돌렸습니다.'); }, { title: '되돌리기 (Ctrl+Z)' }));
+  // 되돌리기(252번 — 사용자 할 일 2): [↶ 되돌리기] 방금 한 편집을 하나씩(Ctrl+Z, 되돌릴 것이 없으면 흐림), [마디 모두] 고른 음이 있는 줄의 그 마디 수정을 한 번에 원래대로(↶로 다시 살림)
+  const canUndo = undoCount() > 0, barEd = !!(c && lineBarEdited(c.key, c.bi));
+  grp('되돌리기', btn('🗑', palDelete, { disabled: no, cls: 'pal-del-b', title: '고른 음 지우기 (Delete)' }),
+    btn('↶ 되돌리기', () => { if (undoEdit()) showMsg('되돌렸습니다.'); }, { disabled: !canUndo, cls: 'pal-undo-b', title: canUndo ? '방금 한 편집을 하나씩 되돌리기 (Ctrl+Z)' : '되돌릴 편집이 없습니다' }),
+    btn('마디 모두 되돌리기', () => { const n = state.bars[c.k] ? state.bars[c.k].number : c.bi + 1; if (clearLineBar(c.key, c.bi)) showMsg(`${n}마디 ${c.name} 수정을 모두 되돌렸습니다. 다시 살리려면 ↶ 되돌리기.`); }, { disabled: !barEd, cls: 'pal-undoall-b', title: barEd ? '고른 음이 있는 마디(이 악기)의 수정을 모두 원래대로' : '음을 고르면 그 마디의 수정을 모두 되돌립니다(고친 것이 있을 때)' }));
   const hint = PAL.mode === 'note' ? `넣기: 오선 위를 누르면 ${durName(String(palDur()))} · ${PAL.voice === 'R' ? '윗' : '아랫'}성부${PAL.chord ? ' · 화음' : ''}` : PAL.mode === 'rest' ? '지우기: 누르는 음을 지웁니다' : '';
   if (hint) el.append(tipNode('span', 'pal-hint', hint));
   el.scrollLeft = keepX;   // 휴대폰 한 줄 음표판: 다시 그려도 가로 위치 그대로
@@ -11336,7 +11345,7 @@ function reapplyEdits() {
   if (keepOrder) { state.manualOrder = keepOrder; refreshOrder(); }
   if (editorBar != null) renderEditor();
   overStale();
-  ED.dirty = true; if (ED.sel) { edRender(); edPdfRing(); edVerdictSoon(); }
+  ED.dirty = true; if (ED.sel) { edRender(); edPdfRing(); edVerdictSoon(); } else if (svEditing) palRender();   // 음표판 되돌리기 단추 켜기·흐리기(252번)
 }
 function pushUndo(sc) { undoStack.push({ fp: sc.fp, snap: JSON.stringify(editsFor(sc.fp)) }); if (undoStack.length > 100) undoStack.shift(); }
 // 수정 하나 바꾸기: patch = { m: [...] } 또는 { d: '1/4' } 또는 { tie: true/false }, null이면 그 음 되돌리기. ord가 'T3'꼴이면 붙임줄로 이어진 음
@@ -11504,6 +11513,16 @@ function renderEditor() {
   editorEl.append(dlg);
   dlg.scrollTop = keepScroll;
 }
+// 한 줄의 한 마디 수정이 있는지 · 모두 되돌리기(252번 — 음표판 [마디 모두 되돌리기])
+function lineBarEdited(key, bi) { const { sc, srcKey } = srcInfo(key); const E = sc && sc.fp && editsFor(sc.fp); return !!(E && E.lines[srcKey] && E.lines[srcKey][bi]); }
+function clearLineBar(key, bi) {
+  if (!lineBarEdited(key, bi)) return false;
+  const { sc, srcKey } = srcInfo(key), E = editsFor(sc.fp);
+  pushUndo(sc); delete E.lines[srcKey][bi]; if (!Object.keys(E.lines[srcKey]).length) delete E.lines[srcKey]; saveEdits(sc);
+  reapplyEdits(); return true;
+}
+// 되돌릴 수 있는 단계 수(지금 올려 둔 악보 것만)
+function undoCount() { const fps = new Set(loadedSources().map(s => s.fp)); return undoStack.filter(u => fps.has(u.fp)).length; }
 function clearBar(n) {
   for (const id of state.lineIds) {
     const key = cfgKey(id), raw = state.lineRaw[key]; if (!raw) continue;
@@ -15403,7 +15422,7 @@ $('histBtn').addEventListener('click', openHistory); $('histBtn2').addEventListe
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-01 07:31';
+const APP_VERSION = '2026-12-01 07:51';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();
