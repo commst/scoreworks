@@ -32,7 +32,7 @@
 악보를 읽지 못하면 "악보 기호를 찾을 수 없습니다" 안내가 나옵니다.
 
 ### 1-1-1. 사용설명서 (PDF)
-위 막대·사용법 창의 **[사용설명서 받기]**로 `manual.pdf`(51쪽)를 받습니다. 예시 악보로 한 단계씩 따라 하는 방법과 칸별 기능, 휴대폰에서 쓰기, 문제 해결을 실제 화면 그림과 함께 담았습니다. 원본은 `tools/manual/manual.html`(그림은 `tools/manual/img/`, 화면 캡처 `mancap.cjs`·`mancap4~10.cjs`(6은 9장 MusicXML 대조 그림 `shot 107 장고`, 9는 음색 칸·신고 창, 10은 악보로 보기+음표 따라가기·연주 막대·전체화면 아래 막대·확인 필요 바로가기·못 읽는 악보 — 190번에 모두 다시 찍음. 11은 213~217번 화면 — 첫 화면·기본 화면·원본 PDF 재생·인식 악보·나란히·악보 위 마디 미리보기·✎ 수정 창·요약과 확인 목록·휴대폰, 218번. 마디맵 장면이 있는 옛 스크립트의 그 부분은 더 쓰지 않음. 예시 연변목가 총보는 지금 `52271c34`, Flowers of K 총보는 `3193c459`), PDF 만들기 `mkpdf.cjs` — 경로는 작업 환경에 맞게 고쳐 쓰세요)입니다. 화면이 바뀌면 캡처를 다시 하고 PDF를 다시 만들어 저장소 맨 위 `manual.pdf`를 바꿉니다.
+위 막대·사용법 창의 **[사용설명서 받기]**로 `manual.pdf`(53쪽)를 받습니다. 예시 악보로 한 단계씩 따라 하는 방법(8장 '악보를 고쳐 MusicXML로 내보내기' — 불러오기 → 틀린 곳 찾기 → 경우별로 고치기 → 들어 보기 → 내보내기)과 칸별 기능, 휴대폰에서 쓰기, 문제 해결을 실제 화면 그림과 함께 담았습니다. 원본은 `tools/manual/manual.html`, 그림은 `tools/manual/img/`(42장). **그림은 `tools/manual/mancap12.cjs` 하나로 모두 다시 찍습니다**(255번, 지금 화면 기준 — `ONLY=03_main,40_review`처럼 일부만도 됨. 글꼴 `$SW_ROOT/work/fonts`에서 `npm i pretendard@1.3.9 @fontsource-variable/outfit`, Verovio `$SW_ROOT/work/vrv`. 29_ov_fix는 시험 test/pwovfix2.cjs의 그림을 씀). 예전 mancap·mancap4~11은 옛 화면용(참고만). PDF는 `node tools/manual/mkpdf.cjs <manual.html이 있는 폴더의 html> manual.pdf` — 그 폴더 옆 `fonts/`에 PretendardVariable.woff2·outfit-latin-wght-normal.woff2를 두고(저장소에는 없음), 꼬리말용으로 Pretendard OTF를 시스템 글꼴(~/.fonts)에 깔아 둡니다. 화면이 바뀌면 그림을 다시 찍고 PDF를 다시 만들어 저장소 맨 위 `manual.pdf`를 바꿉니다.
 
 ### 1-2. 화면 배치 한눈에
 - **첫 화면**: 악보를 올리기 전에는 큰 올리기 화면(총보 업로드 · 파트보 업로드). 위에 세 단계 안내(악보 올리기 → 듣고 맞춰 보기 → 고치고 내보내기, 250번). [✎ 편집]을 처음 켜면 안내 창 #edTips가 한 번(`hapju-tips-edit`, 자동 시험에서는 `hapju-tips-test`가 있을 때만 — test/pwtips.cjs). [예시 장단으로 먼저 들어 보기]로 바로 써 볼 수도 있습니다.
@@ -490,6 +490,7 @@ python3 tools/gen_outline_templates.py <fonts 폴더> src/outline-templates.js
 | `python3 test/levelref.py /tmp/levelref.musicxml` → `node test/levelstems.mjs <html> /tmp/levelref.musicxml <폴더>` → `python3 test/levelmeas.py <폴더>` | 악기 기본 음량 측정(곡과 상관없는 시험 악보로 악기·타악 소리마다 크기, 157번). 기본 음량(LV·GAIN)을 바꾸면 이것으로 확인 |
 | `node test/stems.mjs <html> <접두어> <폴더>` → `test/frontier/*.py` | 줄마다(크기 맞추기 없이) WAV를 받아 실제 연주 음원과 악기별 크기·대역·울림 비교 (test/frontier/README.md) |
 | `node test/pwsvscroll.cjs [html] [phone]` | 악보로 보기 스크롤 시험(187번): 소나기 총보를 일시정지한 채 끝까지·처음까지 스크롤해 보이는 쪽에 그림이 있는지(쪽 그림 지우기는 보이는 쪽을 빼고) |
+| `node tools/manual/mancap12.cjs` | 사용설명서 그림 42장 모두 다시 찍기(255번), `ONLY=이름,…` |
 | `node test/pwresize.cjs` · `node test/pwdlgdrag.cjs` · `node test/pwui254.cjs [phone]` | 254번: 창을 줄여도 화면 밖으로 잘리는 메뉴 없음 · 창 안에서 끌어 바깥에 놓아도 창이 안 닫힘 · 숫자 칸 누르면 고르기, 따라가기 자리 |
 | `node test/pwperf.cjs <접두어> [pc\|phone] [load\|loadscroll\|edit\|scroll\|drag\|all]` | 속도 측정(253번): 단계별 시간·화면 멈춤(long task)·CPU 프로파일. `CPU=4`(휴대폰 흉내)·`NOPRE=1`·`INCL=1`. 앱은 가짜 주소 http://sw.test/로(Verovio 일꾼 사용) |
 | `node test/asyncmix.mjs` | 소리 미리 만들기의 나눠 하기(mixAsync·fitLevelAsync·encodeWavAsync)가 한 번에 하기와 같은지(253번) |

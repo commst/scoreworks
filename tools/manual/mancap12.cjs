@@ -1,0 +1,242 @@
+const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리(샘플·pdf.js·Verovio·저장소) — 맥 등은 SW_ROOT로 바꿈
+// 사용설명서 그림 모두 다시 찍기(255번 — UI 다듬기 ⑦, 지금 화면 기준). 예전 mancap·mancap4~11을 하나로 모음(그것들은 옛 화면용)
+// NODE_PATH=/opt/npm-tools/node_modules node tools/manual/mancap12.cjs          모두
+// ONLY=03_main,40_review node tools/manual/mancap12.cjs                          일부만
+//   글꼴: $SW_ROOT/work/fonts에서 npm i pretendard@1.3.9 @fontsource-variable/outfit · Verovio: $SW_ROOT/work/vrv에서 npm i verovio@6.4.1
+//   샘플: 연변목가 총보 52271c34, 장고·목탁꽹과리·북 파트보 b36addce·952d391a·70437fac, Flowers of K 3193c459(빠르기 못 읽음),
+//         프론티어 총보 9203ad49(겹쳐 보기 악보대로 고치기), 미락흘 총보 5b2e1f54(타악 구간별 소리)
+const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
+fs.mkdirSync('/tmp/manual-pick', { recursive: true });
+const SM = process.env.SAMPLES || __SWR + '/samples/', pick = (p, nice) => { const t = '/tmp/manual-pick/' + (nice || p) + '.pdf'; fs.copyFileSync(path.join(SM, fs.readdirSync(SM).find(f => f.startsWith(p))), t); return t; };
+const O = path.resolve(__dirname, 'img') + '/', HTML = 'file://' + path.resolve(process.env.HTML || path.join(__dirname, '../../index.html'));
+const VRV = process.env.VRV || __SWR + '/work/vrv/node_modules/verovio/dist/', FONTS = __SWR + '/work/fonts/node_modules/';
+const SCORE = '52271c34';   // 연변목가 총보
+const ONLY = (process.env.ONLY || '').split(',').filter(Boolean), want = (...n) => !ONLY.length || n.some(x => ONLY.includes(x));
+async function setup(b, w, h, mobile) {
+  const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: !!mobile, hasTouch: !!mobile, colorScheme: 'light', acceptDownloads: true, locale: 'ko-KR' });
+  const p = await ctx.newPage(); p.on('dialog', d => d.accept()); p.on('pageerror', e => console.log('PAGEERR', e.message, (e.stack || '').split('\n').slice(1, 4).join(' | ')));
+  await p.addInitScript(() => { try { localStorage.setItem('hapju-tips-edit', '1'); } catch (e) {} });   // 편집 처음 안내 창은 따로 찍음
+  await p.route('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/**', r => { const f = r.request().url().split('pdfjs-dist@4.10.38/')[1].replace('.min.mjs', '.mjs'); r.fulfill({ path: __SWR + '/web/node_modules/pdfjs-dist/' + f, contentType: 'text/javascript' }); });
+  await p.route('https://cdn.jsdelivr.net/npm/verovio@*/dist/**', r => { const f = r.request().url().split('/dist/')[1]; r.fulfill({ path: VRV + f, contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } }); });
+  await p.route('https://fonts.googleapis.com/**', r => r.fulfill({ contentType: 'text/css', body: "@font-face{font-family:'Outfit';font-weight:100 900;font-display:swap;src:url(https://fonts.gstatic.com/outfit.woff2) format('woff2')}" }));
+  await p.route('https://fonts.gstatic.com/**', r => r.fulfill({ path: FONTS + '@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2', contentType: 'font/woff2' }));
+  await p.route('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/**', r => { const fp = FONTS + 'pretendard/dist/web/variable/' + r.request().url().split('/variable/')[1].replace('.min.css', '.css'); return fs.existsSync(fp) ? r.fulfill({ path: fp }) : r.fulfill({ status: 404, body: '' }); });
+  await p.route(/^https:\/\/(?!cdn\.jsdelivr|fonts\.)/, r => r.abort());
+  await p.goto(HTML); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(600);
+  return p;
+}
+const shot = (p, n, opt = {}) => want(n) ? p.screenshot({ path: O + n + '.png', ...opt }).then(() => console.log('  찍음', n)) : null;
+const el = async (p, sel, n, pad = 6, maxH = 0) => { if (!want(n)) return; const bx = await p.locator(sel).first().boundingBox(); if (!bx) { console.log('  없음', n, sel); return; } await shot(p, n, { clip: { x: Math.max(0, bx.x - pad), y: Math.max(0, bx.y - pad), width: bx.width + pad * 2, height: (maxH ? Math.min(maxH, bx.height) : bx.height) + pad * 2 } }); };
+const clip = async (p, n, sels, pad = 8) => { if (!want(n)) return; const bs = []; for (const s of sels) { const b = await p.locator(s).first().boundingBox(); if (b) bs.push(b); } if (!bs.length) return; const x0 = Math.max(0, Math.min(...bs.map(b => b.x)) - pad), y0 = Math.max(0, Math.min(...bs.map(b => b.y)) - pad), x1 = Math.max(...bs.map(b => b.x + b.width)) + pad, y1 = Math.max(...bs.map(b => b.y + b.height)) + pad; await shot(p, n, { clip: { x: x0, y: y0, width: x1 - x0, height: y1 - y0 } }); };
+const msgOff = p => p.evaluate(() => { const m = document.getElementById('msg'); if (m && !m.hidden) m.click(); const g = document.getElementById('ghOffer'); if (g) g.hidden = true; });
+const load = async (p, pre = SCORE, nice = 'Yeonbyeon-Mokga-score') => {
+  await p.setInputFiles('#pdfInput', pick(pre, nice));
+  await p.waitForFunction(() => !document.body.classList.contains('welcome') && document.querySelectorAll('#lineList .lcard').length >= 1 && /읽었습니다/.test(document.getElementById('fileInfo').textContent), null, { timeout: 180000 }); await p.waitForTimeout(1500);
+  await msgOff(p);
+};
+const toView = (p, off = 150) => p.evaluate(o => { const v = document.getElementById('svPanes'); scrollTo(0, v.getBoundingClientRect().top + scrollY - o); }, off).then(() => p.waitForTimeout(500));
+const recReady = p => p.waitForFunction(() => { const s = window.__recState && window.__recState(); return s && s.chunks.length && s.chunks[s.chunks.length - 1][1] >= s.nbars; }, null, { timeout: 180000 }).then(() => p.waitForTimeout(1200));
+const barRect = (p, k, where) => p.evaluate(([k, w]) => { const r = window.__svBarRect(k, w); return r && { x: r.left, y: r.top, w: r.width, h: r.height }; }, [k, where]);
+const names = p => p.$$eval('#lineList .lname', es => es.map(e => e.textContent.trim()));
+const card = i => `#lineList .lcard:nth-child(${i + 1})`;
+const lineOn = async (p, re) => { if (await p.evaluate(() => document.body.classList.contains('side-off'))) { await p.click('#sideTgl'); await p.waitForTimeout(500); } const ns = await names(p), i = ns.findIndex(n => re.test(n)); if (i < 0) return -1; if (await p.$(card(i) + '.off')) { await p.click(card(i) + ' .lsw'); await p.waitForTimeout(1500); } return i; };
+const sideClose = async p => { if (await p.evaluate(() => !document.body.classList.contains('side-off'))) { await p.click('#sideTgl'); await p.waitForTimeout(500); } };
+const stop = p => p.evaluate(() => { const s = window.__st; if (s && s.playing) document.getElementById('playBtn').click(); });
+
+(async () => {
+  const b = await chromium.launch();
+  let p;
+  // ── 1. 연변목가 총보(PC) ──
+  if (want('01_welcome', '03_main', '02_files', '06_inst_tab', '04_card_melody', '05_card_perc', '04b_rename', '07_solo', '08_tempo_tab', '08b_tempo_pick', '10_play_tab', '11_save_tab', '11b_save_tab2', '11c_share', '16a_map_top', '16d_bar_tip', '16c_map_detail', '15_edit', '12_score_play', '13_dock', '29_full', '14_mypart', '31_rec', '32_side', '18_dock_ramp', '19_history', '27_tone_tab', '28_report', '34_edit', '40_review', '42_pal', '43_insert', '45_undo')) {
+    p = await setup(b, 1280, 800);
+    await shot(p, '01_welcome');
+    await load(p);
+    await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(400);
+    await shot(p, '03_main');
+    if (want('02_files')) { await p.click('#filesBtn'); await p.waitForTimeout(400); await shot(p, '02_files'); await p.click('#filesClose'); await p.waitForTimeout(300); }
+    // 왼쪽 설정 패널 열기(서랍)
+    const sideOpen = async () => { if (!(await p.evaluate(() => !document.body.classList.contains('side-off')))) { await p.click('#sideTgl'); await p.waitForTimeout(500); } };
+    if (want('06_inst_tab', '04_card_melody', '05_card_perc', '04b_rename', '07_solo', '08_tempo_tab', '08b_tempo_pick', '10_play_tab', '11_save_tab', '11b_save_tab2', '11c_share', '27_tone_tab')) {
+      await sideOpen();
+      const ns = await names(p); console.log('  줄', ns.join(' / '));
+      const di = Math.max(0, ns.findIndex(n => /대금/.test(n)));
+      if (await p.$(card(di) + '.off')) { await p.click(card(di) + ' .lsw'); await p.waitForTimeout(1500); }
+      await p.click(card(di) + ' .lfold'); await p.waitForTimeout(400); await p.locator(card(di)).scrollIntoViewIfNeeded(); await el(p, card(di), '04_card_melody'); await p.click(card(di) + ' .lfold');
+      const ji = ns.findIndex(n => /장고|장구/.test(n));
+      if (ji >= 0) {
+        if (await p.$(card(ji) + '.off')) { await p.click(card(ji) + ' .lsw'); await p.waitForTimeout(1500); }
+        await p.click(card(ji) + ' .lfold'); await p.waitForTimeout(300); await p.evaluate(sel => { const c = document.querySelector(sel), sb = document.getElementById('sidebar'); sb.scrollTop += c.getBoundingClientRect().top - sb.getBoundingClientRect().top - 70; }, card(ji)); await p.waitForTimeout(300); await el(p, card(ji), '05_card_perc', 6, 560);
+        if (want('04b_rename')) { await p.fill(card(ji) + ' .lrename input', '모듬북'); await p.press(card(ji) + ' .lrename input', 'Enter'); await p.waitForTimeout(600); await p.locator(card(ji)).scrollIntoViewIfNeeded(); await el(p, card(ji), '04b_rename', 6, 540); await p.fill(card(ji) + ' .lrename input', ''); await p.press(card(ji) + ' .lrename input', 'Enter'); await p.waitForTimeout(400); }
+        await p.click(card(ji) + ' .lfold').catch(() => {});
+      }
+      await p.evaluate(() => document.getElementById('sidebar').scrollTop = 0); await p.waitForTimeout(200);
+      await el(p, '#sidebar', '06_inst_tab', 0);
+      if (want('07_solo')) { await p.click(card(di) + ' .sm-row .solo'); await p.waitForTimeout(300); await p.evaluate(() => document.getElementById('sidebar').scrollTop = 0); await el(p, '#sidebar', '07_solo', 0); await p.click('#soloClear'); }
+      await p.click('#tab-tempo'); await p.waitForTimeout(300); await el(p, '#sidebar', '08_tempo_tab', 0);
+      if (want('08b_tempo_pick')) { await p.click('#tempoPick'); await p.waitForTimeout(500); await shot(p, '08b_tempo_pick'); await p.click('#tempoPick').catch(() => {}); await p.waitForTimeout(300); await sideOpen(); }
+      await sideOpen(); await p.click('#tab-play'); await p.waitForTimeout(300); await el(p, '#sidebar', '10_play_tab', 0);
+      await p.click('#tab-save'); await p.waitForTimeout(300); await el(p, '#sidebar', '11_save_tab', 0);
+      if (want('11b_save_tab2')) { await p.evaluate(() => document.getElementById('setBox').scrollIntoView({ block: 'start' })); await p.waitForTimeout(300); await el(p, '#sidebar', '11b_save_tab2', 0); }
+      if (want('11c_share')) { await p.evaluate(() => { document.getElementById('ghTokenBox').open = true; document.getElementById('ghBox').scrollIntoView({ block: 'start' }); }); await p.waitForTimeout(300); await el(p, '#sidebar', '11c_share', 0); }
+      if (want('27_tone_tab')) {
+        await p.click('#tab-tone'); await p.waitForTimeout(400);
+        const set = (id, f, v) => p.evaluate(([id, f, v]) => { const c = document.querySelector(`.tone-card[data-id="${id}"]`); if (!c) return; const i = [...c.querySelectorAll('input[type=range]')].find(e => e.id.endsWith('-' + f)); if (!i) return; i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); }, [id, f, v]);
+        await set('taepyeongso', 'vol', 80); await set('taepyeongso', 'hi', -3);
+        await p.evaluate(() => { const c = document.querySelector('.tone-card[data-id="taepyeongso"]'); if (!c) return; c.open = true; const sb = document.getElementById('sidebar'); sb.scrollTop = 0; sb.scrollTop = c.getBoundingClientRect().top - sb.getBoundingClientRect().top - 330; });
+        await p.waitForTimeout(400); const sb = await p.locator('#sidebar').boundingBox(); await shot(p, '27_tone_tab', { clip: { x: sb.x, y: sb.y, width: sb.width, height: Math.min(sb.height, 720) } });
+        await p.evaluate(() => { localStorage.removeItem('hapju-tone'); });
+      }
+      await p.click('#tab-inst'); await p.waitForTimeout(200);
+      await p.click('#sideTgl'); await p.waitForTimeout(400);
+    }
+    // 요약·확인 필요 목록
+    if (want('16a_map_top')) { await p.evaluate(() => { scrollTo(0, 0); const w = document.querySelector('.warn-fold, #warnFold, .warnlist .wl-more'); }); await p.evaluate(() => { const b = [...document.querySelectorAll('#summary button, #warnList button')].find(x => /펼치기/.test(x.textContent)); if (b) b.click(); }); await p.waitForTimeout(500); await clip(p, '16a_map_top', ['#summary', '#warnList'], 10); }
+    // 마디 미리보기(정보 줄 [상세 ▸] 대신 떠오르는 창으로 찍음)
+    if (want('16d_bar_tip', '16c_map_detail', '15_edit')) {
+      await p.evaluate(() => { const s = document.getElementById('svTipMode'); s.value = 'hover'; s.dispatchEvent(new Event('change')); try { localStorage.setItem('hapju-bartip', 'timeline'); } catch (e) {} });
+      const tipShot = async (k, name) => {
+        await p.evaluate(k => { const wr = document.querySelector('#svWrap'); wr.scrollIntoView({ block: 'start' }); const r = window.__svBarRect(k, 'pdf'); if (!r) return; const wb = wr.getBoundingClientRect(); wr.scrollTop += r.top - wb.top - 30; }, k); await p.waitForTimeout(600);
+        const r = await barRect(p, k, 'pdf'); if (!r) return null; await p.mouse.move(r.x + r.w * 0.5, r.y + r.h * 0.3); await p.waitForTimeout(150); await p.mouse.move(r.x + r.w * 0.5 + 2, r.y + r.h * 0.3 + 2); await p.waitForTimeout(1100);
+        const t = await p.$('.bar-tip:not([hidden])') ? await p.locator('.bar-tip:not([hidden])').boundingBox() : null;
+        if (t && name) { const x0 = Math.max(0, Math.min(t.x, r.x) - 12), y0 = Math.max(0, t.y - 12), x1 = Math.min(1280, Math.max(t.x + t.width, r.x + r.w) + 12), y1 = Math.min(800, t.y + t.height + 90); await shot(p, name, { clip: { x: x0, y: y0, width: x1 - x0, height: y1 - y0 } }); }
+        return t;
+      };
+      await tipShot(31, '16d_bar_tip');
+      await p.evaluate(() => { const x = [...document.querySelectorAll('.bar-tip:not([hidden]) button, .bar-tip:not([hidden]) [role=tab]')].find(e => e.textContent.trim() === '상세'); if (x) x.click(); });
+      await p.mouse.move(5, 300); await p.waitForTimeout(500);
+      await tipShot(31, '16c_map_detail');
+      await p.mouse.move(5, 300); await p.waitForTimeout(500);
+      await p.evaluate(() => { try { localStorage.setItem('hapju-bartip', 'timeline'); } catch (e) {} });
+      if (want('15_edit')) { await tipShot(20, null); const eb = p.locator('.bar-tip:not([hidden]) button', { hasText: '수정' }).first(); if (await eb.count()) { await eb.click(); await p.waitForTimeout(900); if (await p.$('.edit-dlg')) { await shot(p, '15_edit'); await p.keyboard.press('Escape'); } } }
+      await p.mouse.move(5, 300); await p.waitForTimeout(400);
+      await p.evaluate(() => { const s = document.getElementById('svTipMode'); s.value = 'strip'; s.dispatchEvent(new Event('change')); });
+    }
+    // 재생: 원본 악보 + 음표 따라가기, 연주 막대, 전체화면, 인식 악보, 나란히
+    if (want('12_score_play', '13_dock', '29_full', '31_rec', '32_side')) {
+      await p.evaluate(() => scrollTo(0, 0));
+      const rb = await p.$$('#rehBtns button'); if (rb.length > 3) await rb[3].click(); else await p.click('#playBtn');
+      await p.waitForTimeout(8000); await toView(p); await p.waitForTimeout(1500); await shot(p, '12_score_play');
+      await el(p, '#dock', '13_dock', 0);
+      if (want('29_full')) { await p.click('#svFull'); await p.waitForTimeout(3500); await shot(p, '29_full'); await p.keyboard.press('Escape'); await p.waitForTimeout(600); }
+      if (want('31_rec', '32_side')) {
+        await p.click('#viewRec'); await recReady(p); await p.waitForTimeout(1500); await toView(p); await p.waitForTimeout(1200); await shot(p, '31_rec');
+        await p.click('#viewSide'); await recReady(p); await p.waitForTimeout(2500); await toView(p); await p.waitForTimeout(1200); await shot(p, '32_side');
+      }
+      await stop(p); await p.waitForTimeout(300); await p.click('#viewScore'); await p.waitForTimeout(800);
+    }
+    // 보기: 대금만
+    if (want('14_mypart')) {
+      await lineOn(p, /대금/); await sideClose(p);
+      await p.evaluate(() => { const s = document.getElementById('svPartSel'); const o = [...s.options].find(o => /대금/.test(o.textContent)); if (o) { s.value = o.value; s.dispatchEvent(new Event('change')); } }); await p.waitForTimeout(2500);
+      await toView(p); await shot(p, '14_mypart');
+      await p.evaluate(() => { const s = document.getElementById('svPartSel'); s.value = ''; s.dispatchEvent(new Event('change')); }); await p.waitForTimeout(800);
+    }
+    // 구간 반복 + 반복할 때마다 빠르게
+    if (want('18_dock_ramp')) {
+      await p.evaluate(() => scrollTo(0, 0));
+      await p.evaluate(() => { const r = document.getElementById('optRamp'); if (!r.checked) r.click(); });
+      await p.selectOption('#rehMode', 'range').catch(() => {}); const rb2 = await p.$$('#rehBtns button'); if (rb2.length > 3) await rb2[3].click();
+      await p.waitForTimeout(8000); await el(p, '#dock', '18_dock_ramp', 0); await stop(p);
+      await p.evaluate(() => { const r = document.getElementById('optRamp'); if (r.checked) r.click(); }); await p.selectOption('#rehMode', 'play').catch(() => {}); await p.click('#rangeAll').catch(() => {}); await p.waitForTimeout(400);
+    }
+    // 업데이트 이력, 신고
+    if (want('19_history')) { await p.click('#histBtn'); await p.waitForTimeout(400); await p.click('.hist-dlg .hlist summary >> nth=0').catch(() => {}); await p.waitForTimeout(300); await shot(p, '19_history'); await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
+    if (want('28_report')) {
+      await p.click('#reportBtn'); await p.waitForTimeout(400);
+      await p.fill('#repBar', '35'); await p.fill('#repBody', '가야금 윗줄 35마디 셋째 음이 악보보다 한 음 높게 들립니다.');
+      await p.evaluate(() => { const a = document.getElementById('repAttach'); if (a) a.click(); }); await p.waitForTimeout(300);
+      await el(p, '.rep-dlg', '28_report', 8); await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+    }
+    // [검토 n ▾]
+    if (want('40_review')) {
+      await toView(p); await p.click('#svRev'); await p.waitForTimeout(500);
+      await clip(p, '40_review', ['#svRev', '#svRevPop'], 10);
+      await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+    }
+    // 편집 모드: 검사기·음표판(34_edit), 음표판(42_pal), 넣기 미리 보기(43_insert), 되돌리기(45_undo)
+    if (want('34_edit', '42_pal', '43_insert', '45_undo')) {
+      await p.click('#svEdit'); await recReady(p); await p.waitForTimeout(1200);
+      const n = await p.evaluate(() => { for (const id of window.__ed.ids().filter(i => /_R\d+$/.test(i) && +i.split('_')[2] >= 20)) { window.__ed.select(id); const c = window.__ed.ctx(); window.__ed.select(null); if (!c || !c.now || !c.now.length) continue; const el = document.querySelector(`#recWrap g.note[data-id^="${id}_"]`); if (!el) continue; el.scrollIntoView({ block: 'center' }); const h = el.querySelector('.notehead') || el, r = h.getBoundingClientRect(); if (r.width) return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; } return null; });
+      if (n) { await p.mouse.click(n.x, n.y); await p.waitForTimeout(800); await p.keyboard.press('Control+ArrowUp'); await p.waitForTimeout(3000); }
+      await p.evaluate(() => { const i = document.querySelector('#edInsp .ei-memo'); if (i) { i.value = 'PDF 오타(지휘자 확인)'; i.dispatchEvent(new Event('change')); } }); await p.waitForTimeout(800);
+      await toView(p, 120); await p.waitForTimeout(800); await shot(p, '34_edit');
+      await el(p, '#edPal', '42_pal', 6);
+      await clip(p, '45_undo', ['#edPal .pal-grp[data-l="되돌리기"]'], 10);
+      await p.keyboard.press('Control+z'); await p.keyboard.press('Control+z'); await p.waitForTimeout(600);
+      if (want('43_insert')) {
+        await p.evaluate(() => window.__ed.select(null)); await toView(p, 110); await p.keyboard.press('n'); await p.keyboard.press('4'); await p.waitForTimeout(300);
+        const spot = await p.evaluate(() => { const wr = document.getElementById('recWrap').getBoundingClientRect(); const ms = [...document.querySelectorAll('#recWrap g.measure')].filter(q => { const r = q.getBoundingClientRect(); return r.top > wr.top + 10 && r.top < innerHeight - 260 && r.left > wr.left && r.right < wr.right && r.width > 60; }); const m = ms[Math.floor(ms.length / 2)]; if (!m) return null; const st = m.querySelector(':scope > g.staff'), ys = [...st.querySelectorAll(':scope > path')].slice(0, 5).map(p => { const r = p.getBoundingClientRect(); return r.top + r.height / 2; }); const mb = m.getBoundingClientRect(); return { x: mb.left + mb.width * 0.6, y: (Math.min(...ys) + Math.max(...ys)) / 2 - 3 }; });
+        console.log('  넣을 자리', JSON.stringify(spot));
+        if (spot) { await p.mouse.move(spot.x, spot.y); await p.waitForTimeout(150); await p.mouse.move(spot.x + 1, spot.y); await p.waitForTimeout(700);
+          const g = await p.evaluate(() => { const e = document.querySelector('.pal-ghost'); if (!e || e.hidden) return null; const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
+          console.log('  넣기 미리 보기', JSON.stringify(g));
+          if (g) await shot(p, '43_insert', { clip: { x: Math.max(0, g.x - 230), y: Math.max(0, g.y - 110), width: 520, height: 230 } }); }
+        await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+      }
+      await p.click('#svPractice'); await p.waitForTimeout(600);
+    }
+    await p.context().close();
+  }
+  // ── 2. 빠르기를 못 읽은 악보(Flowers of K) ──
+  if (want('09_tempo_missing')) {
+    p = await setup(b, 1280, 800); await load(p, '3193c459', 'Flowers-of-K-score');
+    await p.click('#playBtn'); await p.waitForTimeout(1200); await shot(p, '09_tempo_missing'); await p.context().close();
+  }
+  // ── 3. 파트보 셋 ──
+  if (want('20_parts')) {
+    p = await setup(b, 1280, 800);
+    await p.setInputFiles('#partsInput', [pick('b36addce', 'Yeonbyeon-Mokga-Janggo'), pick('952d391a', 'Yeonbyeon-Mokga-Moktak'), pick('70437fac', 'Yeonbyeon-Mokga-Buk')]);
+    await p.waitForFunction(() => !document.body.classList.contains('welcome') && document.querySelectorAll('#lineList .lcard').length >= 3, null, { timeout: 120000 }); await p.waitForTimeout(1500); await msgOff(p);
+    await p.click('#sideTgl'); await p.waitForTimeout(500); await shot(p, '20_parts'); await p.context().close();
+  }
+  // ── 4. 못 읽는 악보(그림 PDF) ──
+  if (want('30_unreadable')) {
+    p = await setup(b, 1280, 800);
+    require('child_process').execSync(`python3 -c "from PIL import Image, ImageDraw\nim=Image.new('RGB',(800,1100),'white'); d=ImageDraw.Draw(im)\nfor y in range(100,1000,120):\n  [d.line((50,y+k*10,750,y+k*10),fill='black') for k in range(5)]\nim.save('/tmp/manual-pick/scan.pdf')"`);
+    await p.setInputFiles('#pdfInput', '/tmp/manual-pick/scan.pdf'); await p.waitForFunction(() => document.body.classList.contains('welcome') && !document.getElementById('msg').hidden, null, { timeout: 60000 }); await p.waitForTimeout(600);
+    await p.evaluate(() => scrollTo(0, 0)); await shot(p, '30_unreadable', { clip: { x: 0, y: 0, width: 1280, height: 420 } }); await p.context().close();
+  }
+  // ── 5. MusicXML 저장 뒤 대조 창·겹쳐 보기(연변목가 대금·가야금·장고) ──
+  if (want('25_xml_check', '26_xml_overlay')) {
+    p = await setup(b, 1280, 900); await load(p);
+    for (const re of [/대금/, /가야금/, /장고/]) await lineOn(p, re);
+    await p.click('#tab-save'); await p.waitForTimeout(400);
+    const dl = p.waitForEvent('download', { timeout: 90000 }); await p.click('#exportXmlBtn'); await dl;
+    await p.waitForSelector('.xchk-dlg', { timeout: 90000 }); await p.waitForTimeout(800);
+    await el(p, '.xchk-dlg', '25_xml_check', 8);
+    if (want('26_xml_overlay')) {
+      const bt = p.locator('.xchk-line', { hasText: '장고' }).locator('button', { hasText: /^107$/ }).first();
+      if (await bt.count()) {
+        await bt.click(); await p.waitForTimeout(3500); await p.click('#svZoomIn').catch(() => {}); await p.click('#svZoomIn').catch(() => {}); await p.waitForTimeout(2500);
+        await p.evaluate(() => { const e = document.querySelector('.sv-hl') || document.querySelector('.sv-ovn'); if (e) e.scrollIntoView({ block: 'center', inline: 'center' }); }); await p.waitForTimeout(1500);
+        const w = await p.locator('#svWrap').boundingBox(); await shot(p, '26_xml_overlay', { clip: { x: w.x, y: w.y, width: w.width, height: Math.min(w.height, 520) } });
+      } else console.log('  107 단추 없음');
+    }
+    await p.context().close();
+  }
+  // ── 6. 겹쳐 보기에서 악보대로 고치기(프론티어 대금 148마디) ──
+  // 지금 해석기는 이 악보를 맞게 읽어 고칠 곳이 없으므로, 시험 test/pwovfix2.cjs(음 둘을 일부러 한 칸 위로 — 잘못 읽은 음 흉내)의 말풍선 그림을 씀
+  if (want('29_ov_fix')) {
+    const tmp = '/tmp/manual-pick/ovfix';
+    require('child_process').execFileSync('node', [path.join(__dirname, '../../test/pwovfix2.cjs'), '9203ad49', '대금', tmp, '2'], { stdio: 'inherit', env: { ...process.env, HTML: HTML.replace('file://', '') } });
+    fs.copyFileSync(tmp + '-3-bar.png', O + '29_ov_fix.png'); console.log('  찍음 29_ov_fix');
+  }
+  // ── 7. 타악 구간별 소리(미락흘 장구 / windbell) ──
+  if (want('44_perc_segs')) {
+    p = await setup(b, 1280, 860); await load(p, '5b2e1f54', 'Miracle-score');
+    const ji = await lineOn(p, /장구/);
+    await p.click(card(ji) + ' .lfold'); await p.waitForTimeout(600);
+    await p.evaluate(sel => { const c = document.querySelector(sel + ' .perc-segs'); if (c) c.scrollIntoView({ block: 'center' }); }, card(ji)); await p.waitForTimeout(400);
+    await el(p, card(ji) + ' .perc-segs', '44_perc_segs', 8);
+    await p.context().close();
+  }
+  // ── 8. 휴대폰 ──
+  if (want('22_phone_main', '23_phone_sheet', '33_phone_rec')) {
+    p = await setup(b, 390, 844, true); await load(p);
+    await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(400); await shot(p, '22_phone_main');
+    if (want('23_phone_sheet')) { await p.click('.dtab[data-tab="inst"]'); await p.waitForTimeout(500); await shot(p, '23_phone_sheet'); await p.click('#sheetClose'); await p.waitForTimeout(300); }
+    if (want('33_phone_rec')) { await p.click('#viewRec'); await recReady(p); await p.evaluate(() => { const s = document.getElementById('svPartSel'); const o = [...s.options].find(o => /소금/.test(o.textContent)); if (o) { s.value = o.value; s.dispatchEvent(new Event('change')); } }); await p.waitForTimeout(2500); await toView(p, 90); await shot(p, '33_phone_rec'); }
+    await p.context().close();
+  }
+  await b.close(); console.log('끝');
+})();

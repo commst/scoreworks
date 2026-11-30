@@ -2211,7 +2211,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>11월 30일</h3>
-    <h4>기능 업데이트 <small>3</small></h4><ul class="hlist">
+    <h4>기능 업데이트 <small>4</small></h4><ul class="hlist">
+      <li><details><summary>사용설명서: 악보를 고쳐 내보내기 따라 하기</summary><p>사용설명서에 <b>8장 '따라 하기 ⑥ 악보를 고쳐 MusicXML로 내보내기'</b>를 더했습니다. 악보 불러오기 → 틀린 곳 찾기 → 경우별로 고치기(음 높이·옥타브·길이·빠진 음·없는 음·붙임줄·타악 소리·되돌리기 등) → 들어 보기 → MusicXML 저장 순서로 따라 합니다. 그림도 지금 화면으로 모두 다시 찍었습니다(53쪽, 위 막대 [설명서]로 받기).</p></details></li>
       <li><details><summary>[연주 위치 따라가기]를 밖으로</summary><p>재생하면서 자주 켜고 끄는 <b>연주 위치 따라가기</b>를 [보기 설정 ▾] 안에서 꺼내 바로 왼쪽에 두었습니다(휴대폰은 '따라가기'). 끄면 재생 중에도 악보를 직접 넘겨 볼 수 있습니다.</p></details></li>
       <li><details><summary>화면이 덜 멈추게(속도)</summary><p>악보를 불러온 직후와 편집하는 동안 화면이 자주 멈추던 것을 줄였습니다. 재생 소리 미리 만들기는 손을 뗀 뒤에만 하고 스크롤·끌기를 시작하면 멈춥니다. 원본 PDF 쪽 그림은 스크롤을 멈춘 뒤에 그리고, 휴대폰·태블릿은 그림 크기를 줄였습니다. 휴대폰 기준으로 불러온 뒤 스크롤할 때 멈춤이 75번 → 7번으로 줄었습니다.</p></details></li>
       <li><details><summary>음표판 [↶ 되돌리기]·[마디 모두 되돌리기]</summary><p>편집 음표판 맨 오른쪽(휴대폰은 맨 앞) 되돌리기 묶음에 글자 단추를 달았습니다. <b>[↶ 되돌리기]</b>는 방금 한 편집을 하나씩 거꾸로 되돌리고(Ctrl+Z와 같음, 되돌릴 것이 없으면 흐림), <b>[마디 모두 되돌리기]</b>는 고른 음이 있는 악기의 그 마디 수정을 한 번에 원래대로 돌립니다. 잘못 눌렀으면 [↶ 되돌리기]로 다시 살립니다.</p></details></li>
@@ -15497,7 +15498,7 @@ $('histBtn').addEventListener('click', openHistory); $('histBtn2').addEventListe
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-01 08:38';
+const APP_VERSION = '2026-12-01 08:58';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();
