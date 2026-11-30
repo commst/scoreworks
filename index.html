@@ -2204,7 +2204,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>11월 30일</h3>
-    <h4>기능 업데이트 <small>1</small></h4><ul class="hlist">
+    <h4>기능 업데이트 <small>2</small></h4><ul class="hlist">
+      <li><details><summary>화면이 덜 멈추게(속도)</summary><p>악보를 불러온 직후와 편집하는 동안 화면이 자주 멈추던 것을 줄였습니다. 재생 소리 미리 만들기는 손을 뗀 뒤에만 하고 스크롤·끌기를 시작하면 멈춥니다. 원본 PDF 쪽 그림은 스크롤을 멈춘 뒤에 그리고, 휴대폰·태블릿은 그림 크기를 줄였습니다. 휴대폰 기준으로 불러온 뒤 스크롤할 때 멈춤이 75번 → 7번으로 줄었습니다.</p></details></li>
       <li><details><summary>음표판 [↶ 되돌리기]·[마디 모두 되돌리기]</summary><p>편집 음표판 맨 오른쪽(휴대폰은 맨 앞) 되돌리기 묶음에 글자 단추를 달았습니다. <b>[↶ 되돌리기]</b>는 방금 한 편집을 하나씩 거꾸로 되돌리고(Ctrl+Z와 같음, 되돌릴 것이 없으면 흐림), <b>[마디 모두 되돌리기]</b>는 고른 음이 있는 악기의 그 마디 수정을 한 번에 원래대로 돌립니다. 잘못 눌렀으면 [↶ 되돌리기]로 다시 살립니다.</p></details></li>
     </ul>
       <details class="hbug"><summary>버그 수정 <small>3건</small></summary><ul class="hlist bug">
@@ -2929,7 +2930,9 @@ function strokeSegs(drawings) {
 const MAC_HI = 'ÄÅÇÉÑÖÜáàâäãåçéèêëíìîïñóòôöõúùûü†°¢£§•¶ß®©™´¨≠ÆØ∞±≤≥¥µ∂∑∏π∫ªºΩæø¿¡¬√ƒ≈∆«»…\u00a0ÀÃÕŒœ–—“”‘’÷◊ÿŸ⁄€‹›ﬁﬂ‡·‚„‰ÂÊÁËÈÍÎÏÌÓÔ\uf8ffÒÚÛÙıˆ˜¯˘˙˚¸˝˛ˇ';
 const UNI_TO_MAC = new Map([...MAC_HI].map((c, i) => [c.codePointAt(0), 128 + i]));
 const MUSIC_FONT = /Maestro|Opus|Petrucci|Jazz|Engraver Font|Broadway|Sonata|Bravura|MusicFont|MuseScore-|Anastasia/i;
-const isMusicFont = f => MUSIC_FONT.test(f);
+// 글꼴 이름마다 한 번만 정규식(253번 — 글자마다 돌아 불러오기 때 휴대폰에서 0.3초쯤 걸렸음)
+const MUSIC_FONT_C = new Map();
+const isMusicFont = f => { let v = MUSIC_FONT_C.get(f); if (v === undefined) { v = MUSIC_FONT.test(f); if (MUSIC_FONT_C.size > 5000) MUSIC_FONT_C.clear(); MUSIC_FONT_C.set(f, v); } return v; };
 function glyphCode(font, g) {
   const cp = g.unicode ? g.unicode.codePointAt(0) : (g.originalCharCode || 0);
   if (cp >= 0xF000 && cp < 0xF100) return cp;               // 아래에서 0xF000을 뺀다
@@ -6756,7 +6759,10 @@ function applyTone(x, t) {
 let PV = {};
 function setPercVolumes(map) { PV = map || {}; }
 const pv = k => PV[k] == null ? 1 : PV[k];
-function mix(plan, sounds, custom = {}, extra = null, normalize = true) {
+// mix를 조금씩(253번 — 속도): 미리 만들기(뒤에서)는 mixAsync로 타 64개마다 화면에 양보. 결과는 mix와 같음
+function mix(plan, sounds, custom = {}, extra = null, normalize = true) { const o = {}; for (const _ of mixSteps(plan, sounds, custom, extra, normalize, o)); return o.buf; }   // eslint-disable-line no-unused-vars
+async function mixAsync(plan, sounds, custom, extra, normalize, pause) { const o = {}; let t = Date.now(); for (const _ of mixSteps(plan, sounds, custom, extra, normalize, o)) if (Date.now() - t > 30) { await pause(); t = Date.now(); } return o.buf; }   // eslint-disable-line no-unused-vars
+function* mixSteps(plan, sounds, custom, extra, normalize, out) {
   custom = custom || {};
   const S = { ...sounds, ...custom };
   let hits = plan.hits;
@@ -6789,6 +6795,7 @@ function mix(plan, sounds, custom = {}, extra = null, normalize = true) {
       if (last[f] != null && last[f] - hits[i][0] > 0.02) nextSame[i] = last[f];   // 동시에 친 두 성부는 그대로 둔다
       if (last[f] == null || last[f] - hits[i][0] > 0.02) last[f] = hits[i][0]; } }
   for (let hi = 0; hi < hits.length; hi++) {
+    if ((hi & 63) === 63) yield;
     const [t, key, g, , extra] = hits[hi];
     if (extra && extra.roll) { addRoll(buf, S, key, t, extra.roll, g * (GAIN[key] || 1) * pv(key), vary, custom, extra.env, extra.envStep); continue; }
     let k = key, gg = g;
@@ -6826,9 +6833,8 @@ function mix(plan, sounds, custom = {}, extra = null, normalize = true) {
     for (let i = 0; i < m; i++) buf[i0 + i] += s[i] * gain;
   }
   if (extra) extra(buf);   // 선율 악기 음 더하기
-  if (!normalize) return buf;
-  fitLevel(buf);
-  return buf;
+  if (normalize) fitLevel(buf);
+  out.buf = buf;
 }
 
 // 롤(굴림) 소리: 같은 녹음을 기계처럼 반복하면 "총 쏘는" 소리가 나므로
@@ -6974,28 +6980,35 @@ function addRoll(buf, S, key, t, dur, gain, vary, custom = {}, env = null, envSt
 
 // 크기 맞추기: 예전에는 가장 큰 한 점(최댓값)을 0.89에 맞췄는데, 북을 여러 번 겹쳐 친 순간 같은 드문 큰 점 때문에
 // 곡 전체가 작아졌다 → 거의 모든 소리(99.97%)가 0.8 안에 들도록 키우되 최대 6dB까지만, 넘치는 드문 점은 부드럽게 눌러 0.95 아래로
-function fitLevel(L, R = null) {
+function fitLevel(L, R = null) { for (const _ of fitLevelSteps(L, R)); }   // eslint-disable-line no-unused-vars
+async function fitLevelAsync(L, R, pause) { let t = Date.now(); for (const _ of fitLevelSteps(L, R)) if (Date.now() - t > 30) { await pause(); t = Date.now(); } }   // eslint-disable-line no-unused-vars
+function* fitLevelSteps(L, R = null) {
   let peak = 0; const st = Math.max(1, Math.floor(L.length / 200000)), smp = [];   // 표본은 숫자 배열 대신 Float32Array로 정렬 (같은 값, 훨씬 빠름)
-  for (const x of R ? [L, R] : [L]) for (let i = 0; i < x.length; i++) { const a = Math.abs(x[i]); if (a > peak) peak = a; if (i % st === 0) smp.push(a); }
+  for (const x of R ? [L, R] : [L]) for (let i = 0; i < x.length; i++) { if ((i & 262143) === 262143) yield; const a = Math.abs(x[i]); if (a > peak) peak = a; if (i % st === 0) smp.push(a); }
   if (!(peak > 0)) return;
+  yield;
   const ss = Float32Array.from(smp).sort();
   const p = Math.max(ss[Math.floor(ss.length * 0.9997)] || 0, peak / 2);   // 많아야 6dB
   const k = Math.min(0.8 / p, 0.89 / peak * 2), T = 0.7, H = 0.95 - T;
+  yield;
   for (const x of R ? [L, R] : [L]) for (let i = 0; i < x.length; i++) {
+    if ((i & 262143) === 262143) yield;
     const v = x[i] * k, a = Math.abs(v);
     x[i] = a <= T ? v : Math.sign(v) * (T + H * Math.tanh((a - T) / H));
   }
 }
-function encodeWav(buf, bufR = null) {
+function encodeWav(buf, bufR = null) { const o = {}; for (const _ of encodeWavSteps(buf, bufR, o)); return o.out; }   // eslint-disable-line no-unused-vars
+async function encodeWavAsync(buf, bufR, pause) { const o = {}; let t = Date.now(); for (const _ of encodeWavSteps(buf, bufR, o)) if (Date.now() - t > 30) { await pause(); t = Date.now(); } return o.out; }   // eslint-disable-line no-unused-vars
+function* encodeWavSteps(buf, bufR, out) {
   const ch = bufR ? 2 : 1, n = buf.length, bytes = n * 2 * ch, ab = new ArrayBuffer(44 + bytes), v = new DataView(ab);
   const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
   w(0, 'RIFF'); v.setUint32(4, 36 + bytes, true); w(8, 'WAVE'); w(12, 'fmt ');
   v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, ch, true); v.setUint32(24, SR, true);
   v.setUint32(28, SR * 2 * ch, true); v.setUint16(32, 2 * ch, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, bytes, true);
   const q = x => Math.max(-1, Math.min(1, x)) * 32767;
-  if (bufR) for (let i = 0, o = 44; i < n; i++, o += 4) { v.setInt16(o, q(buf[i]), true); v.setInt16(o + 2, q(bufR[i]), true); }
-  else for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, q(buf[i]), true);
-  return new Uint8Array(ab);
+  if (bufR) for (let i = 0, o = 44; i < n; i++, o += 4) { if ((i & 131071) === 131071) yield; v.setInt16(o, q(buf[i]), true); v.setInt16(o + 2, q(bufR[i]), true); }
+  else for (let i = 0; i < n; i++) { if ((i & 262143) === 262143) yield; v.setInt16(44 + i * 2, q(buf[i]), true); }
+  out.out = new Uint8Array(ab);
 }
 
 // 잔향(울림): 여러 겹의 되울림 지연선(Freeverb 방식). wet = 울림 크기(0~0.4). 소리가 길어 조금씩 나눠 처리할 수 있게 상태를 들고 있다
@@ -8972,6 +8985,12 @@ let raf = 0, audioUrl = null, lastNow = null;
 let spdSetting = false;
 // 231번: 설정이 바뀌고 잠시 손을 쉬면 소리를 미리 만들어 둠(재생 단추를 누르면 바로) — PRE는 이 setter보다 먼저(113번 규칙)
 const PRE = { t: 0, p: null, tok: 0 };
+// 253번(속도): 마지막 스크롤·끌기·누르기 시각 — 미리 만들기는 손을 뗀 지 PRE_IDLE ms 뒤에 시작하고, 스크롤·끌기가 시작되면 멈춘다(느린 기기에서 화면이 걸리던 것)
+const PRE_IDLE = 1500, INPUT = { t: 0, move: 0 };
+for (const ty of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchstart', 'touchmove', 'scroll']) addEventListener(ty, ev => {
+  if (ty === 'pointermove' && !ev.buttons) return;   // 마우스를 그냥 움직이는 것은 빼고
+  const now = performance.now(); INPUT.t = now; if (ty !== 'pointerdown' && ty !== 'keydown' && ty !== 'touchstart') INPUT.move = now;
+}, { capture: true, passive: true });
 function preSoon() { clearTimeout(PRE.t); if (window.__noPre) return; PRE.t = setTimeout(() => { try { runPre(); } catch (e) {} }, window.matchMedia && matchMedia('(max-width: 600px)').matches ? 2500 : 1200); }   // 236번: SV_PHONE은 더 뒤에 선언 — 시작 중(지난 악보 다시 열기) 여기서 읽으면 선언 전 접근으로 앱 전체가 멈췄음(113번 규칙)
 { let d = state.dirty; Object.defineProperty(state, 'dirty', { get: () => d, set: v => { d = v; if (!spdSetting) state.spdOnly = false; if (v) preSoon(); }, enumerable: true, configurable: true }); }
 state.spdOnly = false;
@@ -9710,7 +9729,7 @@ function buildScoreView() {
 }
 function svLayout(pages, vps, sc, myKey) {
   const wrap = $('svWrap');
-  svIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => { for (const e of es) { const k = +e.target.dataset.page, P = svPages.get(k); if (P) P.vis = e.isIntersecting; if (e.isIntersecting) svRender(k); } }, { root: wrap, rootMargin: '800px 0px' }) : null;
+  svIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => { for (const e of es) { const k = +e.target.dataset.page, P = svPages.get(k); if (P) P.vis = e.isIntersecting; if (e.isIntersecting) svRenderSoon(k); } }, { root: wrap, rootMargin: '800px 0px' }) : null;
   pages.forEach((pi, j) => {
     const vp = vps[j] || { width: 595, height: 842 };
     const d = document.createElement('div'); d.className = 'sv-page'; d.dataset.page = pi;
@@ -9727,7 +9746,7 @@ function svLayout(pages, vps, sc, myKey) {
 // 내 파트만: 그 줄의 오선(단마다 하나)을 쪽에서 잘라 위아래로 이어 붙인다. 띠 = 오선 위 30점 ~ 아래 24점(셈여림·가사 포함), 가로는 오선 왼쪽 끝 ~ 오른쪽 끝
 function svLayoutPart(G, vps, pages) {
   const wrap = $('svWrap');
-  svIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => { for (const e of es) { const k = +e.target.dataset.panel, P = svPages.get(k); if (P) P.vis = e.isIntersecting; if (e.isIntersecting) svRender(k); } }, { root: wrap, rootMargin: '800px 0px' }) : null;
+  svIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => { for (const e of es) { const k = +e.target.dataset.panel, P = svPages.get(k); if (P) P.vis = e.isIntersecting; if (e.isIntersecting) svRenderSoon(k); } }, { root: wrap, rootMargin: '800px 0px' }) : null;
   const seen = new Set(), strips = [];
   const strip = (g, key, first) => {
     const L = G.sc.layouts[g.page], st = L && L.staves[g.staff]; if (!st) return;
@@ -9762,9 +9781,17 @@ function svLayoutPart(G, vps, pages) {
 const SV_LOWMEM = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
 const SV_KEEP = SV_LOWMEM ? 4 : 6, SV_MAXPX = SV_LOWMEM ? 6e6 : 16e6;
 function svScale(vp1, cssW) {
-  let s = Math.min(3000 / vp1.width, Math.max(0.5, cssW * Math.min(3, window.devicePixelRatio || 1) / vp1.width));
+  let s = Math.min(3000 / vp1.width, Math.max(0.5, cssW * Math.min(SV_LOWMEM ? 2 : 3, window.devicePixelRatio || 1) / vp1.width));   // 253번: 휴대폰·태블릿은 배율 2까지(3이면 화소가 2.25배 — 그리는 데 오래 걸려 스크롤이 끊겼음)
   const px = vp1.width * vp1.height * s * s; if (px > SV_MAXPX) s *= Math.sqrt(SV_MAXPX / px);
   return s;
+}
+// 253번(속도): 스크롤하는 동안은 쪽 그림 그리기를 미루고, 손을 멈추면(0.12초) 그때도 보이는(앞뒤 800px) 쪽만 — 휙 지나가는 쪽까지 그렸다 지우느라 휴대폰에서 스크롤이 끊겼음
+function svRenderSoon(k) {
+  const wait = 120 - (performance.now() - INPUT.move);
+  if (wait <= 0) { svRender(k); return; }
+  const P = svPages.get(k); if (!P || P.soon) return;
+  P.soon = true; const key = svKey;
+  setTimeout(() => { P.soon = false; if (svKey === key && P.vis && svPages.get(k) === P) svRenderSoon(k); }, wait + 10);
 }
 function freeCanvas(c) { if (!c) return; try { c.width = 0; c.height = 0; } catch (e) {} c.remove(); }
 // 쪽 그림 저장(띠 여러 개를 같은 쪽에서 자를 때 다시 그리지 않게, 최근 3쪽만 — 휴대폰은 2쪽)
@@ -11797,12 +11824,13 @@ const BA_ABORT = new Error('abort');
 async function runPre() {
   if (building || bgRunning || state.playing || PRE.p || fresh() || (state.rendered && state.spdOnly)) { if (!fresh() && !state.playing && !building) preSoon(); return; }
   if (!state.bars.length || document.body.classList.contains('welcome') || document.hidden || tempoMissing()) return;
-  const tok = ++PRE.tok, myBg = ++bgTok; bgRunning = true;
-  const abort = () => tok !== PRE.tok || myBg !== bgTok || state.dirty;
+  if (performance.now() - INPUT.t < PRE_IDLE) { preSoon(); return; }   // 253번: 아직 손을 쓰는 중이면 나중에
+  const tok = ++PRE.tok, myBg = ++bgTok, t0 = performance.now(); bgRunning = true;
+  const abort = () => tok !== PRE.tok || myBg !== bgTok || state.dirty || INPUT.move > t0;   // 스크롤·끌기가 시작되면 그만두고 다시 쉴 때 처음부터
   PRE.p = (async () => {
     let r = null;
     try { r = await buildAudio(p => { const el = $('pct'); if (el) el.textContent = Math.round(p * 100) + '%'; }, null, true, abort); }
-    catch (e) { if (e !== BA_ABORT) console.warn('소리 미리 만들기', e); state.dirty = true; return; }
+    catch (e) { if (e !== BA_ABORT) console.warn('소리 미리 만들기', e); if (e === BA_ABORT && !state.dirty && INPUT.move > t0) { bgRunning = false; PRE.p = null; preSoon(); return; } state.dirty = true; return; }
     finally { bgRunning = false; PRE.p = null; }
     if (!r || abort()) return;
     if (audioUrl && (!state.rendered || audioUrl === state.rendered.url) && !state.playing) URL.revokeObjectURL(audioUrl);
@@ -11841,7 +11869,11 @@ async function buildAudio(onProgress, o = null, bg = false, abort = null) {
   // 메트로놈·카운트인 소리는 따로 만들어 음악 크기를 맞춘 뒤에 더한다(음악과 함께 크기를 맞추면 큰 곡에서 묻혀 들리지 않았음)
   const isClick = h => h[1] === '클릭' || h[1] === '클릭강';
   const clickHits = plan.hits.filter(isClick);
-  const raw = mix(clickHits.length ? { ...plan, hits: plan.hits.filter(h => !isClick(h)) } : plan, state.sounds, state.custom, null, false);   // 타악 (크기 맞추기는 선율까지 더한 뒤)
+  // 253번: 미리 만들기(뒤에서)는 타악 섞기·크기 맞추기·wav 만들기도 조금씩(30ms마다 화면에 양보, 그사이 스크롤·끌기가 시작되면 그만둠) — 결과는 같음
+  const bgPause = async () => { await new Promise(r => setTimeout(r, 0)); chk(); };
+  if (bg) await bgPause();
+  const percPlan = clickHits.length ? { ...plan, hits: plan.hits.filter(h => !isClick(h)) } : plan;
+  const raw = bg ? await mixAsync(percPlan, state.sounds, state.custom, null, false, bgPause) : mix(percPlan, state.sounds, state.custom, null, false);   // 타악 (크기 맞추기는 선율까지 더한 뒤)
   // 좌우 배치: 타악은 가운데(양쪽 같게), 선율은 줄마다 좌우 위치. 10분 넘는 소리는 메모리 때문에 한 줄로
   pt('perc'); const coarse = (() => { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } })();
   const stereo = snd.stereo && raw.length <= (coarse ? 300 : 600) * SR;   // 휴대폰·태블릿은 5분, 컴퓨터는 10분까지 입체 (메모리)
@@ -11860,12 +11892,12 @@ async function buildAudio(onProgress, o = null, bg = false, abort = null) {
   }
   clearNoteCache(); pt('melody ' + notes.length);
   if (snd.reverb > 0) {   // 잔향: 조금씩 나눠 처리(화면 멈춤 없게)
-    const rv = makeReverb(snd.reverb, stereo), N = raw.length, STEP = 32000 * 2;
+    const rv = makeReverb(snd.reverb, stereo), N = raw.length, STEP = bg ? 12000 : 32000 * 2;   // 253번: 미리 만들기(뒤에서)는 잘게 — 휴대폰에서 덩어리 하나가 0.15초씩 화면을 막았음
     for (let i = 0; i < N; i += STEP) { rv.process(raw, rawR, i, Math.min(N, i + STEP)); if (performance.now() - lastY > 40) { if (onProgress) onProgress(0.75 + 0.2 * Math.min(1, (i + STEP) / N)); await yieldNow(); lastY = performance.now(); chk(); } }
   }
   pt('reverb'); { const m = toneMaster(); if (m) for (const x of rawR ? [raw, rawR] : [raw]) { applyTone(x, m); if (performance.now() - lastY > 40) { await yieldNow(); lastY = performance.now(); } } }   // 전체 음색(음색 탭): 크기 맞추기 전에
   if (window.__rawLevel) { const g = +window.__rawLevel; for (const x of rawR ? [raw, rawR] : [raw]) for (let i = 0; i < x.length; i++) x[i] *= g; }   // 시험용(test/stems.mjs): 줄마다 크기를 그대로 비교하려고 크기 맞추기를 건너뜀
-  else fitLevel(raw, rawR);   // 크기 맞추기 (드문 큰 점은 부드럽게 눌러 곡 전체가 작아지지 않게)
+  else if (bg) await fitLevelAsync(raw, rawR, bgPause); else fitLevel(raw, rawR);   // 크기 맞추기 (드문 큰 점은 부드럽게 눌러 곡 전체가 작아지지 않게)
   if (clickHits.length) {   // 메트로놈·카운트인: 크기 맞춘 음악 위에 정한 크기로(잔향 없이, 가운데). 넘치는 점만 부드럽게 누름
     const ck = mix({ ...plan, hits: clickHits }, state.sounds, state.custom, null, false), g = 0.9 * (+$('optMetroVol').value || 1), T = 0.85, H = 0.97 - T;
     for (const x of rawR ? [raw, rawR] : [raw]) for (let i = 0, n = Math.min(x.length, ck.length); i < n; i++) {
@@ -11873,8 +11905,9 @@ async function buildAudio(onProgress, o = null, bg = false, abort = null) {
       x[i] = a <= T ? v : Math.sign(v) * (T + H * Math.tanh((a - T) / H));
     }
   }
+  if (bg) { await yieldNow(); chk(); }
   pt('level'); // 휴대폰 메모리를 아끼려고 소리 데이터는 wav 파일 하나로만 들고 있는다
-  const wavBlob = new Blob([encodeWav(raw, rawR)], { type: 'audio/wav' }); pt('wav ' + Math.round(raw.length / SR) + 's'); if (PT) console.warn('buildAudio', PT.slice(1).join(' · '));
+  const wavBlob = new Blob([bg ? await encodeWavAsync(raw, rawR, bgPause) : encodeWav(raw, rawR)], { type: 'audio/wav' }); pt('wav ' + Math.round(raw.length / SR) + 's'); if (PT) console.warn('buildAudio', PT.slice(1).join(' · '));
   if (forSave) return { plan, blob: wavBlob };
   if (bg) return { plan, blob: wavBlob, speed: o.speed };
   if (audioUrl) URL.revokeObjectURL(audioUrl);
@@ -12949,6 +12982,7 @@ async function loadFullPdf(files) {
       for (const l of state.lineList) { const c = state.lineCfg[cfgKey(l.id)]; if (l.clef === 'pitched' && !PERC_NAME.test(l.label || '')) { c.role = 'melody'; ensureInst(c); } }
     syncLineIds();
     renderFileLists(); renderLineList();
+    if (!(await lineRawWarm(my))) return;   // 253번: 켠 줄을 하나씩(줄마다 화면에 쉬는 틈) — 한꺼번에 해석하면 휴대폰에서 1초 넘게 멈췄음
     applySelection(true);
     loadingNew = false;
     if (!state.bars.length && state.lineIds.length) { failToStart(`'${file.name}': ` + ($('msg').textContent || '악보를 읽지 못했습니다.')); return; }
@@ -13018,16 +13052,32 @@ function alignRaw(sc, lineId, raw) {
     return alignToSystem(raw, others, { short });
   } catch (e) { console.warn('alignRaw', e); return raw; }
 }
+// 줄 하나 해석(처음 한 번만 — state.lineRaw에 둠). 253번: 불러올 때는 lineRawWarm으로 줄마다 화면에 쉬는 틈을 주며 미리
+function lineSrcId(id, sc) { const item = state.lineList.find(l => cfgKey(l.id) === cfgKey(id)); return item && Object.prototype.hasOwnProperty.call(item, 'sourceLineId') ? item.sourceLineId : id; }
+function lineRawOf(id, sc = state.score) {
+  const k = cfgKey(id), item = state.lineList.find(l => cfgKey(l.id) === k);
+  const sourceScore = item?.sourceScore || sc, sourceLineId = lineSrcId(id, sc);
+  if (!state.lineRaw[k]) state.lineRaw[k] = sourceScore.xml ? analyzeXmlLine(sourceScore, sourceLineId) : alignRaw(sourceScore, sourceLineId, analyzeLine(sourceScore, sourceLineId));
+  return { k, sourceScore };
+}
+async function lineRawWarm(my) {
+  const ids = state.lineIds.filter(id => !state.lineRaw[cfgKey(id)]);
+  for (let i = 0; i < ids.length; i++) {
+    if (my !== loadSeq) return false;
+    if (ids.length > 1) $('fileInfo').textContent = `악기 줄을 읽는 중… ${i + 1}/${ids.length}`;
+    await new Promise(r => setTimeout(r, 0));
+    if (my !== loadSeq) return false;
+    try { lineRawOf(ids[i]); } catch (e) { console.warn('lineRawWarm', e); }
+  }
+  return my === loadSeq;
+}
 // 고른 줄들을 해석해 하나의 마디 목록으로 합친다 (기준 = 고른 줄 중 맨 위)
 function applySelection(first = false) {
   const sc = state.score;
   const ids = [...state.lineIds].sort((a, b) => String(a).localeCompare(String(b), 'ko', { numeric: true }));
   const results = ids.map(id => {
-    const k = cfgKey(id), item = state.lineList.find(l => cfgKey(l.id) === k);
-    const sourceScore = item?.sourceScore || sc;
-    const sourceLineId = item && Object.prototype.hasOwnProperty.call(item, 'sourceLineId') ? item.sourceLineId : id;
-    if (!state.lineRaw[k]) state.lineRaw[k] = sourceScore.xml ? analyzeXmlLine(sourceScore, sourceLineId) : alignRaw(sourceScore, sourceLineId, analyzeLine(sourceScore, sourceLineId));
-    if (!state.lineRes[k]) state.lineRes[k] = lineResOf(state.lineRaw[k], sourceScore, sourceLineId == null ? 'p' : String(sourceLineId));
+    const { k, sourceScore } = lineRawOf(id, sc);
+    if (!state.lineRes[k]) state.lineRes[k] = lineResOf(state.lineRaw[k], sourceScore, lineSrcId(id, sc) == null ? 'p' : String(lineSrcId(id, sc)));
     return { id, key: k, r: state.lineRes[k], sc: sourceScore };
   });
   for (const { key } of results) autoOct(key);
@@ -15422,7 +15472,7 @@ $('histBtn').addEventListener('click', openHistory); $('histBtn2').addEventListe
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-01 07:51';
+const APP_VERSION = '2026-12-01 08:17';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();

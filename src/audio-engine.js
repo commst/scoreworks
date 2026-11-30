@@ -433,7 +433,10 @@ export function applyTone(x, t) {
 let PV = {};
 export function setPercVolumes(map) { PV = map || {}; }
 const pv = k => PV[k] == null ? 1 : PV[k];
-export function mix(plan, sounds, custom = {}, extra = null, normalize = true) {
+// mix를 조금씩(253번 — 속도): 미리 만들기(뒤에서)는 mixAsync로 타 64개마다 화면에 양보. 결과는 mix와 같음
+export function mix(plan, sounds, custom = {}, extra = null, normalize = true) { const o = {}; for (const _ of mixSteps(plan, sounds, custom, extra, normalize, o)); return o.buf; }   // eslint-disable-line no-unused-vars
+export async function mixAsync(plan, sounds, custom, extra, normalize, pause) { const o = {}; let t = Date.now(); for (const _ of mixSteps(plan, sounds, custom, extra, normalize, o)) if (Date.now() - t > 30) { await pause(); t = Date.now(); } return o.buf; }   // eslint-disable-line no-unused-vars
+function* mixSteps(plan, sounds, custom, extra, normalize, out) {
   custom = custom || {};
   const S = { ...sounds, ...custom };
   let hits = plan.hits;
@@ -466,6 +469,7 @@ export function mix(plan, sounds, custom = {}, extra = null, normalize = true) {
       if (last[f] != null && last[f] - hits[i][0] > 0.02) nextSame[i] = last[f];   // 동시에 친 두 성부는 그대로 둔다
       if (last[f] == null || last[f] - hits[i][0] > 0.02) last[f] = hits[i][0]; } }
   for (let hi = 0; hi < hits.length; hi++) {
+    if ((hi & 63) === 63) yield;
     const [t, key, g, , extra] = hits[hi];
     if (extra && extra.roll) { addRoll(buf, S, key, t, extra.roll, g * (GAIN[key] || 1) * pv(key), vary, custom, extra.env, extra.envStep); continue; }
     let k = key, gg = g;
@@ -503,9 +507,8 @@ export function mix(plan, sounds, custom = {}, extra = null, normalize = true) {
     for (let i = 0; i < m; i++) buf[i0 + i] += s[i] * gain;
   }
   if (extra) extra(buf);   // 선율 악기 음 더하기
-  if (!normalize) return buf;
-  fitLevel(buf);
-  return buf;
+  if (normalize) fitLevel(buf);
+  out.buf = buf;
 }
 
 // 롤(굴림) 소리: 같은 녹음을 기계처럼 반복하면 "총 쏘는" 소리가 나므로
@@ -651,28 +654,35 @@ function addRoll(buf, S, key, t, dur, gain, vary, custom = {}, env = null, envSt
 
 // 크기 맞추기: 예전에는 가장 큰 한 점(최댓값)을 0.89에 맞췄는데, 북을 여러 번 겹쳐 친 순간 같은 드문 큰 점 때문에
 // 곡 전체가 작아졌다 → 거의 모든 소리(99.97%)가 0.8 안에 들도록 키우되 최대 6dB까지만, 넘치는 드문 점은 부드럽게 눌러 0.95 아래로
-export function fitLevel(L, R = null) {
+export function fitLevel(L, R = null) { for (const _ of fitLevelSteps(L, R)); }   // eslint-disable-line no-unused-vars
+export async function fitLevelAsync(L, R, pause) { let t = Date.now(); for (const _ of fitLevelSteps(L, R)) if (Date.now() - t > 30) { await pause(); t = Date.now(); } }   // eslint-disable-line no-unused-vars
+function* fitLevelSteps(L, R = null) {
   let peak = 0; const st = Math.max(1, Math.floor(L.length / 200000)), smp = [];   // 표본은 숫자 배열 대신 Float32Array로 정렬 (같은 값, 훨씬 빠름)
-  for (const x of R ? [L, R] : [L]) for (let i = 0; i < x.length; i++) { const a = Math.abs(x[i]); if (a > peak) peak = a; if (i % st === 0) smp.push(a); }
+  for (const x of R ? [L, R] : [L]) for (let i = 0; i < x.length; i++) { if ((i & 262143) === 262143) yield; const a = Math.abs(x[i]); if (a > peak) peak = a; if (i % st === 0) smp.push(a); }
   if (!(peak > 0)) return;
+  yield;
   const ss = Float32Array.from(smp).sort();
   const p = Math.max(ss[Math.floor(ss.length * 0.9997)] || 0, peak / 2);   // 많아야 6dB
   const k = Math.min(0.8 / p, 0.89 / peak * 2), T = 0.7, H = 0.95 - T;
+  yield;
   for (const x of R ? [L, R] : [L]) for (let i = 0; i < x.length; i++) {
+    if ((i & 262143) === 262143) yield;
     const v = x[i] * k, a = Math.abs(v);
     x[i] = a <= T ? v : Math.sign(v) * (T + H * Math.tanh((a - T) / H));
   }
 }
-export function encodeWav(buf, bufR = null) {
+export function encodeWav(buf, bufR = null) { const o = {}; for (const _ of encodeWavSteps(buf, bufR, o)); return o.out; }   // eslint-disable-line no-unused-vars
+export async function encodeWavAsync(buf, bufR, pause) { const o = {}; let t = Date.now(); for (const _ of encodeWavSteps(buf, bufR, o)) if (Date.now() - t > 30) { await pause(); t = Date.now(); } return o.out; }   // eslint-disable-line no-unused-vars
+function* encodeWavSteps(buf, bufR, out) {
   const ch = bufR ? 2 : 1, n = buf.length, bytes = n * 2 * ch, ab = new ArrayBuffer(44 + bytes), v = new DataView(ab);
   const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
   w(0, 'RIFF'); v.setUint32(4, 36 + bytes, true); w(8, 'WAVE'); w(12, 'fmt ');
   v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, ch, true); v.setUint32(24, SR, true);
   v.setUint32(28, SR * 2 * ch, true); v.setUint16(32, 2 * ch, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, bytes, true);
   const q = x => Math.max(-1, Math.min(1, x)) * 32767;
-  if (bufR) for (let i = 0, o = 44; i < n; i++, o += 4) { v.setInt16(o, q(buf[i]), true); v.setInt16(o + 2, q(bufR[i]), true); }
-  else for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, q(buf[i]), true);
-  return new Uint8Array(ab);
+  if (bufR) for (let i = 0, o = 44; i < n; i++, o += 4) { if ((i & 131071) === 131071) yield; v.setInt16(o, q(buf[i]), true); v.setInt16(o + 2, q(bufR[i]), true); }
+  else for (let i = 0; i < n; i++) { if ((i & 262143) === 262143) yield; v.setInt16(44 + i * 2, q(buf[i]), true); }
+  out.out = new Uint8Array(ab);
 }
 
 // 잔향(울림): 여러 겹의 되울림 지연선(Freeverb 방식). wet = 울림 크기(0~0.4). 소리가 길어 조금씩 나눠 처리할 수 있게 상태를 들고 있다

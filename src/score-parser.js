@@ -92,7 +92,9 @@ function strokeSegs(drawings) {
 const MAC_HI = 'ÄÅÇÉÑÖÜáàâäãåçéèêëíìîïñóòôöõúùûü†°¢£§•¶ß®©™´¨≠ÆØ∞±≤≥¥µ∂∑∏π∫ªºΩæø¿¡¬√ƒ≈∆«»…\u00a0ÀÃÕŒœ–—“”‘’÷◊ÿŸ⁄€‹›ﬁﬂ‡·‚„‰ÂÊÁËÈÍÎÏÌÓÔ\uf8ffÒÚÛÙıˆ˜¯˘˙˚¸˝˛ˇ';
 const UNI_TO_MAC = new Map([...MAC_HI].map((c, i) => [c.codePointAt(0), 128 + i]));
 const MUSIC_FONT = /Maestro|Opus|Petrucci|Jazz|Engraver Font|Broadway|Sonata|Bravura|MusicFont|MuseScore-|Anastasia/i;
-const isMusicFont = f => MUSIC_FONT.test(f);
+// 글꼴 이름마다 한 번만 정규식(253번 — 글자마다 돌아 불러오기 때 휴대폰에서 0.3초쯤 걸렸음)
+const MUSIC_FONT_C = new Map();
+const isMusicFont = f => { let v = MUSIC_FONT_C.get(f); if (v === undefined) { v = MUSIC_FONT.test(f); if (MUSIC_FONT_C.size > 5000) MUSIC_FONT_C.clear(); MUSIC_FONT_C.set(f, v); } return v; };
 function glyphCode(font, g) {
   const cp = g.unicode ? g.unicode.codePointAt(0) : (g.originalCharCode || 0);
   if (cp >= 0xF000 && cp < 0xF100) return cp;               // 아래에서 0xF000을 뺀다

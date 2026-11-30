@@ -490,6 +490,8 @@ python3 tools/gen_outline_templates.py <fonts 폴더> src/outline-templates.js
 | `python3 test/levelref.py /tmp/levelref.musicxml` → `node test/levelstems.mjs <html> /tmp/levelref.musicxml <폴더>` → `python3 test/levelmeas.py <폴더>` | 악기 기본 음량 측정(곡과 상관없는 시험 악보로 악기·타악 소리마다 크기, 157번). 기본 음량(LV·GAIN)을 바꾸면 이것으로 확인 |
 | `node test/stems.mjs <html> <접두어> <폴더>` → `test/frontier/*.py` | 줄마다(크기 맞추기 없이) WAV를 받아 실제 연주 음원과 악기별 크기·대역·울림 비교 (test/frontier/README.md) |
 | `node test/pwsvscroll.cjs [html] [phone]` | 악보로 보기 스크롤 시험(187번): 소나기 총보를 일시정지한 채 끝까지·처음까지 스크롤해 보이는 쪽에 그림이 있는지(쪽 그림 지우기는 보이는 쪽을 빼고) |
+| `node test/pwperf.cjs <접두어> [pc\|phone] [load\|loadscroll\|edit\|scroll\|drag\|all]` | 속도 측정(253번): 단계별 시간·화면 멈춤(long task)·CPU 프로파일. `CPU=4`(휴대폰 흉내)·`NOPRE=1`·`INCL=1`. 앱은 가짜 주소 http://sw.test/로(Verovio 일꾼 사용) |
+| `node test/asyncmix.mjs` | 소리 미리 만들기의 나눠 하기(mixAsync·fitLevelAsync·encodeWavAsync)가 한 번에 하기와 같은지(253번) |
 | `node test/pwundo.cjs [접두어] [phone]` | 음표판 [↶ 되돌리기]·[마디 모두 되돌리기](252번): 켜기·흐리기, 하나씩 되돌리기, 마디 모두, ↶로 다시 살리기 |
 | `node test/percword.mjs` | 타악(251번, 시험 전용 — 악보를 다 열지 않고 고친 곳만): 젬베 글자, 장구·꽹과리·북 줄의 특수 악기가 글자 없이 주인 악기로 돌아오기(앱 percWordMarks), 줄 아래 꽹과리 붙임줄, 장고 옆 소금 붙임줄을 장고 것으로 안 읽기, 마디 넘는 굴림(susX), 음⌒꾸밈음은 붙임줄 아님 |
 | `node test/pizzmark.mjs [악보.pdf…]`, `node test/pwpizz.cjs <html> [desktop\|mobile]` | 아쟁 주법(208번): 악보 pizz.·arco 구간, 음 수정의 '주법', 재생 계획의 뜯는 소리, MusicXML pizz.·arco(`/tmp/pwpizz-*.musicxml` → xsdcheck.py). 기본 샘플은 월광 소아쟁(5139dcdd)·바르도 소아쟁(01391308) |
