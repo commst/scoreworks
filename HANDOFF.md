@@ -41,6 +41,7 @@
 - **UI 다듬기(11-26~, 제안 문서 https://claude.ai/artifact/WaxbbubNVCc4Arkqo8AyfG)**: 사용자 결정 — 율명·구음 단추는 바깥 유지, 단위 작업마다 배포, 가벼운 것부터 ①경고 목록 접기(238 끝) ②연습·편집을 첫 줄로(239 끝 — svModesHome, 휴대폰·전체화면은 예전 자리) ③단추 모양(240 끝 — 스위치·알약·select, 휴대폰은 작은 스위치만·select 기본) ④[보기▾](241 — #svPop·svPopSet, 전체화면은 바깥에 둠)·[검토 n](248 끝 — #svRev·#svRevPop·svRevCount·popFit, 휴대폰 폭 넘침 .sv-info 고침) ⑤편집 도구(249 끝 — 음표판 grp(이름,…) 다섯 묶음·↓8↑8, 검사기는 화음 음별 높이·다른 길이·다시 침만) ⑥첫 사용 안내(250 끝 — .hero-steps 세 단계, 편집 처음 #edTips·hapju-tips-edit, 시험에서는 hapju-tips-test) (242 — 사용자 요청으로 설정 칸 모양 맞추기 먼저: `.pane2` CSS, 제목 왼쪽·스위치 목록) ⑤편집 도구 역할 ⑥첫 사용 안내 ⑦사용설명서 보강(악보 불러오기→경우별 음 고치기→내보내기 따라하기). 나머지 '정할 것'은 작업하며 정함
 - **243**: svFit 아래 남는 높이 = #shell 끝 − 칸 끝 + body padding-bottom(scrollHeight는 닫힌 아래 서랍까지 세어 아이패드 세로에서 칸이 280px로 줄었음). 재현 /tmp/ipadp.cjs(devices['iPad Pro 11'], 어두운 모드). 244: body.svfit .app2 min-height 0(100vh + body 아래 여백이 끝에 빈 곳을 만듦)
 - **245**: 율명·구음 겹침 — 화면용 가사 lyrPad(두 글자 이상 한글 양옆 U+2009 ×(n−1)), 그린 뒤 recLyricFit(넘치는 글자만 가로 줄임). 겹침 세기 /tmp/sylp3.cjs
+- **다음 순서(사용자 11-27)**: 할 일 2번(되돌리기·모두 되돌리기) → 3번(속도) → UI ⑦ 사용설명서 보강은 가장 마지막. 12-01부터 사용자는 맥 VS Code의 Claude Code로 옮겨 이어 감(이 claude.ai 대화는 마무리)
 - **사용자 할 일 목록(11-27 — 지금은 하지 말고 기록만, 사용자가 물으면 알려 줄 것)**:
   1. ~~Claude Code로 작업을 옮기기 위한 인수인계 문서 작성~~ — 11-27 끝남: 저장소 맨 위 `CLAUDE.md`(Claude Code가 세션마다 자동으로 읽음 — 규칙·빌드·경로·진행 요약), `tools/setup-workspace.sh`(새 작업 공간 준비), 아래 'Claude Code로 이어 하기'
   2. 변경 내용 되돌리기(history back): 음표판에 [되돌리기] — 마디 음표 편집을 할 때마다 이전 변경을 하나씩 되돌림, [모두 되돌리기] — 마디 변경사항 모두 취소
