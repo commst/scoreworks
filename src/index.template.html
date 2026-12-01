@@ -6658,7 +6658,7 @@ function clearScoreUi() {
   undoStack.length = 0;
   svPart = null; svParts = []; svCurrent = -1; svOverData = null; svKey = null;
   const ov = $('svOver'); if (ov && ov.checked) ov.checked = false;
-  const ed = $('svEdit'); if (ed && ed.getAttribute('aria-pressed') === 'true') ed.click();
+  if (svEditing) setSvEdit(false);   // 258번: 단추 click() 대신 — 예시 장단에서 [편집]을 흐리게(disabled) 하면 click()은 아무 일도 하지 않음
   svSrc = 'pdf'; ED.prevSrc = null; svInfoK = -1; saveViewPref();   // 220번: 악보를 새로 불러오면 늘 원본 PDF 보기로 시작(쪽 그림이 없는 악보는 svSrcEff가 인식 악보로)
   const w = $('svWrap'); if (w) { w.scrollTop = 0; w.scrollLeft = 0; }
   $('warnList').textContent = '';

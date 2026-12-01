@@ -1923,3 +1923,9 @@
 - ⑥ ◀◀·▶▶ 이름 '앞으로·뒤로 마디 이동' → '이전 마디로'·'다음 마디로', 단계 번호(.sn·.hs-n) aria-hidden, 손가락 화면(pointer: coarse)에서 보기 단추·크기 −·+ 44px
 - 그대로 둔 것(사용자에게 설명): 신고 칸 비워도 보냄(일부러 쉽게), 16MB 한 파일·캐시 10분(GitHub Pages가 정함 — 나누기는 큰 작업), 사용설명서 PDF 10MB
 - 시험: 새 test/pwui257.cjs(①~⑥ 13개), pwboot·pwreload·pwswitch·pwui254(PC·휴대폰)·pwresize·pwdlgdrag·pwrec·pwyul·pwtips·pwprefresh·pwed
+
+## 2026-12-01 (258) · 코드 다시 살펴보기: 예시 장단으로 돌아갈 때 편집 끄기를 단추 누르기 대신 함수로
+- 사용자: 코드를 다시 살펴보고 버그·문제점 찾기 → 251~257번 바꾼 곳을 다시 읽고 무작위 조작 점검(test/fuzz.cjs PC 2판·휴대폰 1판)을 돌림
+- 고친 것: clearScoreUi가 편집 모드를 끌 때 [✎ 편집] 단추를 click()으로 눌렀음 — 257번에서 예시 장단은 그 단추를 disabled로 하므로, 순서가 바뀌면(상태를 먼저 예시 장단으로 돌린 뒤 부르면) click()이 아무 일도 하지 않아 편집 모드가 켜진 채 남을 수 있음 → setSvEdit(false)를 직접 부름(지금 순서에서는 증상 없음, 미리 막음)
+- 점검 결과: 앱 오류 없음(휴대폰 판 0건). PC 판에서 나온 오류는 fuzz.cjs가 지금 샘플에 없는 접두어로 악보를 고르는 도구 쪽 문제(ENOENT). fuzz.cjs는 옛 화면(마디맵·#viewMap)을 전제한 동작이 많아 손볼 필요가 있음
+- 시험: pwboot·pwreload·pwui257
