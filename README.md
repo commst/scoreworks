@@ -491,6 +491,7 @@ python3 tools/gen_outline_templates.py <fonts 폴더> src/outline-templates.js
 | `node test/stems.mjs <html> <접두어> <폴더>` → `test/frontier/*.py` | 줄마다(크기 맞추기 없이) WAV를 받아 실제 연주 음원과 악기별 크기·대역·울림 비교 (test/frontier/README.md) |
 | `node test/pwsvscroll.cjs [html] [phone]` | 악보로 보기 스크롤 시험(187번): 소나기 총보를 일시정지한 채 끝까지·처음까지 스크롤해 보이는 쪽에 그림이 있는지(쪽 그림 지우기는 보이는 쪽을 빼고) |
 | `node tools/manual/mancap12.cjs` | 사용설명서 그림 42장 모두 다시 찍기(255번), `ONLY=이름,…` |
+| `node test/pwprefresh.cjs [접두어]` | 256번: 불러온 직후 재생·저장한 설정 불러온 뒤·미리 만들다 그만둔 뒤 소리를 새로 만드는지 |
 | `node test/pwresize.cjs` · `node test/pwdlgdrag.cjs` · `node test/pwui254.cjs [phone]` | 254번: 창을 줄여도 화면 밖으로 잘리는 메뉴 없음 · 창 안에서 끌어 바깥에 놓아도 창이 안 닫힘 · 숫자 칸 누르면 고르기, 따라가기 자리 |
 | `node test/pwperf.cjs <접두어> [pc\|phone] [load\|loadscroll\|edit\|scroll\|drag\|all]` | 속도 측정(253번): 단계별 시간·화면 멈춤(long task)·CPU 프로파일. `CPU=4`(휴대폰 흉내)·`NOPRE=1`·`INCL=1`. 앱은 가짜 주소 http://sw.test/로(Verovio 일꾼 사용) |
 | `node test/asyncmix.mjs` | 소리 미리 만들기의 나눠 하기(mixAsync·fitLevelAsync·encodeWavAsync)가 한 번에 하기와 같은지(253번) |
