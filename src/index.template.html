@@ -2206,6 +2206,16 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 
 <template id="histTpl">
+  <section class="hday"><h3>12월 4일</h3>
+      <details class="hbug"><summary>버그 수정 <small>6건</small></summary><ul class="hlist bug">
+        <li><details><summary>장구 꾸밈음이 MusicXML에서 빠지던 것</summary><p>타악 줄의 꾸밈음(장구 기덕의 '기' 등)을 소리로는 냈지만 MusicXML에는 넣지 않아, 피날레·뮤즈스코어에서 연 장구 악보에 꾸밈음이 없었습니다(달빛항해 장구 45마디가 대조에서 주황). 이제 본음 앞에 꾸밈음표로 들어갑니다.</p></details></li>
+        <li><details><summary>곡 제목을 잘못 읽던 것</summary><p>표지 가운데 크게 적힌 한자 제목(월광 '月光')을 두고 위의 작은 위촉 문구를 제목으로 읽던 것, 글꼴이 깨진 PDF(달빛항해 → '달해')는 파일 이름에서 제목을 가져옵니다. 제목은 위 막대와 내보내는 파일 이름에 쓰입니다.</p></details></li>
+        <li><details><summary>악기 이름을 잘못 읽던 것(프론티어 총보)</summary><p>글자가 한자리에 겹쳐 찍히는 PDF에서 두 줄로 적은 악기 이름이 '장북'·'꽹피 / 징', 대고가 '대거'로 읽히던 것을 '장구 / 북'·'꽹과리 / 징'·'대고'로 바르게 읽습니다.</p></details></li>
+        <li><details><summary>같은 rit.가 여러 번 들어가던 것</summary><p>총보 여러 줄에 같은 rit.가 적혀 있고 점선 길이가 조금씩 다르면 따로 들어갔습니다(월광 134마디 3번). 이제 하나로 합칩니다.</p></details></li>
+        <li><details><summary>악보를 읽는 동안 예시 장단 이름이 보이던 것</summary><p>새 악보를 읽는 동안 위 막대에 '예시장단 1줄 · 8마디'가 남아 헷갈렸습니다. 이제 '악보를 읽는 중…'이 보입니다.</p></details></li>
+        <li><details><summary>마디 수가 두 군데 다르게 보이던 것</summary><p>마디선이 없는 자유 박 구간을 한 칸으로 읽는 악보(월광)는 요약의 마디 칸 수(192)와 위 막대의 마지막 마디 번호(205)가 달랐습니다. 요약에 '마디 192 (8~205번)'처럼 번호 범위를 함께 적습니다.</p></details></li>
+      </ul></details>
+  </section>
   <section class="hday"><h3>12월 1일</h3>
       <details class="hbug"><summary>버그 수정 <small>6건</small></summary><ul class="hlist bug">
         <li><details><summary>예시 장단의 인식 악보·정간보가 비어 있던 것</summary><p>첫 화면에서 예시 장단으로 들어가면 인식 악보는 온쉼표만, 정간보는 빈칸만 보였습니다(재생은 됨). 이제 장구 덩·덕·쿵이 악보와 정간보에 그려집니다.</p></details></li>
@@ -2924,8 +2934,12 @@ function deriveTempoChanges(items, bars) {
     const len = it.kind === 'atempo' ? 0 : Math.round((it.p1 - it.p0) * 100) / 100;
     const key = `${it.kind}|${i}|${Math.round((it.p0 - i) * 50)}|${len}`;
     if (seen.has(key)) continue; seen.add(key);   // 단의 여러 줄에 같은 표시가 적혀 있다
-    out.push({ kind: it.kind, bar: b.number, off: Math.max(0, it.p0 - i), len, pct: null, auto: true });
+    // 259번: 여러 줄에 적힌 같은 rit.·accel.의 점선 길이가 줄마다 조금씩 달라(월광 134마디 0.2·0.88·0.86마디) 따로 들어가던 것 — 같은 종류가 4분의 1마디 안에서 시작하면 하나로(가장 긴 것)
+    const p0 = i + Math.max(0, it.p0 - i), dup = out.find(o => o.kind === it.kind && Math.abs(o._p0 - p0) < 0.25);
+    if (dup) { if (len > dup.len) dup.len = len; continue; }
+    out.push({ kind: it.kind, bar: b.number, off: Math.max(0, it.p0 - i), len, pct: null, auto: true, _p0: p0 });
   }
+  for (const o of out) delete o._p0;
   return out;
 }
 function barIndexOf(n) { let i = state.bars.findIndex(b => b.number === n); if (i < 0) i = state.bars.findIndex(b => b.number > n); return i; }
@@ -5411,7 +5425,8 @@ function renderBars() {
   const warnBars = state.bars.filter(b => b.warnings.length).map((b, i) => [b, lenWarn(b).length ? 0 : 1, i]).sort((a, c) => a[1] - c[1] || a[2] - c[2]).map(x => x[0]);
   $('summary').innerHTML = '';
   const add = (k, v) => { const s = document.createElement('span'); s.innerHTML = `${k} <b class="num"></b>`; s.querySelector('b').textContent = v; $('summary').appendChild(s); };
-  add('마디', state.bars.length); add('박자', ts.join(' · ')); add('확인 필요', warnBars.length ? '' : '없음');
+  { const n = state.bars.length, f = n ? state.bars[0].number : 1, l = n ? lastBar() : 0; add('마디', n && (f !== 1 || l !== n) ? `${n} (${f}~${l}번)` : n); }   // 259번: 칸 수와 마지막 번호가 다르면(마디선 없는 자유 박 구간을 한 칸으로 읽음 등) 번호 범위도 — 위 막대는 마지막 번호
+  add('박자', ts.join(' · ')); add('확인 필요', warnBars.length ? '' : '없음');
   if (warnBars.length) {   // 확인 필요 마디 번호를 눌러 그 마디로 바로 가기(188번)
     const box = $('summary').lastChild.querySelector('b');
     // 238번: 경고 목록은 처음엔 접어 개수만(누르면 펼침, 이 기기에 기억 hapju-warnopen) — 악보가 아래로 밀리지 않게
@@ -6640,6 +6655,8 @@ async function readPdf(file, onPage) {
 }
 const isPdf = f => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name) || isMusicXmlName(f.name);   // PDF와 MusicXML 모두
 const stemOf = f => f.name.replace(/\.(pdf|musicxml|mxl|xml)$/i, '');
+// 파일 이름에서 곡 제목만(259번): '달빛항해(Score)' → '달빛항해', '소나기-총보' → '소나기'
+const cleanStem = f => { const t = stemOf(f).replace(/[(\[（][^)\]）]*[)\]）]/g, ' ').replace(/(full\s*score|score|총보|스코어|파트보)/ig, ' ').replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/^\d+\s+/, ''); return t; };
 let uidSeq = 0;
 // 줄 하나 = 파트보 한 장(줄 1개) 또는 총보의 한 줄. 더한 악보·파트보는 고유 id로 구분해 빼도 다른 줄 설정이 그대로 남는다
 function linesOfSource(x, prefix) {
@@ -6762,7 +6779,7 @@ async function loadFullPdf(files) {
     const main = loaded.reduce((b, x) => nLines(x) > nLines(b) ? x : b, loaded[0]);
     const sc = main.sc, file = main.file;
     state.score = sc; state.lineRes = {}; state.lineRaw = {}; state.soundSel = {}; state.fileName = file.name; state.mainFile = file;
-    state.title = state.titleRead = sc.title || stemOf(file);
+    state.title = state.titleRead = (sc.titleBroken && cleanStem(file)) || sc.title || stemOf(file);   // 259번: 글꼴이 깨진 제목(달빛항해 → '달해')은 파일 이름에서
     state.extras = loaded.filter(x => x !== main).map(x => ({ ...x, uid: ++uidSeq, label: (x.sc.partName || '').trim() || stemOf(x.file) }));
     state.lineList = fullLineList();
     state.lineCfg = {};
@@ -7765,6 +7782,9 @@ function buildMusicXml(xo) {
           if (perc || !e.midis) {
             // 타악: 악보의 줄·칸 자리(가운데 줄 = B4, 반 칸씩)와 X 머리. 자리를 모르면 위 성부 C5·아래 성부 F4
             const heads = (x.hs && x.hs.length ? x.hs : [{ pos: null, xh: e.xh }]).slice().sort((a, c) => (c.pos ?? 0) - (a.pos ?? 0));
+            // 259번: 타악 꾸밈음(장구 '기덕'의 기 등)도 본음 앞에 꾸밈음표로 — 예전에는 선율 악기만 넣어 장구 꾸밈음이 MusicXML에서 모두 빠졌음(달빛항해 장구 45마디 대조 주황)
+            if (e.grace > 0 && !e.tie) { const h0 = heads[0], gi = h0.pos != null ? mid - h0.pos : e.voice === 'L' ? mid - 3 : mid + 1;
+              for (let k = 0; k < Math.min(4, e.grace); k++) objs.push({ grace: true, d: 0, voice, st, perc: true, inst: g.instOf ? g.instOf(S.ln, e.voice, e) : null, low: e.voice === 'L', dstep: LET[((gi % 7) + 7) % 7], doct: Math.floor(gi / 7), xh: h0.xh }); }
             let p = st;
             ps.forEach((pd, pi) => {
               heads.forEach((h, j) => {
@@ -8215,11 +8235,12 @@ function updateTopbar() {
   document.body.classList.toggle('welcome', !real && !demoChosen && !document.body.classList.contains('all-panes'));
   if (document.body.classList.contains('welcome')) document.body.classList.remove('files-open', 'sheet-open');
   if (real) document.body.classList.remove('files-open-first');
-  const name = real ? (state.title || state.fileName || '악보') : '예시 장단';
+  const reading = loadingNew && !state.score && !(state.parts && state.parts.length);   // 259번: 새 악보를 읽는 동안 앞 곡·예시 장단 이름이 남아 헷갈리던 것
+  const name = reading ? '악보를 읽는 중…' : real ? (state.title || state.fileName || '악보') : '예시 장단';
   $('tbSongName').textContent = name;
   renderSongTitle();
   const n = state.lineList ? state.lineList.length : 0, bars = state.bars && state.bars.length ? lastBar() : 0;
-  $('tbSongInfo').textContent = real ? [n ? `${n}줄` : '', bars ? `${bars}마디` : ''].filter(Boolean).join(' · ') : (bars ? `${bars}마디` : '');
+  $('tbSongInfo').textContent = reading ? '' : real ? [n ? `${n}줄` : '', bars ? `${bars}마디` : ''].filter(Boolean).join(' · ') : (bars ? `${bars}마디` : '');
   // 257번: 예시 장단은 내보내기·편집을 할 수 없음 — 처음부터 흐리게(누른 뒤에야 알리던 것)
   const demo = !state.score && !(state.parts && state.parts.length) && !(state.sourceScores && state.sourceScores.length);
   for (const id of ['exportXmlBtn', 'exportMidiBtn', 'svEdit']) { const b = $(id); if (!b) continue; b.disabled = demo; if (demo) { if (!b.dataset.t0) b.dataset.t0 = b.title || ''; b.title = '예시 장단에서는 쓸 수 없습니다 — 악보 PDF를 올리면 쓸 수 있습니다'; } else if (b.dataset.t0 != null) { b.title = b.dataset.t0; delete b.dataset.t0; } }

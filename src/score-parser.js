@@ -654,6 +654,13 @@ export function pageLayout(pg) {
     if (n === 2 && c0 === '대') return perc ? '대고' : '대금';
     return (BROKEN_BY[n] && BROKEN_BY[n][c0]) || w;
   };
+  // 259번: 겹쳐 찍힌 깨진 글꼴 이름들은 오른쪽 끝을 맞춰 적혀 있음 — 줄마다 시작 자리가 한 글자(폭) 이상씩 다르면(가장 짧은 이름 = 한 글자로 보고) 그 오른쪽 끝
+  const stackRight = (() => {
+    const rows = []; for (const g of leftGlyphs) { if (g.code < 0xAC00 || g.code > 0xD7A3 || nearestStaff(g.oy) < 0) continue; const r = rows.find(r => Math.abs(r.y - g.oy) < 1); if (r) { r.x = Math.min(r.x, g.ox); r.xs.push(g.ox); } else rows.push({ y: g.oy, x: g.ox, xs: [g.ox], sz: g.size }); }
+    const st = rows.filter(r => Math.max(...r.xs) - r.x < r.sz * 0.4); if (st.length < 3) return null;
+    const szs = st.map(r => r.sz).sort((a, b) => a - b), sz = szs[szs.length >> 1], xs = st.filter(r => Math.abs(r.sz - sz) < 0.3).map(r => r.x), lo = Math.min(...xs), hi = Math.max(...xs);   // 같은 크기 글자만(쪽 아래 다른 글 빼기)
+    return hi - lo >= sz * 1.8 ? hi + sz : null;
+  })();
   const labels = staves.map((st, i) => {
     const gs = leftGlyphs.filter(g => nearestStaff(g.oy) === i).sort((a, b) => a.ox - b.ox);
     // 일부 PDF의 한글 폰트는 글리프의 유니코드 매핑이 실제 인쇄 문자와 다르다.
@@ -674,7 +681,23 @@ export function pageLayout(pg) {
       }
       return [raw.replace(/\s+/g, ''), t.replace(/\s+/g, ' ').trim()]; };
     const isPercSt = clefsTmp(st) !== 'p';
-    const parts = rowsG.map(r => { const p = readRow(r.g); return r.g.some(g => brokenFonts.has(g.font)) ? [p[0], p[1].split(/\s+/).map(w => fixBroken(w, isPercSt)).join(' ')] : p; }).filter(p => p[1]);
+    // 259번: 글자가 모두 한자리에 겹쳐 찍히는 깨진 글꼴(아래 '첫 글자 + 글자 수' 보정)을 이름이 두 줄일 때도 줄마다 — 프론티어 '장구 / 북'이 '장북', '꽹과리 / 징'이 '꽹피 / 징',
+    // 타악 '대고'가 '대거'(선율 표만 봐 '대금'도 못 됨)로 읽히던 것
+    const stackRow = rg => {
+      if (!rg.length || rg.length > 4 || !rg.every(g => g.code >= 0xAC00 && g.code <= 0xD7A3)) return null;
+      const xs = rg.map(g => g.ox), sz = rg[0].size, span = Math.max(...xs) - Math.min(...xs);
+      if (span >= sz * 0.4) return null;
+      const sp = pg.glyphs.find(g => g.code === 32 && Math.abs(g.oy - rg[0].oy) < 1 && g.ox > Math.max(...xs) && g.ox - Math.min(...xs) < sz * 5);
+      const right = sp ? sp.ox : stackRight;   // 공백 글자가 없으면 이름들의 맞춘 오른쪽 끝(이 쪽의 겹쳐 찍힌 이름 줄들에서)
+      if (right == null) return null;
+      const n = Math.round((right - Math.min(...xs)) / sz), c0 = String.fromCodePoint([...rg].sort((a, b) => a.ox - b.ox)[0].code);
+      if (n === 2 && c0 === '대') return isPercSt ? '대고' : '대금';
+      const BY = { 2: { '소': '소금', '피': '피리', '해': '해금', '양': '양금', '장': '장구', '북': '북', '징': '징', '쇠': '쇠', '생': '생황', '공': '공', '바': '바라' },
+        3: { '태': '태평소', '소': '소아쟁', '대': '대아쟁', '가': '가야금', '거': '거문고', '꽹': '꽹과리', '모': '모듬북', '저': '저해금', '피': '피아노', '타': '타악기' } };
+      return (BY[n] && BY[n][c0]) || null;
+    };
+    // 한 줄 이름은 첫 글자만으로 단정하지 않음('저피'(저피리)를 저해금, '대피'를 대아쟁으로 바꾸던 것) — 두 줄 이름, 또는 타악 줄의 두 글자 '대…'(대고)만
+    const parts = rowsG.map(r => { let sr = rowsG.length > 1 ? stackRow(r.g) : null; if (!sr && rowsG.length === 1 && isPercSt) { const s1 = stackRow(r.g); if (s1 === '대고') sr = s1; } if (sr) return [sr, sr]; const p = readRow(r.g); return r.g.some(g => brokenFonts.has(g.font)) ? [p[0], p[1].split(/\s+/).map(w => fixBroken(w, isPercSt)).join(' ')] : p; }).filter(p => p[1]);
     const vertical = parts.length > 1 && parts.every(p => [...p[1].replace(/\s/g, '')].length <= 1);
     let raw = parts.map(p => p[0]).join(''), t = parts.length > 1 && !vertical ? parts.map(p => p[1]).join(' / ') : parts.map(p => p[1].replace(/\s+/g, '')).join('');
     // 일부 PDF(Finale Type3 한글 글꼴)는 둘째 글자 이후를 모두 '소'로 잘못 알려 준다 → 알려진 악기 이름으로 교정
@@ -688,6 +711,7 @@ export function pageLayout(pg) {
         const n = Math.round((sp.ox - Math.min(...xs)) / sz), c0 = [...t][0];
         const BY = { 2: { '소': '소금', '대': '대금', '피': '피리', '해': '해금', '양': '양금', '장': '장구', '북': '북', '징': '징', '쇠': '쇠', '생': '생황' },
           3: { '태': '태평소', '소': '소아쟁', '대': '대아쟁', '가': '가야금', '거': '거문고', '꽹': '꽹과리', '모': '모듬북', '저': '저해금', '피': '피아노', '타': '타악기' } };
+        if (n === 2 && c0 === '대' && isPercSt) return '대고';   // 259번: 타악 줄의 두 글자 '대…'는 대고(대금 아님)
         if (BY[n] && BY[n][c0]) return BY[n][c0];
       }
     }
@@ -2762,8 +2786,16 @@ export async function loadScore(pdfjs, data, onPage) {
     const tg = all.filter(x => x.size > big - 1 && Math.abs(x.oy - y) < 2).sort((a, b) => a.ox - b.ox);
     return tg.map((x, i) => (i && x.x0 - tg[i - 1].x1 > x.size * 0.2 ? ' ' : '') + (x.uni || String.fromCharCode(x.code))).join('').replace(/\s+/g, ' ').trim();   // 글자 사이가 벌어진 곳은 띄어쓰기('Flowers of K')
   };
+  let titleBroken = false;
   const title = (() => {
     let g = pages[0]?.glyphs.filter(g => !isMaestro(g) && !g.font.includes('Engraver') && g.oy < 120 && g.code >= 0xAC00) || [];   // '가'(0xAC00)도 한글 (예전에는 빠져 '연변목가'가 '연변목'으로)
+    // 259번: 표지 쪽 가운데의 아주 큰 제목(한자 '月光' 등) — 위쪽의 작은 한글(위촉 문구 '경기도립 국악단 위촉작품')보다 1.8배 넘게 크면 그것
+    if (pages[0]) {
+      const hanOrHanja = c => (c >= 0xAC00 && c <= 0xD7A3) || (c >= 0x4E00 && c <= 0x9FFF);
+      const big = pages[0].glyphs.filter(x => !isMaestro(x) && !x.font.includes('Engraver') && hanOrHanja(x.code) && x.oy < pages[0].height * 0.5 && x.size >= 24);
+      const gTop = g.length ? Math.max(...g.map(x => x.size)) : 0, bTop = big.length ? Math.max(...big.map(x => x.size)) : 0;
+      if (bTop >= 24 && bTop > gTop * 1.8) g = big;
+    }
     // 표지 쪽: 제목이 쪽 위쪽 1/3 안의 큰 글자로 따로 있다
     if (!g.length && pages[0]) g = pages[0].glyphs.filter(g => !isMaestro(g) && !g.font.includes('Engraver') && g.oy < pages[0].height * 0.35 && g.code >= 0xAC00 && g.size >= 18);
     // 영문 제목이 한글(작곡자·빠르기 말 등)보다 훨씬 크면 영문 제목 ('Frontier', 'Fly to the sky')
@@ -2778,7 +2810,10 @@ export async function loadScore(pdfjs, data, onPage) {
     const top = Math.min(...t.map(x => x.oy));
     t = t.filter(x => x.oy - top < Math.max(3, big * 0.6)).sort((a, b) => a.ox - b.ox);
     const seen = new Set(); let s = '';
-    for (const x of t) { const k = Math.round(x.ox); if (seen.has(k)) continue; seen.add(k); if (!s.endsWith(x.uni)) s += x.uni; }
+    // 259번: 글꼴 표가 깨져 다른 자리의 글자가 같은 글자로 나오면(달빛항해 → '달달달해') 깨진 제목으로 표시 — 앱이 파일 이름으로 대신함
+    let prevU = null, rep = 0;
+    for (const x of t) { const k = Math.round(x.ox); if (seen.has(k)) continue; seen.add(k); if (x.uni === prevU) rep++; prevU = x.uni; if (!s.endsWith(x.uni)) s += x.uni; }
+    if (rep >= 2) titleBroken = true;
     return s;
   })();
   // 왼쪽 위 작은 글자 = 파트 이름 (예: 장구, 쇠, 모듬북)
@@ -2833,7 +2868,7 @@ export async function loadScore(pdfjs, data, onPage) {
   lines.forEach((l, i) => { const n = lines[i + 1]; if (n && l.name && n.name === l.name && !(lines[i - 1] && lines[i - 1].name === l.name)) { l.label = l.name + ' (윗줄)'; n.label = n.name + ' (아랫줄)'; } });
   // 이름 없는 오선이 이름 있는 선율 오선 바로 아래에 붙어 있으면 같은 악기의 아랫줄 (큰보표에 이름을 하나만 쓴 경우: '가야금1' 등)
   lines.forEach((l, i) => { const p = lines[i - 1]; if (!l.name && p && p.name && !/\(윗줄\)|\(아랫줄\)/.test(p.label) && l.clef === 'pitched' && p.clef === 'pitched') { p.label = p.name + ' (윗줄)'; l.label = p.name + ' (아랫줄)'; } });
-  return { doc, pages, layouts, lines: isFull ? lines : [], isFull, title, partName, numPages: doc.numPages, maestroCount: musicCount, glyphStats, creator };
+  return { doc, pages, layouts, lines: isFull ? lines : [], isFull, title, titleBroken, partName, numPages: doc.numPages, maestroCount: musicCount, glyphStats, creator };
 }
 
 // 한 줄(파트보면 null)을 해석한다
