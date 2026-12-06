@@ -294,7 +294,7 @@ body.picking .b, body.picking .sv-page, body.picking #svPages > * { cursor: cros
 .sv-modes .btn[aria-pressed="true"], .sv-modes .btn[aria-pressed="true"]:hover { background: var(--accent); color: var(--accent-ink, #fff); }   /* 누른 채 마우스·손가락이 위에 있어도 흐려지지 않게 */
 .sv-labs .btn { padding: 5px 11px; }
 .sv-strip.sv-sys1:not(:first-child) { margin-top: 10px; border-top: 1px dashed var(--line); }   /* 230번: 켠 줄만 잘라 붙인 띠 — 단이 바뀌는 곳 */
-.sv-base { display: inline-flex; align-items: center; gap: 4px; font-size: 13.5px; } .sv-base[hidden] { display: none; }
+.sv-base { display: inline-flex; align-items: center; gap: 4px; font-size: 13.5px; } .sv-base[hidden], .sv-hanja[hidden] { display: none; } .sv-hanja { font-size: 13.5px; }
 /* 편집 모드 검사기(219번) */
 .rec-wrap g.note.ed-mod, .rec-wrap g.note.ed-mod * { fill: #7a4fd0; stroke: #7a4fd0; }
 .rec-wrap g.note.ed-sel, .rec-wrap g.note.ed-sel * { fill: #1f6feb; stroke: #1f6feb; }
@@ -2148,7 +2148,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
               <label class="chk" id="svOverLbl" title="내보낼 MusicXML의 음을 악보 위에 동그라미로 겹쳐 그립니다. PDF 음표 머리와 맞으면 파랑, 맞지 않으면 빨강, 자리는 맞지만 적힌 모양(음표 종류·점·기둥·아티큘레이션·붙임줄·이음줄)이 다르면 주황, 쪽 그림의 실제 머리 높이와 다르면 보라, 맞는 음이 없는 PDF 머리는 빨간 네모. 보라·높이만 다른 빨강은 눌러서 [악보대로 고치기]. 짧은 선은 해석기가 읽은 기둥(윗성부 파랑·아랫성부 초록). 내보낸 셈여림·꺾쇠는 오선 아래 글자(PDF와 다르면 주황). 표시를 누르면 이유"><input type="checkbox" id="svOver">MusicXML 겹쳐 보기</label>
             </div></span>
           <span class="sv-modes sv-labs" id="svLabLbl" role="group" aria-label="음 아래 글자" title="음 아래에 적을 글자 — 율명(황·태·중…), 구음(장구는 덩·쿵·덕 자동, 다른 악기는 검사기에서 적은 구음). 인식 악보·나란히·정간보에 보이고, 원본 PDF에서 누르면 인식 악보로 바뀝니다"><button type="button" class="btn" data-lab="none" aria-pressed="true">음표만</button><button type="button" class="btn" data-lab="yul" aria-pressed="false">율명</button><button type="button" class="btn" data-lab="gu" aria-pressed="false">구음</button><select id="svLab" hidden aria-hidden="true" tabindex="-1"><option value="none">없음</option><option value="yul">율명</option><option value="gu">구음</option></select></span>
-          <label class="sv-base" id="svBaseLbl" hidden title="율명의 황종(黃)을 어느 음으로 볼지 — 정악은 보통 E♭4">황종 <select id="svBase" aria-label="황종 높이"><option value="57">A3</option><option value="58">B♭3</option><option value="59">B3</option><option value="60">C4</option><option value="61">C♯4</option><option value="62">D4</option><option value="63">E♭4 (정악)</option><option value="64">E4</option><option value="65">F4</option><option value="66">F♯4</option><option value="67">G4</option><option value="68">A♭4</option></select></label>
+          <label class="sv-base" id="svBaseLbl" hidden title="율명의 황종(黃)을 어느 음으로 볼지 — 정악은 보통 E♭4">황종 <select id="svBase" aria-label="황종 높이"><option value="57">A3</option><option value="58">B♭3</option><option value="59">B3</option><option value="60">C4</option><option value="61">C♯4</option><option value="62">D4</option><option value="63">E♭4 (정악)</option><option value="64">E4</option><option value="65">F4</option><option value="66">F♯4</option><option value="67">G4</option><option value="68">A♭4</option></select></label><label class="chk sv-hanja" id="svHanjaLbl" hidden title="율명을 한자로 적습니다(黃·太·仲·林… 옥타브는 倍·淸)"><input type="checkbox" id="svHanja">한자</label>
           <span class="sv-modes sv-mode-sw" id="svModes" role="group" aria-label="모드"><button type="button" class="btn" id="svPractice" aria-pressed="true" title="연습: 마디를 누르면 그 마디부터 재생합니다">연습</button><button type="button" class="btn" id="svEdit" aria-pressed="false" title="편집: 인식 악보에서 음을 눌러 고르고 검사기에서 높이·길이를 수정합니다. 원본 PDF에서 마디를 누르면 그 마디의 음 목록 창이 열립니다">✎ 편집</button></span>
           <span class="zoom">크기 <button type="button" id="svZoomOut" aria-label="작게">−</button><span id="svZoomVal">100%</span><button type="button" id="svZoomIn" aria-label="크게">+</button></span>
           <label class="chk sv-follow" title="연주하는 동안 다음 단·다음 쪽으로 넘어가면 악보 칸이 따라 내려갑니다. 끄면 직접 넘겨 볼 수 있습니다"><input type="checkbox" id="svFollow" checked><span class="sv-follow-l">연주 위치 </span>따라가기</label>
@@ -2215,7 +2215,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 6일</h3>
-      <h4>기능 업데이트 <small>1</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>2</small></h4><ul class="hlist">
+        <li><details><summary>율명을 한자로 보기</summary><p>음 아래 글자를 <b>율명</b>으로 하면 황종 옆에 <b>한자</b> 칸이 생깁니다. 켜면 인식 악보·나란히 보기·정간보의 율명을 黃·太·仲·林처럼 한자로 적습니다(옥타브는 倍·淸).</p></details></li>
         <li><details><summary>사용설명서 파일 크기를 줄임</summary><p>[사용설명서 받기]로 받는 PDF가 10MB에서 6MB 남짓으로 줄어 휴대폰에서도 빨리 받습니다. 내용·그림은 그대로입니다.</p></details></li>
       </ul>
       <details class="hbug"><summary>버그 수정 <small>3건</small></summary><ul class="hlist bug">
@@ -9555,12 +9556,13 @@ const PAL = { mode: 'sel', dur: '1/4', dot: false, tri: false, voice: 'R', chord
 const ED = { sel: null, el: null, verdict: null, vTimer: 0, playOne: null, prevSrc: null, dirty: true, rings: [], keep: false, drag: null, dragEnd: 0 };   // 편집 모드 검사기(219번) — 시작할 때 부르는 함수들이 쓰므로 앞에 둠
 const REC = { qt: 0, again: false, full: false, key: '', xml: '', doc: null, parts: [], partKeys: [], evIds: null, idx: new Map(), chunks: [], tok: 0, width: 0, hl: null, cur: null, ehl: null, on: [], noteKey: '', status: '', sync: 0, phoneDef: '' };
 const SV_TOUCH = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);   // 손가락 기기: 마디 미리보기를 길게 눌러 염(217번)
-let svInfoK = -1, svTipPref = 'strip', svLab = 'none', svBase = 63;   // svLab·svBase(225번): 인식 악보 아래 글자(없음·율명·구음)와 황종 높이   // 마디 정보(223번): 'strip' 정보 줄 · 'hover' 떠오르는 창(예전) · 'off'
+let svInfoK = -1, svTipPref = 'strip', svLab = 'none', svBase = 63, svHanja = false;   // svHanja(262번): 율명을 한자로(黃·太·仲…)
+   // svLab·svBase(225번): 인식 악보 아래 글자(없음·율명·구음)와 황종 높이   // 마디 정보(223번): 'strip' 정보 줄 · 'hover' 떠오르는 창(예전) · 'off'
 let svSrc = 'pdf';   // 악보 보기에서 무엇을: 'pdf' 원본 PDF · 'rec' 인식 악보 · 'side' 나란히(213번)
-try { const v = JSON.parse(localStorage.getItem(PREF_VIEW) || '{}'); if (v.src === 'rec' || v.src === 'side') svSrc = v.src; if (v.zoom >= 1 && v.zoom <= 3) svZoom = v.zoom; if (v.follow === false) $('svFollow').checked = false; if (v.notes === false) $('svNotes').checked = false; if (v.curNotes === true) $('svCurNotes').checked = true; if (v.tip === 'hover' || v.tip === 'off') svTipPref = v.tip; if (v.lab === 'yul' || v.lab === 'gu') svLab = v.lab; if (v.base >= 55 && v.base <= 70) svBase = v.base; } catch (e) {}
-$('svLab').value = svLab; $('svBase').value = String(svBase); $('svBaseLbl').hidden = svLab !== 'yul'; svLabSync();
+try { const v = JSON.parse(localStorage.getItem(PREF_VIEW) || '{}'); if (v.src === 'rec' || v.src === 'side') svSrc = v.src; if (v.zoom >= 1 && v.zoom <= 3) svZoom = v.zoom; if (v.follow === false) $('svFollow').checked = false; if (v.notes === false) $('svNotes').checked = false; if (v.curNotes === true) $('svCurNotes').checked = true; if (v.tip === 'hover' || v.tip === 'off') svTipPref = v.tip; if (v.lab === 'yul' || v.lab === 'gu') svLab = v.lab; if (v.base >= 55 && v.base <= 70) svBase = v.base; if (v.hanja === true) svHanja = true; } catch (e) {}
+$('svLab').value = svLab; $('svBase').value = String(svBase); $('svHanja').checked = svHanja; $('svBaseLbl').hidden = $('svHanjaLbl').hidden = svLab !== 'yul'; svLabSync();
 $('svTipMode').value = svTipPref;
-function saveViewPref() { try { localStorage.setItem(PREF_VIEW, JSON.stringify({ mode: viewMode, src: svSrc, zoom: svZoom, follow: $('svFollow').checked, notes: $('svNotes').checked, curNotes: $('svCurNotes').checked, tip: svTipPref, lab: svLab, base: svBase })); } catch (e) {} }
+function saveViewPref() { try { localStorage.setItem(PREF_VIEW, JSON.stringify({ mode: viewMode, src: svSrc, zoom: svZoom, follow: $('svFollow').checked, notes: $('svNotes').checked, curNotes: $('svCurNotes').checked, tip: svTipPref, lab: svLab, base: svBase, hanja: svHanja })); } catch (e) {} }
 // 쪽 그림(PDF 마디 위치)이 없는 악보(MusicXML로 올린 악보·예시 장단·마디 위치를 못 읽은 PDF)는 인식 악보만 볼 수 있다
 function svHasPdf() { return !!state.scoreGeo; }
 function svSrcEff() { return svSrc === 'jg' ? 'jg' : svHasPdf() ? svSrc : 'rec'; }   // 'jg' 정간보(225번)는 쪽 그림이 없어도 됨
@@ -10174,7 +10176,7 @@ async function recBuild() {
   if (xml !== REC.xml) recSetXml(xml);
   const keep = recKeepParts(), w0 = recWidth();
   REC.enc = svSrcEff() === 'side' && svHasPdf() && !!svGeo() && !svEditing;   // 230번: 편집 중에는 음을 누를 수 있게 보통 크기(자동 줄 바꿈)로 — PDF와 한 단 마디 수를 맞추면 음이 너무 작음   // 221번: 나란히에서는 PDF 단 나눔 그대로
-  const base = (REC.enc ? 'enc|' : '') + svLab + svBase + '|' + JSON.stringify(REC.partKeys) + '|' + (REC.parts[0] ? REC.parts[0].ms.length : 0) + '|' + (REC.enc ? 'z' : svZoom) + '|' + (keep ? [...keep].join() : '') + '|' + fp;
+  const base = (REC.enc ? 'enc|' : '') + svLab + svBase + (svHanja ? 'h' : '') + '|' + JSON.stringify(REC.partKeys) + '|' + (REC.parts[0] ? REC.parts[0].ms.length : 0) + '|' + (REC.enc ? 'z' : svZoom) + '|' + (keep ? [...keep].join() : '') + '|' + fp;
   // 229번: 폭만 조금 달라졌거나(48px 안) 편집 중 검사기가 열려 칸이 좁아진 것이면 그리던 폭 그대로 — 그림은 칸 폭에 맞춰 줄어 보이고, 고친 조각만 다시 그림(19줄 곡 10초 → 0.7초). 다른 것이 바뀌면(보기·줄 등) 지금 폭으로
   const width = REC.width && base === REC.base && (svEditing || Math.abs(w0 - REC.width) < 48) ? REC.width : w0; REC.width = width;
   const key = base + '|' + Math.round(width / 24);
@@ -10582,13 +10584,13 @@ function jgBuild() {
   const key = (svSelKeys() || []).find(k => lines.some(l => l.key === k)) || lines[0].key;
   let xml, xo = { ids: true, evIds: new Map(), lab: 'man' };
   try { xml = buildMusicXml(xo); } catch (e) { console.warn('정간보', e); box.textContent = '정간보를 만들지 못했습니다: ' + e.message; return; }
-  const sig = key + '|' + svLab + '|' + svBase + '|' + xml;
+  const sig = key + '|' + svLab + '|' + svBase + (svHanja ? 'h' : '') + '|' + xml;
   if (sig === JG.sig && JG.cols.length) { if (svCurrent >= 0) jgShow(svCurrent); return; }
   JG.sig = sig; JG.cur = -1;
   try {
     const score = SWS.parseMusicXml(xml), li = (xo.partKeys || []).findIndex(ks => ks.includes(key)); if (li < 0) throw new Error('줄을 찾지 못함');
     const st = xo.partKeys[li].indexOf(key) + 1, cfg = state.lineCfg[key] || {};
-    JG.cols = SWS.renderJeonggan(box, score, li, { base: svBase, hanja: false, jing: 67, sanjo: false, mode: () => svLab === 'gu' ? 'gu' : 'yul', inst: () => cfg.inst || '', unit: null, staff: st });
+    JG.cols = SWS.renderJeonggan(box, score, li, { base: svBase, hanja: svHanja, jing: 67, sanjo: false, mode: () => svLab === 'gu' ? 'gu' : 'yul', inst: () => cfg.inst || '', unit: null, staff: st });
     const head = box.querySelector('.jg-head span'); if (head) head.textContent = `${dispNameOf(key) || key}${xo.partKeys[li].length > 1 ? (st === 1 ? ' (윗줄)' : ' (아랫줄)') : ''} · 정간보 · ${cfg.role === 'perc' ? (isJangguName(dispNameOf(key)) ? '장구 구음' : '타악(장구 말고는 아직 정간보에 적지 않음)') : svLab === 'gu' ? '구음(검사기에서 적은 것)' : `율명 (황종 = ${pitchName(svBase)})`}${lines.length > 1 && !svPart ? ' — 다른 악기는 보기에서 고르세요' : ''}`;
     JG.cols.forEach((c, i) => { const b = state.bars[i]; if (!b) return; c.dataset.k = i; c.title = `${b.number}마디부터 재생`; c.addEventListener('click', () => { if (pickBar(b.number)) return; playFromBar(b.number); }); });
     if (svCurrent >= 0) jgShow(svCurrent, true);
@@ -10633,7 +10635,7 @@ function recSetXml(xml) {
 // 나란히(인식 악보 한 단 = PDF 한 단)에서 인식 악보 크기(230번): [크기 −/+]를 CSS로(옆으로 굴려 봄 — 다시 그리지 않음)
 function recEncZoom() { return svZoom; }
 function recApplyZoom() { if (!REC.enc) return; const z = (recEncZoom() * 100) + '%'; for (const c of REC.chunks) if (c.el.style.width !== z) c.el.style.width = z; recAfterDraw(); }
-function recXmlOpts() { return { ids: true, evIds: new Map(), lab: svLab, base: svBase }; }   // 화면용 MusicXML 선택(인식 악보·검사기 판정이 같은 글을 쓰게 — 225번 아래 글자 포함)
+function recXmlOpts() { return { ids: true, evIds: new Map(), lab: svLab, base: svBase, hanja: svHanja }; }   // 화면용 MusicXML 선택(인식 악보·검사기 판정이 같은 글을 쓰게 — 225번 아래 글자 포함)
 function edEnsureIds() {
   if (!ED.dirty && REC.doc && REC.evIds) return;
   const xo = recXmlOpts(), xml = buildMusicXml(xo);
@@ -11185,7 +11187,8 @@ function svInfoShow(k) {
   el.append(more);
 }
 function svLabSync() { for (const b of document.querySelectorAll('#svLabLbl button[data-lab]')) b.setAttribute('aria-pressed', String(b.dataset.lab === svLab)); }
-$('svLab').addEventListener('change', () => { svLab = $('svLab').value; $('svBaseLbl').hidden = svLab !== 'yul'; svLabSync(); saveViewPref(); REC.key = ''; ED.dirty = true; buildScoreView(); });
+$('svHanja').addEventListener('change', () => { svHanja = $('svHanja').checked; saveViewPref(); REC.key = ''; ED.dirty = true; buildScoreView(); });
+$('svLab').addEventListener('change', () => { svLab = $('svLab').value; $('svBaseLbl').hidden = $('svHanjaLbl').hidden = svLab !== 'yul'; svLabSync(); saveViewPref(); REC.key = ''; ED.dirty = true; buildScoreView(); });
 // 226번 뒤 사용자: 율명 보기 옵션이 안 보임(휴대폰은 보기 설정에 접혀 있었고 이름도 '아래 글자') → 늘 보이는 [음표만·율명·구음] 단추. 원본 PDF에서 율명·구음을 누르면 인식 악보로
 for (const b of document.querySelectorAll('#svLabLbl button[data-lab]')) b.addEventListener('click', () => {
   const v = b.dataset.lab; if (v !== 'none' && svSrcEff() === 'pdf') $('viewRec').click();
@@ -13675,11 +13678,12 @@ window.__swFileXml = () => buildMusicXml();
 // 긴 악기 이름 접기(224번, 화면용 인식 악보만): '/'·','·'·'·빈칸 뒤에서 끊어 한 줄 폭(한글 2·그 밖 1) 12 안으로. 끊을 곳이 없는 긴 낱말은 그대로
 // ---------- 율명·구음 (225번 — Studio 접목 5단계) ----------
 const YUL_KO = ['황', '대', '태', '협', '고', '중', '유', '임', '이', '남', '무', '응'], YUL_OCT = { [-2]: '하배', [-1]: '배', 0: '', 1: '청', 2: '중청' };
-function yulName(m, base) { const d = m - base, i = ((d % 12) + 12) % 12, oc = Math.floor(d / 12), pre = YUL_OCT[oc]; return pre != null ? pre + YUL_KO[i] : (oc > 0 ? '↑' : '↓') + YUL_KO[i]; }
+const YUL_HJ = ['黃', '大', '太', '夾', '姑', '仲', '蕤', '林', '夷', '南', '無', '應'], YUL_OCT_HJ = { [-2]: '下倍', [-1]: '倍', 0: '', 1: '淸', 2: '重淸' };   // 262번 한자 율명(Studio yul.ts와 같은 글자)
+function yulName(m, base, hanja) { const d = m - base, i = ((d % 12) + 12) % 12, oc = Math.floor(d / 12), pre = (hanja ? YUL_OCT_HJ : YUL_OCT)[oc], nm = (hanja ? YUL_HJ : YUL_KO)[i]; return pre != null ? pre + nm : (oc > 0 ? '↑' : '↓') + nm; }
 const isJangguName = t => /장구|장고|janggu|janggo/i.test(t || '');
 // 한 오선 마디의 음 객체에 가사 칸(lyric)으로 글자를 단다. mode: 'yul' 율명 · 'gu' 구음 · 'none' 없음 · 'man' 사람이 적은 구음만(파일로 내보낼 때)
 //  선율: 율명은 화음이면 높은 음부터 1·2·3째 줄, 구음은 사람이 적은 것(검사기 '구음')만. 장구: 같은 박의 채편(윗성부)·북편(아랫성부)으로 덕·쿵·덩·기덕·더러러러
-function lyricObjs(objs, S, mode, base) {
+function lyricObjs(objs, S, mode, base, hanja) {
   if (mode === 'none') return;
   const ok = o => !o.rest && !o.backup && !o.dirXml && !o.grace && !o.tieStop;
   const nm = (S.ln && S.ln.name) || '', snd = m => m + 12 * (S.gOct || 0);
@@ -13700,7 +13704,7 @@ function lyricObjs(objs, S, mode, base) {
   for (const gq of groups) {
     const hs = gq.filter(ok); if (!hs.length) continue;
     const man = gq.find(o => o.gu);
-    if (mode === 'yul') hs.slice().sort((a, b) => b.midi - a.midi).forEach((o, k) => { o.lyr = [[k + 1, yulName(snd(o.midi), base)]]; });
+    if (mode === 'yul') hs.slice().sort((a, b) => b.midi - a.midi).forEach((o, k) => { o.lyr = [[k + 1, yulName(snd(o.midi), base, hanja)]]; });
     else if (man) hs[0].lyr = [[1, man.gu]];
   }
 }
@@ -13716,7 +13720,7 @@ function wrapPartName(name) {
 }
 // 245번: 화면용 가사(율명·구음)는 한글 한 글자마다 양옆에 좁은 빈칸(U+2009)을 붙여 Verovio가 글자 폭을 넉넉히 잡게 함(한글 폭을 모름) — 파일용은 그대로
 const LYR_PAD = '\u2009';
-function lyrPad(t) { const n = (String(t).match(/[\uac00-\ud7a3\u3131-\u318e]/g) || []).length; if (n < 2) return t; const p = LYR_PAD.repeat(n - 1); return p + t + p; }
+function lyrPad(t) { const n = (String(t).match(/[\uac00-\ud7a3\u3131-\u318e\u4e00-\u9fff]/g) || []).length; if (n < 2) return t; const p = LYR_PAD.repeat(n - 1); return p + t + p; }
 function buildMusicXml(xo) {
   // xo.ids: 화면용(인식 악보 보기) — 음마다 id(줄·오선·마디·성부·순번)를 붙임. 파일로 내보낼 때는 붙이지 않음(내보낸 파일이 전과 같게, 212번)
   const SCREEN = !!(xo && xo.ids);
@@ -14238,7 +14242,7 @@ function buildMusicXml(xo) {
         if (brokenTup) { S.lastNote.clear(); for (const [k, v] of keepLN) S.lastNote.set(k, v); o2 = staffObjs(S, b, L, beat, K, si * 4, bi, bounds, regular, grpAt, bt === 4 && (bs === 4 || bs === 2) ? Q * 2 : 0, true); }
         if (two) o2.forEach(o => { if (!o.backup) o.staff = si + 1; });
         if (SCREEN) o2.forEach(o => { if (o.sid) o.xid = 'n' + li + '_' + si + '_' + bi + '_' + o.sid; });
-        lyricObjs(o2, S, SCREEN ? (xo.lab || 'man') : 'man', (xo && xo.base) || 63);   // 율명·구음(225번): 화면용은 고른 글자, 파일은 사람이 적은 구음만
+        lyricObjs(o2, S, SCREEN ? (xo.lab || 'man') : 'man', (xo && xo.base) || 63, !!(xo && xo.hanja));   // 율명·구음(225번): 화면용은 고른 글자, 파일은 사람이 적은 구음만
         // 같은 마디 되풀이(%) 마디: 뮤즈스코어는 첫 성부만 %로 바꾸므로 둘째 성부는 숨긴다(소리는 남김)
         if (S.lb && S.lb[bi] && /^repeat/.test(S.lb[bi].kind || '')) o2.forEach(o => { if (!o.backup && o.voice % 4 !== 1) o.hidden = true; });
         // 늘임표: 이 줄의 그 마디에 늘임표가 있으면 첫 성부의 마지막 음(없으면 쉼표)에
@@ -15629,7 +15633,7 @@ $('histBtn').addEventListener('click', openHistory); $('histBtn2').addEventListe
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-06 21:05';
+const APP_VERSION = '2026-12-06 21:10';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();

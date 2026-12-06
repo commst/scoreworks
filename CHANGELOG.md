@@ -1953,3 +1953,8 @@
 - 외부 점검(257번) 남은 제안. 설명서 화면 그림이 2560px(366ppi) PNG라 큼 → 새 도구 `tools/manual/shrinkpdf.py`(pikepdf): 폭 1600px보다 큰 그림만 1600px(229ppi)로 줄여 JPEG(품질 82)로, 투명 그림(로고)·작은 그림은 PNG 그대로(화면 그림은 PNG가 더 작음). 글자는 벡터 그대로
 - 53쪽 그대로, 4·5쪽 그림을 250dpi로 확대해 예전 PDF와 견줘 차이 거의 없음
 - 같이 확인: 257번 남은 제안 '신고 내용 비었을 때 묻기'는 이미 들어가 있었음(전송 때 '내용 칸이 비어 있습니다. 이대로 보낼까요?')
+
+## 2026-12-06 (262) · 한자 율명 고르기
+- HANDOFF 5단계에서 남은 것. 율명을 고르면 황종 옆에 **[한자]** 칸(#svHanja, 보기 설정 `hapju-view.hanja`에 저장) — 켜면 인식 악보·나란히 보기·정간보의 율명을 黃·大·太·夾·姑·仲·蕤·林·夷·南·無·應, 옥타브 下倍·倍·淸·重淸로(Studio yul.ts와 같은 글자). yulName(m, base, hanja), lyricObjs에 hanja, recXmlOpts·정간보 renderJeonggan({hanja}), 다시 그리기 열쇠(REC base·정간보 sig)에 'h'. 화면용 가사 넓히기(lyrPad, 245번)에 한자도 셈. 파일 MusicXML은 예전처럼 사람이 적은 구음만
+- 시험: test/pwyul.cjs에 한자 단계(仲·林, 저장, 끄면 한글) — PC·휴대폰 ALL OK, pwboot
+- 사용설명서 manual.html 글에 한 줄 더함(그림·PDF는 다음에 그림을 다시 찍을 때 함께)

@@ -28,6 +28,14 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   ok('① 율명: 음 아래 글자', y1.length > 20, y1.slice(0, 12).join(' '));
   ok('  소금 A♭4 = 중(황종 E♭4)', y1.includes('중') && y1.includes('임'));
   ok('  장구는 구음(덩·쿵·덕)', ['덩', '쿵', '덕'].some(g => y1.includes(g)));
+  // 262번 한자 율명
+  ok('  [한자] 칸은 율명일 때만 보임', await p.evaluate(() => !document.getElementById('svHanjaLbl').hidden));
+  await p.evaluate(() => { const c = document.getElementById('svHanja'); c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); }); await p.waitForTimeout(400); await drawn(); await p.waitForTimeout(800);
+  const yh = await syl();
+  ok('  한자 율명(仲·林)', yh.includes('仲') && yh.includes('林') && !yh.includes('중'), yh.slice(0, 12).join(' '));
+  ok('  한자 설정 저장', await p.evaluate(() => JSON.parse(localStorage.getItem('hapju-view') || '{}').hanja === true));
+  await p.evaluate(() => { const c = document.getElementById('svHanja'); c.checked = false; c.dispatchEvent(new Event('change', { bubbles: true })); }); await p.waitForTimeout(400); await drawn(); await p.waitForTimeout(800);
+  ok('  한자 끄면 한글로', (await syl()).includes('중'));
   ok('  황종 단추 보임', await p.evaluate(() => !document.getElementById('svBaseLbl').hidden));
   await setSel('svBase', '68'); await p.waitForTimeout(400); await drawn(); await p.waitForTimeout(800);
   const y2 = await syl(); ok('  황종을 A♭4로 바꾸면 A♭4 = 황', y2.includes('황') && JSON.stringify(y2) !== JSON.stringify(y1), y2.slice(0, 8).join(' '));
