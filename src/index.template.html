@@ -2207,6 +2207,9 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 6일</h3>
+      <h4>기능 업데이트 <small>1</small></h4><ul class="hlist">
+        <li><details><summary>사용설명서 파일 크기를 줄임</summary><p>[사용설명서 받기]로 받는 PDF가 10MB에서 6MB 남짓으로 줄어 휴대폰에서도 빨리 받습니다. 내용·그림은 그대로입니다.</p></details></li>
+      </ul>
       <details class="hbug"><summary>버그 수정 <small>3건</small></summary><ul class="hlist bug">
         <li><details><summary>꾸밈음 뒤 본음을 치지 않던 것</summary><p>꾸밈음에서 본음으로 이어지는 곡선이 조금 길면 붙임줄로 잘못 읽어, 본음을 치지 않고 꾸밈음·악센트도 빠졌습니다(월광 소금·대금 96·98마디, 피리 91마디 등). 이제 꾸밈음과 본음을 모두 내고 MusicXML에도 넣습니다.</p></details></li>
         <li><details><summary>MusicXML 겹쳐 보기에서 맞는 음도 빨강으로 보이던 것</summary><p>마디선 없는 자유 박 구간이나 숨은 쉼표 마디(월광 앞부분 등)에서 겹쳐 보기 음이 옆으로 비껴 그려져, 맞게 읽은 음도 '맞는 음이 없음'으로 나왔습니다. 이제 음이 악보 머리 자리에 맞게 그려집니다.</p></details></li>
