@@ -1642,8 +1642,9 @@ export function parseScore(pages, opts = {}) {
         // 시작 음 없이 끝 음만 있는 아주 짧은 곡선(7pt 미만)이 꾸밈음 바로 뒤에 있거나 단 중간(왼쪽 60pt 안에 다른 음표)에 있으면 꾸밈음 이음줄
         // (장구 '기덕', 선율 꾸밈음 ⌒ 본음) — 예전에는 붙임줄로 보아 꾸밈음 뒤 본음을 치지 않았음(월광 대금 94·피리 175·대아쟁 115, 장구 74·120마디 등).
         // 단 맨 앞의 짧은 곡선(앞 단에서 넘어오는 붙임줄 끝 — 프론티어 대금 151, 달빛항해 대아쟁 20·145)은 그대로 붙임줄
-        if (end.length && !start.length && c.x1 - c.x0 < 7 &&
-          headNotes.some(o => o.grace ? (o.x < c.x0 + 2 && c.x0 - o.x < 10) : (o.x < c.x0 - 2 && c.x0 - o.x < 60))) end.length = 0;
+        // 꾸밈음 바로 뒤 곡선은 12pt 미만까지(월광 소금·대금 96·98마디: 꾸밈음 ⌒ 온음표 곡선 7.5pt를 붙임줄로 읽어 꾸밈음·악센트가 빠졌음 — 260번)
+        if (end.length && !start.length && c.x1 - c.x0 < 12 &&
+          headNotes.some(o => o.grace ? (o.x < c.x0 + 2 && c.x0 - o.x < 10) : (c.x1 - c.x0 < 7 && o.x < c.x0 - 2 && c.x0 - o.x < 60))) end.length = 0;
         const rk = rankTie.get(c);
         if (rk) { end.length = 0; end.push(rk[1]); start.length = 0; start.push(rk[0]); }
         if (end.length) {
@@ -2221,6 +2222,8 @@ function timing(m, barLen) {
   }
   for (const n of [...main].sort((a, b) => a.x - b.x)) {
     if (n.rest) continue;
+    // 꾸밈음이 붙은 음은 새로 치는 음 — 앞 단에서 넘어오는 이음줄 끝을 붙임줄로 보아 꾸밈음까지 빠지던 것(월광 피리 91마디 아랫음, 260번)
+    if (n.tied && n.midi != null && gcount.get(n) && main.filter(o => o.voice === n.voice && !o.rest && o.x < n.x - 2).length === 0) n.tied = false;
     if (n.tied) {
       // 붙임줄로 이어진 음: 선율 악기는 앞 음을 길게 (마디를 넘는 붙임줄은 재생할 때 잇는다)
       if (n.midi != null) {

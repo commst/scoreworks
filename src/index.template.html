@@ -2206,6 +2206,13 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 
 <template id="histTpl">
+  <section class="hday"><h3>12월 6일</h3>
+      <details class="hbug"><summary>버그 수정 <small>3건</small></summary><ul class="hlist bug">
+        <li><details><summary>꾸밈음 뒤 본음을 치지 않던 것</summary><p>꾸밈음에서 본음으로 이어지는 곡선이 조금 길면 붙임줄로 잘못 읽어, 본음을 치지 않고 꾸밈음·악센트도 빠졌습니다(월광 소금·대금 96·98마디, 피리 91마디 등). 이제 꾸밈음과 본음을 모두 내고 MusicXML에도 넣습니다.</p></details></li>
+        <li><details><summary>MusicXML 겹쳐 보기에서 맞는 음도 빨강으로 보이던 것</summary><p>마디선 없는 자유 박 구간이나 숨은 쉼표 마디(월광 앞부분 등)에서 겹쳐 보기 음이 옆으로 비껴 그려져, 맞게 읽은 음도 '맞는 음이 없음'으로 나왔습니다. 이제 음이 악보 머리 자리에 맞게 그려집니다.</p></details></li>
+        <li><details><summary>장고 덩이 대조에서 '기둥 다름'으로 나오던 것</summary><p>장고 덩처럼 한 자리에 머리를 두 번 그린 악보(소나기 장고)에서 대조가 엉뚱한 짝을 골라 주황으로 표시하던 것을 고쳤습니다.</p></details></li>
+      </ul></details>
+  </section>
   <section class="hday"><h3>12월 4일</h3>
       <details class="hbug"><summary>버그 수정 <small>6건</small></summary><ul class="hlist bug">
         <li><details><summary>장구 꾸밈음이 MusicXML에서 빠지던 것</summary><p>타악 줄의 꾸밈음(장구 기덕의 '기' 등)을 소리로는 냈지만 MusicXML에는 넣지 않아, 피날레·뮤즈스코어에서 연 장구 악보에 꾸밈음이 없었습니다(달빛항해 장구 45마디가 대조에서 주황). 이제 본음 앞에 꾸밈음표로 들어갑니다.</p></details></li>
@@ -4286,7 +4293,8 @@ function edJudge(sel, cache) {
     const ck = c.k + '|' + part.id, back = (cache && cache.get(ck)) || xmlReadBack(recSlice(c.k, c.k + 1, new Set([part.id]))), row = back[c.s.st]; if (cache) cache.set(ck, back);
     const ns = ((row && row[0]) || []).filter(n => !n.rest && !n.tieStop && n.id && (edParse(n.id) || {}).id === c.s.id); if (!ns.length) return 'na';
     const pitchOk = !(soundOpts().transpose || 0) && c.cfg.role !== 'perc', barL = c.nb.barLen.v;
-    for (const n of ns) { const p = xmlNoteXY(g, st, n, barL); if (!g.heads.some(h => Math.abs(h[0] - p.x) < 1.4 * p.sp && (!pitchOk || Math.abs(h[1] - p.y) < 0.3 * p.sp))) return 'diff'; }
+    const gx = geoEvPts(g, r.bars[c.k], barL);
+    for (const n of ns) { const p = xmlNoteXY(gx, st, n, barL); if (!g.heads.some(h => Math.abs(h[0] - p.x) < 1.4 * p.sp && (!pitchOk || Math.abs(h[1] - p.y) < 0.3 * p.sp))) return 'diff'; }
     return 'ok';
   } catch (e) { console.warn('검사기 판정', e); return 'na'; }
 }
@@ -8404,6 +8412,21 @@ function xmlReadBack(xml) {
 const XML_TYPE = { whole: 1, half: 2, quarter: 4, eighth: 8, '16th': 16, '32nd': 32, '64th': 64 };
 // 다시 읽은 MusicXML 음의 쪽 좌표: 가로 = 그 줄의 음표 자리(재생 선과 같은 방식), 세로 = 음 이름·옥타브 + 음자리표로 오선 위치
 const LETTER_D = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
+// 260번: 시각 → 가로 자리 표를 그 줄의 맞춘 뒤 음(시각·가로 자리)으로 — 해석기 g.pts는 맞추기 전 시각·그 줄 마디 길이로 만들어
+// 자유 박·숨은 쉼표로 시각을 다시 읽은 마디(월광 8·12~15마디)나 곡 마디 길이와 다른 마디(월광 16마디)에서 겹쳐 보기 음이 머리와 어긋났음.
+// 되풀이(%) 마디처럼 다른 칸의 가로 자리를 가진 음은 쓰지 않고(칸 밖), 쓸 음이 없으면 예전 표 그대로
+function geoEvPts(g, rb, barL) {
+  if (!g || !rb || !rb.events || !(barL > 0)) return g;
+  // 시각을 다시 읽지 않은 마디: 예전 표(붙임줄로 이어진 머리까지 있음)를 줄 마디 길이 ↔ 곡 마디 길이 비율로만
+  if (!(rb.warnings || []).some(w => /맞춰/.test(w))) {
+    const rl = rb.barLen && rb.barLen.v;
+    return g.pts && rl > 0 && Math.abs(rl - barL) > 1e-9 ? { ...g, pts: g.pts.map(([f, x]) => [f * rl / barL, x]) } : g;
+  }
+  const seen = new Map();
+  for (const e of rb.events) if (e.x != null && e.t && e.x >= g.x0 - 2 && e.x <= g.x1 + 2) { const f = Math.round(e.t.v / barL * 1000) / 1000; if (f >= 0 && f < 1 && (!seen.has(f) || e.x < seen.get(f))) seen.set(f, e.x); }
+  const pts = [...seen].sort((a, c) => a[0] - c[0]).filter((p, i, A) => !i || p[1] > A[i - 1][1]);
+  return pts.length ? { ...g, pts } : g;
+}
 function xmlNoteXY(g, st, n, barL) {
   let pts = g.pts && g.pts.length ? g.pts.slice() : [[0, g.x0 + 6]];
   if (pts[0][0] > 0) pts.unshift([0, Math.max(g.x0 + 4, pts[0][1] - 12)]);
@@ -8441,7 +8464,7 @@ function xmlCheck(xml, only) {   // only: 이 줄들만 견줌(229번 — '악�
     state.bars.forEach((b, k) => {
       const rb = r.bars[k]; if (!rb) return;
       const why = []; let bad = false, diff = false;
-      const g = pdfOk ? r.geo[k] : null, L = g ? sc.layouts[g.page] : null, st = L ? L.staves[g.staff] : null, barL = b.barLen.v;
+      const g = pdfOk ? geoEvPts(r.geo[k], rb, b.barLen.v) : null, L = g ? sc.layouts[g.page] : null, st = L ? L.staves[g.staff] : null, barL = b.barLen.v;
       const xn = (xb[k] || []).filter(n => !n.rest);
       if (g && st && g.heads && barL > 0) {
         const pos = xn.map(n => ({ n, ...xmlNoteXY(g, st, n, barL), hit: false }));
@@ -8504,12 +8527,19 @@ function notationDiff(heads, pos, near, pitchOk) {
   const score = (h, p) => { const a = h[2], x = p.n; return (a.t && x.tp && a.t !== x.tp ? 1 : 0) + (a.d !== x.dots ? 1 : 0) + (a.u && x.stem && (x.stem === 'up' ? 1 : -1) !== a.u ? 1 : 0) + (a.v && x.voice && (x.voice % 2 === 1 ? 'R' : 'L') !== a.v ? 1 : 0); };
   const dist = (h, p) => Math.abs(p.x - h[0]) + Math.abs(p.y - h[1]);
   const pair = [], used = new Set(), multiV = new Set(pos.map(p => p.n.voice)).size > 1;
-  for (const h of heads) {
-    if (!h[2]) continue;
-    const ps = pos.filter(p => near(h, p, pitchOk)); if (!ps.length) continue;
-    ps.sort((p, q) => (used.has(p) - used.has(q)) || (score(h, p) - score(h, q)) || (dist(h, p) - dist(h, q)));
-    used.add(ps[0]); pair.push([h, ps[0]]); ps[0].hu = h[2].u; ps[0].hv = h[2].v;   // 그림에 그릴 해석기의 기둥·성부
+  // 260번: 머리 순서대로 고르면 같은 자리에 두 번 그린 머리(장고 덩 — 위 기둥 화음의 아랫머리 + 아래 기둥 머리, 소나기 장고 130~136마디)가
+  // 먼저 다른 음을 잡아 '기둥·성부 다름'이 났음 → 모양이 가장 잘 맞는 짝부터(머리 하나·음 하나씩), 남은 머리는 같은 자리 쌍둥이가 이미 짝을 찾았으면 뺌
+  const cand = [];
+  for (const h of heads) { if (!h[2]) continue; for (const p of pos) if (near(h, p, pitchOk)) cand.push([h, p, score(h, p), dist(h, p)]); }
+  cand.sort((a, c) => a[2] - c[2] || a[3] - c[3]);
+  const hDone = new Set(), take = (h, p) => { hDone.add(h); used.add(p); pair.push([h, p]); p.hu = h[2].u; p.hv = h[2].v; };   // hu·hv: 그림에 그릴 해석기의 기둥·성부
+  for (const [h, p] of cand) if (!hDone.has(h) && !used.has(p)) take(h, p);
+  for (const [h, p] of cand) {
+    if (hDone.has(h)) continue;
+    if ([...hDone].some(o => Math.abs(o[0] - h[0]) < 0.5 && Math.abs(o[1] - h[1]) < 0.5)) { hDone.add(h); continue; }
+    take(h, p);
   }
+  pair.sort((a, c) => heads.indexOf(a[0]) - heads.indexOf(c[0]));
   const TN = { 1: '온음표', 2: '2분음표', 4: '4분음표', 8: '8분음표', 16: '16분음표', 32: '32분음표', 64: '64분음표' };
   for (const [h, p] of pair) {
     const a = h[2], x = p.n, before = (p.nd || []).length;
@@ -8644,7 +8674,7 @@ function ovInkOffset(I, x, y, sp) {
     return (((best[0] + best[1]) / 2) - ctr) / ky / sp;
   } catch (e) { return null; }
 }
-if (/#.*dbg/.test(location.hash)) window.__ovDbgApi = () => ({ svOverBuild, state, setEdit, noteList, diaToMidi, cfgKey, fixRecount: () => { fixReset(); fixSoon(); } });
+if (/#.*dbg/.test(location.hash)) window.__ovDbgApi = () => ({ svOverBuild, xmlCheck, buildMusicXml, geoEvPts, state, setEdit, noteList, diaToMidi, cfgKey, fixRecount: () => { fixReset(); fixSoon(); } });
 if (/#.*dbg/.test(location.hash)) window.__ovInk = (page, x, y, sp) => { const it = ovInkCache.get(page); return it && it.c ? ovInkOffset(it, x, y, sp) : null; };   // 시험 도구용(주소 #dbg)
 function ovTap(e, text, act) {
   e.title = text; e.classList.add('tap'); e.setAttribute('role', 'button'); e.setAttribute('aria-label', text);
