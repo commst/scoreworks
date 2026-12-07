@@ -54,6 +54,8 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
     // 280번: 끄는 동안 놓일 자리에 음표 미리 보기(파란 머리가 오선 줄 높이에, 원래 음은 흐리게)
     const gh = await p.evaluate(() => { const g = document.querySelector('.ed-ghost'), e = g && g.querySelector('ellipse'); if (!g || g.hidden || !e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, src: document.querySelectorAll('#recWrap g.note.ed-src').length }; });
     if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '-move.png', clip: { x: Math.max(0, h.x - 260), y: Math.max(0, h.y - 120), width: 600, height: 240 } });
+    const ov = await p.evaluate(() => { const t = document.querySelector('.ed-dragtip').getBoundingClientRect(), gt = Math.min(...[...document.querySelectorAll('.ed-ghost svg > *')].map(e => e.getBoundingClientRect().top)); return t.bottom <= gt + 1 ? 0 : [t.bottom, gt]; });   // 281번: 글자가 음표(기둥) 위
+    ok('  안내 글자가 미리 보기 음표와 겹치지 않음', ov === 0, JSON.stringify(ov));
     ok('  끄는 동안 놓일 자리 음표 보임', gh && Math.abs(gh.y - h.y) < 3 && gh.x > h.x + 10 && Math.abs(gh.x - (m.l + m.w * 0.47)) < m.w * 0.12 && gh.src >= 1, JSON.stringify({ gh, h, tx: m.l + m.w * 0.47 }));
     await p.mouse.up(); await p.waitForTimeout(1200);
     ok('  놓으면 미리 보기 사라짐', await p.evaluate(() => { const g = document.querySelector('.ed-ghost'); return (!g || g.hidden) && !document.querySelector('g.note.ed-src'); }));
