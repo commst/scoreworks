@@ -1965,6 +1965,11 @@
 - 남은 것: 꺾쇠(< >)는 아직 경계에서 끊김
 - 시험: 새 test/pwxtie.cjs(월광 총보 모든 줄 — 시작·끝 붙임줄 41·이음줄 20, 제자리·누르기 안 받음·크기 바꿔도 한 겹, 휴대폰), pwrec·pwside·pwed·pwed2·pwpal·pwdnd·pwyul·pwnomap·pwboot ALL OK
 
+## 2026-12-07 (270) · 빈 마디에도 붙여넣기
+- 사용자 요청(12-07): 쉼표도 없이 비어 있는 마디(그 줄이 쉬는 마디)는 누를 음이 없어 붙여넣기 자리를 정할 수 없었음
+- 고친 것: 복사해 둔 것(`ED.clip`)이 있을 때 고르기 모드에서 음이 없는 마디(`barSilent` — 음·타악 자리가 하나도 없음)의 오선을 누르면 편집 창 대신 `pasteTgtAt` → `ED.ptgt`(그 줄·마디 0박). 표시는 자판 커서 모양 `ptShow`('n마디 · 여기에 붙이기', 다시 그린 뒤에도), 가리키면 '📋 n마디에 붙일 자리로'. `clipPaste`가 넣기 커서 다음으로 `ED.ptgt`를 씀, 음을 고르면·Esc·편집 끄면 풀림, 음표판 [붙여넣기]도 켜짐. 시험 훅 `__ed.silent`·`stPt`·`ptgt`
+- 시험: test/pwclip.cjs(빈 마디 붙이기·되돌리기 더함), pwkbd·pwundo·pwpal·pwboot
+
 ## 2026-12-07 (269) · 태블릿: 손가락으로 음 길게 눌러 끌기(6단계)
 - 사용자 요청(12-07 뮤즈스코어처럼 편집 ⑤, 6단계는 태블릿만 — 264번 결정)
 - 고친 것: 인식 악보 pointerdown이 손가락이면 `edTouchDown` — 음 머리를 0.35초 길게 누르면 그 음을 고르고(진동 12ms, `.ed-lift` 떠오름, 안내 말풍선) 마우스 끌기와 같은 `ED.drag`를 만듦(반 칸 최소 5px). 이후 pointermove·pointerup은 마우스와 같은 길(위아래 = 높이 `edDragTo`, 옆 14px 넘게 = 옮기기 `edMoveNote`). 끌기 중 문서 touchmove(capture, passive: false)에서 preventDefault — 화면 굴리기로 끊기지 않게. 길게 누르기 전에 10px 넘게 움직이거나 손을 떼면 취소(보통 스크롤·누르기). [범위]를 켜면 길게 눌러도 범위. 편집 중 인식 악보는 글자 고르기·길게 누르기 메뉴(-webkit-touch-callout) 끔. 음표판 길이 단추 손가락 끌어 넣기는 228번부터 됨

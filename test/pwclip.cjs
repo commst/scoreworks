@@ -1,5 +1,5 @@
 const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리(샘플·pdf.js·Verovio·저장소) — 맥 등은 SW_ROOT로 바꿈
-// 266번 시험: 범위 고르기(Shift+누르기·음표판 [범위])·복사·붙여넣기(여러 마디, 되돌리기 한 번)·잘라내기·범위 지우기
+// 266·270번 시험: 범위 고르기(Shift+누르기·음표판 [범위])·복사·붙여넣기(여러 마디, 되돌리기 한 번)·잘라내기·범위 지우기
 // NODE_PATH=$NPM_TOOLS/node_modules node test/pwclip.cjs [접두어]
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
 const pre = process.argv[2] || '9203ad49', SM = __SWR + '/samples/', t = '/tmp/pick-' + pre + '.pdf';
@@ -61,6 +61,31 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   ok('Ctrl+X: 고른 음 잘라 냄', (await evs(A)).filter(e => e[2] === 'R' && !e[6]).length === s114.filter(e => e[2] === 'R' && !e[6]).length - 1);
   await p.keyboard.press('Control+z'); await p.waitForTimeout(1200);
   ok('  Ctrl+Z', JSON.stringify(await evs(A)) === JSON.stringify(s114));
+  // 270번: 음이 하나도 없는 빈 마디 — 오선을 누르면 첫 박이 붙일 자리, Ctrl+V
+  const sil = await p.evaluate(() => window.__ed.silent('0')), E = sil.find(k => k > 3);
+  ok('빈 마디 찾음', E != null, String(E));
+  if (E != null) {
+    await click(`n0_0_${A}_R0`);
+    const ids = await p.evaluate(k => [...document.querySelectorAll(`#recWrap g.note[data-id^="n0_0_${k}_"]`)].map(e => e.getAttribute('data-id').split('_').slice(0, 4).join('_')), A);
+    await click(ids[ids.length - 1], true); await p.keyboard.press('Control+c'); await p.waitForTimeout(300);
+    // 마디가 화면에 보이게 굴린 뒤 다시 자리
+    await p.evaluate(k => { const r = window.__ed.stPt('0', k); const w = document.getElementById('recWrap'); let sc = w; while (sc && sc.scrollHeight <= sc.clientHeight + 2) sc = sc.parentElement; if (r && sc) sc.scrollTop += r[1] - innerHeight / 2; }, E);
+    await p.waitForTimeout(500); const pt = await p.evaluate(k => window.__ed.stPt('0', k), E);
+    await p.mouse.move(pt[0], pt[1]); await p.waitForTimeout(200);
+    const hov = await p.evaluate(() => { const e = document.querySelector('.sv-ehl'); return e && !e.hidden ? e.textContent : ''; });
+    ok('  빈 마디 위: 붙일 자리 안내', /붙일 자리/.test(hov), hov);
+    await p.mouse.click(pt[0], pt[1]); await p.waitForTimeout(400);
+    const tg = await p.evaluate(() => window.__ed.ptgt());
+    ok('  빈 마디 누르기 → 붙일 자리(편집 창 안 열림)', tg && tg.k === E && !(await p.evaluate(() => !!document.querySelector('.edit-back'))), JSON.stringify(tg));
+    ok('  자리 표시', await p.evaluate(() => [...document.querySelectorAll('.kb-cur')].some(e => !e.hidden && /붙이기/.test(e.dataset.label))));
+    ok('  음표판 [붙여넣기] 켜짐', await p.evaluate(() => { const b = document.querySelector('#edPal .pal-paste-b'); return !!b && !b.disabled; }));
+    await p.keyboard.press('Control+v'); await p.waitForTimeout(1500);
+    const LE = eval(await p.evaluate(k => window.__ed.barLen('0', k), E));
+    ok('  Ctrl+V: 빈 마디에 같은 음', sig(await evs(E), 0, LE) === sig(s114, 0, LE), sig(await evs(E), 0, LE) + ' vs ' + sig(s114, 0, LE));
+    await p.keyboard.press('Control+z'); await p.waitForTimeout(1200);
+    ok('  Ctrl+Z → 다시 빈 마디', (await p.evaluate(() => window.__ed.silent('0'))).includes(E));
+    await p.keyboard.press('Escape');
+  }
   ok('MusicXML 만들기', (await p.evaluate(() => window.__ed.xml())) > 1000);
   ok('오류 없음', !errs.length, errs.join(' | '));
   await b.close(); console.log(fail ? `FAIL ${fail}` : 'ALL OK'); process.exit(fail ? 1 : 0);
