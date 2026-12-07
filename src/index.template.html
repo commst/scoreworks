@@ -354,6 +354,7 @@ body.sv-lock .ed-pal, body.sv-lock .ed-insp, body.sv-lock .ed-dragtip { z-index:
 @media (min-width: 1101px) { body.ed-open .stage { margin-right: 332px; } }
 @media (max-width: 900px) { .ed-insp { left: 6px; right: 6px; width: auto; top: auto; bottom: calc(var(--dockh) + 6px); max-height: 34vh; max-height: 34dvh; padding: 6px 10px 8px; font-size: 13px; } .ed-insp h3 { font-size: 15px; } .ed-insp .ei-x { min-height: 36px; } .ei-sub { display: none; } .ei-val br { display: none; } .ei-val s { margin-left: 6px; } .ei-chip { font-size: 12px; padding: 2px 8px; margin: 2px 0; } .ei-memo { min-height: 34px; padding: 4px 8px; } .ed-insp .ei-keys, .ei-row > .lab { display: none; } .ei-row { margin: 6px 0; } .ei-val, .ei-sub { font-size: 12.5px; margin: 1px 0; } .ed-insp button, .ed-insp select { min-height: 44px; min-width: 44px; padding: 4px 8px; } .ei-name { min-width: 50px; font-size: 15px; } }
 .sv-edit-hint { margin: 0 0 8px; padding: 7px 10px; border-radius: 8px; background: var(--accent-soft); color: var(--ink); font-size: 13px; }
+body.no-edit #svModes { display: none !important; }
 #svEdit[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink, #fff); }
 .sv-editing .sv-page { cursor: cell; }
 .sv-ehl { position: absolute; border-radius: 4px; outline: 2px dashed var(--accent); background: rgba(80, 120, 220, .10); pointer-events: none; z-index: 2; }
@@ -2208,6 +2209,9 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 7일</h3>
+      <h4>기능 업데이트 <small>1</small></h4><ul class="hlist">
+        <li><details><summary>휴대폰에서는 음 편집을 하지 않음</summary><p>휴대폰 화면은 오선이 작아 손가락으로 음을 고르기 어려워, 음 고치기는 <b>태블릿·컴퓨터</b>에서만 합니다. 휴대폰에서는 [연습 | ✎ 편집] 스위치와 마디의 [✎ 수정] 단추가 보이지 않습니다. 악보 보기·재생·연습·저장은 그대로 됩니다.</p></details></li>
+      </ul>
       <details class="hbug"><summary>버그 수정 <small>1건</small></summary><ul class="hlist bug">
         <li><details><summary>인식 악보에서 붙임줄·이음줄이 중간에 끊기던 것</summary><p>인식 악보는 빨리 보이도록 몇 마디씩 나눠 그리는데, 나눈 자리를 넘어가는 붙임줄·이음줄이 사라졌습니다. 이제 앞쪽 끝에서 오른쪽으로 이어지는 줄과 다음 단 처음에서 들어오는 줄이 보입니다. 소리와 MusicXML 파일은 예전부터 이어진 그대로였습니다.</p></details></li>
       </ul></details>
@@ -3230,7 +3234,7 @@ function barTipContent(b) {
   const rb = tipNode('button', 'bt-play bt-ins', 'rit. 넣기'); rb.type = 'button'; rb.title = `${b.number}마디에 rit. 넣기`;
   rb.addEventListener('click', ev => { ev.stopPropagation(); closeBarTipNow(); insertRitAt(b.number); });
   foot.append(pb);
-  if (loadedSources().length) { const eb = tipNode('button', 'bt-play bt-ins', '✎ 수정'); eb.type = 'button'; eb.title = `${b.number}마디 음정·음 길이 고치기`; eb.addEventListener('click', ev => { ev.stopPropagation(); closeBarTipNow(); if (state.playing) pause(); openEditor(b.number); }); foot.append(eb); }
+  if (loadedSources().length && !edPhone()) { const eb = tipNode('button', 'bt-play bt-ins', '✎ 수정'); eb.type = 'button'; eb.title = `${b.number}마디 음정·음 길이 고치기`; eb.addEventListener('click', ev => { ev.stopPropagation(); closeBarTipNow(); if (state.playing) pause(); openEditor(b.number); }); foot.append(eb); }
   foot.append(tb, rb);
   tip.append(foot);
   return tip;
@@ -3394,6 +3398,7 @@ $('svMore').addEventListener('click', () => svPopSet(!document.querySelector('#s
 document.addEventListener('pointerdown', (ev) => { if (!matchMedia('(min-width: 901px)').matches) return; const t = document.querySelector('#scoreView .sv-tools'); if (t && t.classList.contains('open') && !ev.target.closest('#svPop, #svMore')) svPopSet(false); });
 document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && matchMedia('(min-width: 901px)').matches && document.querySelector('#scoreView .sv-tools.open')) svPopSet(false); });
 $('svEdit').addEventListener('click', () => setSvEdit(!svEditing));
+if (edPhone()) document.body.classList.add('no-edit');   // 264번: 휴대폰은 [연습|편집] 스위치를 숨김
 $('svPractice').addEventListener('click', () => { if (svEditing) setSvEdit(false); });
 // 내 파트만 크게 보기: 켠 줄 중 하나를 고르면 그 줄 오선만 잘라 이어 보여 준다
 // 247번: 여러 악기를 고르면 svParts(2개 이상, 줄 차례), 하나면 예전처럼 svPart, 둘 다 비면 총보 전체
@@ -3811,7 +3816,11 @@ function svHover(pi, el, ev) {
   svEhl.style.top = svPct(r.y0, P.oy, P.h); svEhl.style.height = ((r.y1 - r.y0) / P.h * 100) + '%';
   svEhl.firstChild.textContent = `✎ ${state.bars[k].number}마디 고치기`;
 }
+// 264번: 휴대폰(화면 짧은 변 600px 미만 + 손가락 화면)에서는 음 편집을 막음 — 태블릿·PC에서만. PC 창을 좁혀도 막지 않음(화면 크기로 판단). 함수라 시작 중 어디서 불러도 됨(113번 규칙)
+function edPhone() { try { return Math.min(screen.width, screen.height) < 600 && matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } }
+const ED_PHONE_MSG = '휴대폰에서는 음 편집을 할 수 없습니다. 태블릿이나 컴퓨터에서 고쳐 주세요(보기·재생·연습은 그대로 됩니다).';
 function setSvEdit(on) {
+  if (on && edPhone()) { showMsg(ED_PHONE_MSG); return; }
   svEditing = on; $('svEdit').setAttribute('aria-pressed', String(on)); $('svPractice').setAttribute('aria-pressed', String(!on)); $('svEditHint').hidden = !on;
   $('scoreView').classList.toggle('sv-editing', on); document.body.classList.toggle('ed-mode', on);
   if (!on && svEhl) svEhl.hidden = true;
@@ -5304,7 +5313,7 @@ const pitchName = m => PITCH_NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) -
 const DUR_OPTS = [['1/32', '32분음표'], ['1/24', '셋잇단 16분'], ['1/16', '16분음표'], ['3/32', '점16분음표'], ['1/12', '셋잇단 8분'], ['1/8', '8분음표'], ['3/16', '점8분음표'], ['1/6', '셋잇단 4분'], ['1/4', '4분음표'], ['3/8', '점4분음표'], ['1/2', '2분음표'], ['3/4', '점2분음표'], ['1', '온음표']];
 const durName = s => (DUR_OPTS.find(o => o[0] === s) || [s, `${s} (온음표=1)`])[1];
 const PZ_OPTS = [['', '악보대로'], ['pf', '여기부터 뜯기 (pizz.)'], ['af', '여기부터 활 (arco)'], ['p1', '이 음만 뜯기'], ['a1', '이 음만 활']];
-function openEditor(n) { editorBar = n; hideBarTip(0); renderEditor(); }
+function openEditor(n) { if (edPhone()) { showMsg(ED_PHONE_MSG); return; } editorBar = n; hideBarTip(0); renderEditor(); }
 window.__openEditor = openEditor;   // 시험 도구용(test/pwtieedit.cjs)
 function closeEditor() { editorBar = null; if (editorEl) { editorEl.remove(); editorEl = null; } }
 function renderEditor() {
@@ -6159,7 +6168,7 @@ function warnRow(b, before) {
   const mk = (label, title, fn) => { const k = document.createElement('button'); k.type = 'button'; k.textContent = label; k.title = title; k.addEventListener('click', () => { if (before) before(); fn(); }); g.appendChild(k); };
   mk('마디로', `${b.number}마디로 가서 표시`, () => warnGo(b.number));
   mk('▶ 여기부터', `${b.number}마디부터 재생`, () => { unlockAudio(); playFromBar(b.number); });
-  if (loadedSources().length) mk('✎ 고치기', `${b.number}마디 음정·음 길이 고치기`, () => openEditor(b.number));
+  if (loadedSources().length && !edPhone()) mk('✎ 고치기', `${b.number}마디 음정·음 길이 고치기`, () => openEditor(b.number));
   d.appendChild(g); fixDecorate(d); return d;
 }
 // 악보로 보기의 [⚠ 경고 n](197번): 휴대폰·태블릿 세로에서는 악보로 보기 중 경고 목록이 숨으므로, 같은 목록을 아래에서 올라오는 창으로

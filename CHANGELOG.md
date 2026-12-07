@@ -1964,3 +1964,8 @@
 - 고친 것: recAfterDraw에서 조각마다 recXTies(c) — 화면용 MusicXML(REC.parts[].ms, 조각 마디 [from, to))에서 짝 없는 붙임줄(오선·성부·음 이름으로 짝)·이음줄(오선·번호로 짝)의 시작(곡 끝 조각은 빼고)·끝(첫 조각은 빼고)을 찾아, 그 음(SVG data-id = 음 id) 머리 옆에 반달 곡선을 겉그림 `svg.rec-xtie`로 덧그림(pointer-events none, 조각을 다시 그리면 지우고 새로). 쪽: 기둥 반대(기둥 없으면 오선 가운데 기준). 시작은 머리 → 그 마디 끝, 끝은 단 앞쪽 → 머리. 화면용 악보 글·Verovio 입력·편집 판정은 그대로
 - 남은 것: 꺾쇠(< >)는 아직 경계에서 끊김
 - 시험: 새 test/pwxtie.cjs(월광 총보 모든 줄 — 시작·끝 붙임줄 41·이음줄 20, 제자리·누르기 안 받음·크기 바꿔도 한 겹, 휴대폰), pwrec·pwside·pwed·pwed2·pwpal·pwdnd·pwyul·pwnomap·pwboot ALL OK
+
+## 2026-12-07 (264) · 휴대폰에서는 음 편집 막기
+- 사용자 결정(12-07): 휴대폰 화면은 오선 칸이 작아 손가락으로 음을 고르고 끌기 어려움 → 음 편집은 태블릿·PC에서만. 6단계(태블릿·휴대폰 손가락 편집)는 태블릿 위주로 줄임
+- 고친 것: `edPhone()`(화면 짧은 변 600px 미만 + `(pointer: coarse)` — 창 폭이 아니라 화면 크기라 PC 창을 좁혀도 편집은 됨, 휴대폰을 가로로 눕혀도 막힘). 휴대폰이면 body.no-edit로 [연습 | ✎ 편집] 스위치 숨김, `setSvEdit(true)`·`openEditor`는 안내 글(ED_PHONE_MSG)만 띄우고 멈춤, 마디 미리보기 [✎ 수정]·확인 목록 [✎ 고치기] 단추도 안 만듦. 보기·재생·연습·내보내기는 그대로
+- 시험: 새 test/pwnoedit.cjs(iPhone 13 세로·가로·Galaxy S9+ 막힘, iPad Mini·iPad Pro 가로·PC·PC 좁힌 창 됨), pwboot. 예전 편집 시험의 `phone` 갈래(pwed·pwdnd·pwpal·pwundo·pwtips·pwedit mobile 등)는 이제 쓰지 않음
