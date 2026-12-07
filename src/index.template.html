@@ -337,6 +337,9 @@ body.pal-del .sv-editing .rec-chunk { cursor: not-allowed; }
 @media (max-width: 600px) { body.pal-open .ed-insp { max-height: 25vh; max-height: 25dvh; } }   /* 휴대폰: 음표판과 함께면 검사기를 낮게(악보가 보이게) */
 .pal-ghost { position: absolute; width: calc(var(--sp, 8px) * 1.35); height: var(--sp, 8px); transform: translate(-50%, -50%); border-radius: 50%; background: rgba(31, 111, 235, .45); border: 1.5px solid #1f6feb; pointer-events: none; z-index: 5; }
 .pal-ghost[hidden] { display: none; }
+.kb-cur { position: absolute; pointer-events: none; z-index: 5; border-radius: 4px; background: rgba(31, 111, 235, .16); border-left: 3px solid #1f6feb; }   /* 265번 자판 넣기 커서 */
+.kb-cur[hidden] { display: none; }
+.kb-cur::after { content: attr(data-label); position: absolute; left: 0; bottom: calc(100% + 3px); white-space: nowrap; font: 600 11px/1.3 system-ui, sans-serif; color: #fff; background: #1f6feb; padding: 1px 6px; border-radius: 5px; }
 .ed-pal .pal-dur { touch-action: pan-x; cursor: grab; }   /* 228번: 끌어 넣기(위로 끌기) — 옆으로 밀면 음표판 굴리기 */
 .pal-drag { position: fixed; z-index: 1700; pointer-events: none; transform: translate(-50%, -80%); color: #1f6feb; filter: drop-shadow(0 2px 3px rgba(0,0,0,.25)); }
 .pal-drag svg { width: 30px; height: 38px; }
@@ -2154,7 +2157,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
             <label class="chk" id="svTipLbl" title="마디 위에 마우스를 둘 때: 정보 줄 = 악보 위 얇은 줄에만 핵심을 보여 주고 [상세]를 누를 때만 큰 창, 떠오르는 창 = 예전처럼 마디 위에 큰 창, 끔 = 보여 주지 않음">마디 정보 <select id="svTipMode" aria-label="마디 정보 보기"><option value="strip">정보 줄</option><option value="hover">떠오르는 창</option><option value="off">끔</option></select></label>
           </div>
         </div>
-        <p class="sv-edit-hint" id="svEditHint" hidden>✎ 편집 중: <b>인식 악보</b>에서 음을 누르면 검사기에서 높이·길이·붙임줄을 수정하고 바로 들어 봅니다(고친 음은 보라, 고른 음은 파랑). <b>원본 악보</b>에서 음표 머리를 눌러도 그 음을 고르고, 음표가 없는 곳을 누르면 그 마디의 음 목록 창이 열립니다. 마우스·펜으로는 음 머리를 위아래로 끌어 높이를 바꿀 수 있습니다. 아래 <b>음표판</b>의 [✚ 음표 넣기]로 오선 위를 눌러 음을 넣고, [⌫ 지우기]로 누르는 음을 지웁니다(N·R·Delete). PDF와 일부러 다르게 고친 음은 겹쳐 보기에서 주황 점선 ✎로 보이고 확인할 곳에서 빠집니다([✎ 악보와 다르게 n]). 다 고쳤으면 [연습]을 누르세요.</p>
+        <p class="sv-edit-hint" id="svEditHint" hidden>✎ 편집 중: <b>인식 악보</b>에서 음을 누르면 검사기에서 높이·길이·붙임줄을 수정하고 바로 들어 봅니다(고친 음은 보라, 고른 음은 파랑). <b>원본 악보</b>에서 음표 머리를 눌러도 그 음을 고르고, 음표가 없는 곳을 누르면 그 마디의 음 목록 창이 열립니다. 마우스·펜으로는 음 머리를 위아래로 끌어 높이를 바꿀 수 있습니다. 아래 <b>음표판</b>의 [✚ 음표 넣기]로 오선 위를 눌러 음을 넣고, [⌫ 지우기]로 누르는 음을 지웁니다(N·R·Delete). 컴퓨터는 N을 누른 뒤 C~B 자판으로 음을 이어 칠 수 있습니다. PDF와 일부러 다르게 고친 음은 겹쳐 보기에서 주황 점선 ✎로 보이고 확인할 곳에서 빠집니다([✎ 악보와 다르게 n]). 다 고쳤으면 [연습]을 누르세요.</p>
         <div class="sv-info" id="svInfo" hidden></div>
         <div class="sv-panes" id="svPanes">
           <div class="sv-wrap" id="svWrap" tabindex="0" role="region" aria-label="악보 쪽"></div>
@@ -2209,7 +2212,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 7일</h3>
-      <h4>기능 업데이트 <small>1</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>2</small></h4><ul class="hlist">
+        <li><details><summary>자판으로 음 넣기(뮤즈스코어처럼)</summary><p>편집에서 음을 하나 고르고 <b>N</b>을 누르면(또는 [넣기]로 오선을 눌러 음을 넣으면) 파란 커서가 생깁니다. <b>C D E F G A B</b>를 치면 커서 자리에 음이 들어가고 커서가 다음 자리로 넘어가, 음을 이어 칠 수 있습니다. 높이는 앞 음에 가까운 옥타브로, 조표를 따릅니다. <b>1~6</b> 길이, <b>.</b> 점, <b>0</b> 쉼표, <b>T</b> 앞 음과 붙임줄, <b>Shift+글자</b> 화음, <b>Alt+3</b>처럼 음정 화음, <b>↑ ↓</b> 반음, <b>← →</b> 커서 옮기기, <b>Esc</b> 끝. 마디를 넘는 길이는 다음 마디로 붙임줄을 이어 넣습니다. 한글 자판 상태여도 됩니다.</p></details></li>
         <li><details><summary>휴대폰에서는 음 편집을 하지 않음</summary><p>휴대폰 화면은 오선이 작아 손가락으로 음을 고르기 어려워, 음 고치기는 <b>태블릿·컴퓨터</b>에서만 합니다. 휴대폰에서는 [연습 | ✎ 편집] 스위치와 마디의 [✎ 수정] 단추가 보이지 않습니다. 악보 보기·재생·연습·저장은 그대로 됩니다.</p></details></li>
       </ul>
       <details class="hbug"><summary>버그 수정 <small>1건</small></summary><ul class="hlist bug">
@@ -2304,7 +2308,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
       <li><details><summary>검사기에서 구음 적기</summary><p>편집 모드 검사기에 <b>구음</b> 칸이 생겼습니다. 음마다 구음(동·당·흥 등)을 적으면 아래 글자 '구음'에서 보이고, MusicXML로 저장하면 가사 칸으로 들어가 피날레·뮤즈스코어에서도 보입니다. 장구는 비워 두면 저절로, 적으면 적은 대로입니다.</p></details></li>
       <li><details><summary>정간보 보기</summary><p>보기 단추에 <b>[정간보]</b>가 생겼습니다. 읽어 낸 내용을 한 악기씩 정간보로 보여 줍니다(한 줄 = 한 마디, 오른쪽부터, 정간 = 박자표 분모 길이). 선율 악기는 율명(아래 글자가 '구음'이면 적은 구음), 장구는 구음입니다. 악기는 '보기'에서 고르고, 줄을 누르면 그 마디부터 재생하며 연주 중인 마디는 노랗게 칠해집니다.</p></details></li>
       <li><details><summary>인식 악보: 긴 악기 이름은 두세 줄로</summary><p>'Brasschime / Cymbal, 징 / 젬베'처럼 악기 이름이 길면 인식 악보 왼쪽 이름 칸이 넓어져 마디 자리가 좁아졌습니다. 이제 인식 악보에서는 긴 이름을 '/'·쉼표·빈칸 자리에서 두세 줄로 접어 마디를 넓게 그립니다. 내보내는 MusicXML의 악기 이름은 그대로입니다.</p></details></li>
-      <li><details><summary>편집: 음표판으로 음 넣기·지우기</summary><p>편집을 켜면 악보 아래쪽에 <b>음표판</b>이 나옵니다. <b>[✚ 음표 넣기]</b>를 누르고 길이(온~32분·점·셋잇단)와 성부를 고른 뒤 인식 악보의 오선 위를 누르면 그 박·그 높이에 음이 들어갑니다(넣을 자리와 음 이름이 미리 보임, 같은 성부의 겹치는 음은 덮어씀). <b>[화음]</b>을 켜면 같은 박의 음에 더해지고, <b>[⌫ 지우기]</b>는 누르는 음을 지웁니다(쉼표가 됨). 고른 음은 ♭·♮·♯·붙임줄·성부 바꾸기·🗑 지우기. 자판: N 넣기, R 지우기, H 화음, Delete, Esc, 1~6 길이, . 점. 넣고 지운 마디는 그대로 저장·공유되고 Ctrl+Z로 되돌립니다.</p></details></li>
+      <li><details><summary>편집: 음표판으로 음 넣기·지우기</summary><p>편집을 켜면 악보 아래쪽에 <b>음표판</b>이 나옵니다. <b>[✚ 음표 넣기]</b>를 누르고 길이(온~32분·점·셋잇단)와 성부를 고른 뒤 인식 악보의 오선 위를 누르면 그 박·그 높이에 음이 들어갑니다(넣을 자리와 음 이름이 미리 보임, 같은 성부의 겹치는 음은 덮어씀). <b>[화음]</b>을 켜면 같은 박의 음에 더해지고, <b>[⌫ 지우기]</b>는 누르는 음을 지웁니다(쉼표가 됨). 고른 음은 ♭·♮·♯·붙임줄·성부 바꾸기·🗑 지우기. 자판: N 넣기, R 지우기, H 화음, Delete, Esc, 1~6 길이, . 점. <b>N</b>을 누른 뒤 <b>C~B</b>를 치면 파란 커서 자리에 음이 차례로 들어갑니다(0 쉼표, T 붙임줄, Shift+글자 화음, ← → 커서 — 265번). 넣고 지운 마디는 그대로 저장·공유되고 Ctrl+Z로 되돌립니다.</p></details></li>
       <li><details><summary>전체화면에서도 편집</summary><p>[전체화면 보기]에서도 음표판과 검사기가 보입니다. 음표판은 아래 연주 막대 위에 놓이고, 휴대폰 전체화면에서는 보기 설정과 편집 안내 글을 접어 악보 자리를 넓혔습니다.</p></details></li>
       <li><details><summary>마디 정보 줄: 큰 미리보기 창이 악보를 가리지 않게</summary><p>마디 위에 마우스를 두면 뜨던 큰 미리보기 창 대신, 처음 설정은 악보 위 얇은 <b>정보 줄</b>에 마디 번호·박자·빠르기·표시·경고만 보여 줍니다(연주 중에는 지금 마디). 악기별 음이 필요하면 줄 끝의 <b>[상세 ▸]</b>. 보기 설정의 <b>'마디 정보'</b>에서 정보 줄 / 떠오르는 창(예전) / 끔을 고릅니다. 휴대폰은 예전처럼 길게 누르면 창이 뜹니다(끔이면 안 뜸).</p></details></li>
       <li><details><summary>나란히 보기: 인식 악보도 PDF와 같은 자리에서 줄 바꿈</summary><p>나란히 보기에서 원본 PDF는 한 단에 7~8마디인데 인식 악보는 한 줄에 두세 마디씩이라 견주기 불편했습니다. 이제 나란히 보기의 인식 악보는 <b>PDF 한 단 = 인식 악보 한 단</b>으로, PDF와 같은 마디에서 줄을 바꿉니다(칸 폭에 맞춰 작게 그려지니 필요하면 [크기 +]). [인식 악보]만 볼 때는 예전처럼 화면 폭에 맞춰 줄을 바꿉니다.</p></details></li>
@@ -4331,7 +4335,7 @@ function edMark() {
   if (ED.sel) for (const el of REC.idx.get(ED.sel.id) || []) el.classList.add('ed-sel');
 }
 function edAfterDraw() {
-  ED.dirty = false; edMark(); if (!ED.sel) return;
+  ED.dirty = false; edMark(); kbCurShow(); if (!ED.sel) return;
   edVerdictSoon();
   if (ED.keep) { ED.keep = false; edReveal(); setTimeout(edReveal, 350); }   // 고친 뒤 다시 그리면(나란히 함께 넘기기 포함) 인식 악보가 다른 곳으로 굴러가므로 고른 음을 다시 보이게
 }
@@ -4630,6 +4634,29 @@ function edIdAt(key, k, v, t) {
   for (let li = 0; li < REC.partKeys.length; li++) { const st = REC.partKeys[li].indexOf(key); if (st >= 0) return `n${li}_${st}_${k}_${v}${ord}`; }
   return null;
 }
+// 박 ↔ 가로 자리(화면 좌표): 이 오선 음표들(data-id → 박)의 가로 자리를 이어 셈. recPosAt·자판 넣기 커서(265번)가 함께 씀
+function recBeatMap(g, cb, m, sp) {
+  const L = cb.barLen, pts = [];
+  for (const el of g.querySelectorAll('g.note[data-id^="n"]')) { const s = edParse(el.getAttribute('data-id')); if (!s || s.tie) continue; const e = noteList(cb, s.v)[s.ord]; if (!e) continue; const h = el.querySelector('.notehead') || el, r = h.getBoundingClientRect(); if (r.width) pts.push([e.t.v, r.left + r.width / 2]); }
+  const mb = m.getBoundingClientRect();
+  if (!pts.some(p => p[0] < 1e-9)) pts.push([0, pts.length ? Math.min(...pts.map(p => p[1])) - sp * 3 : mb.left + Math.min(mb.width * 0.25, sp * 6)]);
+  pts.push([L.v, mb.right - sp * 1.2]);
+  pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const mono = []; for (const p of pts) { if (mono.length && p[1] <= mono[mono.length - 1][1]) continue; if (mono.length && Math.abs(p[0] - mono[mono.length - 1][0]) < 1e-9) continue; mono.push(p); }
+  const xToT = x => { if (x <= mono[0][1]) return mono[0][0]; for (let q = 1; q < mono.length; q++) if (x <= mono[q][1]) { const [t0, x0] = mono[q - 1], [t1, x1] = mono[q]; return t0 + (t1 - t0) * (x - x0) / (x1 - x0); } return mono[mono.length - 1][0]; };
+  const tToX = t => { if (t <= mono[0][0]) return mono[0][1]; for (let q = 1; q < mono.length; q++) if (t <= mono[q][0] + 1e-9) { const [t0, x0] = mono[q - 1], [t1, x1] = mono[q]; return x0 + (x1 - x0) * (t1 > t0 ? (t - t0) / (t1 - t0) : 0); } return mono[mono.length - 1][1]; };
+  return { xToT, tToX };
+}
+// 인식 악보에서 줄(key)·마디 k의 오선(g.staff)과 다섯 줄 위·아래(화면 좌표) — recPosAt의 거꾸로
+function recStaffOf(key, k) {
+  const M = recMeasEl(k); if (!M || !M.el) return null;
+  const staves = [...M.el.querySelectorAll(':scope > g.staff')], keep = recKeepParts(); let si = 0, hit = -1;
+  REC.parts.forEach((P, li) => { if (keep && !keep.has(P.id)) return; const sn = P.ms[0] && P.ms[0].getElementsByTagName('staves')[0], n = sn ? +sn.textContent || 1 : 1, ks = REC.partKeys[li] || []; for (let st = 0; st < n; st++, si++) { const kk = ks[st] != null ? ks[st] : ks[0]; if (hit < 0 && kk != null && String(kk) === String(key)) hit = si; } });
+  const g = staves[hit]; if (!g) return null;
+  const ys = [...g.querySelectorAll(':scope > path')].slice(0, 5).map(p => { const r = p.getBoundingClientRect(); return r.top + r.height / 2; }); if (ys.length < 5) return null;
+  const top = Math.min(...ys), bot = Math.max(...ys);
+  return { c: M.c, m: M.el, g, top, bot, sp: (bot - top) / 4 };
+}
 // 인식 악보에서 누른(가리킨) 자리 → 마디·줄·박·높이. 오선의 줄(path)에서 칸 높이, 같은 오선 음표들의 가로 자리로 박을 셈
 function recPosAt(ev, dur) {
   const c = REC.chunks.find(q => q.el === ev.currentTarget); if (!c || !c.ms) return null;
@@ -4646,16 +4673,7 @@ function recPosAt(ev, dur) {
   const [li, st] = ls, ks = REC.partKeys[li] || [], key = ks[st] != null ? ks[st] : ks[0]; if (key == null || !state.lineRes[key]) return null;
   const raw = state.lineRaw[key], nb = state.bars[k], bi = raw && raw.bars[k] && raw.bars[k].number === nb.number ? k : raw ? raw.bars.findIndex(b => b.number === nb.number) : -1; if (bi < 0) return null;
   const cb = state.lineRes[key].bars[bi], L = cb.barLen, sp = (best.bot - best.top) / 4;
-  // 박: 이 오선 음표들(data-id → 박)의 가로 자리를 이어 셈
-  const pts = [];
-  for (const el of best.g.querySelectorAll('g.note[data-id^="n"]')) { const s = edParse(el.getAttribute('data-id')); if (!s || s.tie) continue; const e = noteList(cb, s.v)[s.ord]; if (!e) continue; const h = el.querySelector('.notehead') || el, r = h.getBoundingClientRect(); if (r.width) pts.push([e.t.v, r.left + r.width / 2]); }
-  const mb = m.getBoundingClientRect();
-  if (!pts.some(p => p[0] < 1e-9)) pts.push([0, pts.length ? Math.min(...pts.map(p => p[1])) - sp * 3 : mb.left + Math.min(mb.width * 0.25, sp * 6)]);
-  pts.push([L.v, mb.right - sp * 1.2]);
-  pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const mono = []; for (const p of pts) { if (mono.length && p[1] <= mono[mono.length - 1][1]) continue; if (mono.length && Math.abs(p[0] - mono[mono.length - 1][0]) < 1e-9) continue; mono.push(p); }
-  const xToT = x => { if (x <= mono[0][1]) return mono[0][0]; for (let q = 1; q < mono.length; q++) if (x <= mono[q][1]) { const [t0, x0] = mono[q - 1], [t1, x1] = mono[q]; return t0 + (t1 - t0) * (x - x0) / (x1 - x0); } return mono[mono.length - 1][0]; };
-  const tToX = t => { if (t <= mono[0][0]) return mono[0][1]; for (let q = 1; q < mono.length; q++) if (t <= mono[q][0] + 1e-9) { const [t0, x0] = mono[q - 1], [t1, x1] = mono[q]; return x0 + (x1 - x0) * (t1 > t0 ? (t - t0) / (t1 - t0) : 0); } return mono[mono.length - 1][1]; };
+  const { xToT, tToX } = recBeatMap(best.g, cb, m, sp);
   const grid = dur.v > 0.25 ? F(1, 4) : dur;   // 넣을 길이 단위로 맞춤(2분·온음표는 4분 단위)
   let n = Math.floor(xToT(ev.clientX) / grid.v + 0.35); n = Math.max(0, n);
   let t = grid.mul(n); while (n > 0 && !t.lt(L)) { n--; t = grid.mul(n); }
@@ -4668,7 +4686,7 @@ function recPosAt(ev, dur) {
   return { k, bi, key, li, st, t, L, pitch, perc, x: tToX(t.v), y: best.bot - steps * sp / 2, sp, chunk: c };
 }
 function palDur() { let d = parseFr(PAL.dur); if (PAL.dot) d = d.mul(F(3, 2)); if (PAL.tri) d = d.mul(F(2, 3)); return d; }
-function palSetMode(m) { PAL.mode = m; palRender(); document.body.classList.toggle('pal-ins', m === 'note'); document.body.classList.toggle('pal-del', m === 'rest'); if (m !== 'note' && PAL.ghost) PAL.ghost.hidden = true; }
+function palSetMode(m) { if (m === 'note' && PAL.mode !== 'note') { ED.cur = kbCurFromSel() || ED.cur; ED.kbLast = null; } PAL.mode = m; palRender(); kbCurShow(); document.body.classList.toggle('pal-ins', m === 'note'); document.body.classList.toggle('pal-del', m === 'rest'); if (m !== 'note' && PAL.ghost) PAL.ghost.hidden = true; }
 // 넣기 모드에서 인식 악보를 누름 → 그 자리에 음(또는 지우기 모드면 누른 음 지우기)
 function palClick(ev) {
   if (PAL.mode === 'rest') { const id = edNoteAt(ev); if (id) { edSelect(id); palDelete(); } return true; }
@@ -4676,7 +4694,7 @@ function palClick(ev) {
   const P = recPosAt(ev, palDur()); if (!P) { showMsg('오선 위를 눌러 주세요.'); return true; }
   if (state.playing) pause();
   const at = opInsert(P.key, P.bi, PAL.voice, P.t, palDur(), P.pitch, PAL.chord);
-  if (at) { const id = edIdAt(P.key, P.k, at.v, at.t); if (id) edSelect(id); }
+  if (at) { const id = edIdAt(P.key, P.k, at.v, at.t); if (id) edSelect(id); kbAfterClick(P, at, palDur()); }
   return true;
 }
 function palHover(ev) {
@@ -4736,8 +4754,10 @@ function palDragEnd(ev, cancel) {
   if (!P) { showMsg('인식 악보의 오선 위에 놓아 주세요.'); return; }
   if (state.playing) pause();
   const at = opInsert(P.key, P.bi, PAL.voice, P.t, q.dur, P.pitch, PAL.chord);
-  if (at) { const id = edIdAt(P.key, P.k, at.v, at.t); if (id) edSelect(id); }
+  if (at) { const id = edIdAt(P.key, P.k, at.v, at.t); if (id) edSelect(id); kbAfterClick(P, at, q.dur); }
 }
+// 눌러·끌어 넣은 뒤 자판으로 이어 치게 커서를 그 음 뒤로(265번)
+function kbAfterClick(P, at, d) { if (P.perc) return; const e = state.lineRes[P.key].bars[P.bi].events.find(x => x.voice === at.v && !x.tie && x.t.eq(at.t)); ED.kbLast = { key: P.key, k: P.k, v: at.v, t: at.t }; ED.cur = kbNorm({ key: P.key, k: P.k, v: at.v, t: at.t.add(e ? e.dur : d) }); kbCurShow(); }
 document.addEventListener('pointerup', ev => palDragEnd(ev, false), true);
 document.addEventListener('pointercancel', ev => palDragEnd(ev, true), true);
 function palDelete() {
@@ -4771,7 +4791,7 @@ function palRender() {
   grp('되돌리기', btn('🗑', palDelete, { disabled: no, cls: 'pal-del-b', title: '고른 음 지우기 (Delete)' }),
     btn('↶ 되돌리기', () => { if (undoEdit()) showMsg('되돌렸습니다.'); }, { disabled: !canUndo, cls: 'pal-undo-b', title: canUndo ? '방금 한 편집을 하나씩 되돌리기 (Ctrl+Z)' : '되돌릴 편집이 없습니다' }),
     btn('마디 모두 되돌리기', () => { const n = state.bars[c.k] ? state.bars[c.k].number : c.bi + 1; if (clearLineBar(c.key, c.bi)) showMsg(`${n}마디 ${c.name} 수정을 모두 되돌렸습니다. 다시 살리려면 ↶ 되돌리기.`); }, { disabled: !barEd, cls: 'pal-undoall-b', title: barEd ? '고른 음이 있는 마디(이 악기)의 수정을 모두 원래대로' : '음을 고르면 그 마디의 수정을 모두 되돌립니다(고친 것이 있을 때)' }));
-  const hint = PAL.mode === 'note' ? `넣기: 오선 위를 누르면 ${durName(String(palDur()))} · ${PAL.voice === 'R' ? '윗' : '아랫'}성부${PAL.chord ? ' · 화음' : ''}` : PAL.mode === 'rest' ? '지우기: 누르는 음을 지웁니다' : '';
+  const hint = PAL.mode === 'note' ? `넣기: 오선 위를 누르면 ${durName(String(palDur()))} · ${PAL.voice === 'R' ? '윗' : '아랫'}성부${PAL.chord ? ' · 화음' : ''}${SV_TOUCH ? '' : ' · 자판 C~B 음 · 0 쉼표 · Shift+글자 화음 · T 붙임줄'}` : PAL.mode === 'rest' ? '지우기: 누르는 음을 지웁니다' : '';
   if (hint) el.append(tipNode('span', 'pal-hint', hint));
   el.scrollLeft = keepX;   // 휴대폰 한 줄 음표판: 다시 그려도 가로 위치 그대로
   palPlace();
@@ -4791,12 +4811,127 @@ function palPlace() {
   $('scoreView').style.setProperty('--palh', palH + 'px');
 }
 addEventListener('resize', () => { if (svEditing) palPlace(); });
+// ---------- 265번: 자판으로 음 넣기(뮤즈스코어 방식) ----------
+// [넣기](N) 모드에서 커서(ED.cur = 줄·마디·성부·박) 자리에 C D E F G A B로 음을 넣고 커서가 넣은 길이만큼 넘어감. 높이는 앞 음에 가장 가까운 옥타브(조표대로)
+// 0 쉼표 · T 앞 음과 같은 높이를 붙임줄로 · Shift+글자 방금 넣은 음에 화음(그 음보다 위) · Alt+2~8 방금 넣은 음 위로 그 음정 화음 · 1~6/. 넣을 길이 · ← → 커서 옮기기
+// 마디 끝을 넘는 길이는 마디선에서 나눠 다음 마디에 붙임줄로 이어 넣음(되돌리기 한 번에 둘 다)
+const KB_STEP = { KeyC: 0, KeyD: 1, KeyE: 2, KeyF: 3, KeyG: 4, KeyA: 5, KeyB: 6 };
+function kbBarIdx(key, k) { const raw = state.lineRaw[key], nb = state.bars[k]; if (!raw || !nb) return -1; return raw.bars[k] && raw.bars[k].number === nb.number ? k : raw.bars.findIndex(b => b.number === nb.number); }
+function kbCurFromSel() { const c = ED.sel && edCtx(); return c && !c.s.tie ? { key: c.key, k: c.k, v: c.s.v, t: c.ce.t } : null; }
+function kbClef(key, bi) {
+  const raw = state.lineRaw[key], cb = state.lineRes[key] && state.lineRes[key].bars[bi];
+  const tpl = (cb && cb.events.find(e => e.cl != null)) || ((raw && raw.bars.find(b => b.events.some(e => e.cl != null))) || { events: [] }).events.find(e => e.cl != null) || {};
+  return { cl: tpl.cl != null ? tpl.cl : 30, kf: tpl.kf || 0 };
+}
+function kbIsPerc(key) { const cfg = state.lineCfg[key] || {}, raw = state.lineRaw[key]; return cfg.role === 'perc' || !(raw && raw.bars.some(b => b.events.some(e => e.midis && e.midis.length))); }
+// 커서 앞(같은 줄·성부)의 가장 가까운 음 높이 — 옥타브 고르기 기준
+function kbPrevMidi(cur) {
+  for (let k = cur.k, n = 0; k >= 0 && n < 8; k--, n++) {
+    const bi = kbBarIdx(cur.key, k), b = bi >= 0 && state.lineRes[cur.key].bars[bi]; if (!b) continue;
+    const xs = b.events.filter(e => e.voice === cur.v && e.midis && e.midis.length && (k < cur.k || e.t.lt(cur.t))).sort((a, c) => c.t.v - a.t.v);
+    if (xs.length) return Math.max(...xs[0].midis);
+  }
+  return null;
+}
+// 커서 자리를 마디 안으로(마디 끝이면 다음 마디 처음)
+function kbNorm(cur) {
+  let { k, t } = cur;
+  for (let n = 0; n < 4; n++) { const bi = kbBarIdx(cur.key, k), b = bi >= 0 && state.lineRes[cur.key].bars[bi]; if (!b || t.lt(b.barLen)) break; if (k + 1 >= state.bars.length || kbBarIdx(cur.key, k + 1) < 0) break; t = t.sub(b.barLen); k++; }
+  return { ...cur, k, t };
+}
+// 커서 자리에 음(pitch = {m, dia} | {ms}) 또는 쉼표(pitch = null)를 넣고 커서를 넘김
+function kbPut(pitch, tie) {
+  if (!ED.cur) return false;
+  const cur = ED.cur = kbNorm(ED.cur), { key, k, v, t } = cur, bi = kbBarIdx(key, k); if (bi < 0) return false;
+  const L = state.lineRes[key].bars[bi].barLen; if (!t.lt(L)) { showMsg('곡 끝입니다.'); return false; }
+  if (state.playing) pause();
+  const d = palDur(), d1 = t.add(d).gt(L) ? L.sub(t) : d, rest = d.sub(d1);
+  const put = (items, t0, dd, tied) => { const out = insertInto(items, v, t0, dd, pitch || { p: null }); const it = out[out.length - 1]; if (!pitch) out.pop(); else if (tied) it.tie = true; return out; };
+  if (!rewriteBar(key, bi, items => put(items, t, d1, tie))) return false;
+  let nk = k, nt = t.add(d1);
+  const bi2 = rest.v > 0 && k + 1 < state.bars.length ? kbBarIdx(key, k + 1) : -1;
+  if (bi2 >= 0) {
+    const L2 = state.lineRes[key].bars[bi2].barLen, d2 = rest.gt(L2) ? L2 : rest;
+    if (rewriteBar(key, bi2, items => put(items, F(0), d2, true))) undoStack.splice(undoStack.length - 1, 1);   // 되돌리기 한 번에 두 마디 함께
+    nk = k + 1; nt = d2;
+  }
+  ED.kbLast = pitch ? { key, k, v, t } : null;
+  const id = pitch ? edIdAt(key, k, v, t) : null;
+  ED.cur = kbNorm({ key, k: nk, v, t: nt });
+  if (id) edSelect(id); else if (ED.sel) edSelect(null);
+  kbCurShow();
+  return true;
+}
+function kbLetter(step) {
+  const cur = ED.cur; if (!cur) return;
+  if (kbIsPerc(cur.key)) { showMsg('타악 줄은 오선 위를 눌러 넣어 주세요.'); return; }
+  const n = kbNorm(cur), bi = kbBarIdx(n.key, n.k); if (bi < 0) return;
+  const { cl, kf } = kbClef(n.key, bi), pm = kbPrevMidi(n), pd = pm != null ? midiToDia(pm, kf) : cl + 4;
+  const dia = step + 7 * Math.round((pd - step) / 7);
+  kbPut({ m: diaToMidi(dia, kf), dia });
+}
+// 방금 넣은 음(없으면 고른 음)에 화음 더하기: step(글자) 또는 iv(음정 2~8 — 맨 위 음에서 위로)
+function kbChord(step, iv) {
+  const at = ED.kbLast || kbCurFromSel(); if (!at) { showMsg('먼저 음을 넣거나 골라 주세요.'); return; }
+  const bi = kbBarIdx(at.key, at.k), b = bi >= 0 && state.lineRes[at.key].bars[bi]; if (!b) return;
+  const e = b.events.find(x => x.voice === at.v && !x.tie && x.t.eq(at.t) && x.midis && x.midis.length); if (!e) return;
+  const { kf } = kbClef(at.key, bi), top = midiToDia(Math.max(...e.midis), kf);
+  let dia = top + (iv ? iv - 1 : 1); if (!iv) while ((((dia % 7) + 7) % 7) !== step) dia++;
+  const m = diaToMidi(dia, kf); if (m > 120) return;
+  if (opInsert(at.key, bi, at.v, at.t, e.dur, { m, dia }, true)) { const id = edIdAt(at.key, at.k, at.v, at.t); if (id) edSelect(id); kbCurShow(); }
+}
+// T: 커서 앞 음과 같은 높이를 붙임줄로 이어 넣음
+function kbTie() {
+  const cur = ED.cur; if (!cur) return;
+  const at = ED.kbLast, b = at && state.lineRes[at.key].bars[kbBarIdx(at.key, at.k)], e = b && b.events.find(x => x.voice === at.v && !x.tie && x.t.eq(at.t) && x.midis && x.midis.length);
+  if (!e) { showMsg('붙임줄로 이을 앞 음이 없습니다(음을 먼저 넣어 주세요).'); return; }
+  const last = ED.kbLast; kbPut({ ms: e.midis }, true); ED.kbLast = last;   // 화음 더하기·다음 붙임줄은 처음 음 기준
+}
+// ← →: 고른 음이 있으면 앞·뒤 음으로(커서도 그 음 자리 — 치면 그 음을 바꿈), 없으면 넣을 길이만큼
+function kbMove(dir) {
+  if (ED.sel) { edStep(dir); ED.cur = kbCurFromSel() || ED.cur; ED.kbLast = null; kbCurShow(); return; }
+  const cur = ED.cur; if (!cur) return;
+  let { k, t } = cur; const d = palDur();
+  if (dir > 0) { t = t.add(d); } else { if (t.v > 1e-9) t = t.sub(d).v < 0 ? F(0) : t.sub(d); else if (k > 0 && kbBarIdx(cur.key, k - 1) >= 0) { k--; const L = state.lineRes[cur.key].bars[kbBarIdx(cur.key, k)].barLen; t = L.sub(d).v < 0 ? F(0) : L.sub(d); } }
+  ED.cur = kbNorm({ ...cur, k, t }); kbCurShow();
+}
+// 커서 표시: 인식 악보 그 오선·박 자리에 파란 세로 막대 + 넣을 길이
+function kbCurShow() {
+  let el = ED.curEl;
+  const cur = svEditing && PAL.mode === 'note' && ED.cur ? kbNorm(ED.cur) : null;
+  const S = cur && recStaffOf(cur.key, cur.k), bi = cur ? kbBarIdx(cur.key, cur.k) : -1;
+  if (!S || bi < 0) { if (el) el.hidden = true; return; }
+  if (!el) { el = ED.curEl = tipNode('div', 'kb-cur', ''); el.setAttribute('aria-hidden', 'true'); }
+  if (el.parentNode !== S.c.el) S.c.el.appendChild(el);
+  const cb = state.lineRes[cur.key].bars[bi], x = recBeatMap(S.g, cb, S.m, S.sp).tToX(cur.t.v), r = S.c.el.getBoundingClientRect();
+  el.hidden = false; el.style.left = (x - r.left - S.sp * 0.9) + 'px'; el.style.top = (S.top - r.top - S.sp * 1.5) + 'px'; el.style.height = (S.bot - S.top + S.sp * 3) + 'px'; el.style.width = (S.sp * 1.8) + 'px';
+  el.dataset.label = `${state.bars[cur.k].number}마디 ${+(cur.t.v / cb.barLen.v * meterBeats(cb).main + 1).toFixed(2)}박 · ${durName(String(palDur()))}`;
+}
+// 넣기 모드 자판 — 검사기 자판(↑↓ 등)보다 먼저 받음. ↑ ↓ Ctrl+↑↓는 고른 음(방금 넣은 음)에 그대로
+document.addEventListener('keydown', ev => {
+  if (!svEditing || PAL.mode !== 'note' || editorBar != null || document.querySelector('.edit-back')) return;
+  const t = ev.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+  if (ev.ctrlKey || ev.metaKey) return;
+  const code = ev.code || '', dg = /^(Digit|Numpad)(\d)$/.exec(code), digit = dg ? +dg[2] : /^\d$/.test(ev.key) ? +ev.key : -1;
+  let done = true;
+  if (code in KB_STEP && !ev.altKey) { if (!ED.cur) showMsg('넣을 자리를 정해 주세요: 음을 하나 고른 뒤 N, 또는 오선 위를 눌러 음을 넣으면 그 뒤부터 이어 칩니다.'); else if (ev.shiftKey) kbChord(KB_STEP[code]); else kbLetter(KB_STEP[code]); }
+  else if (ev.altKey && digit >= 2 && digit <= 8) kbChord(0, digit);
+  else if (ev.altKey) done = false;
+  else if (digit === 0) { if (ED.cur) kbPut(null); }
+  else if (digit >= 1 && digit <= 6) { PAL.dur = ED_DUR[digit - 1][0]; PAL.dot = PAL.tri = false; palRender(); kbCurShow(); }
+  else if (ev.key === '.') { PAL.dot = !PAL.dot; if (PAL.dot) PAL.tri = false; palRender(); kbCurShow(); }
+  else if (code === 'KeyT') kbTie();
+  else if (ev.key === 'ArrowLeft') kbMove(-1);
+  else if (ev.key === 'ArrowRight') kbMove(1);
+  else done = false;
+  if (done) { ev.preventDefault(); ev.stopImmediatePropagation(); }
+}, true);
 // 음표판 자판(편집 중): N 넣기 · R 지우기 모드 · Esc 고르기로 · Delete 고른 음 지우기 · H 화음 · 1~6/. 넣을 길이(고른 음이 없을 때)
 document.addEventListener('keydown', ev => {
   if (!svEditing || editorBar != null || document.querySelector('.edit-back')) return;
   const t = ev.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
   if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
-  let done = true; const k = ev.key;
+  let done = true; const k = ev.code === 'KeyN' ? 'n' : ev.code === 'KeyR' ? 'r' : ev.code === 'KeyH' ? 'h' : ev.key;   // 265번: 한글 자판이어도 N·R·H
   if (k === 'n' || k === 'N') palSetMode(PAL.mode === 'note' ? 'sel' : 'note');
   else if (k === 'r' || k === 'R') palSetMode(PAL.mode === 'rest' ? 'sel' : 'rest');
   else if (k === 'h' || k === 'H') { PAL.chord = !PAL.chord; palRender(); }
@@ -4921,7 +5056,7 @@ function edRender() {
   { const ok = barOk(c.key, c.bi), row = tipNode('div', 'ei-row');
     row.append(btn(ok ? '✓ 맞음 (확인함)' : '✓ 이 마디 맞음', () => setBarOk(c.key, c.bi, !ok), { cls: 'ei-ok', pressed: ok, title: ok ? `${c.name} ${c.nb.number}마디를 확인할 곳으로 되돌립니다` : `${c.name} ${c.nb.number}마디를 PDF와 견줘 맞다고 표시합니다 — 겹쳐 보기·MusicXML 확인 창의 확인할 곳에서 빠짐` }));
     el.append(row); }
-  if (!SV_TOUCH) el.append(tipNode('div', 'ei-keys', '음 머리를 위아래로 끌어 높이 바꾸기 · 원본 PDF 음표를 눌러도 고름 · ← → 앞·뒤 음 · ↑ ↓ 반음 · Ctrl+↑↓ 옥타브 · 1~6 길이(온~32분) · . 점 · Space 이 마디 듣기 · Ctrl+Z 되돌리기 · Esc 닫기'));
+  if (!SV_TOUCH) el.append(tipNode('div', 'ei-keys', '음 머리를 위아래로 끌어 높이 바꾸기 · 원본 PDF 음표를 눌러도 고름 · N 넣기(자판 C~B로 이어 치기) · ← → 앞·뒤 음 · ↑ ↓ 반음 · Ctrl+↑↓ 옥타브 · 1~6 길이(온~32분) · . 점 · Space 이 마디 듣기 · Ctrl+Z 되돌리기 · Esc 닫기'));
   el.scrollTop = keep;
   palRender();
 }
