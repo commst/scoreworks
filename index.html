@@ -299,6 +299,8 @@ body.picking .b, body.picking .sv-page, body.picking #svPages > * { cursor: cros
 /* 편집 모드 검사기(219번) */
 .rec-wrap g.note.ed-mod, .rec-wrap g.note.ed-mod * { fill: #7a4fd0; stroke: #7a4fd0; }
 .rec-wrap g.note.ed-sel, .rec-wrap g.note.ed-sel * { fill: #1f6feb; stroke: #1f6feb; }
+.rec-wrap g.note.ed-lift { filter: drop-shadow(0 0 3px rgba(31, 111, 235, .9)); }   /* 269번 손가락으로 든 음 */
+body.ed-mode .rec-wrap { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }   /* 길게 누르기에 글자 고르기·메뉴가 뜨지 않게 */
 .rec-wrap g.note.ed-rng, .rec-wrap g.note.ed-rng * { fill: #0a9396; stroke: #0a9396; }   /* 266번 범위 */
 .sv-sel { position: absolute; border: 2.5px solid #1f6feb; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; z-index: 4; box-shadow: 0 0 0 3px rgba(31, 111, 235, .22); }
 .ed-insp { position: fixed; z-index: 40; right: 14px; top: calc(var(--tbh) + 12px); width: 318px; max-height: calc(100vh - var(--tbh) - var(--dockh) - 24px); max-height: calc(100dvh - var(--tbh) - var(--dockh) - 24px); overflow: auto; overscroll-behavior: contain;
@@ -2169,7 +2171,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
             <label class="chk" id="svTipLbl" title="마디 위에 마우스를 둘 때: 정보 줄 = 악보 위 얇은 줄에만 핵심을 보여 주고 [상세]를 누를 때만 큰 창, 떠오르는 창 = 예전처럼 마디 위에 큰 창, 끔 = 보여 주지 않음">마디 정보 <select id="svTipMode" aria-label="마디 정보 보기"><option value="strip">정보 줄</option><option value="hover">떠오르는 창</option><option value="off">끔</option></select></label>
           </div>
         </div>
-        <p class="sv-edit-hint" id="svEditHint" hidden>✎ 편집 중: <b>인식 악보</b>에서 음을 누르면 검사기에서 높이·길이·붙임줄을 수정하고 바로 들어 봅니다(고친 음은 보라, 고른 음은 파랑). <b>원본 악보</b>에서 음표 머리를 눌러도 그 음을 고르고, 음표가 없는 곳을 누르면 그 마디의 음 목록 창이 열립니다. 마우스·펜으로는 음 머리를 위아래로 끌어 높이를 바꿀 수 있습니다. 아래 <b>음표판</b>의 [✚ 음표 넣기]로 오선 위를 눌러 음을 넣고, [⌫ 지우기]로 누르는 음을 지웁니다(N·R·Delete). 컴퓨터는 N을 누른 뒤 C~B 자판으로 음을 이어 칠 수 있습니다. PDF와 일부러 다르게 고친 음은 겹쳐 보기에서 주황 점선 ✎로 보이고 확인할 곳에서 빠집니다([✎ 악보와 다르게 n]). 다 고쳤으면 [연습]을 누르세요.</p>
+        <p class="sv-edit-hint" id="svEditHint" hidden>✎ 편집 중: <b>인식 악보</b>에서 음을 누르면 검사기에서 높이·길이·붙임줄을 수정하고 바로 들어 봅니다(고친 음은 보라, 고른 음은 파랑). <b>원본 악보</b>에서 음표 머리를 눌러도 그 음을 고르고, 음표가 없는 곳을 누르면 그 마디의 음 목록 창이 열립니다. 마우스·펜으로는 음 머리를 위아래로 끌어 높이를 바꿀 수 있습니다(태블릿은 음을 길게 누른 뒤 끌기). 아래 <b>음표판</b>의 [✚ 음표 넣기]로 오선 위를 눌러 음을 넣고, [⌫ 지우기]로 누르는 음을 지웁니다(N·R·Delete). 컴퓨터는 N을 누른 뒤 C~B 자판으로 음을 이어 칠 수 있습니다. PDF와 일부러 다르게 고친 음은 겹쳐 보기에서 주황 점선 ✎로 보이고 확인할 곳에서 빠집니다([✎ 악보와 다르게 n]). 다 고쳤으면 [연습]을 누르세요.</p>
         <div class="sv-info" id="svInfo" hidden></div>
         <div class="sv-panes" id="svPanes">
           <div class="sv-wrap" id="svWrap" tabindex="0" role="region" aria-label="악보 쪽"></div>
@@ -2224,7 +2226,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 7일</h3>
-      <h4>기능 업데이트 <small>5</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>6</small></h4><ul class="hlist">
+        <li><details><summary>태블릿: 손가락으로 음 끌기</summary><p>태블릿에서 편집할 때 인식 악보의 음을 <b>길게(0.35초) 누르면</b> 그 음이 골라지고 살짝 떠오릅니다. 손을 떼지 않고 <b>위아래로 끌면 높이</b>가, <b>옆으로 끌면 다른 박·마디로 옮겨</b>집니다(컴퓨터의 마우스 끌기와 같음). 길게 누르기 전에 움직이면 예전처럼 화면이 굴러갑니다. 음이 작아 누르기 어려우면 [크기 +]로 키우세요.</p></details></li>
         <li><details><summary>박자·조표·빠르기 고치기</summary><p>편집 음표판의 <b>마디</b> 묶음에서 고른 음이 있는 마디부터 <b>박자</b>(2/4~12/8)와 <b>조표</b>(♭7~♯7)를 고칩니다. 잘못 읽은 박자·조표를 바로잡는 용도로, 다음에 박자·조표가 바뀌는 마디 전까지 <b>모든 악기</b>에 적용되고 마디 수는 PDF와 같게 둡니다. 조표를 바꿔도 소리 높이는 그대로입니다(♯·♭ 표기만 바뀜). '악보대로'를 고르면 되돌아가고, <b>[빠르기]</b>는 그 마디부터의 빠르기 줄을 빠르기 표에 더합니다.</p></details></li>
         <li><details><summary>꾸밈표 넣고 지우기: 아티큘레이션·이음줄·셈여림·꺾쇠</summary><p>편집 음표판에 <b>꾸밈</b> 묶음이 생겼습니다. 고른 음(또는 Shift+누르기 범위의 모든 음)에 <b>&gt; 악센트</b>(Shift+V)·<b>• 스타카토</b>(Shift+S)·<b>− 테누토</b>(Shift+N)를 붙이고 뗍니다. 범위를 고르고 <b>◠ 이음</b>(S)을 누르면 첫 음~끝 음이 이음줄로 이어지고, 이음줄 처음이나 끝 음을 고르고 다시 누르면 지워집니다. <b>셈여림</b> 칸에서 pp~ff를 고르면 고른 음에 붙고, 범위에서 <b>&lt;</b>·<b>&gt;</b>는 크레셴도·디크레셴도 꺾쇠, <b>mf✕</b>는 그 자리 셈여림을 지웁니다. 인식 악보·재생 크기·MusicXML 내보내기에 모두 들어가고 Ctrl+Z로 되돌립니다.</p></details></li>
         <li><details><summary>음 복사·붙여넣기</summary><p>편집에서 음을 하나 고른 뒤 다른 음을 <b>Shift+누르면</b> 그 사이가 범위로 골라집니다(청록, 같은 악기 안, 여러 마디도). 태블릿은 음표판의 <b>[범위]</b>를 켜고 누르세요. <b>Ctrl+C</b> 복사, <b>Ctrl+X</b> 잘라내기, <b>Delete</b> 범위 비우기, 붙일 자리의 음을 고르고 <b>Ctrl+V</b>(음표판 [복사]·[붙여넣기] 단추도 있음). 같은 장단·가락을 다른 마디나 다른 악기로 옮길 때 씁니다. 여러 마디도 Ctrl+Z 한 번에 되돌립니다.</p></details></li>
@@ -10752,7 +10755,8 @@ function edPdfNoteAt(pi, el, ev) {
 // 끌어서 높이(220번, 마우스·펜): 인식 악보에서 음 머리를 눌러 위아래로 끌면 반 칸마다 한 음(조표를 따른 온음계)씩 — 놓으면 수정
 function midiToDia(m, kf) { let d = Math.round((m - 12) * 7 / 12); for (let i = 0; i < 4 && diaToMidi(d, kf) > m; i++) d--; for (let i = 0; i < 4 && diaToMidi(d + 1, kf) <= m; i++) d++; return d; }
 function edDragDown(ev) {
-  if (!svEditing || !state.score || PAL.mode !== 'sel' || ev.pointerType === 'touch' || ev.button > 0) return false;
+  if (ev.pointerType === 'touch') return edTouchDown(ev);   // 269번: 손가락은 길게 눌러 끌기
+  if (!svEditing || !state.score || PAL.mode !== 'sel' || ev.button > 0) return false;
   const id = edNoteAt(ev); if (!id) return false;
   if ((ev.shiftKey || PAL.rng) && ED.sel && ED.sel.id !== id && rngExtend(id)) { ev.preventDefault(); ED.downAt = Date.now(); return true; }   // 266번: 범위
   if (ED.rng) { ED.rng = null; rngMark(); }
@@ -10765,6 +10769,36 @@ function edDragDown(ev) {
   ev.preventDefault(); ED.downAt = Date.now();   // 230번: 누르며 고른 음 — 고른 음을 보이게 굴린 뒤 오는 click이 다른 마디를 누른 것으로 읽혀 음 목록 창이 뜨던 것
   return true;
 }
+// 269번(6단계 — 태블릿): 손가락으로 음 끌기. 음 머리를 0.35초 길게 누르면 그 음을 고르고(살짝 떨림), 그 뒤 손가락을 움직이면
+// 스크롤 대신 마우스 끌기와 같게 위아래 = 높이(반 칸마다 한 음), 옆으로 = 다른 박·마디로 옮기기. 길게 누르기 전에 움직이면 보통 스크롤
+function edTouchDown(ev) {
+  if (!svEditing || !state.score || PAL.mode !== 'sel' || edPhone()) return false;
+  const id = edNoteAt(ev); if (!id) return false;
+  const el = ev.currentTarget, x = ev.clientX, y = ev.clientY, pid = ev.pointerId;
+  clearTimeout(ED.tlong && ED.tlong.t);
+  ED.tlong = { x, y, pid, t: setTimeout(() => {
+    ED.tlong = null;
+    if (PAL.rng && ED.sel && ED.sel.id !== id && rngExtend(id)) { ED.downAt = Date.now(); return; }   // [범위] 켜고 길게 눌러도 범위
+    if (ED.rng) { ED.rng = null; rngMark(); }
+    if (!ED.sel || ED.sel.id !== id) edSelect(id);
+    const c = edCtx(); if (!c || c.s.tie || !c.ce.midis || !c.ce.midis.length) return;
+    const els = REC.idx.get(id) || [], h = els[0] && (els[0].querySelector('.notehead') || els[0]), hb = h && h.getBoundingClientRect();
+    const half = Math.max(5, (hb && hb.height ? hb.height : 10) / 2);   // 손가락은 반 칸이 너무 좁으면 5px마다
+    ED.drag = { id, x0: x, y0: y, half, steps: 0, dx: 0, move: false, P: null, els, el, pid, midis: c.ce.midis.slice(), kf: c.re.kf || 0, tip: null, dur: c.ce.dur, key: c.key, touch: true };
+    ED.downAt = Date.now();
+    for (const e of els) e.classList.add('ed-lift');
+    try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
+    const tp = ED.drag.tip = tipNode('div', 'ed-dragtip', '위아래로 끌면 높이 · 옆으로 끌면 옮기기'); document.body.append(tp); tp.style.left = (x + 14) + 'px'; tp.style.top = (y - 44) + 'px';
+  }, 350) };
+  return false;   // 아직은 스크롤·누르기(click)를 막지 않음
+}
+// 길게 누르기 전에 움직이면 취소(스크롤), 끌기 중에는 스크롤을 막음(passive: false — 손가락 끌기가 화면 굴리기로 끊기지 않게)
+document.addEventListener('touchmove', ev => {
+  const q = ED.tlong, tc = ev.touches[0];
+  if (q && tc && Math.hypot(tc.clientX - q.x, tc.clientY - q.y) > 10) { clearTimeout(q.t); ED.tlong = null; }
+  if (ED.drag && ED.drag.touch && ev.cancelable) ev.preventDefault();
+}, { capture: true, passive: false });
+for (const ty of ['touchend', 'touchcancel']) document.addEventListener(ty, () => { if (ED.tlong) { clearTimeout(ED.tlong.t); ED.tlong = null; } }, true);
 function edDragTo(ms, d) { d = d || ED.drag; return d.midis.map(m => { const dd = midiToDia(m, d.kf), base = diaToMidi(dd, d.kf); return Math.max(12, Math.min(120, diaToMidi(dd + ms, d.kf) + (m - base))); }); }
 document.addEventListener('pointermove', ev => {
   const d = ED.drag; if (!d || ev.pointerId !== d.pid) return;
@@ -10787,7 +10821,7 @@ document.addEventListener('pointermove', ev => {
 }, true);
 function edDragEnd(ev, cancel) {
   const d = ED.drag; if (!d || (ev && ev.pointerId !== d.pid)) return;
-  ED.drag = null; for (const el of d.els) el.style.transform = ''; if (d.tip) d.tip.remove(); if (PAL.ghost) PAL.ghost.hidden = true;
+  ED.drag = null; for (const el of d.els) { el.style.transform = ''; el.classList.remove('ed-lift'); } if (d.tip) d.tip.remove(); if (PAL.ghost) PAL.ghost.hidden = true;
   try { d.el.releasePointerCapture(d.pid); } catch (e) {}
   if (cancel || (!d.steps && !d.move)) return;
   ED.dragEnd = Date.now();
@@ -11642,7 +11676,7 @@ function edRender() {
   { const ok = barOk(c.key, c.bi), row = tipNode('div', 'ei-row');
     row.append(btn(ok ? '✓ 맞음 (확인함)' : '✓ 이 마디 맞음', () => setBarOk(c.key, c.bi, !ok), { cls: 'ei-ok', pressed: ok, title: ok ? `${c.name} ${c.nb.number}마디를 확인할 곳으로 되돌립니다` : `${c.name} ${c.nb.number}마디를 PDF와 견줘 맞다고 표시합니다 — 겹쳐 보기·MusicXML 확인 창의 확인할 곳에서 빠짐` }));
     el.append(row); }
-  if (!SV_TOUCH) el.append(tipNode('div', 'ei-keys', '음 머리를 위아래로 끌어 높이 바꾸기 · 원본 PDF 음표를 눌러도 고름 · N 넣기(자판 C~B로 이어 치기) · Shift+누르기 범위 · Ctrl+C/V · S 이음줄 · Shift+S/V/N 스타카토·악센트·테누토 · ← → 앞·뒤 음 · ↑ ↓ 반음 · Ctrl+↑↓ 옥타브 · 1~6 길이(온~32분) · . 점 · Space 이 마디 듣기 · Ctrl+Z 되돌리기 · Esc 닫기'));
+  if (!SV_TOUCH) el.append(tipNode('div', 'ei-keys', '음 머리를 위아래로 끌어 높이 바꾸기 · 원본 PDF 음표를 눌러도 고름 · 태블릿은 음을 길게 눌러 끌기 · N 넣기(자판 C~B로 이어 치기) · Shift+누르기 범위 · Ctrl+C/V · S 이음줄 · Shift+S/V/N 스타카토·악센트·테누토 · ← → 앞·뒤 음 · ↑ ↓ 반음 · Ctrl+↑↓ 옥타브 · 1~6 길이(온~32분) · . 점 · Space 이 마디 듣기 · Ctrl+Z 되돌리기 · Esc 닫기'));
   el.scrollTop = keep;
   palRender();
 }
@@ -16156,7 +16190,7 @@ $('histBtn').addEventListener('click', openHistory); $('histBtn2').addEventListe
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-07 23:36';
+const APP_VERSION = '2026-12-07 23:42';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();
