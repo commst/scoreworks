@@ -5,7 +5,7 @@ const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리(�
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
 fs.mkdirSync('/tmp/manual-pick', { recursive: true });
 const SM = __SWR + '/samples/', pick = (p, nice) => { const t = '/tmp/manual-pick/' + (nice || p) + '.pdf'; fs.copyFileSync(SM + fs.readdirSync(SM).find(f => f.startsWith(p)), t); return t; };
-const O = path.resolve(__dirname, 'img') + '/', HTML = 'file://' + path.resolve(process.env.HTML || path.join(__dirname, '../../index.html'));
+const O = path.resolve(__dirname, 'img') + '/', HTML = 'file://' + path.resolve(process.env.HTML || path.join(__dirname, '../../dist/index.html'));
 const SCORE = process.env.SCORE || '52271c34';   // 연변목가 총보
 async function setup(b, w, h) {
   const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, colorScheme: 'light' });

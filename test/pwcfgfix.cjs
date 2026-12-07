@@ -4,7 +4,7 @@ const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리(�
 //  ② 새 판에서 같은 악보 → 저장 설정을 불러와도 음높이가 읽히는 줄은 선율로 바뀌고 안내
 //  ③ 새 판에서 일부러 대금을 타악으로 바꿔 저장 → 다시 열어도 타악 그대로(일부러 고른 것은 지킴)
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
-const OLD = path.resolve(process.argv[2]), NEW = path.resolve(process.argv[3] || __dirname + '/../index.html'), SM = __SWR + '/samples/';
+const OLD = path.resolve(process.argv[2]), NEW = path.resolve(process.argv[3] || __dirname + '/../dist/index.html'), SM = __SWR + '/samples/';
 const t = '/tmp/pick-73929564.pdf'; fs.copyFileSync(SM + fs.readdirSync(SM).find(f => f.startsWith('73929564')), t);
 let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'ok   ' : 'FAIL ') + n + (x ? ' ' + x : '')); };
 (async () => {

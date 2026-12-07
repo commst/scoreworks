@@ -7,7 +7,7 @@ const pre = process.argv[2], SM = __SWR + '/samples/', src = SM + fs.readdirSync
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.route('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/**', r => { const f = r.request().url().split('pdfjs-dist@4.10.38/')[1].replace('.min.mjs', '.mjs'); r.fulfill({ path: __SWR + '/web/node_modules/pdfjs-dist/' + f, contentType: 'text/javascript' }); });
   await p.route('https://fonts.googleapis.com/**', r => r.fulfill({ body: '', contentType: 'text/css' }));
-  await p.goto('file://' + (process.env.HTML || __SWR + '/scoreplay/index.html') + '#allpanes'); await p.setInputFiles('#pdfInput', t);
+  await p.goto('file://' + (process.env.HTML || __SWR + '/scoreplay/dist/index.html') + '#allpanes'); await p.setInputFiles('#pdfInput', t);
   await p.waitForFunction(() => document.querySelectorAll('#lineList .lcard').length >= 1 && /읽었습니다/.test(document.getElementById('fileInfo').textContent), null, { timeout: 120000 });
   await p.click('#allOn').catch(() => {}); await p.waitForTimeout(2000);
   const dl = p.waitForEvent('download', { timeout: 60000 }).catch(() => null); await p.click('#exportXmlBtn'); await dl;

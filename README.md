@@ -283,7 +283,7 @@ MusicXML을 저장하면 내보낸 파일을 다시 읽어 악보 PDF의 음표 
 
 ### 1-12. 휴대폰에서
 - 아이폰은 무음 스위치를 켜 둬도 소리가 납니다. 처음 한 번은 재생 버튼을 직접 눌러야 합니다.
-- 한 파일 배포판은 9MB 정도라 처음 열 때 조금 걸립니다. 올린 곳이 브라우저 캐시를 허용하면 다음부터는 빨라집니다.
+- 웹 주소 판은 처음 약 1.5MB(압축하면 더 작음)만 받고, 장구·타악 녹음과 켠 악기의 녹음은 뒤에서 따로 받습니다(277번 — 예전에는 16MB 한 파일). 새 판을 올려도 녹음은 다시 받지 않습니다.
 - 긴 곡에서 여러 줄을 한꺼번에 켜면 소리를 만드는 데 몇 초 걸립니다. 진행률(%)이 표시됩니다.
 - 악보로 보기에서 따라가기·숨은 쉼표·겹쳐 보기 같은 보기 설정과 [전체화면 보기]는 **[보기 설정 ▾]** 안에 접혀 있습니다(900px 이하, 211번). 손가락으로 벌려 화면을 확대할 수 있고, 가로·세로로 돌리거나 휴대폰 글자 크기를 키워도 화면이 넘치지 않는지 `node test/pwzoom.cjs`로 시험합니다.
 
@@ -389,15 +389,15 @@ python3 build.py
 
 | 결과 | 내용 |
 |---|---|
-| `dist/index.html` | **한 파일 배포판**. 녹음까지 모두 들어 있어 이 파일 하나만 올리면 됩니다(약 9MB). 저장소 맨 위 `index.html`과 같습니다. |
-| `index.html` + `version.json` (저장소 맨 위) | **GitHub Pages로 나가는 판**(= `dist/index.html`)과 판 번호. `python3 build.py`가 함께 만듭니다. 웹 주소: https://commst.github.io/scoreworks/ |
-| `dist/split/index.html` + `dist/split/banks/` | **가벼운 배포판**. 처음 약 2MB만 받고 고른 악기 녹음만 따로 받아 옵니다. 폴더째 웹 서버에 올려야 하고, PC에서 파일을 더블클릭해 열면 녹음을 못 받아 합성음으로 연주합니다. |
+| `dist/index.html` | **한 파일 판**. 악기·장구 녹음까지 모두 들어 있어 이 파일 하나로 인터넷 없이도 됩니다(약 16MB). **화면 시험(test/pw*)은 이 파일을 씀**(file://에서는 녹음을 따로 받을 수 없어서). 저장소에는 올리지 않음(dist/는 .gitignore) |
+| `index.html` + `version.json` + `banks/` (저장소 맨 위) | **GitHub Pages로 나가는 판**(277번부터 가벼운 판 = `dist/split/index.html`, 약 1.5MB)과 판 번호. 장구·타악 녹음은 `banks/perc.json`(`src/samples.json`에서 빌드가 만듦), 악기 녹음은 `banks/<악기>.mp3·json`을 앱이 필요할 때 받아 옴. 웹 주소: https://commst.github.io/scoreworks/ — 시험 `node test/pwsplit.cjs` |
+| `dist/split/index.html` + `dist/split/banks/` | 가벼운 판(맨 위 index.html과 같음)을 다른 웹 서버에 올릴 때 쓰는 폴더. PC에서 파일을 더블클릭해 열면 녹음을 못 받아 합성음으로 연주합니다. |
 
 빌드가 하는 일
-1. `src/index.template.html`의 빈자리(`/*__PARSER__*/`, `/*__ENGINE__*/`, `/*__MELODY__*/`, `/*__SAMPLES__*/`, `/*__BANK_RANGES__*/`)에 `src/`의 모듈과 장구 녹음을 붙여 넣습니다. 모듈의 `import`/`export` 줄은 이때 지웁니다.
+1. `src/index.template.html`의 빈자리(`/*__PARSER__*/`, `/*__ENGINE__*/`, `/*__MELODY__*/`, `/*__SAMPLES__*/`, `/*__BANK_RANGES__*/`)에 `src/`의 모듈을 붙여 넣습니다. 장구 녹음(`/*__SAMPLES__*/`)은 한 파일 판에만 넣고, 가벼운 판은 `null`로 두고 `banks/perc.json`을 씁니다(277번). 모듈의 `import`/`export` 줄은 이때 지웁니다.
 2. 한 파일 판은 `banks/*.mp3`를 base64 글자로 바꿔 `<script type="text/plain" id="bank-<악기>">`로 html 끝에 붙이고, 음 목록(json)은 코드 안에 넣습니다.
 3. 웹 페이지 머리(`<!doctype html>` 등)를 씌워 저장합니다.
-4. **옛 브라우저 문법 검사**: `node test/syntaxcheck.cjs index.html 2020`으로 앱 스크립트가 ES2020 문법만 쓰는지 봅니다. `??=`·`||=`·`&&=`(ES2021) 같은 새 문법이 하나라도 있으면 Safari 13.x·Chrome 80~84 같은 브라우저는 스크립트 전체를 읽지 못해 앱이 시작되지 않으므로 빌드를 멈춥니다(검사 도구 acorn이 없으면 건너뜀).
+4. **옛 브라우저 문법 검사**: `node test/syntaxcheck.cjs index.html 2020`(한 파일 판 dist/index.html도)으로 앱 스크립트가 ES2020 문법만 쓰는지 봅니다. `??=`·`||=`·`&&=`(ES2021) 같은 새 문법이 하나라도 있으면 Safari 13.x·Chrome 80~84 같은 브라우저는 스크립트 전체를 읽지 못해 앱이 시작되지 않으므로 빌드를 멈춥니다(검사 도구 acorn이 없으면 건너뜀).
 
 **Studio 기능 묶음**(212번): `src/studio/*.ts`를 고쳤으면 빌드 전에 `NODE_PATH=/opt/npm-tools/node_modules node tools/build-studio.mjs`(esbuild)로 `src/studio-bundle.js`를 다시 만듭니다. build.py는 이 파일을 `/*__STUDIO__*/` 자리에 넣을 뿐이라 파이썬만 있으면 됩니다. Verovio(오선 그리기)는 앱에 넣지 않고 jsDelivr(`verovio@6.4.1/dist/`)에서 인식 악보를 처음 그릴 때 받습니다.
 
@@ -517,6 +517,7 @@ python3 tools/gen_outline_templates.py <fonts 폴더> src/outline-templates.js
 | `node test/pwdnd.cjs [접두어] [phone]` | 228번: 음표판 8분음표를 악보로 끌어 넣기(미리 보기·고름·음표판 길이 그대로·Ctrl+Z, 휴대폰은 손가락), 음을 옆으로 끌어 옮기기·위아래 끌기는 높이만(PC) |
 | `node test/pwxtie.cjs [접두어] [phone]` | 263번: 인식 악보 조각 경계를 넘는 붙임줄·이음줄 겉그림(svg.rec-xtie) — 기본 월광 총보 모든 줄, 시작·끝 모두 그림·제자리·누르기 안 받음·다시 그려도 한 겹 |
 | `node test/pwxwedge.cjs [접두어] [phone]` | 274번: 인식 악보 조각 경계를 넘는 꺾쇠(< >) 겉그림(path.wedge) — 기본 프론티어 총보 모든 줄, 시작·끝 모두·시작마다 다음 조각에 끝·제자리·누르기 안 받음·다시 그려도 한 겹 |
+| `node test/pwsplit.cjs [접두어]` | 277번: 웹 주소 판(가벼운 index.html)을 http로 열어 장구·타악 녹음(banks/perc.json)·고른 악기 녹음만 받아 재생하는지, perc.json을 못 받으면 합성음 + 알림 |
 | `node test/pwyul.cjs [접두어] [phone]` | 225번: 아래 글자 율명(중·임, 262번 한자 仲·林, 황종 바꾸기)·장구 구음, 검사기 구음 → 수정 기록·파일 MusicXML 가사 하나·구음 보기, 정간보(170줄·율명·장구 구음·누르면 재생·칠함) |
 | `node test/pwname.cjs [접두어]` | 224번: 인식 악보에서 긴 악기 이름이 여러 줄·이름 칸이 쪽 폭의 18% 안(프론티어 총보: 213 → 116px) |
 | `node test/pwpal.cjs [접두어] [phone]` | 222번 음표판·마디 다시 쓰기: 지우기·Ctrl+Z, 넣기(미리 보기·8분음표·높이), 화음, 성부 바꾸기, MusicXML, 다시 열어도 남음, 전체화면에서 음표판·검사기(맨 위·연주 막대 안 가림)·지우기 |
@@ -529,7 +530,7 @@ python3 tools/gen_outline_templates.py <fonts 폴더> src/outline-templates.js
 | `node test/pwrec.cjs [접두어] [phone]` (`ALL=1`이면 모든 줄) | 인식 악보·나란히 보기(213번): 예시 장단 그림, 다시 그리기 첫 조각 3초 안, 모든 마디 그림, 마디 눌러 재생 → 노란 칸·음표 칠하기, 크기 +, 'OO만', 나란히(좌우/위아래·함께 넘김), 파일용 MusicXML id 없음. 그림 /tmp/pwrec-*.png. Verovio는 /home/claude/work/vrv(npm i verovio@6.4.1) |
 | `node test/pwstudio0.cjs [접두어]` (`ALL=1`이면 모든 줄) | Studio 접목 0단계(212번): 시작 때 Verovio 안 받음, SWS 실림, 화면용 MusicXML 음 id(꼴·겹침), Verovio SVG에 같은 id, .swc 읽기, 파일용엔 id 없음. Verovio는 `/home/claude/work/vrv`에 `npm i verovio@6.4.1` 해 둔 것으로 바꿔 끼움 |
 | `node test/pwzoom.cjs [접두어]` | 휴대폰 확대·축소·회전(211번): 좁은 폭·가로·돌리기에서 가로 넘침·오류 (`SHOT=<폴더>`면 화면 사진) |
-| `node test/pwboot.cjs index.html` | 시작 시험: 저장된 설정(악보로 보기·탭·자동 저장 등) 여러 가지로 열어 끝까지 시작되는지. 화면 코드를 고치면 꼭 |
+| `node test/pwboot.cjs dist/index.html` | 시작 시험: 저장된 설정(악보로 보기·탭·자동 저장 등) 여러 가지로 열어 끝까지 시작되는지. 화면 코드를 고치면 꼭 |
 | `NODE_PATH=/opt/npm-tools/node_modules node test/pwspill.cjs <접두어> [out.json]` | 총보를 열고 모든 줄을 켠 뒤 재생 마디(state.bars)에서 마디 길이를 넘어 잘리는 음을 줄·마디별로 셈(170번 점검 도구). out.json에 마디 길이 목록도 |
 | `node test/pwxml.cjs <접두어…>` → `xsdcheck.py`·`xmlcheck.py`·`integrity.py`·`msall.sh` | MusicXML 내보내기 검사(표준 규칙, 원래 음 대비, 붙임줄·이음줄·잇단 짝, 뮤즈스코어로 열기) |
 

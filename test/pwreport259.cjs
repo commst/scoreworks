@@ -4,7 +4,7 @@ const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리 �
 // ⑤ 읽는 동안 위 막대에 '악보를 읽는 중…' ⑥ 월광 요약 '마디 192 (8~205번)'
 // NODE_PATH=/opt/npm-tools/node_modules node test/pwreport259.cjs
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
-const HTML = 'file://' + path.resolve(process.env.HTML || __dirname + '/../index.html'), SM = __SWR + '/samples/';
+const HTML = 'file://' + path.resolve(process.env.HTML || __dirname + '/../dist/index.html'), SM = __SWR + '/samples/';
 const file = (pre, name) => ({ name, mimeType: 'application/pdf', buffer: fs.readFileSync(SM + fs.readdirSync(SM).find(f => f.startsWith(pre))) });   // 한글 파일 이름 그대로 올림
 let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'ok   ' : 'FAIL ') + n + (x ? ' ' + x : '')); };
 (async () => {

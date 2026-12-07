@@ -25,7 +25,7 @@ fi
 # 2. 앱 시험용 pdf.js 자리
 mkdir -p "$ROOT/web/deploy-hapju"
 ln -sfn "$HERE/node_modules" "$ROOT/web/node_modules"
-ln -sf "$HERE/index.html" "$ROOT/web/deploy-hapju/index.html"
+ln -sf "$HERE/dist/index.html" "$ROOT/web/deploy-hapju/index.html"   # 277번: 화면 시험은 한 파일 판(dist/index.html — 빌드가 만듦)
 
 # 3. 도구(Playwright·esbuild·acorn) — NODE_PATH=$NPM_TOOLS/node_modules 로 씀
 if [ ! -d "$NPM_TOOLS/node_modules/playwright" ]; then
@@ -49,5 +49,5 @@ if [ -d "$ROOT/scoreplay_sample/pdf" ]; then mkdir -p "$ROOT/samples"; cp -n "$R
 # 6. 확인
 (cd "$HERE" && python3 build.py | tail -1)
 echo "끝. 시험 전에: export SW_ROOT=$ROOT NPM_TOOLS=$NPM_TOOLS NODE_PATH=$NPM_TOOLS/node_modules"
-echo "시험 예: cd $HERE && node test/pwboot.cjs index.html"
+echo "시험 예: cd $HERE && node test/pwboot.cjs dist/index.html"
 echo "뮤즈스코어(test/msall.sh)·MusicXML XSD는 HANDOFF.md 2장대로 필요할 때 따로 받기"

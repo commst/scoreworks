@@ -9,7 +9,7 @@ const pre = process.argv[2] || '9203ad49', phone = process.argv[3] === 'phone', 
 fs.copyFileSync(SM + fs.readdirSync(SM).find(f => f.startsWith(pre)), t);
 const VRV = process.env.VRV || __SWR + '/work/vrv/node_modules/verovio/dist/';
 let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'ok   ' : 'FAIL ') + n + (x ? ' ' + x : '')); };
-const HTML = 'file://' + require('path').resolve(process.env.HTML || __dirname + '/../index.html');
+const HTML = 'file://' + require('path').resolve(process.env.HTML || __dirname + '/../dist/index.html');
 (async () => {
   const b = await chromium.launch();
   const ctx = await b.newContext(phone ? { ...devices['iPhone 13'] } : { viewport: { width: 1280, height: 860 } });

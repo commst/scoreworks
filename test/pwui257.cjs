@@ -4,7 +4,7 @@ const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리 �
 // ⑥ 마디 이동 단추 이름 '이전 마디로'·'다음 마디로', 단계 번호는 스크린리더가 읽지 않음
 // NODE_PATH=/opt/npm-tools/node_modules node test/pwui257.cjs
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
-const HTML = 'file://' + path.resolve(process.env.HTML || __dirname + '/../index.html'), SM = __SWR + '/samples/', t = '/tmp/pick-9203ad49.pdf';
+const HTML = 'file://' + path.resolve(process.env.HTML || __dirname + '/../dist/index.html'), SM = __SWR + '/samples/', t = '/tmp/pick-9203ad49.pdf';
 fs.copyFileSync(SM + fs.readdirSync(SM).find(f => f.startsWith('9203ad49')), t);
 const VRV = __SWR + '/work/vrv/node_modules/verovio/dist/';
 let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'ok   ' : 'FAIL ') + n + (x ? ' ' + x : '')); };

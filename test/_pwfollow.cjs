@@ -6,7 +6,7 @@ const [pre, from, allOn = '1'] = process.argv.slice(2), SM = __SWR + '/samples/'
   p.on('pageerror', e => console.log('ERR', e.message)); p.on('dialog', d => d.accept());
   await p.route('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/**', r => { const f = r.request().url().split('pdfjs-dist@4.10.38/')[1].replace('.min.mjs', '.mjs'); r.fulfill({ path: __SWR + '/web/node_modules/pdfjs-dist/' + f, contentType: 'text/javascript' }); });
   await p.route(/^https:\/\/(?!cdn\.jsdelivr).*/, r => r.abort());
-  await p.goto('file://' + require('path').resolve('index.html')); await p.waitForFunction(() => window.__appReady === 'ok');
+  await p.goto('file://' + require('path').resolve('dist/index.html')); await p.waitForFunction(() => window.__appReady === 'ok');
   await p.setInputFiles('#pdfInput', t);
   await p.waitForFunction(() => /읽었습니다/.test(document.getElementById('fileInfo').textContent), null, { timeout: 150000 }); await p.waitForTimeout(800);
   await p.evaluate(() => { const m = document.getElementById('msg'); if (m && !m.hidden) m.click(); });

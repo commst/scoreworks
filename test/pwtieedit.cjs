@@ -1,7 +1,7 @@
 const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리(샘플·pdf.js·Verovio·저장소) — 맥 등은 SW_ROOT로 바꿈
 // 168번: 음 수정 창의 붙임줄 잇기/끊기 — node test/pwtieedit.cjs <html> [desktop|mobile]
 const { chromium, devices } = require((process.env.NPM_TOOLS || '/opt/npm-tools') + '/node_modules/playwright'); const fs = require('fs');
-const FILE = require('path').resolve(process.argv[2] || 'index.html'), MODE = process.argv[3] || 'desktop';
+const FILE = require('path').resolve(process.argv[2] || 'dist/index.html'), MODE = process.argv[3] || 'desktop';
 const pdf = '/tmp/pick-b3a31a97.pdf'; fs.copyFileSync(__SWR + '/samples/' + fs.readdirSync(__SWR + '/samples').find(f => f.startsWith('b3a31a97')), pdf);
 let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
 (async () => { const b = await chromium.launch();

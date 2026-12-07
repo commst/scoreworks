@@ -8,7 +8,7 @@ const pre = process.argv[2] || '9203ad49', SM = __SWR + '/samples/', t = '/tmp/p
 fs.copyFileSync(SM + fs.readdirSync(SM).find(f => f.startsWith(pre)), t);
 const VRV = process.env.VRV || __SWR + '/work/vrv/node_modules/verovio/dist/';
 let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'ok   ' : 'FAIL ') + n + (x ? ' ' + x : '')); };
-const HTML = 'file://' + require('path').resolve(process.env.HTML || __dirname + '/../index.html');
+const HTML = 'file://' + require('path').resolve(process.env.HTML || __dirname + '/../dist/index.html');
 (async () => {
   const b = await chromium.launch(); const p = await (await b.newContext({ viewport: { width: 1280, height: 860 } })).newPage();
   const errs = [], vrvReq = []; p.on('pageerror', e => errs.push(e.message));

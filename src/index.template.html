@@ -2219,7 +2219,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 8일</h3>
-      <h4>기능 업데이트 <small>2</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>3</small></h4><ul class="hlist">
+        <li><details><summary>앱이 빨리 열림(16MB → 1.5MB)</summary><p>웹 주소로 여는 앱 파일에 악기·장구 녹음이 모두 들어 있어 16MB였고, 새 판이 나올 때마다 다시 받았습니다. 이제 앱은 1.5MB만 받고, 녹음은 필요한 악기만 따로 받아 둡니다(새 판이 나와도 녹음은 다시 받지 않음). 녹음을 받지 못하면 합성음으로 연주하고 알려 줍니다.</p></details></li>
         <li><details><summary>나란히 보기: 빽빽한 단도 글자를 크게</summary><p>나란히 보기는 원본 PDF 한 단을 인식 악보 한 단에 맞춰 그리느라, 16분음표가 많은 단은 글자가 아주 작았습니다. 이제 음 사이를 조금 좁혀 그려 같은 단이 약 1.5배 크게 보입니다. 아주 빽빽한 단은 너무 작아지지 않게 옆으로 넓혀 그리므로 옆으로 밀어 보세요.</p></details></li>
         <li><details><summary>정간보에 장구 말고 다른 타악도 적음</summary><p>정간보에서 꽹과리·징·북 같은 타악 줄을 고르면 빈 칸만 나왔습니다. 이제 치는 자리마다 <b>갱</b>(꽹과리)·<b>징</b>·<b>궁</b>(북·모듬북·좌고)·<b>박</b>·<b>챙</b>(자바라·심벌)을 적습니다. 한 줄에 여러 악기가 섞여 있거나 모르는 악기는 <b>●</b>, 굴림은 뒤에 <b>~</b>를 붙입니다.</p></details></li>
       </ul>
@@ -2767,7 +2768,18 @@ window.SWS = SWS;   // 모듈 스크립트라 전역으로 내보냄(시험·콘
 const $ = id => document.getElementById(id);
 const SOUND_OPTIONS = [['따', '장구 따 (채편)'], ['궁', '장구 궁 (북편)'], ['덩', '장구 덩'], ['꽹과리', '꽹과리'], ['꽹과리막음', '꽹과리 막음'], ['북', '북 (합성음)'], ['북녹음', '북 (녹음, 낮고 길게)'], ['북짧게', '북 (녹음, 높고 짧게)'], ['북테', '북 테 (합성음)'], ['징', '징'], ['바라', '바라'], ['심벌', '심벌 (크래시)'], ['하이햇', '하이햇'], ['베이스드럼', '베이스드럼'], ['스네어', '스네어드럼'], ['봉고높게', '봉고 (높은 쪽)'], ['봉고', '봉고 (낮은 쪽)'], ['팀파니높게', '팀파니 (높은 음 G)'], ['팀파니', '팀파니 (낮은 음 C)'], ['탬버린', '탬버린'], ['트라이앵글', '트라이앵글'], ['카바사', '카바사 (마라카스·셰이커)'], ['윈드차임', '윈드차임'], ['클릭', '클릭음'], ['off', '소리 끄기']];
 // 녹음한 타악 소리: 처음 소리를 만들 때 한 번만 푼다 (페이지 여는 속도)
-const RECORDED_DATA = /*__SAMPLES__*/;
+// 장구·타악 녹음(src/samples.json, 4.6MB). 277번: 한 파일 판(dist/index.html)은 여기에 들어 있고, 웹 주소 판(가벼운 판)은 null — banks/perc.json을 처음에 받아 옴
+let RECORDED_DATA = /*__SAMPLES__*/;
+let percPromise = null, percFailed = false;
+function loadPerc() {
+  if (RECORDED_DATA) return Promise.resolve(true);
+  if (percPromise) return percPromise;
+  return (percPromise = fetch('banks/perc.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
+    RECORDED_DATA = d; percFailed = false;
+    if (state.sounds0) { state.sounds0 = null; state.sounds = null; percToneSig = null; state.dirty = true; }   // 녹음 없이 만든 타악 소리 버림
+    document.documentElement.dataset.bankperc = 'ok'; return true;
+  }).catch(err => { console.warn('타악 녹음을 받지 못함', err); percPromise = null; percFailed = true; return false; }));
+}
 // 녹음한 악기 소리: 악기마다 banks/이름.mp3(음들을 이어 붙인 녹음) + banks/이름.json(음 목록).
 // 페이지를 가볍게 하려고 그 악기를 고를 때 처음 한 번만 받아 온다. 못 받으면 합성음으로 연주.
 // 한 파일 배포판은 녹음이 이 안에 들어 있다 (빌드할 때 채움)
@@ -6372,13 +6384,15 @@ async function buildAudio(onProgress, o = null, bg = false, abort = null) {
   const forSave = !!o; o = o || playOpts();
   const barsRef = state.bars;   // 256번: 이 소리를 만든 마디 목록(fresh가 견줌)
   if (!forSave) state.dirty = false;   // 만드는 사이에 설정을 바꾸면 다시 true가 되어 다음 재생 때 다시 만든다
+  await loadPerc();   // 277번: 가벼운 판은 장구·타악 녹음을 따로 받음(못 받으면 합성음)
   percSounds();   // 타악 소리(음색 탭의 음색이 바뀌었으면 거른 사본으로)
   const PT = window.__perfDbg ? [performance.now()] : null, pt = n => { if (PT) PT.push(n + ' ' + Math.round(performance.now() - PT[0])); };
   bankFailed.clear();
   for (const v of Object.values(currentMelodic())) for (const b of banksOf(v.inst)) await loadBank(b);
   const chk = () => { if (abort && abort()) throw BA_ABORT; }; chk();
   const failed = Object.values(currentMelodic()).map(v => bankOf(v.inst)).filter(b => b && bankFailed.has(b));
-  if (failed.length) showMsg(`${[...new Set(failed)].map(b => INSTRUMENTS[b].name.replace(' (녹음)', '')).join(', ')} 녹음 소리를 받지 못해 합성음으로 연주합니다. 인터넷 연결을 확인하고 다시 재생해 보세요.`);
+  if (percFailed && !forSave) failed.push('perc');
+  if (failed.length) showMsg(`${[...new Set(failed)].map(b => b === 'perc' ? '장구·타악' : INSTRUMENTS[b].name.replace(' (녹음)', '')).join(', ')} 녹음 소리를 받지 못해 합성음으로 연주합니다. 인터넷 연결을 확인하고 다시 재생해 보세요.`);
   pt('banks'); const { from, to } = o, snd = soundOpts();
   const full = (state.manualOrder || playbackOrder(state.bars, { repeats: o.repeats })).filter(k => state.bars[k]);
   let order = full.filter(k => state.bars[k].number >= from && state.bars[k].number <= to);
@@ -9761,7 +9775,7 @@ function toneApply(init) {
 // 타악 소리: 원본(state.sounds0)을 두고 음색이 바뀐 묶음만 거른 사본으로 바꾼 표를 돌려준다(바뀌지 않았으면 전과 같은 표)
 let percToneSig = null;
 function percSounds() {
-  if (!state.sounds0) state.sounds0 = { ...makeSounds(), ...decodeRecorded(RECORDED_DATA) };
+  if (!state.sounds0) state.sounds0 = { ...makeSounds(), ...decodeRecorded(RECORDED_DATA || {}) };
   const eq = {}; for (const [g] of TONE_PERC) { const t = toneGet('perc', g); if (!toneFlat(t)) eq[g] = [t.lo, t.mid, t.hi]; }
   const sig = JSON.stringify(eq);
   if (state.sounds && percToneSig === sig) return state.sounds;
@@ -9849,9 +9863,10 @@ function demoHits(group, t0, g = 1) {
 async function demoRender(kind, id) {
   const total = 3.6, buf = new Float32Array(Math.round(total * SR));
   if (kind === 'inst') { await loadBank(bankOf(id)); mixNotes(buf, demoNotes(id, 0.05)); }
-  else if (kind === 'perc') { const out = mix({ hits: demoHits(id, 0.05), total }, percSounds(), {}, null, false); buf.set(out.subarray(0, buf.length)); }
+  else if (kind === 'perc') { await loadPerc(); const out = mix({ hits: demoHits(id, 0.05), total }, percSounds(), {}, null, false); buf.set(out.subarray(0, buf.length)); }
   else {   // 전체: 가야금·대금·해금 음계 + 장구
     for (const k of ['gayageum', 'daegeum', 'haegeum']) await loadBank(bankOf(k));
+    await loadPerc();
     mixNotes(buf, [].concat(demoNotes('gayageum', 0.05, 0.6), demoNotes('daegeum', 0.05, 0.55), demoNotes('haegeum', 0.05, 0.55)));
     const out = mix({ hits: demoHits('장구', 0.05, 0.9), total }, percSounds(), {}, null, false); for (let i = 0; i < buf.length; i++) buf[i] += out[i] || 0;
     const m = toneMaster(); if (m) applyTone(buf, m);
@@ -10170,6 +10185,7 @@ async function sessBoot() {
   b.hidden = false;
   b.onclick = () => { b.hidden = true; sessOpen(v, false); };
 }
+setTimeout(() => loadPerc(), 300);   // 277번: 가벼운 판 — 장구·타악 녹음을 미리 받아 둠
 window.__appReady = 'ok'; { const bm = $('bootMsg'); if (bm) bm.hidden = true; }
 sessBoot();
 </script>

@@ -1,6 +1,6 @@
 # ScoreWorks(옛 이름 합주연습기) 인수인계 메모
 
-새 대화에서 이어 작업할 때 먼저 읽는 문서입니다. 무엇을 왜 고쳤는지는 CHANGELOG.md, 사용법·구성·빌드는 README.md에 있습니다. 이 문서는 **작업 규칙, 작업 환경, 샘플 목록, 검사 순서, 남은 과제**만 모았습니다. (마지막 갱신: 2026-12-08, CHANGELOG 276번까지)
+새 대화에서 이어 작업할 때 먼저 읽는 문서입니다. 무엇을 왜 고쳤는지는 CHANGELOG.md, 사용법·구성·빌드는 README.md에 있습니다. 이 문서는 **작업 규칙, 작업 환경, 샘플 목록, 검사 순서, 남은 과제**만 모았습니다. (마지막 갱신: 2026-12-08, CHANGELOG 277번까지)
 
 
 ## ★ Studio 기능 접목 (11-25~) — 기획·롤백
@@ -54,7 +54,7 @@
   8. 보기 설정의 [연주 위치 따라가기]는 재생 중 자주 쓰므로 보기 설정 밖(보기 설정 단추 왼쪽)으로 꺼내기
   - **260(12-06)**: 악보 인식·대조 — 꾸밈음 ⌒ 본음을 붙임줄로 읽던 것(해석기), 겹쳐 보기 가로 자리 geoEvPts, 장고 쌍둥이 머리 대조 짝짓기(CHANGELOG 260). 다섯 곡 회귀는 마디별 사건 비교 test/_zregb.mjs <옛 해석기> <PDF…>, 바뀐 마디 그림 대조 test/_zcmp.mjs <옛 해석기> <접두어> <줄|null> <마디…>
   - **259(12-04)**: aside 2차 보고서 반영(CHANGELOG 259). 남은 것: 큰 악보 불러오기 시간(소나기 2분 30초 — PDF 쪽 읽기 extractPages를 일꾼으로 옮기는 큰 작업), ~~잇단음표 모양 대조~~(260번: 달빛항해 장구 101·105는 12/8 보조 표기 '3'이라 그대로, 130~136은 소나기 장고 쌍둥이 머리였음 — 고침)
-- **257(12-01)**: 외부 UI 점검(aside) 결과 반영 — CHANGELOG 257. aside는 악보 PDF 없이 첫 화면·예시 장단만 봄(올린 뒤 기능은 pw* 시험이 맡음). 남은 제안: 16MB 한 파일 나누기, ~~설명서 PDF 줄이기~~(261번 10→6.3MB, tools/manual/shrinkpdf.py), ~~신고 내용 비었을 때 묻기~~(이미 있음)
+- **257(12-01)**: 외부 UI 점검(aside) 결과 반영 — CHANGELOG 257. aside는 악보 PDF 없이 첫 화면·예시 장단만 봄(올린 뒤 기능은 pw* 시험이 맡음). 남은 제안: ~~16MB 한 파일 나누기~~(277번), ~~설명서 PDF 줄이기~~(261번 10→6.3MB, tools/manual/shrinkpdf.py), ~~신고 내용 비었을 때 묻기~~(이미 있음)
 - **256(12-01 긴급)**: 처음 재생 때 소리를 새로 만들지 않던 것 — 253번 미리 만들기 그만둘 때 dirty를 안 켜던 빈틈 등. fresh()는 이제 rendered.bars === state.bars도 봄(CHANGELOG 256).
 - **실행 순서(사용자 11-30)**: 2번(252) → 3번(253) → 5~8번(254) → UI ⑦ 사용설명서(255) — **모두 끝남(11-30)**. 사용설명서 그림은 tools/manual/mancap12.cjs로 다시 찍음(README 1-1-1)
 - 25현 가야금 줄 번호·샘플 PDF 삭제·'코드모드'·브랜치 삭제(사용자 직접)는 사용자 11-30 결정으로 할 일에서 뺌
@@ -63,7 +63,7 @@
 - **271(12-07, 사용자: 남은 일 중 '바로 할 만한 것' 실행)**: 큰 총보 불러오기 멈춤 — 맞춰 읽을 줄이면 다른 줄 해석을 lineRawWarm에서 한 줄씩 쉬며(alignWants), 연습 번호 네모 칸은 쪽마다 한 번(REH_BOX). 소나기 PC 최대 멈춤 5.4 → 0.7초, 전체 시간은 그대로(약 12초 — 줄이려면 extractPages를 일꾼으로, 큰 작업). 다음: 인식 악보 그리기 속도 → 사용설명서 PDF·그림
 - **272**: 인식 악보 처음 그릴 때 recAfterDraw를 새 조각만(전에는 400ms마다 모든 조각 — 19줄 1.1 → 0.25초). 남은 것: 전체 9초는 대부분 Verovio 일꾼 시간 + 조각 자르기 자리를 재는 레이아웃(recRender getBoundingClientRect 1.5초 — 화면에 그릴 때 어차피 드는 비용). '보이는 곳 둘레만 그리기'는 조각 경계가 앞 조각 결과에 달려 큰 구조 변경이라 하지 않음. pwperf에 ALL=1(모든 줄)·PARENT=함수(부른 쪽별 시간)
 - **273**: 사용설명서 그림 43장 다시 찍고(mancap12) PDF 다시 만듦(54쪽, 6.5MB) — 265~270·262번 글이 이제 PDF에도. 이로써 '바로 할 만한 것' 세 가지 끝
-- **12-08 사용자: 남은 일 작은 것부터 → 큰 것, 정할 것은 추천안으로 진행 후 알림**: 274 꺾쇠 끊김 끝, 275 정간보 다른 타악(갱·징·궁·박·챙, 여러 악기 줄은 ●) 끝, 276 나란히 빽빽한 단 글자(음 사이 좁힘·어림 4.5마디·REC_ENC_FMAX 3) 끝
+- **12-08 사용자: 남은 일 작은 것부터 → 큰 것, 정할 것은 추천안으로 진행 후 알림**: 274 꺾쇠 끊김 끝, 275 정간보 다른 타악(갱·징·궁·박·챙, 여러 악기 줄은 ●) 끝, 276 나란히 빽빽한 단 글자(음 사이 좁힘·어림 4.5마디·REC_ENC_FMAX 3) 끝, 277 16MB 나누기 끝 — **맨 위 index.html은 가벼운 판(1.5MB, banks/·banks/perc.json을 받음), 화면 시험은 dist/index.html(한 파일 판)**, 시험 pwsplit
 - **다음 할 일**: 6단계 태블릿 손가락 끌기는 269번에서 끝남(줄 사이가 좁으면 [크기 +] 안내만 — 자동 키우기는 안 함). 사용자 요청(12-07): 요소 넣기·지우기·고치기를 뮤즈스코어처럼 쉽게 — 계획을 사용자와 정한 뒤 진행. 5단계에서 남은 것: ~~정간보에 장구 말고 다른 타악~~(275번), 산조가야금 줄 구음(12현)은 25현 쓰는 늘봄에는 안 넣음, ~~한자 율명 고르기~~(262번 — 사용설명서 PDF에는 아직 글만 manual.html에, 다음 그림 다시 찍을 때 PDF도)
 - 남은 시험 문제: ~~pwovfix2 'Ctrl+Z 뒤 단추 1개'~~ — 260번 뒤 통과. 예전 시험(pwedit·pwshare)은 219번에서 마디맵 없는 화면으로 옮김. 다른 시험에도 `#bars .b`(마디 칸)를 쓰는 것이 남아 있으면 같은 방식(__openEditor·__barClick)으로 옮길 것
 - 214(긴급): MuseScore 3 PDF('MScore' 글꼴이 SMuFL 번호)를 못 읽던 것 고침 — 글꼴마다 두 번호표 맞는 수로 고름. 샘플 신아리랑 73929564 — 비공개 샘플 저장소에는 사용자가 직접 올리기로 함(11-25). 216: 음표를 거의 못 읽은 악보 경고(glyphStats·readHealth, test/pwreadwarn.cjs), 옛 저장 설정 바로잡기(줄 설정 pitched, test/pwcfgfix.cjs)
@@ -111,7 +111,7 @@
 
 ## 다음 할 일 (11-17 사용자)
 
-- **MusicXML 불러오기 남은 것 — 191번에서 끝남**(이음줄 번호·겹친 이음줄, 붙임줄 time-only 재생). 남은 것: time-only 붙임줄을 내보내기에 적기. MusicXML 불러오기를 고치면 `node test/musicxml-import.mjs` + 예전 판과 `PREV=<옛 musicxml.js> node test/_xmlcmp.mjs xmlout/*.musicxml` + 되읽기 `node test/pwxmlrt.cjs <파일>`
+- **MusicXML 불러오기 남은 것 — 191번에서 끝남**(이음줄 번호·겹친 이음줄, 붙임줄 time-only 재생). ~~time-only 붙임줄을 내보내기에 적기~~(206번에서 끝남). MusicXML 불러오기를 고치면 `node test/musicxml-import.mjs` + 예전 판과 `PREV=<옛 musicxml.js> node test/_xmlcmp.mjs xmlout/*.musicxml` + 되읽기 `node test/pwxmlrt.cjs <파일>`
 
 - **MusicXML 겹쳐 보기 확장 — 193번에서 끝남**(1단계 음표 종류·점·기둥·아티큘레이션, 2단계 셈여림·꺾쇠·붙임줄·이음줄). 시험 test/pwovdiff.cjs. 주황 마디에서 찾은 해석기·내보내기 문제(예: 월광 소금 96 꾸밈음 이음줄을 붙임줄로 읽어 악센트가 빠짐)는 CHANGELOG 193
 
@@ -188,7 +188,7 @@
 - 이전 세션은 `/home/claude/web`(melody.html = index.template.html, score-parser.js, build_melody.py → deploy-hapju/index.html)에서 고친 뒤 저장소 src로 복사했다. 새 세션은 저장소 src에서 바로 고쳐도 됨
 - 뮤즈스코어 4.4.4 AppImage: `/home/claude/mscore/squashfs-root/AppRun` (없으면 다시 받아 압축 풀기; test/msall.sh가 사용)
 - **샘플 악보는 비공개 저장소 commst/scoreplay_sample(밑줄)에 있음** — 새 대화(= 새 작업 공간)에서는 사용자에게 zip을 다시 받지 말고: add_repo commst/scoreplay_sample → `git clone --depth 1 https://github.com/commst/scoreplay_sample /home/claude/scoreplay_sample` → `mkdir -p /home/claude/samples && cp /home/claude/scoreplay_sample/pdf/*.pdf /home/claude/samples/`. 611개(약 300MB), manifest.json = md5 → 받은 zip·zip 안 경로. 새 악보를 받으면 ingest.py로 푼 뒤 그 저장소 pdf/와 manifest.json에도 더해 푸시(저작권 — 공개 저장소 scoreplay에는 PDF를 넣지 않음)
-- **작업 공간이 새로 만들어지면**(샘플·도구가 모두 사라짐): 저장소 다시 받기 → `npm install` → `mkdir -p /home/claude/web && ln -sfn /home/claude/scoreplay/node_modules /home/claude/web/node_modules` → `mkdir -p /home/claude/web/deploy-hapju && ln -sf /home/claude/scoreplay/index.html /home/claude/web/deploy-hapju/index.html`(fuzz2·pwxml 기본 경로). Playwright는 `NODE_PATH=/opt/npm-tools/node_modules`. MusicXML XSD는 `https://raw.githubusercontent.com/w3c/musicxml/v4.0/schema/{musicxml,xml,xlink}.xsd` → `/home/claude/work/xsd/`. 뮤즈스코어는 `https://github.com/musescore/MuseScore/releases/download/v4.4.4/MuseScore-Studio-4.4.4.243461245-x86_64.AppImage` 받아 `--appimage-extract`
+- **작업 공간이 새로 만들어지면**(샘플·도구가 모두 사라짐): 저장소 다시 받기 → `npm install` → `mkdir -p /home/claude/web && ln -sfn /home/claude/scoreplay/node_modules /home/claude/web/node_modules` → `mkdir -p /home/claude/web/deploy-hapju && ln -sf /home/claude/scoreplay/dist/index.html /home/claude/web/deploy-hapju/index.html`(fuzz2·pwxml 기본 경로). Playwright는 `NODE_PATH=/opt/npm-tools/node_modules`. MusicXML XSD는 `https://raw.githubusercontent.com/w3c/musicxml/v4.0/schema/{musicxml,xml,xlink}.xsd` → `/home/claude/work/xsd/`. 뮤즈스코어는 `https://github.com/musescore/MuseScore/releases/download/v4.4.4/MuseScore-Studio-4.4.4.243461245-x86_64.AppImage` 받아 `--appimage-extract`
 - **작업 공간 사양이 작음(메모리 7GB·코어 2개)**: regall.sh(8개 동시)는 메모리 부족 → `bash test/cmp/reg2.sh <이전 해석기 폴더> test/regrn.mjs`(2개씩, 약 10분). 회귀가 도는 동안 src/score-parser.js를 고치면 결과가 섞이므로 끝날 때까지 손대지 말 것(git stash도 금지)
 - **시험 도구용 샘플 별칭**: 샘플을 받은 뒤 `bash test/samples-alias.sh`(옛 접두어 b3a31a97·44e95fb3 → 지금 샘플). 회귀 목록은 `ls /home/claude/samples | grep -v ALIAS`로. axe는 `/home/claude/work/axetmp`에 `npm i axe-core@4.10`
 - 처음 돌릴 때 만들 폴더: `mkdir -p xmlout`(pwxml), `mkdir -p /home/claude/mscore/all`(msall.sh)
@@ -304,7 +304,7 @@
 4. 세로 맞춤을 건드렸으면 `test/alignregr.mjs` (alt=0, lost 없음, broken=0)
 
 앱·MusicXML:
-5. 빌드 후 **`node test/dynlevel.mjs`(셈여림 규칙 — 160번)**, **`node test/tieplan.mjs`(재생 붙임줄 잇기)**, **`node test/musicxml-import.mjs`(MusicXML 불러오기 — 178번)**, **`node test/tdzcheck.cjs index.html`(선언 전 접근 후보)**, **`node test/pwboot.cjs index.html`(저장된 설정으로 시작되는지 — 113번)**, `node test/pwv2.cjs <html> desktop|tablet|phone`, `node test/fuzz2.cjs <씨앗> 50 [mobile]`, `node test/pwedit.cjs <html>`, 화면 관련이면 pwtabland·pwseek·pwspeed·pwpause·pwaxe·pwcontrast
+5. 빌드 후 **`node test/dynlevel.mjs`(셈여림 규칙 — 160번)**, **`node test/tieplan.mjs`(재생 붙임줄 잇기)**, **`node test/musicxml-import.mjs`(MusicXML 불러오기 — 178번)**, **`node test/tdzcheck.cjs index.html`(선언 전 접근 후보)**, **`node test/pwboot.cjs dist/index.html`(저장된 설정으로 시작되는지 — 113번)**, `node test/pwv2.cjs <html> desktop|tablet|phone`, `node test/fuzz2.cjs <씨앗> 50 [mobile]`, `node test/pwedit.cjs <html>`, 화면 관련이면 pwtabland·pwseek·pwspeed·pwpause·pwaxe·pwcontrast
 6. MusicXML: `node test/pwxml.cjs <접두어…>`(앱에서 모든 줄 켜고 내보내기 → test/xmlout/), `python3 test/xsdcheck.py xmlout/*.musicxml`(전부 VALID), `python3 test/xmlcheck.py <접두어…>`(원래 음 대비 빠짐·더함), `python3 test/integrity.py …`(붙임줄·이음줄·잇단 짝 0 오류), `bash test/msall.sh <절대경로…>`(뮤즈스코어로 열기 rc=0, 쪽 수)
 7. 이전 판과 견줄 때: `HTML=<이전 index.html> node test/pwxml.cjs …`
 
@@ -406,7 +406,7 @@
 - 110번: Sibelius의 작은 글자 셈여림(Opus Text) 읽기. 셈여림을 건드리면 `TOOL=test/regdyn.mjs bash test/cmp/regall.sh <이전 해석기 폴더>`
 - **111·112번(11-10)**: 소나기 새 판(윈도 인쇄 Encore) 읽기, 아래 기둥 화음의 아랫음 성부 갈림 고침. 남은 것: 바르도 대금 23마디 첫 화음으로 들어오는 붙임줄, 판놀음II 태평소 41마디 붙임줄 온음표, 소나기 타악기 MusicXML이 뮤즈스코어에서 8 → 15쪽
 - **이어 할 일(11-10 사용자 요청 '아랫성부 표기 누락·쉬는 마디·악상기호')**: ① 아랫성부 — **112번에서 고침(아래 내용은 기록)** — 한 기둥(아래로 향한) 화음의 아랫머리를 따로 성부 R로 갈라 읽는 문제. 예: Frontier 총보 9203ad49 대금(줄 1)·해금(줄 16) 15·19·47·51마디, Piano 윗줄 19마디: 아랫음 A♭을 쉼표 자리(0.625)에 놓고 셋잇단도 못 붙임 → MusicXML 성부1(위 기둥)=아랫음, 성부2=윗음으로 뒤바뀜. 해석기 makeNote 기둥 고르기·성부 나누기 쪽을 볼 것, 고친 뒤 regrn 전체 회귀. 확인 창(저장 뒤 확인)의 'PDF 머리에 맞는 음 없음/음 높이 다름' 마디가 이런 곳의 목록이 됨 ② 쉬는 마디 — MusicXML·뮤즈스코어에서는 정상, 사용자에게 곡·마디를 물어 볼 것 ③ 악상기호 — 셈여림은 110번에서 고침, 나머지(아티큘레이션·글자 지시)는 MusicXML에 들어감(Frontier: staccato 801·accent 768·slur 704·tenuto 97·words 64)
-- **113번(11-10)**: '악보로 보기'를 저장해 두면 시작이 멈추던 것(`svOverData` 선언 전 접근) 고침. 시작할 때 실행되는 코드가 쓰는 전역 `let`/`const`는 반드시 그 앞에 선언할 것(선언 전 접근 = 앱 전체 멈춤). 화면을 고친 뒤에는 `node test/pwboot.cjs index.html`(저장된 설정 여러 가지로 시작)을 꼭 돌릴 것. 114번: 바르도 대금 23마디 붙임줄 임시표·판놀음II 태평소 41마디(반쪽씩 그린 붙임줄 채움을 여러 마디 쉼표로 읽음) 고침. 남은 것: 판놀음II 태평소 37마디(두 성부 같은 음 온음표를 비켜 적음 → 붙임줄 이음으로 읽어 2/1)
+- **113번(11-10)**: '악보로 보기'를 저장해 두면 시작이 멈추던 것(`svOverData` 선언 전 접근) 고침. 시작할 때 실행되는 코드가 쓰는 전역 `let`/`const`는 반드시 그 앞에 선언할 것(선언 전 접근 = 앱 전체 멈춤). 화면을 고친 뒤에는 `node test/pwboot.cjs dist/index.html`(저장된 설정 여러 가지로 시작)을 꼭 돌릴 것. 114번: 바르도 대금 23마디 붙임줄 임시표·판놀음II 태평소 41마디(반쪽씩 그린 붙임줄 채움을 여러 마디 쉼표로 읽음) 고침. 남은 것: 판놀음II 태평소 37마디(두 성부 같은 음 온음표를 비켜 적음 → 붙임줄 이음으로 읽어 2/1)
 - 117번에서 찾은 해석기 문제: 연변목가 총보(52271c34) 가야금 윗줄 79~82·86~89마디 — 141번에서 고침(사용설명서 9장 예시는 158번에서 장고 107마디로 바꿈)
 - 사용설명서를 바꾸면: tools/manual/manual.html 고치고 `cp -r tools/manual/{manual.html,img} /home/claude/work/manual/` 뒤 `node tools/manual/mkpdf.cjs` → manual.pdf 복사. 장 번호를 바꾸면 차례·'n장' 참조도
 - 116번 점검에서 남긴 것(이전부터): 바르도 총보 대금 300마디 1/32 길게 읽음 → 301마디 붙임줄 음이 MusicXML에서 빠짐, 바르도 해금 42마디 셋잇단 16분, pwrange2는 84번 전 화면용 옛 시험

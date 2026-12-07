@@ -7,7 +7,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
 const pre = process.argv[2] || '9203ad49', SM = __SWR + '/samples/', t = '/tmp/pick-' + pre + '.pdf';
 fs.copyFileSync(SM + fs.readdirSync(SM).find(f => f.startsWith(pre)), t);
 let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'ok   ' : 'FAIL ') + n + (x ? ' ' + x : '')); };
-const HTML = 'file://' + require('path').resolve(process.env.HTML || __dirname + '/../index.html');
+const HTML = 'file://' + require('path').resolve(process.env.HTML || __dirname + '/../dist/index.html');
 const SHOT = process.env.SHOT;   // 폴더를 주면 화면 사진
 async function overflow(p) {
   return p.evaluate(() => {

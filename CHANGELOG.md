@@ -1965,6 +1965,12 @@
 - 남은 것: 꺾쇠(< >)는 아직 경계에서 끊김
 - 시험: 새 test/pwxtie.cjs(월광 총보 모든 줄 — 시작·끝 붙임줄 41·이음줄 20, 제자리·누르기 안 받음·크기 바꿔도 한 겹, 휴대폰), pwrec·pwside·pwed·pwed2·pwpal·pwdnd·pwyul·pwnomap·pwboot ALL OK
 
+## 2026-12-08 (277) · 16MB 한 파일 나누기 — 웹 주소 판 1.5MB
+- 257번 외부 점검에서 남은 제안. 웹 주소(index.html)가 악기 녹음(base64, 약 10MB)·장구·타악 녹음(4.6MB)까지 든 16MB 한 파일이라, 새 판을 올릴 때마다 단원 휴대폰이 16MB를 다시 받았음
+- 고친 것(추천안으로): 저장소 맨 위 `index.html` = 가벼운 판(예전부터 빌드하던 dist/split — 앱 코드만, 1.55MB). 악기 녹음은 예전 가벼운 판처럼 켠 악기만 `banks/<악기>.mp3·json`을 받고(loadBank), 장구·타악 녹음 `RECORDED_DATA`는 `banks/perc.json`(빌드가 src/samples.json에서 씀)을 시작 0.3초 뒤 받아 둠(`loadPerc` — buildAudio·소리 미리 듣기는 받을 때까지 기다림, 녹음 없이 만든 타악 소리는 받은 뒤 버림). 못 받으면 합성음 + '장구·타악 녹음 소리를 받지 못해…' 알림(악기 녹음과 같은 글). 녹음 파일은 판이 바뀌어도 그대로라 브라우저가 다시 받지 않음
+- 한 파일 판은 `dist/index.html`(16MB, 올리지 않음)로 남김 — 인터넷 없이 쓰거나 file://로 여는 화면 시험용. 시험 스크립트(test/*·tools/manual/mancap*)의 기본 앱 경로를 dist/index.html로, setup-workspace의 web/deploy-hapju 링크도. build.py는 두 판 모두 문법 검사
+- 시험: 새 test/pwsplit.cjs(http 가짜 주소: 1.55MB·녹음 안 들어 있음·perc.json 받음·재생·켠 악기 mp3만·타악 소리에 녹음·알림 없음 / perc.json 막으면 합성음 + 알림) ALL OK, pwboot(dist·가벼운 판 모두), pwxwedge
+
 ## 2026-12-08 (276) · 나란히 보기: 빽빽한 단도 글자가 덜 작게
 - 221번에서 남은 것. 나란히는 PDF 한 단을 인식 악보 한 단으로 그리느라 폭을 f배(한 단 마디 수 ÷ 3, 넘치면 더 넓혀 최대 6)로 그려 1/f로 줄여 보였음 — 16분음표 많은 7마디 단은 f 3.4(글자 30%)
 - 고친 것(추천안으로): ① 나란히(breaks encoded)만 Verovio 음 사이를 좁게(`spacingLinear 0.15`·`spacingNonLinear 0.5`, 기본 0.25·0.6 — engrave.ts) ② 처음 어림을 한 화면 폭 4.5마디(휴대폰 3, 예전 3·2)로 — 넘치면 예전처럼 recRender가 넓혀 다시 그림 ③ 그래도 아주 빽빽한 단은 1/3보다 작아지지 않게 조각을 칸보다 넓게(`REC_ENC_FMAX` 3, `recEncZoom(c)` — 옆으로 굴려 봄, [크기 +]와 같은 방식)

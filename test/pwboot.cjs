@@ -2,7 +2,7 @@ const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리(�
 // 시작 시험: 저장된 설정(localStorage)이 여러 가지인 상태로 앱을 열어 끝까지 시작되는지(__appReady) 본다.
 // node test/pwboot.cjs <index.html 절대경로>   (113번: '악보로 보기'를 저장해 두면 시작이 멈추던 문제)
 const { chromium } = require('playwright');
-const html = require('path').resolve(process.argv[2] || 'index.html');
+const html = require('path').resolve(process.argv[2] || 'dist/index.html');
 const states = {
   empty: {},
   scoreView: { 'hapju-view': JSON.stringify({ mode: 'score', zoom: 1.5, follow: true }) },

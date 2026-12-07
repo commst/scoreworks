@@ -1,7 +1,7 @@
 // 264번 시험: 휴대폰은 음 편집을 막음([연습|편집] 스위치 숨김, body.no-edit), 태블릿·PC(좁힌 창 포함)는 그대로
 // NODE_PATH=/opt/npm-tools/node_modules node test/pwnoedit.cjs [index.html]
 const { chromium, devices } = require('playwright'); const path = require('path');
-const HTML = 'file://' + path.resolve(process.argv[2] || __dirname + '/../index.html');
+const HTML = 'file://' + path.resolve(process.argv[2] || __dirname + '/../dist/index.html');
 const CASES = { 'iPhone 13': [{ ...devices['iPhone 13'] }, true], 'iPhone 13 가로': [{ ...devices['iPhone 13 landscape'] }, true], 'Galaxy S9+': [{ ...devices['Galaxy S9+'] }, true],
   'iPad Mini': [{ ...devices['iPad Mini'] }, false], 'iPad Pro 11 가로': [{ ...devices['iPad Pro 11 landscape'] }, false],
   'PC': [{ viewport: { width: 1440, height: 900 } }, false], 'PC 좁힌 창': [{ viewport: { width: 420, height: 800 } }, false] };

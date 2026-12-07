@@ -4,7 +4,7 @@ const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리(�
 //  ② 고친 상태로는 경고가 없는지 ③ 보통 악보(프론티어)도 경고가 없는지
 //  신아리랑 PDF는 비공개 샘플 저장소(scoreplay_sample)에 올라가 있어야 함
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
-const SM = __SWR + '/samples/', HTML = 'file://' + path.resolve(process.argv[2] || __dirname + '/../index.html');
+const SM = __SWR + '/samples/', HTML = 'file://' + path.resolve(process.argv[2] || __dirname + '/../dist/index.html');
 let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'ok   ' : 'FAIL ') + n + (x ? ' ' + x : '')); };
 const pick = pre => { const t = '/tmp/pick-' + pre + '.pdf'; fs.copyFileSync(SM + fs.readdirSync(SM).find(f => f.startsWith(pre)), t); return t; };
 (async () => {

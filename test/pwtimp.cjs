@@ -3,7 +3,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
 let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
 (async () => { const b = await chromium.launch(); const p = await (await b.newContext({ acceptDownloads: true })).newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.route(/^https:\/\//, r => r.abort()); await p.goto('file:///home/claude/scoreplay/index.html#allpanes'); await p.waitForFunction(() => window.__appReady === 'ok');
+  await p.route(/^https:\/\//, r => r.abort()); await p.goto('file:///home/claude/scoreplay/dist/index.html#allpanes'); await p.waitForFunction(() => window.__appReady === 'ok');
   if (await p.isVisible('#demoBtn')) await p.click('#demoBtn'); await p.waitForTimeout(500);
   const sels = await p.$$('#lineList select'); let upSel = null;
   for (const s of sels) { const opts = await s.$$eval('option', os => os.map(o => o.value)); if (opts.includes('팀파니높게')) { upSel = upSel || s; } }

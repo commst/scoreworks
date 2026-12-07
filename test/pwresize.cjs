@@ -4,7 +4,7 @@ const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리 �
 // NODE_PATH=/opt/npm-tools/node_modules node test/pwresize.cjs
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
-const HTML = 'file://' + path.resolve(process.env.HTML || __dirname + '/../index.html');
+const HTML = 'file://' + path.resolve(process.env.HTML || __dirname + '/../dist/index.html');
 const SM = __SWR + '/samples/'; fs.copyFileSync(SM + fs.readdirSync(SM).find(f => f.startsWith('9203ad49')), '/tmp/pick-9203ad49.pdf');
 let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'ok   ' : 'FAIL ') + n + (x ? ' ' + x : '')); };
 (async () => {

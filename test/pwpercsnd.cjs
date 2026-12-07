@@ -2,7 +2,7 @@ const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리(�
 // 210번 타악 마디별 소리: 악보 글자(cym.·대북·windbell.)로 자동, 줄 카드 '구간별 소리' 표, 음 수정 '이 음만·여기부터', MusicXML 악기, 다시 열기
 // node test/pwpercsnd.cjs <html> [desktop|mobile]   (미락흘 Cymbals·windbell·징·대북 파트보 004d79b5)
 const { chromium, devices } = require((process.env.NPM_TOOLS || '/opt/npm-tools') + '/node_modules/playwright'); const fs = require('fs');
-const FILE = require('path').resolve(process.argv[2] || 'index.html'), MODE = process.argv[3] || 'desktop';
+const FILE = require('path').resolve(process.argv[2] || 'dist/index.html'), MODE = process.argv[3] || 'desktop';
 const pdf = '/tmp/pick-004d79b5.pdf'; fs.copyFileSync(__SWR + '/samples/' + fs.readdirSync(__SWR + '/samples').find(f => f.startsWith('004d79b5')), pdf);
 let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
 (async () => { const b = await chromium.launch();

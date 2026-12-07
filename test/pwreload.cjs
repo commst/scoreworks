@@ -2,7 +2,7 @@ const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리(�
 // 악보 다시 불러오기·못 읽는 악보 시험(190번): NODE_PATH=/opt/npm-tools/node_modules node test/pwreload.cjs [html]
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
 const SM = __SWR + '/samples/', cp = pre => { const t = '/tmp/pick-' + pre + '.pdf'; fs.copyFileSync(SM + fs.readdirSync(SM).find(f => f.startsWith(pre)), t); return t; };
-const html = path.resolve(process.argv[2] || path.join(__dirname, '../index.html'));
+const html = path.resolve(process.argv[2] || path.join(__dirname, '../dist/index.html'));
 let fail = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fail++; };
 (async () => { const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1600, height: 1000 } });
   const p = await ctx.newPage(); await p.addInitScript(() => { try { if (localStorage.getItem('hapju-warnopen') == null) localStorage.setItem('hapju-warnopen', '1'); } catch (e) {} }); const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept());

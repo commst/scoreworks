@@ -5,7 +5,7 @@ const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리 �
 const { chromium, devices } = require('playwright'); const path = require('path'), fs = require('fs');
 const phone = process.argv[2] === 'phone', SM = __SWR + '/samples/', t = '/tmp/pick-9203ad49.pdf';
 fs.copyFileSync(SM + fs.readdirSync(SM).find(f => f.startsWith('9203ad49')), t);
-const HTML = 'file://' + path.resolve(process.env.HTML || __dirname + '/../index.html');
+const HTML = 'file://' + path.resolve(process.env.HTML || __dirname + '/../dist/index.html');
 let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'ok   ' : 'FAIL ') + (phone ? 'phone ' : 'pc ') + n + (x ? ' ' + x : '')); };
 (async () => {
   const b = await chromium.launch(), p = await (await b.newContext(phone ? { ...devices['iPhone 13'] } : { viewport: { width: 1440, height: 900 } })).newPage();

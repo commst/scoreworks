@@ -3,7 +3,7 @@ const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리(�
 // 박 자리(40ms)의 크기를 견줌.  node test/metrolvl.mjs [html]
 const { chromium } = await import((process.env.NPM_TOOLS || '/opt/npm-tools') + '/node_modules/playwright/index.mjs');
 import fs from 'fs';
-const html = process.argv[2] || __SWR + '/scoreplay/index.html', SM = __SWR + '/samples/';
+const html = process.argv[2] || __SWR + '/scoreplay/dist/index.html', SM = __SWR + '/samples/';
 const t = '/tmp/pick-9203ad49.pdf'; fs.copyFileSync(SM + fs.readdirSync(SM).find(f => f.startsWith('9203ad49')), t);
 const b = await chromium.launch(); const p = await (await b.newContext({ acceptDownloads: true })).newPage();
 await p.route('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/**', r => { const f = r.request().url().split('pdfjs-dist@4.10.38/')[1].replace('.min.mjs', '.mjs'); r.fulfill({ path: __SWR + '/web/node_modules/pdfjs-dist/' + f, contentType: 'text/javascript' }); });

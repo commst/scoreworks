@@ -2,7 +2,7 @@ const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리(�
 // 208번: 아쟁 주법(pizz.·arco) — 악보 글자로 뜯기 구간, 음 수정 창의 '주법', 저장·되돌리기, 뜯기 녹음 받기, MusicXML pizz.·arco
 // node test/pwpizz.cjs <html> [desktop|mobile]   (월광 소아쟁 파트보 5139dcdd: 9마디 PIZZ ~ 23마디 arco)
 const { chromium, devices } = require((process.env.NPM_TOOLS || '/opt/npm-tools') + '/node_modules/playwright'); const fs = require('fs');
-const FILE = require('path').resolve(process.argv[2] || 'index.html'), MODE = process.argv[3] || 'desktop';
+const FILE = require('path').resolve(process.argv[2] || 'dist/index.html'), MODE = process.argv[3] || 'desktop';
 const pdf = '/tmp/pick-5139dcdd.pdf'; fs.copyFileSync(__SWR + '/samples/' + fs.readdirSync(__SWR + '/samples').find(f => f.startsWith('5139dcdd')), pdf);
 let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
 (async () => { const b = await chromium.launch();

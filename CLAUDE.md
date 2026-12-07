@@ -1,12 +1,12 @@
 # ScoreWorks Studio — Claude Code 작업 안내
 
-국악관현악 악보 PDF를 읽어 재생·대조·편집하는 웹 앱(한 파일 html). 사용자는 국악관현악단 늘봄 단원들이 쓰도록 만들며, 단원은 https://commst.github.io/scoreworks/ 링크로만 씀.
+국악관현악 악보 PDF를 읽어 재생·대조·편집하는 웹 앱(html 한 파일 + 녹음 banks/). 사용자는 국악관현악단 늘봄 단원들이 쓰도록 만들며, 단원은 https://commst.github.io/scoreworks/ 링크로만 씀.
 **답과 문서는 한국어로.** 사용자 말투에 맞춰 쉬운 말로, 짧게.
 
 ## 먼저 읽을 것
 - `HANDOFF.md` — 작업 규칙·작업 환경·샘플 목록·검사 순서·남은 과제·**사용자 할 일 목록**(맨 위 ★ 절). 새 세션은 이것부터
 - `README.md` — 사용법·구조·빌드·도구·시험 목록
-- `CHANGELOG.md` — 고친 내용(번호 순, 지금 276번까지). 새 항목은 `## YYYY-MM-DD (번호) · 제목` + 원인·고친 것·시험
+- `CHANGELOG.md` — 고친 내용(번호 순, 지금 277번까지). 새 항목은 `## YYYY-MM-DD (번호) · 제목` + 원인·고친 것·시험
 
 ## 작업 규칙 (사용자 요구 — 꼭 지킬 것)
 1. **고칠 때마다 함께 갱신**: CHANGELOG.md(날짜+번호), README.md(사용법·구조가 바뀌면), HANDOFF.md(진행 메모), 앱 안 업데이트 이력(`src/index.template.html`의 `<template id="histTpl">` — 날짜 section, 기능은 `<h4>기능 업데이트 <small>n</small>`, 버그는 접힌 묶음 `<details class="hbug"><summary>버그 수정 <small>n건</small>…`, 개수 맞출 것), 앱 사용법 글, 화면이 바뀌면 사용설명서(`tools/manual/manual.html` → PDF, README 1-1-1)
@@ -14,7 +14,7 @@
 3. **롤백 브랜치는 더 만들지 않음**(사용자 11-30). 되돌릴 일이 있으면 git 이력의 커밋에서 파일만 되돌림(HANDOFF '롤백')
 4. **올리기 전**: `git fetch origin main && git rebase origin/main` — 앱이 GitHub API로 `settings/`에 바로 커밋하므로. 공통 조상이 잘려 충돌처럼 보이면 `git rebase --abort` 후 `git fetch --deepen=200 origin main`
 5. **문법은 ES2020까지**(`??=`·`||=`·`&&=`, private `#`, 정규식 lookbehind 금지) — 옛 브라우저에서 앱 전체가 멈춤. build.py가 검사함
-6. **시작 때 쓰는 전역 let/const는 그 앞에 선언**(113번 — 선언 전 접근 = 앱 멈춤). 화면 코드를 고치면 `node test/pwboot.cjs index.html`
+6. **시작 때 쓰는 전역 let/const는 그 앞에 선언**(113번 — 선언 전 접근 = 앱 멈춤). 화면 코드를 고치면 `node test/pwboot.cjs dist/index.html`
 7. **기존 기능을 깨지 말 것**(목표: 무결점). 단, **시험은 꼭 필요한 것만**(고친 곳에 닿는 시험 + pwboot). 전체 회귀는 해석기(score-parser.js)를 고칠 때만 — HANDOFF 4장
 8. **샘플 악보 PDF는 공개 저장소에 절대 넣지 않음**(저작권) — 비공개 commst/scoreplay_sample
 9. 오래 걸리는 일은 **단계마다 진행 상황을 알림**. 사용량 한도로 끊기면 묻지 말고 이어서
@@ -23,7 +23,7 @@
 12. **새 대화를 시작하는 게 좋을 때는 답 끝에 "🔄 새 대화 권장"이라고 알림**(사용자 12-06) — 큰 작업이 끝나 주제가 바뀔 때, 요약이 여러 번 쌓여 앞 내용 세부가 흐려질 때, 같은 확인을 되풀이해 느려질 때
 
 ## 빌드
-- `python3 build.py` → `index.html`(배포본, 약 16MB) + `version.json`. 고칠 곳은 `src/`(특히 `src/index.template.html`), 맨 위 index.html은 직접 고치지 않음
+- `python3 build.py` → `index.html`(배포본 = 가벼운 판 약 1.5MB, 녹음은 `banks/`에서 따로 받음 — 277번) + `banks/perc.json` + `version.json`, 그리고 `dist/index.html`(한 파일 판 16MB — **화면 시험은 이것**, 올리지 않음). 고칠 곳은 `src/`(특히 `src/index.template.html`), 맨 위 index.html은 직접 고치지 않음
 - `src/studio/*.ts`를 고쳤으면 먼저 `node tools/build-studio.mjs`(esbuild) → `src/studio-bundle.js`
 - Node·Playwright·esbuild·acorn은 `NODE_PATH=<npm-tools>/node_modules`로 찾음(이전 작업 공간은 `/opt/npm-tools/node_modules`)
 
@@ -34,7 +34,7 @@
 
 ## 지금 진행 중인 것 (자세한 것은 HANDOFF)
 - **뮤즈스코어처럼 편집(사용자 12-07)**: ① 자판으로 음 넣기(265 끝) → ② 복사·붙여넣기(266 끝) → ③ 꾸밈표(267 끝) → ④ 박자·빠르기·조표(268 끝) → ⑤ 태블릿 손가락 끌기(269 끝) — **다섯 가지 모두 끝남(12-07)**
-- **남은 일(12-07)**: '바로 할 만한 것' 세 가지는 끝남(271 불러오기 멈춤, 272 인식 악보 그린 뒤 처리, 273 사용설명서). 274 꺾쇠 끊김·275 정간보 다른 타악·276 나란히 빽빽한 단 글자 끝(12-08). 남은 것: 불러오기 전체 시간(PDF 쪽 읽기 extractPages를 일꾼으로 — 큰 작업), 인식 악보 보이는 곳만 그리기(큰 구조 변경), 16MB 한 파일 나누기, 7단계 마디 나누기·합치기. 예전 순서(되돌리기·속도·사용설명서 — 252~255)는 끝남
+- **남은 일(12-07)**: '바로 할 만한 것' 세 가지는 끝남(271 불러오기 멈춤, 272 인식 악보 그린 뒤 처리, 273 사용설명서). 274 꺾쇠 끊김·275 정간보 다른 타악·276 나란히 빽빽한 단 글자·277 16MB 나누기 끝(12-08). 남은 것: 불러오기 전체 시간(PDF 쪽 읽기 extractPages를 일꾼으로 — 큰 작업), 인식 악보 보이는 곳만 그리기(큰 구조 변경), 7단계 마디 나누기·합치기. 예전 순서(되돌리기·속도·사용설명서 — 252~255)는 끝남
 - UI 다듬기(제안 문서 https://claude.ai/artifact/WaxbbubNVCc4Arkqo8AyfG): ①경고 접기 238 ②연습·편집 239 ③단추 240 ④보기▾ 241·검토 248 ⑤편집 도구 249 ⑥첫 사용 안내 250 ⑦사용설명서 보강(악보 불러오기 → 경우별 음 고치기 → 내보내기 따라 하기). 242 설정 칸 모양, 243·244 태블릿 세로 악보 칸, 245 율명 겹침
 - 사용자 할 일 목록(HANDOFF ★ 절): 되돌리기·모두 되돌리기 단추, 속도 개선(불러오기·스크롤·끌기 랙), '보기' 여러 악보 고르기(247 끝), 문제점 5~8번(11-30: 창 줄이면 화면 잘림, 문제점 신고 창이 끌기에 사라짐, 재생 줄 마디 범위 입력에 숫자가 붙음, 연주 위치 따라가기 단추 밖으로)
 - 실행 순서(사용자 11-30): 할 일 2번(252)·3번(253)·문제점 5~8번(254)·사용설명서 보강(255) 모두 끝남. 사용설명서 그림은 `tools/manual/mancap12.cjs`(README 1-1-1)

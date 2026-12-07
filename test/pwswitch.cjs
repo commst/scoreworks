@@ -7,7 +7,7 @@ for (const [nm,o] of [['pc',{viewport:{width:1280,height:800}}],['phone',{...dev
 const p=await (await b.newContext(o)).newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.message));
 await p.route('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/**', r => { const f = r.request().url().split('pdfjs-dist@4.10.38/')[1].replace('.min.mjs', '.mjs'); r.fulfill({ path: __SWR + '/web/node_modules/pdfjs-dist/' + f, contentType: 'text/javascript' }); });
 await p.route('https://cdn.jsdelivr.net/npm/verovio@*/dist/**', r => { const f = r.request().url().split('/dist/')[1]; r.fulfill({ path: VRV + f, contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } }); });
-await p.goto('file://' + require('path').resolve(process.argv[2] || __dirname + '/../index.html')); await p.waitForTimeout(500);
+await p.goto('file://' + require('path').resolve(process.argv[2] || __dirname + '/../dist/index.html')); await p.waitForTimeout(500);
 await p.setInputFiles('#pdfInput', '/tmp/pick-9203ad49.pdf');
 await p.waitForFunction(() => /읽었습니다/.test(document.getElementById('fileInfo').textContent), null, { timeout: 120000 });
 const vis = () => p.evaluate(() => { const r = document.getElementById('viewRec').getBoundingClientRect(), el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { top: Math.round(r.top), hit: !!el && (el.id === 'viewRec' || document.getElementById('viewRec').contains(el)) }; });
