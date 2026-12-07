@@ -1958,3 +1958,9 @@
 - HANDOFF 5단계에서 남은 것. 율명을 고르면 황종 옆에 **[한자]** 칸(#svHanja, 보기 설정 `hapju-view.hanja`에 저장) — 켜면 인식 악보·나란히 보기·정간보의 율명을 黃·大·太·夾·姑·仲·蕤·林·夷·南·無·應, 옥타브 下倍·倍·淸·重淸로(Studio yul.ts와 같은 글자). yulName(m, base, hanja), lyricObjs에 hanja, recXmlOpts·정간보 renderJeonggan({hanja}), 다시 그리기 열쇠(REC base·정간보 sig)에 'h'. 화면용 가사 넓히기(lyrPad, 245번)에 한자도 셈. 파일 MusicXML은 예전처럼 사람이 적은 구음만
 - 시험: test/pwyul.cjs에 한자 단계(仲·林, 저장, 끄면 한글) — PC·휴대폰 ALL OK, pwboot
 - 사용설명서 manual.html 글에 한 줄 더함(그림·PDF는 다음에 그림을 다시 찍을 때 함께)
+
+## 2026-12-07 (263) · 인식 악보: 조각 경계를 넘는 붙임줄·이음줄
+- 213번부터 남은 것. 인식 악보는 몇 마디씩 조각(.rec-chunk)으로 나눠 Verovio로 그리는데, Verovio는 끝이 다른 조각에 있는 줄을 그리지 않음(실험: 시작만 있는 tie·slur는 빈 요소, 끝만 있는 것은 버림, let-ring만 짧은 줄) → 경계에서 줄이 사라졌음. 소리·MusicXML 파일은 영향 없었음
+- 고친 것: recAfterDraw에서 조각마다 recXTies(c) — 화면용 MusicXML(REC.parts[].ms, 조각 마디 [from, to))에서 짝 없는 붙임줄(오선·성부·음 이름으로 짝)·이음줄(오선·번호로 짝)의 시작(곡 끝 조각은 빼고)·끝(첫 조각은 빼고)을 찾아, 그 음(SVG data-id = 음 id) 머리 옆에 반달 곡선을 겉그림 `svg.rec-xtie`로 덧그림(pointer-events none, 조각을 다시 그리면 지우고 새로). 쪽: 기둥 반대(기둥 없으면 오선 가운데 기준). 시작은 머리 → 그 마디 끝, 끝은 단 앞쪽 → 머리. 화면용 악보 글·Verovio 입력·편집 판정은 그대로
+- 남은 것: 꺾쇠(< >)는 아직 경계에서 끊김
+- 시험: 새 test/pwxtie.cjs(월광 총보 모든 줄 — 시작·끝 붙임줄 41·이음줄 20, 제자리·누르기 안 받음·크기 바꿔도 한 겹, 휴대폰), pwrec·pwside·pwed·pwed2·pwpal·pwdnd·pwyul·pwnomap·pwboot ALL OK

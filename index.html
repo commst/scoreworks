@@ -262,6 +262,7 @@ body.picking .b, body.picking .sv-page, body.picking #svPages > * { cursor: cros
 .rec-sheet { position: relative; }
 .rec-chunk { position: relative; overflow: hidden; cursor: pointer; }
 .rec-chunk svg { display: block; width: 100%; height: auto; color: #111; }
+.rec-chunk svg.rec-xtie { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: currentColor; }   /* 263번 조각 경계 붙임줄·이음줄 */
 .sv-editing .rec-chunk { cursor: cell; }
 .rec-wrap .sv-hl, .rec-wrap .sv-cur, .rec-wrap .sv-ehl, .rec-wrap .sv-mark { position: absolute; }
 .rec-wrap g.note.rec-on, .rec-wrap g.note.rec-on * { fill: var(--c, #e0442a); stroke: var(--c, #e0442a); }
@@ -2214,6 +2215,11 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 
 <template id="histTpl">
+  <section class="hday"><h3>12월 7일</h3>
+      <details class="hbug"><summary>버그 수정 <small>1건</small></summary><ul class="hlist bug">
+        <li><details><summary>인식 악보에서 붙임줄·이음줄이 중간에 끊기던 것</summary><p>인식 악보는 빨리 보이도록 몇 마디씩 나눠 그리는데, 나눈 자리를 넘어가는 붙임줄·이음줄이 사라졌습니다. 이제 앞쪽 끝에서 오른쪽으로 이어지는 줄과 다음 단 처음에서 들어오는 줄이 보입니다. 소리와 MusicXML 파일은 예전부터 이어진 그대로였습니다.</p></details></li>
+      </ul></details>
+  </section>
   <section class="hday"><h3>12월 6일</h3>
       <h4>기능 업데이트 <small>2</small></h4><ul class="hlist">
         <li><details><summary>율명을 한자로 보기</summary><p>음 아래 글자를 <b>율명</b>으로 하면 황종 옆에 <b>한자</b> 칸이 생깁니다. 켜면 인식 악보·나란히 보기·정간보의 율명을 黃·太·仲·林처럼 한자로 적습니다(옥타브는 倍·淸).</p></details></li>
@@ -10305,7 +10311,7 @@ function recLyricFit(root) {
 }
 function recAfterDraw(only) {
   const cs = only && only.length && REC.idx ? only : REC.chunks;
-  for (const c of cs) recLyricFit(c.el);
+  for (const c of cs) { recLyricFit(c.el); recXTies(c); }
   if (cs === REC.chunks) REC.idx = new Map();
   else for (const k of [...REC.idx.keys()]) { const bi = +k.split('_')[2]; if (cs.some(c => bi >= c.from && bi < c.to)) REC.idx.delete(k); }
   for (const c of cs) for (const el of c.el.querySelectorAll('g.note[data-id^="n"]')) {
@@ -10324,6 +10330,56 @@ function recAfterDraw(only) {
   if (svCurrent >= 0) { const k = svCurrent; recShow(k, false); }
   edAfterDraw();
   document.documentElement.dataset.recDrawn = String(REC.chunks.reduce((n, c) => n + (c.ms ? c.ms.length : 0), 0));
+}
+// 263번: 조각 경계를 넘는 붙임줄·이음줄 — 인식 악보는 몇 마디씩 조각으로 나눠 그리는데, Verovio는 끝이 다른 조각에 있는 줄을
+// (시작만 있으면) 그리지 않고 (끝만 있으면) 버려 경계에서 줄이 사라졌음 → 조각마다 화면용 악보에서 짝 없는 시작·끝을 찾아
+// 그 음 머리 옆에 짧은 곡선을 겉그림(svg.rec-xtie, 누르기 안 받음)으로 덧그림. 시작은 머리에서 마디 끝까지, 끝은 단 앞쪽에서 머리까지
+function recXTies(c) {
+  try {
+    for (const o of c.el.querySelectorAll('svg.rec-xtie')) o.remove();
+    if (!REC.parts || !c.el.querySelector('g.note')) return;
+    const nb = state.bars.length, dangle = [];   // [노트 id, 'start'|'stop', 'tie'|'slur']
+    const txt = (n, t) => { const e = n.getElementsByTagName(t)[0]; return e ? e.textContent : ''; };
+    for (const P of REC.parts) {
+      const openT = new Map(), openS = new Map(), stopT = [], stopS = [];
+      for (let i = c.from; i < c.to && i < P.ms.length; i++) for (const n of P.ms[i].getElementsByTagName('note')) {
+        const id = n.getAttribute('id'); if (!id || n.getAttribute('print-object') === 'no') continue;
+        const pk = txt(n, 'staff') + '|' + txt(n, 'voice') + '|' + txt(n, 'step') + txt(n, 'octave') + txt(n, 'alter') + txt(n, 'display-step') + txt(n, 'display-octave');
+        const ties = [...n.children].filter(x => x.tagName === 'tie').map(x => x.getAttribute('type'));
+        if (ties.includes('stop')) { if (openT.has(pk)) openT.delete(pk); else stopT.push(id); }
+        if (ties.includes('start')) openT.set(pk, id);
+        for (const sl of n.getElementsByTagName('slur')) {
+          const sk = txt(n, 'staff') + '|' + (sl.getAttribute('number') || '1'), ty = sl.getAttribute('type');
+          if (ty === 'stop') { if (openS.has(sk)) openS.delete(sk); else stopS.push(id); }
+          else if (ty === 'start') openS.set(sk, id);
+        }
+      }
+      if (c.to < nb) { for (const id of openT.values()) dangle.push([id, 'start', 'tie']); for (const id of openS.values()) dangle.push([id, 'start', 'slur']); }
+      if (c.from > 0) { for (const id of stopT) dangle.push([id, 'stop', 'tie']); for (const id of stopS) dangle.push([id, 'stop', 'slur']); }
+    }
+    if (!dangle.length) return;
+    const cb = c.el.getBoundingClientRect(), NS = 'http://www.w3.org/2000/svg';
+    const box = document.createElementNS(NS, 'svg'); box.setAttribute('class', 'rec-xtie'); box.setAttribute('aria-hidden', 'true');
+    for (const [id, kind, what] of dangle) {
+      const el = c.el.querySelector(`g.note[data-id="${CSS.escape(id)}"]`); if (!el) continue;
+      const hd = (el.querySelector('.notehead') || el).getBoundingClientRect(), me = el.closest('g.measure'); if (!hd.width || !me) continue;
+      const mr = me.getBoundingClientRect(), sp = hd.height || 8;
+      // 곡선 쪽: 기둥이 위로 가면 아래, 아래로 가면 위(기둥 없으면 오선 가운데보다 위 음은 위로)
+      const stem = el.querySelector('.stem'), sr = stem && stem.getBoundingClientRect(), hy = hd.top + hd.height / 2;
+      let below = sr && sr.height > 1 ? sr.top < hd.top : (() => { const st = me.querySelector('g.staff'), r = st && st.getBoundingClientRect(); return !(r && hy < r.top + r.height / 2); })();
+      const dy = (below ? 1 : -1), y = (below ? hd.bottom + sp * 0.25 : hd.top - sp * 0.25) - cb.top;
+      let x0, x1;
+      if (kind === 'start') { x0 = hd.right - cb.left + sp * 0.15; x1 = Math.max(x0 + sp * 2, mr.right - cb.left - sp * 0.2); }
+      else { x1 = hd.left - cb.left - sp * 0.15; x0 = Math.max(mr.left - cb.left + sp * 0.5, x1 - sp * (what === 'slur' ? 4 : 3)); if (x1 - x0 < sp) x0 = x1 - sp * 1.5; }
+      const h = sp * (what === 'slur' ? 0.9 : 0.6) * dy, w = Math.max(0.6, sp * 0.14);
+      // 끝이 가는 반달 모양(두 겹 곡선) — 열린 쪽(조각 경계 쪽)은 조금 덜 휘게
+      const mx = (x0 + x1) / 2, pth = document.createElementNS(NS, 'path');
+      pth.setAttribute('d', `M${x0.toFixed(1)} ${y.toFixed(1)} Q${mx.toFixed(1)} ${(y + h * 2).toFixed(1)} ${x1.toFixed(1)} ${y.toFixed(1)} Q${mx.toFixed(1)} ${(y + h * 2 - w * dy * 2).toFixed(1)} ${x0.toFixed(1)} ${y.toFixed(1)}Z`);
+      pth.setAttribute('data-for', id); pth.setAttribute('data-kind', kind + '-' + what);
+      box.appendChild(pth);
+    }
+    if (box.childNodes.length) c.el.appendChild(box);
+  } catch (e) { console.warn('조각 경계 붙임줄', e); }
 }
 // 마디 k(state.bars 번호)의 조각 안 자리(px): { c, x, y, w, h }
 function recMeasEl(k) { const c = REC.chunks.find(c => k >= c.from && k < c.to && c.ms); return c ? { c, el: c.ms[k - c.from] } : null; }
@@ -15633,7 +15689,7 @@ $('histBtn').addEventListener('click', openHistory); $('histBtn2').addEventListe
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-06 21:10';
+const APP_VERSION = '2026-12-07 22:11';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();
