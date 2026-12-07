@@ -2226,7 +2226,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 7일</h3>
-      <h4>기능 업데이트 <small>7</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>8</small></h4><ul class="hlist">
+        <li><details><summary>큰 총보를 불러올 때 화면이 멈추던 것 줄임</summary><p>악기 줄이 많은 총보(소나기 등)를 불러오면 다른 줄과 박을 맞춰 읽는 동안 화면이 5초 넘게 멈췄습니다. 이제 줄을 하나씩 쉬어 가며 읽어, 가장 길게 멈추는 시간이 1초 아래(컴퓨터 기준 5.4초 → 0.7초)로 줄었습니다. 읽은 결과는 예전과 똑같습니다.</p></details></li>
         <li><details><summary>빈 마디에도 붙여넣기</summary><p>음이 하나도 없는 마디(쉬는 마디)는 누를 음이 없어 붙여넣을 수 없었습니다. 이제 음을 복사해 둔 뒤 빈 마디의 오선을 누르면 그 마디 <b>첫 박이 붙일 자리</b>로 잡히고(파란 표시 '여기에 붙이기'), <b>Ctrl+V</b>(태블릿은 [붙여넣기])로 붙습니다. 다른 악기 줄의 빈 마디에도 됩니다. Esc로 취소.</p></details></li>
         <li><details><summary>태블릿: 손가락으로 음 끌기</summary><p>태블릿에서 편집할 때 인식 악보의 음을 <b>길게(0.35초) 누르면</b> 그 음이 골라지고 살짝 떠오릅니다. 손을 떼지 않고 <b>위아래로 끌면 높이</b>가, <b>옆으로 끌면 다른 박·마디로 옮겨</b>집니다(컴퓨터의 마우스 끌기와 같음). 길게 누르기 전에 움직이면 예전처럼 화면이 굴러갑니다. 음이 작아 누르기 어려우면 [크기 +]로 키우세요.</p></details></li>
         <li><details><summary>박자·조표·빠르기 고치기</summary><p>편집 음표판의 <b>마디</b> 묶음에서 고른 음이 있는 마디부터 <b>박자</b>(2/4~12/8)와 <b>조표</b>(♭7~♯7)를 고칩니다. 잘못 읽은 박자·조표를 바로잡는 용도로, 다음에 박자·조표가 바뀌는 마디 전까지 <b>모든 악기</b>에 적용되고 마디 수는 PDF와 같게 둡니다. 조표를 바꿔도 소리 높이는 그대로입니다(♯·♭ 표기만 바뀜). '악보대로'를 고르면 되돌아가고, <b>[빠르기]</b>는 그 마디부터의 빠르기 줄을 빠르기 표에 더합니다.</p></details></li>
@@ -6098,11 +6099,12 @@ function alignToSystem(res, others, opts) {
 
 // 연습 번호(리허설 마크): 단 맨 위 오선 바로 위, 마디 왼쪽 끝에 있는 네모 칸 안의 짧은 글(A, B, 1, 25, 가 …)
 // 마디마다 하나만, 같은 글이 이어서 나오면(한 단에 여러 줄 적힌 경우) 한 번만
+const REH_BOX = new WeakMap();   // 271번: 쪽마다 네모 칸 글(줄과 상관없음) — 총보 여러 줄을 읽을 때 쪽마다 한 번만
 function findRehearsal(score, bars, geo) {
-  const out = [], seen = new Set(), boxCache = new Map();
+  const out = [], seen = new Set();
   const boxesOf = pi => {
-    if (boxCache.has(pi)) return boxCache.get(pi);
-    const pg = score.pages[pi]; let list = [];
+    const pg = score.pages[pi]; if (pg && REH_BOX.has(pg)) return REH_BOX.get(pg);
+    let list = [];
     if (pg) {
       const rects = pg.drawings.filter(d => d.type === 's' && ((d.items.length === 1 && d.items[0].op === 're') ||
         (d.items.length >= 4 && d.items.length <= 5 && d.items.every(i => i.op === 'l' && (Math.abs(i.p[0] - i.q[0]) < 0.1 || Math.abs(i.p[1] - i.q[1]) < 0.1)))) &&
@@ -6114,7 +6116,7 @@ function findRehearsal(score, bars, geo) {
         if (text && text.length <= 4 && /^([A-Za-z]{1,2}|\d{1,3}|[가-힣]{1,4}|\d[가-힣]{1,3})$/.test(text)) list.push({ ...r, text });
       }
     }
-    boxCache.set(pi, list); return list;
+    if (pg) REH_BOX.set(pg, list); return list;
   };
   bars.forEach((b, k) => {
     const g = geo[k]; if (!g) return;
@@ -13730,6 +13732,11 @@ const ALIGN_NEED = /박자보다 김|마디 길이를 넘음|마디선이 보이
 // 숨은 쉼표 마디(169번)를 세로 자리로 다시 읽는 악보 — 다른 곡에 영향을 주지 않도록 확인한 악보만(사용자 선택 '나'). 키 = 악보 지문(scoreFingerprint)
 // 월광(경기도립국악단 위촉작품, 월광-스코어.pdf): 가야금 18·20·26·28·54·56마디 등 12/8 마디의 숨은 4분쉼표
 const ALIGN_SHORT = new Set(['3f32a068c87af148-564918']);
+// 다른 줄과 맞춰 읽어야 하는 줄인가(그러면 다른 줄을 모두 해석함)
+function alignWants(sc, lineId, raw) {
+  const short = !!(sc && ALIGN_SHORT.has(sc.fp));
+  return !!(sc && sc.lines && sc.lines.length >= 2 && lineId != null && raw && raw.bars && raw.bars.some(b => b.warnings.some(w => ALIGN_NEED.test(w) || (short && /쉼표 일부 숨김/.test(w)))));
+}
 function alignRaw(sc, lineId, raw) {
   try {
     // 큰보표 두 오선을 번갈아 치는 음(오선을 넘나드는 빔): 짝 오선(윗줄·아랫줄)과 가로 자리 순으로 시각을 다시 읽음 — 총보·파트보 모두(180번)
@@ -13740,8 +13747,8 @@ function alignRaw(sc, lineId, raw) {
         raw = alignCrossStaff(raw, orig[pid] || (orig[pid] = analyzeLine(sc, pid)));
       }
     }
+    if (!alignWants(sc, lineId, raw)) return raw;
     const short = !!(sc && ALIGN_SHORT.has(sc.fp));
-    if (!sc || !sc.lines || sc.lines.length < 2 || lineId == null || !raw || !raw.bars.some(b => b.warnings.some(w => ALIGN_NEED.test(w) || (short && /쉼표 일부 숨김/.test(w))))) return raw;
     const cache = sc._rawCache || (sc._rawCache = {});
     cache[lineId] = raw;
     const others = sc.lines.map((l, i) => i === lineId ? null : (cache[i] || (cache[i] = analyzeLine(sc, i)))).filter(Boolean);
@@ -13750,10 +13757,10 @@ function alignRaw(sc, lineId, raw) {
 }
 // 줄 하나 해석(처음 한 번만 — state.lineRaw에 둠). 253번: 불러올 때는 lineRawWarm으로 줄마다 화면에 쉬는 틈을 주며 미리
 function lineSrcId(id, sc) { const item = state.lineList.find(l => cfgKey(l.id) === cfgKey(id)); return item && Object.prototype.hasOwnProperty.call(item, 'sourceLineId') ? item.sourceLineId : id; }
-function lineRawOf(id, sc = state.score) {
+function lineRawOf(id, sc = state.score, pre = null) {
   const k = cfgKey(id), item = state.lineList.find(l => cfgKey(l.id) === k);
   const sourceScore = item?.sourceScore || sc, sourceLineId = lineSrcId(id, sc);
-  if (!state.lineRaw[k]) state.lineRaw[k] = sourceScore.xml ? analyzeXmlLine(sourceScore, sourceLineId) : alignRaw(sourceScore, sourceLineId, analyzeLine(sourceScore, sourceLineId));
+  if (!state.lineRaw[k]) state.lineRaw[k] = sourceScore.xml ? analyzeXmlLine(sourceScore, sourceLineId) : alignRaw(sourceScore, sourceLineId, pre || analyzeLine(sourceScore, sourceLineId));
   return { k, sourceScore };
 }
 async function lineRawWarm(my) {
@@ -13763,7 +13770,22 @@ async function lineRawWarm(my) {
     if (ids.length > 1) $('fileInfo').textContent = `악기 줄을 읽는 중… ${i + 1}/${ids.length}`;
     await new Promise(r => setTimeout(r, 0));
     if (my !== loadSeq) return false;
-    try { lineRawOf(ids[i]); } catch (e) { console.warn('lineRawWarm', e); }
+    try {
+      // 271번: 다른 줄과 맞춰 읽을 줄이면 다른 줄 해석(_rawCache)을 한 줄씩 쉬며 미리 — 예전에는 alignRaw 안에서 모든 줄을 한꺼번에(소나기 총보 5초 멈춤).
+      // 이미 다른 줄로 해석해 둔 것은 그 줄 자신의 해석으로 다시 씀(해석은 같은 입력에 같은 결과, 맞추기는 다른 줄을 읽기만 함)
+      const item = state.lineList.find(l => cfgKey(l.id) === cfgKey(ids[i])), ss = (item && item.sourceScore) || state.score, sid = lineSrcId(ids[i], state.score);
+      let pre = null;
+      if (ss && !ss.xml && ss.lines && ss.lines.length > 1 && sid != null && ss.lines[sid]) {
+        const cache = ss._rawCache || (ss._rawCache = {});
+        pre = cache[sid] || analyzeLine(ss, sid);
+        if (alignWants(ss, sid, pre)) for (let j = 0; j < ss.lines.length; j++) {
+          if (j === sid || cache[j]) continue;
+          await new Promise(r => setTimeout(r, 0)); if (my !== loadSeq) return false;
+          cache[j] = analyzeLine(ss, j);
+        }
+      }
+      if (!state.lineRaw[cfgKey(ids[i])]) lineRawOf(ids[i], state.score, pre);
+    } catch (e) { console.warn('lineRawWarm', e); }
   }
   return my === loadSeq;
 }
@@ -16221,7 +16243,7 @@ $('histBtn').addEventListener('click', openHistory); $('histBtn2').addEventListe
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-08 00:09';
+const APP_VERSION = '2026-12-08 00:34';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();

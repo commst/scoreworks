@@ -3188,11 +3188,12 @@ export function alignToSystem(res, others, opts) {
 
 // 연습 번호(리허설 마크): 단 맨 위 오선 바로 위, 마디 왼쪽 끝에 있는 네모 칸 안의 짧은 글(A, B, 1, 25, 가 …)
 // 마디마다 하나만, 같은 글이 이어서 나오면(한 단에 여러 줄 적힌 경우) 한 번만
+const REH_BOX = new WeakMap();   // 271번: 쪽마다 네모 칸 글(줄과 상관없음) — 총보 여러 줄을 읽을 때 쪽마다 한 번만
 function findRehearsal(score, bars, geo) {
-  const out = [], seen = new Set(), boxCache = new Map();
+  const out = [], seen = new Set();
   const boxesOf = pi => {
-    if (boxCache.has(pi)) return boxCache.get(pi);
-    const pg = score.pages[pi]; let list = [];
+    const pg = score.pages[pi]; if (pg && REH_BOX.has(pg)) return REH_BOX.get(pg);
+    let list = [];
     if (pg) {
       const rects = pg.drawings.filter(d => d.type === 's' && ((d.items.length === 1 && d.items[0].op === 're') ||
         (d.items.length >= 4 && d.items.length <= 5 && d.items.every(i => i.op === 'l' && (Math.abs(i.p[0] - i.q[0]) < 0.1 || Math.abs(i.p[1] - i.q[1]) < 0.1)))) &&
@@ -3204,7 +3205,7 @@ function findRehearsal(score, bars, geo) {
         if (text && text.length <= 4 && /^([A-Za-z]{1,2}|\d{1,3}|[가-힣]{1,4}|\d[가-힣]{1,3})$/.test(text)) list.push({ ...r, text });
       }
     }
-    boxCache.set(pi, list); return list;
+    if (pg) REH_BOX.set(pg, list); return list;
   };
   bars.forEach((b, k) => {
     const g = geo[k]; if (!g) return;
