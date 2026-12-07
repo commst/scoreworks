@@ -518,6 +518,8 @@ python3 tools/gen_outline_templates.py <fonts 폴더> src/outline-templates.js
 | `node test/pwxtie.cjs [접두어] [phone]` | 263번: 인식 악보 조각 경계를 넘는 붙임줄·이음줄 겉그림(svg.rec-xtie) — 기본 월광 총보 모든 줄, 시작·끝 모두 그림·제자리·누르기 안 받음·다시 그려도 한 겹 |
 | `node test/pwxwedge.cjs [접두어] [phone]` | 274번: 인식 악보 조각 경계를 넘는 꺾쇠(< >) 겉그림(path.wedge) — 기본 프론티어 총보 모든 줄, 시작·끝 모두·시작마다 다음 조각에 끝·제자리·누르기 안 받음·다시 그려도 한 겹 |
 | `node test/pwsplit.cjs [접두어]` | 277번: 웹 주소 판(가벼운 index.html)을 http로 열어 장구·타악 녹음(banks/perc.json)·고른 악기 녹음만 받아 재생하는지, perc.json을 못 받으면 합성음 + 알림 |
+| `node test/xpbench.mjs <옛 score-parser.js\|-> <PDF…>` | 278번: extractPages 시간과 옛 해석기와 결과(JSON)가 같은지 |
+| `node test/parsebench.mjs <옛 score-parser.js\|-> <PDF…>` | 278번: 모든 줄 analyzeLine 시간과 옛 해석기와 사건·경고·표시가 같은지(regr.mjs보다 엄격) |
 | `node test/pwyul.cjs [접두어] [phone]` | 225번: 아래 글자 율명(중·임, 262번 한자 仲·林, 황종 바꾸기)·장구 구음, 검사기 구음 → 수정 기록·파일 MusicXML 가사 하나·구음 보기, 정간보(170줄·율명·장구 구음·누르면 재생·칠함) |
 | `node test/pwname.cjs [접두어]` | 224번: 인식 악보에서 긴 악기 이름이 여러 줄·이름 칸이 쪽 폭의 18% 안(프론티어 총보: 213 → 116px) |
 | `node test/pwpal.cjs [접두어] [phone]` | 222번 음표판·마디 다시 쓰기: 지우기·Ctrl+Z, 넣기(미리 보기·8분음표·높이), 화음, 성부 바꾸기, MusicXML, 다시 열어도 남음, 전체화면에서 음표판·검사기(맨 위·연주 막대 안 가림)·지우기 |

@@ -126,8 +126,11 @@ function convertEncore(glyphs, drawings) {
     rect: { x0: Math.min(x0, x1), y0: Math.min(y0, y1), x1: Math.max(x0, x1), y1: Math.max(y0, y1), width: Math.abs(x1 - x0), height: Math.abs(y1 - y0) }, width: w, seq: drawings.length });
   const stems = [];
   const out = [];
+  // 278번: 글꼴 판정·X 머리 짝 후보를 한 번만(예전에는 X 머리마다 모든 글자를 정규식으로 훑음 — 결과는 같음)
+  const isAn = new Map(), anas = f => { let v = isAn.get(f); if (v === undefined) isAn.set(f, v = /Anastasia/i.test(f)); return v; };
+  let mates = null;
   for (const g of glyphs) {
-    if (!/Anastasia/i.test(g.font)) { out.push(g); continue; }
+    if (!anas(g.font)) { out.push(g); continue; }
     const s = g.size / 1000, X = fx => g.ox + fx * s, Y = fy => g.oy - fy * s;
     switch (g.code) {
       case 61: for (let k = 0; k <= 4; k++) line(X(0), Y(k * 250), X(1011), Y(k * 250), 18 * s); break;      // 오선 한 토막
@@ -144,7 +147,8 @@ function convertEncore(glyphs, drawings) {
       }
       case 163: out.push({ ...g, font: 'EncoreTuplet,BoldItalic', code: 51, uni: '3' }); break;              // 잇단음표 3
       case 192: {                                                                                           // X 머리: 같은 자리 머리가 2분·온음표면 그 길이
-        const mate = glyphs.find(h => /Anastasia/i.test(h.font) && (h.code === 250 || h.code === 119) && Math.abs(h.ox - g.ox) < 1.5 && Math.abs(h.oy - g.oy) < g.size * 1.2);
+        if (!mates) mates = glyphs.filter(h => anas(h.font) && (h.code === 250 || h.code === 119));
+        const mate = mates.find(h => Math.abs(h.ox - g.ox) < 1.5 && Math.abs(h.oy - g.oy) < g.size * 1.2);
         out.push({ ...g, code: mate ? mate.code : 207, xh: true }); break;
       }
       case 246: out.push({ ...g, code: 207 }); break;                                                       // 다른 성부 머리 → 보통 머리
@@ -156,27 +160,40 @@ function convertEncore(glyphs, drawings) {
   // 토막 난 기둥을 한 줄로 잇는다
   stems.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   const merged = [];
+  // merged는 x가 커지는 차례(stems를 x로 정렬, x는 바뀌지 않음) → x 범위의 처음부터만 찾음(278번 — 예전 find와 같은 첫 짝)
+  const lowX = (arr, x) => { let lo = 0, hi = arr.length; while (lo < hi) { const m = (lo + hi) >> 1; if (arr[m][0] <= x) lo = m + 1; else hi = m; } return lo; };
   for (const st of stems) {
-    const m = merged.find(o => Math.abs(o[0] - st[0]) < 0.3 && st[1] <= o[2] + 0.6 && st[2] >= o[1] - 0.6);
+    let m = null;
+    for (let k = lowX(merged, st[0] - 0.3); k < merged.length && merged[k][0] < st[0] + 0.3; k++) { const o = merged[k]; if (Math.abs(o[0] - st[0]) < 0.3 && st[1] <= o[2] + 0.6 && st[2] >= o[1] - 0.6) { m = o; break; } }
     if (m) { m[1] = Math.min(m[1], st[1]); m[2] = Math.max(m[2], st[2]); } else merged.push([...st]);
   }
   for (const [x, y0, y1] of merged) { line(x, y0, x, y1, 0.5); drawings[drawings.length - 1].stem = true; }
   // 한 기둥에 붙은 음이 겹쳐 옆으로 밀려난 머리(기둥 없음)는 리듬에 필요 없으니 뺀다
   // 같은 자리에 똑같이 두 번 찍힌 머리는 하나만
-  for (let i = out.length - 1; i >= 0; i--) {
-    const g = out[i];
-    if (!/Anastasia/i.test(g.font) || ![207, 250, 119].includes(g.code)) continue;
-    if (out.some((h, j) => j < i && h.code === g.code && h.font === g.font && Math.abs(h.ox - g.ox) < 0.3 && Math.abs(h.oy - g.oy) < 0.3)) out.splice(i, 1);
+  // (278번: 앞 글자 중 0.3 안의 같은 글자를 칸(0.3) 표로 찾음 — 예전 out.some(j < i …)과 같음. 지우기는 뒤에서부터라 앞 글자는 그대로)
+  {
+    const cell = new Map(), dupAt = new Set(), q = v => Math.floor(v / 0.3);
+    out.forEach((g, i) => {
+      if (![207, 250, 119].includes(g.code)) return;
+      const qx = q(g.ox), qy = q(g.oy), base = g.font + '|' + g.code + '|';
+      if (anas(g.font)) {
+        let hit = false;
+        for (let dx = -1; dx <= 1 && !hit; dx++) for (let dy = -1; dy <= 1 && !hit; dy++) { const a = cell.get(base + (qx + dx) + '|' + (qy + dy)); if (a) hit = a.some(h => Math.abs(h.ox - g.ox) < 0.3 && Math.abs(h.oy - g.oy) < 0.3); }
+        if (hit) dupAt.add(i);
+      }
+      const k = base + qx + '|' + qy; let a = cell.get(k); if (!a) cell.set(k, a = []); a.push(g);
+    });
+    for (let i = out.length - 1; i >= 0; i--) if (dupAt.has(i)) out.splice(i, 1);
   }
-  const isHead = g => /Anastasia/i.test(g.font) && (g.code === 207 || g.code === 250);
-  const stemmed = g => merged.some(([x, y0, y1]) => x > g.ox - 1.2 && x < g.ox + g.size * 0.3 + 1.2 && y0 - 3 <= g.oy && g.oy <= y1 + 3);
+  const isHead = g => anas(g.font) && (g.code === 207 || g.code === 250);
+  const stemmed = g => { for (let k = lowX(merged, g.ox - 1.2); k < merged.length && merged[k][0] < g.ox + g.size * 0.3 + 1.2; k++) { const [x, y0, y1] = merged[k]; if (x > g.ox - 1.2 && y0 - 3 <= g.oy && g.oy <= y1 + 3) return true; } return false; };
   const heads = out.filter(isHead), withStem = new Set(heads.filter(stemmed));
   // (빈 머리와 채운 머리는 같은 기둥의 밀려난 머리가 아님 — 소나기 신디 𝅗𝅥.의 덧줄 아랫음이 아래 오선 16분음표 머리와 겹쳐 지워지던 것, 196번)
   const drop = new Set(heads.filter(h => !withStem.has(h) && heads.some(m => withStem.has(m) && m.code === h.code && Math.abs(m.oy - h.oy) <= h.size * 0.3 && Math.abs(m.ox - h.ox) > 0.5 && Math.abs(m.ox - h.ox) < h.size * 0.45)));
   if (drop.size) for (let i = out.length - 1; i >= 0; i--) if (drop.has(out[i])) out.splice(i, 1);
   // 글자 상자를 실제 모양에 맞춘다 (기둥 끝·꼬리 위치 비교에 씀)
   for (const g of out) {
-    if (!/Anastasia/i.test(g.font)) continue;
+    if (!anas(g.font)) continue;
     const b = ANAS_BBOX[g.code] || (g.code >= 48 && g.code <= 57 ? [0, -241, 378, 241] : null);
     if (!b || g.code === 46 && g.y1 - g.y0 < g.size * 0.2) continue;
     const s = g.size / 1000;
@@ -375,15 +392,17 @@ export async function extractPages(doc, OPS, onPage) {
     // 굵게 보이려고 같은 글자를 살짝 어긋나게 여러 번 찍은 경우(가짜 굵은 글씨) 하나만 남긴다
     {
       const keep = [], grid = new Map();
+      // (278번: 글꼴·글자마다 칸 표를 따로, 칸 열쇠는 수(가로·세로 반올림) — 이웃 9칸마다 글자 열쇠를 만들던 것보다 빠름, 결과는 같음)
+      const K = (x, y) => (x + 50000) * 100000 + (y + 50000);
       for (const g of glyphs) {
-        const k = g.font + '|' + g.code + '|' + Math.round(g.ox) + '|' + Math.round(g.oy);
-        const near = [];
-        for (const dx of [-1, 0, 1]) for (const dy of [-1, 0, 1]) { const a = grid.get(g.font + '|' + g.code + '|' + (Math.round(g.ox) + dx) + '|' + (Math.round(g.oy) + dy)); if (a) near.push(...a); }
+        const base = g.font + '|' + g.code, rx = Math.round(g.ox), ry = Math.round(g.oy);
+        let sub = grid.get(base); if (!sub) grid.set(base, sub = new Map());
         const music = isMusicFont(g.font);
-        const dup = near.some(h => { const d = Math.hypot(h.ox - g.ox, h.oy - g.oy); return music ? (d > 0.01 && d < 0.6) : d < 0.6; });
+        let dup = false;
+        for (let dx = -1; dx <= 1 && !dup; dx++) for (let dy = -1; dy <= 1 && !dup; dy++) { const a = sub.get(K(rx + dx, ry + dy)); if (a) dup = a.some(h => { const d = Math.hypot(h.ox - g.ox, h.oy - g.oy); return music ? (d > 0.01 && d < 0.6) : d < 0.6; }); }
         if (dup) continue;
         keep.push(g);
-        if (!grid.has(k)) grid.set(k, []); grid.get(k).push(g);
+        const k = K(rx, ry); let a = sub.get(k); if (!a) sub.set(k, a = []); a.push(g);
       }
       glyphs.length = 0; glyphs.push(...keep);
     }
@@ -405,12 +424,12 @@ export async function extractPages(doc, OPS, onPage) {
     }
     // 똑같은 도형을 두 번 그린 경우(doPDF 등) 하나만 남긴다 — 빔이 두 겹으로 세어지지 않게
     {
-      const seen = new Set();
-      for (let i = 0; i < drawings.length; i++) {
-        const d = drawings[i], r = d.rect;
-        const k = d.type + '|' + d.items.length + '|' + [r.x0, r.y0, r.x1, r.y1].map(v => Math.round(v * 20)).join(',');
-        if (seen.has(k)) { drawings.splice(i, 1); i--; } else seen.add(k);
+      const seen = new Set(), keepD = [];   // (278번: 하나씩 splice 대신 남길 것을 모음 — 결과는 같음)
+      for (const d of drawings) {
+        const r = d.rect, k = d.type + '|' + d.items.length + '|' + Math.round(r.x0 * 20) + ',' + Math.round(r.y0 * 20) + ',' + Math.round(r.x1 * 20) + ',' + Math.round(r.y1 * 20);
+        if (!seen.has(k)) { seen.add(k); keepD.push(d); }
       }
+      if (keepD.length !== drawings.length) { const lg = drawings.ledgers; drawings.length = 0; for (const d of keepD) drawings.push(d); if (lg) drawings.ledgers = lg; }
     }
     let kept = drawings.filter(d => !(d.type === 's' && hidden(d)));
     kept = mergeHatched(kept);
@@ -895,11 +914,15 @@ function findTempoMarks(glyphs) {
 }
 
 // 쪽마다 줄(악기)과 상관없는 준비 작업. 총보에서 여러 줄을 읽을 때 쪽마다 한 번만 한다.
-const PAGE_PREP = new WeakMap();
+const PAGE_PREP = new WeakMap(), VLS_EXTRA = new WeakMap(), SEG_GLISS = new WeakMap();
 function pagePrep(pg, layout, pi) {
   // 읽는 도중 '썼음(used)' 표시를 다는 목록(템포 표시·글자 묶음·선)은 줄마다 새로 복사해 준다
   const fresh = v => ({ ...v, pageMarks: v.pageMarks.map(o => ({ ...o })), runs: v.runs.map(o => ({ ...o })), segs: v.segs.map(o => ({ ...o })) });
-  const hit = PAGE_PREP.get(pg); if (hit && hit.layout === layout) return fresh(hit.v);
+  return fresh(pagePrepV(pg, layout, pi));
+}
+// 쪽 준비 결과(복사하지 않은 것 — 읽기만 할 때)
+function pagePrepV(pg, layout, pi) {
+  const hit = PAGE_PREP.get(pg); if (hit && hit.layout === layout) return hit.v;
   const { glyphs, drawings } = pg; const staves = layout.staves;
   const fills = drawings.filter(d => d.type === 'f' || d.type === 'fs');
   const rects = fills.filter(d => d.items.length === 1 && d.items[0].op === 're').map(d => d.rect);
@@ -1065,7 +1088,7 @@ function pagePrep(pg, layout, pi) {
   const sgOf = si => { if (!byStaff) { byStaff = new Map(); for (const g of maestro) { const k = ownerOf(g); if (k == null) continue; if (!byStaff.has(k)) byStaff.set(k, []); byStaff.get(k).push(g); } } return byStaff.get(si) || []; };
   const v = { fills, rects, mrRects, flatPolys, tieRects, beamList, curves, thickH, boxes, brackets, maestro, normSize, smallSize, tupletNums, runs, segs, italicNums, sysNums, staffOf, pageMarks, sgOf };
   PAGE_PREP.set(pg, { layout, v });
-  return fresh(v);
+  return v;
 }
 
 export function parseScore(pages, opts = {}) {
@@ -1086,9 +1109,20 @@ export function parseScore(pages, opts = {}) {
     const { glyphs, drawings } = pg;
     const layout = LA ? LA[pi] : pageLayout(pg);
     const staves = layout.staves;
+    // 278번: 고른 줄이 이 쪽에 없으면(총보에서 한 줄 읽기) 쪽 준비 복사·세로선·큰 박자표를 건너뜀 — 오선 차례가 모두 건너뛰므로 결과는 같음
+    if (!staves.some((s, si) => lineSel != null ? layout.lineOf[si] === lineSel : layout.posOf[si] === 0)) {
+      maestroCount += pagePrepV(pg, layout, pi).maestro.length;
+      if (!staves.length) scanned++;
+      return;
+    }
     const vls = layout.vls;
-    const vlsRaw = [];
-    for (const d of pg.drawings) if (d.type === 's') for (const it of d.items) if (it.op === 'l' && Math.abs(it.p[0] - it.q[0]) < 0.1 && Math.abs(it.p[1] - it.q[1]) > 20) vlsRaw.push([it.p[0], Math.min(it.p[1], it.q[1]), Math.max(it.p[1], it.q[1]), d.width || 0, !!d.stem]);
+    // 잇지 않은 긴 세로선 중 vls에 없는 것 — 쪽·배치마다 한 번(278번: 예전에는 줄마다·오선마다 다시 셈, 읽기만 하므로 결과는 같음)
+    let vlsExtra = VLS_EXTRA.get(pg);
+    if (!vlsExtra || vlsExtra.layout !== layout) {
+      const vlsRaw = [];
+      for (const d of pg.drawings) if (d.type === 's') for (const it of d.items) if (it.op === 'l' && Math.abs(it.p[0] - it.q[0]) < 0.1 && Math.abs(it.p[1] - it.q[1]) > 20) vlsRaw.push([it.p[0], Math.min(it.p[1], it.q[1]), Math.max(it.p[1], it.q[1]), d.width || 0, !!d.stem]);
+      VLS_EXTRA.set(pg, vlsExtra = { layout, list: vlsRaw.filter(v => !vls.some(w => w[0] === v[0] && w[1] === v[1] && w[2] === v[2])) });
+    }
     const sysOf = i => (i == null ? -1 : layout.sysOf[i]);
     const sysTop = si => staves[layout.systems[layout.sysOf[si]][0]];
     const { fills, rects, mrRects, flatPolys, tieRects, beamList, curves, thickH, boxes, brackets, maestro, normSize, smallSize, tupletNums, runs, segs, italicNums, sysNums, staffOf, pageMarks, sgOf } = pagePrep(pg, layout, pi);
@@ -1151,7 +1185,7 @@ export function parseScore(pages, opts = {}) {
           || (v[2] >= o.top - 0.5 && vls.some(w => w !== v && Math.abs(w[0] - v[0]) < 0.3 && w[1] <= v[2] + 0.5 && w[2] >= o.bottom - 1.5)))));
       // 같은 자리에 두 번 그린 마디선(한컴 PDF 등)은 하나로: 겹세로줄로 잘못 읽어 마디마다 '구간 시작'이 되던 문제
       // 기둥이 마디선 끝에 맞닿아 하나로 이어 읽힌 경우를 위해 잇지 않은 긴 세로선도 후보로 (같은 자리 중복은 아래에서 하나로)
-      const bars = [...vls, ...vlsRaw.filter(v => !vls.some(w => w[0] === v[0] && w[1] === v[1] && w[2] === v[2]))].filter(isBar).sort((a, b) => a[0] - b[0]).filter((v, i, arr) => !(i > 0 && Math.abs(v[0] - arr[i - 1][0]) < 0.5 && Math.abs((v[3] || 0) - (arr[i - 1][3] || 0)) < 0.3));
+      const bars = [...vls, ...vlsExtra.list].filter(isBar).sort((a, b) => a[0] - b[0]).filter((v, i, arr) => !(i > 0 && Math.abs(v[0] - arr[i - 1][0]) < 0.5 && Math.abs((v[3] || 0) - (arr[i - 1][3] || 0)) < 0.3));
       const groups = [];
       for (const v of bars) {
         const lg = groups[groups.length - 1];
@@ -1697,8 +1731,11 @@ export function parseScore(pages, opts = {}) {
       // 음표에 gliss = { steps: 끝까지 오르내린 온음계 단계(반 칸 = 1, 위가 +), x1: 끝 가로 자리 } — 재생이 그 사이를 훑는다(뜯는 악기)
       const glissLines = [];
       if (pitchedStaff) for (let k = rollSpans.length - 1; k >= 0; k--) if (rollSpans[k].ymax - rollSpans[k].ymin > 4) { const w = rollSpans[k]; glissLines.push({ x0: w.x0, y0: w.y, x1: w.x1, y1: w.yl }); rollSpans.splice(k, 1); }   // 타악 굴림 물결선은 그대로(달빛항해 장구 137마디)
-      if (pitchedStaff) for (const s of segs) {
-        const dx = s.x1 - s.x0, dy = s.y1 - s.y0;
+      // (278번: 오선과 상관없는 조건(길이·기울기)을 먼저 통과한 선의 차례만 쪽마다 한 번 — 줄마다 복사한 segs도 차례는 같음)
+      let segIdx = SEG_GLISS.get(pg);
+      if (pitchedStaff && (!segIdx || segIdx.n !== segs.length || segIdx.layout !== layout)) SEG_GLISS.set(pg, segIdx = { layout, n: segs.length, idx: segs.map((s, k) => { const dx = s.x1 - s.x0, dy = s.y1 - s.y0; return dx < 14 || Math.hypot(dx, dy) < 18 || Math.abs(dy) / dx > 2.5 ? -1 : k; }).filter(k => k >= 0) });
+      if (pitchedStaff) for (const k of segIdx.idx) {
+        const s = segs[k], dx = s.x1 - s.x0, dy = s.y1 - s.y0;
         // 꺾쇠(헤어핀)는 벌어진 폭이 1칸 안팎이라 1.5칸 넘게 오르내리는 선만. 기둥처럼 선 것(기울기 1.5 넘음)·짧은 선은 뺌.
         // 시작(왼쪽 끝)이 이 오선 가까이 — 다른 오선까지 건너가는 선도(프론티어 가야금 87마디: 윗줄 X에서 아랫줄 아래까지)
         if (s.used || dx < 14 || Math.hypot(dx, dy) < 18 || Math.abs(dy) < staffSp * 1.5 || Math.abs(dy) / dx > 2.5 || s.y0 < st.top - staffSp * 4 || s.y0 > st.bottom + staffSp * 4) continue;
