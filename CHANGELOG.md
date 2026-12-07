@@ -1965,6 +1965,11 @@
 - 남은 것: 꺾쇠(< >)는 아직 경계에서 끊김
 - 시험: 새 test/pwxtie.cjs(월광 총보 모든 줄 — 시작·끝 붙임줄 41·이음줄 20, 제자리·누르기 안 받음·크기 바꿔도 한 겹, 휴대폰), pwrec·pwside·pwed·pwed2·pwpal·pwdnd·pwyul·pwnomap·pwboot ALL OK
 
+## 2026-12-07 (266) · 범위 고르기·복사·붙여넣기
+- 사용자 요청(12-07 뮤즈스코어처럼 편집 ②)
+- 고친 것: 고른 음에서 Shift+누르기(태블릿은 음표판 새 묶음 '복사'의 [범위])로 같은 줄 두 음 사이를 범위로(`rngExtend` → `ED.rng`, 두 성부 모두, 청록 `.ed-rng`). Ctrl+C·Ctrl+X(`clipCopy` — 마디별 조각, 범위 끝을 넘는 음은 끝까지로, 꾸밈음 빼고), Delete·🗑(`rngClear`), Ctrl+V·[붙여넣기](`clipPaste` — 고른 음 또는 넣기 커서 자리부터 복사한 길이만큼 두 성부 덮어쓰기(`clearSpan`), 여러 마디면 다음 마디들로, 마디 끝에서 자름, 선율↔타악은 막음). 여러 마디 다시 쓰기를 `rngBatch`로 묶어 Ctrl+Z 한 번·다시 그리기 한 번(`rewriteBar`가 `ED.batch`면 reapplyEdits를 미룸). 복사한 것은 `ED.clip`(113번 규칙 — 앞쪽 ED에). 시험 훅 `__ed.barLen`
+- 시험: 새 test/pwclip.cjs, pwkbd·pwpal·pwundo·pwdnd·pwed2·pwboot
+
 ## 2026-12-07 (265) · 자판으로 음 넣기(뮤즈스코어 방식)
 - 사용자 요청(12-07): 요소 넣기·지우기·고치기를 뮤즈스코어처럼 쉽게 — 사용자가 고른 범위: ① 자판으로 음 넣기 ② 복사·붙여넣기 ③ 꾸밈표(셈여림·아티큘레이션·이음줄) ④ 박자·빠르기·조표 등 넣기·고치기 ⑤ 태블릿 손가락 끌기. 이번은 ①
 - 고친 것: 넣기 모드(N)에 커서 `ED.cur`(줄·마디·성부·박). N을 누를 때 고른 음 자리, 오선을 눌러·끌어 넣으면 그 음 뒤(`kbAfterClick`). C~B(`ev.code` — 한글 자판도) → `kbLetter`(앞 음 `kbPrevMidi`에 가까운 옥타브, 조표 `kbClef`) → `kbPut`(insertInto로 덮어쓰기, 커서 넘김, 마디 끝을 넘으면 다음 마디 처음에 붙임줄 음 — 두 마디 다시 쓰기를 되돌리기 한 칸으로). 0 쉼표, T 앞 음 높이를 붙임줄로(`kbTie`), Shift+글자·Alt+2~8 화음(`kbChord`, 맨 위 음 기준), 1~6·. 넣을 길이(고른 음 길이를 바꾸지 않음), ← →(`kbMove`). 커서 표시 `.kb-cur`(`kbCurShow` — 새 도우미 `recStaffOf`(줄·마디 → 오선), `recBeatMap`(recPosAt에서 떼어 낸 박 ↔ 가로)), 다시 그린 뒤(edAfterDraw)에도. 음표판 N·R·H도 `ev.code`로(한글 자판)

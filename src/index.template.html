@@ -293,6 +293,7 @@ body.picking .b, body.picking .sv-page, body.picking #svPages > * { cursor: cros
 /* 편집 모드 검사기(219번) */
 .rec-wrap g.note.ed-mod, .rec-wrap g.note.ed-mod * { fill: #7a4fd0; stroke: #7a4fd0; }
 .rec-wrap g.note.ed-sel, .rec-wrap g.note.ed-sel * { fill: #1f6feb; stroke: #1f6feb; }
+.rec-wrap g.note.ed-rng, .rec-wrap g.note.ed-rng * { fill: #0a9396; stroke: #0a9396; }   /* 266번 범위 */
 .sv-sel { position: absolute; border: 2.5px solid #1f6feb; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; z-index: 4; box-shadow: 0 0 0 3px rgba(31, 111, 235, .22); }
 .ed-insp { position: fixed; z-index: 40; right: 14px; top: calc(var(--tbh) + 12px); width: 318px; max-height: calc(100vh - var(--tbh) - var(--dockh) - 24px); max-height: calc(100dvh - var(--tbh) - var(--dockh) - 24px); overflow: auto; overscroll-behavior: contain;
   background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 12px 32px rgba(20, 30, 60, .2); padding: 12px 14px 14px; font-size: 14px; }
@@ -2212,7 +2213,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 7일</h3>
-      <h4>기능 업데이트 <small>2</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>3</small></h4><ul class="hlist">
+        <li><details><summary>음 복사·붙여넣기</summary><p>편집에서 음을 하나 고른 뒤 다른 음을 <b>Shift+누르면</b> 그 사이가 범위로 골라집니다(청록, 같은 악기 안, 여러 마디도). 태블릿은 음표판의 <b>[범위]</b>를 켜고 누르세요. <b>Ctrl+C</b> 복사, <b>Ctrl+X</b> 잘라내기, <b>Delete</b> 범위 비우기, 붙일 자리의 음을 고르고 <b>Ctrl+V</b>(음표판 [복사]·[붙여넣기] 단추도 있음). 같은 장단·가락을 다른 마디나 다른 악기로 옮길 때 씁니다. 여러 마디도 Ctrl+Z 한 번에 되돌립니다.</p></details></li>
         <li><details><summary>자판으로 음 넣기(뮤즈스코어처럼)</summary><p>편집에서 음을 하나 고르고 <b>N</b>을 누르면(또는 [넣기]로 오선을 눌러 음을 넣으면) 파란 커서가 생깁니다. <b>C D E F G A B</b>를 치면 커서 자리에 음이 들어가고 커서가 다음 자리로 넘어가, 음을 이어 칠 수 있습니다. 높이는 앞 음에 가까운 옥타브로, 조표를 따릅니다. <b>1~6</b> 길이, <b>.</b> 점, <b>0</b> 쉼표, <b>T</b> 앞 음과 붙임줄, <b>Shift+글자</b> 화음, <b>Alt+3</b>처럼 음정 화음, <b>↑ ↓</b> 반음, <b>← →</b> 커서 옮기기, <b>Esc</b> 끝. 마디를 넘는 길이는 다음 마디로 붙임줄을 이어 넣습니다. 한글 자판 상태여도 됩니다.</p></details></li>
         <li><details><summary>휴대폰에서는 음 편집을 하지 않음</summary><p>휴대폰 화면은 오선이 작아 손가락으로 음을 고르기 어려워, 음 고치기는 <b>태블릿·컴퓨터</b>에서만 합니다. 휴대폰에서는 [연습 | ✎ 편집] 스위치와 마디의 [✎ 수정] 단추가 보이지 않습니다. 악보 보기·재생·연습·저장은 그대로 됩니다.</p></details></li>
       </ul>
@@ -2308,7 +2310,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
       <li><details><summary>검사기에서 구음 적기</summary><p>편집 모드 검사기에 <b>구음</b> 칸이 생겼습니다. 음마다 구음(동·당·흥 등)을 적으면 아래 글자 '구음'에서 보이고, MusicXML로 저장하면 가사 칸으로 들어가 피날레·뮤즈스코어에서도 보입니다. 장구는 비워 두면 저절로, 적으면 적은 대로입니다.</p></details></li>
       <li><details><summary>정간보 보기</summary><p>보기 단추에 <b>[정간보]</b>가 생겼습니다. 읽어 낸 내용을 한 악기씩 정간보로 보여 줍니다(한 줄 = 한 마디, 오른쪽부터, 정간 = 박자표 분모 길이). 선율 악기는 율명(아래 글자가 '구음'이면 적은 구음), 장구는 구음입니다. 악기는 '보기'에서 고르고, 줄을 누르면 그 마디부터 재생하며 연주 중인 마디는 노랗게 칠해집니다.</p></details></li>
       <li><details><summary>인식 악보: 긴 악기 이름은 두세 줄로</summary><p>'Brasschime / Cymbal, 징 / 젬베'처럼 악기 이름이 길면 인식 악보 왼쪽 이름 칸이 넓어져 마디 자리가 좁아졌습니다. 이제 인식 악보에서는 긴 이름을 '/'·쉼표·빈칸 자리에서 두세 줄로 접어 마디를 넓게 그립니다. 내보내는 MusicXML의 악기 이름은 그대로입니다.</p></details></li>
-      <li><details><summary>편집: 음표판으로 음 넣기·지우기</summary><p>편집을 켜면 악보 아래쪽에 <b>음표판</b>이 나옵니다. <b>[✚ 음표 넣기]</b>를 누르고 길이(온~32분·점·셋잇단)와 성부를 고른 뒤 인식 악보의 오선 위를 누르면 그 박·그 높이에 음이 들어갑니다(넣을 자리와 음 이름이 미리 보임, 같은 성부의 겹치는 음은 덮어씀). <b>[화음]</b>을 켜면 같은 박의 음에 더해지고, <b>[⌫ 지우기]</b>는 누르는 음을 지웁니다(쉼표가 됨). 고른 음은 ♭·♮·♯·붙임줄·성부 바꾸기·🗑 지우기. 자판: N 넣기, R 지우기, H 화음, Delete, Esc, 1~6 길이, . 점. <b>N</b>을 누른 뒤 <b>C~B</b>를 치면 파란 커서 자리에 음이 차례로 들어갑니다(0 쉼표, T 붙임줄, Shift+글자 화음, ← → 커서 — 265번). 넣고 지운 마디는 그대로 저장·공유되고 Ctrl+Z로 되돌립니다.</p></details></li>
+      <li><details><summary>편집: 음표판으로 음 넣기·지우기</summary><p>편집을 켜면 악보 아래쪽에 <b>음표판</b>이 나옵니다. <b>[✚ 음표 넣기]</b>를 누르고 길이(온~32분·점·셋잇단)와 성부를 고른 뒤 인식 악보의 오선 위를 누르면 그 박·그 높이에 음이 들어갑니다(넣을 자리와 음 이름이 미리 보임, 같은 성부의 겹치는 음은 덮어씀). <b>[화음]</b>을 켜면 같은 박의 음에 더해지고, <b>[⌫ 지우기]</b>는 누르는 음을 지웁니다(쉼표가 됨). 고른 음은 ♭·♮·♯·붙임줄·성부 바꾸기·🗑 지우기. 자판: N 넣기, R 지우기, H 화음, Delete, Esc, 1~6 길이, . 점. <b>N</b>을 누른 뒤 <b>C~B</b>를 치면 파란 커서 자리에 음이 차례로 들어갑니다(0 쉼표, T 붙임줄, Shift+글자 화음, ← → 커서 — 265번). 음을 고르고 다른 음을 <b>Shift+누르면</b>(태블릿은 [범위]) 범위 — Ctrl+C·Ctrl+X·Delete, 붙일 음을 고르고 Ctrl+V(266번). 넣고 지운 마디는 그대로 저장·공유되고 Ctrl+Z로 되돌립니다.</p></details></li>
       <li><details><summary>전체화면에서도 편집</summary><p>[전체화면 보기]에서도 음표판과 검사기가 보입니다. 음표판은 아래 연주 막대 위에 놓이고, 휴대폰 전체화면에서는 보기 설정과 편집 안내 글을 접어 악보 자리를 넓혔습니다.</p></details></li>
       <li><details><summary>마디 정보 줄: 큰 미리보기 창이 악보를 가리지 않게</summary><p>마디 위에 마우스를 두면 뜨던 큰 미리보기 창 대신, 처음 설정은 악보 위 얇은 <b>정보 줄</b>에 마디 번호·박자·빠르기·표시·경고만 보여 줍니다(연주 중에는 지금 마디). 악기별 음이 필요하면 줄 끝의 <b>[상세 ▸]</b>. 보기 설정의 <b>'마디 정보'</b>에서 정보 줄 / 떠오르는 창(예전) / 끔을 고릅니다. 휴대폰은 예전처럼 길게 누르면 창이 뜹니다(끔이면 안 뜸).</p></details></li>
       <li><details><summary>나란히 보기: 인식 악보도 PDF와 같은 자리에서 줄 바꿈</summary><p>나란히 보기에서 원본 PDF는 한 단에 7~8마디인데 인식 악보는 한 줄에 두세 마디씩이라 견주기 불편했습니다. 이제 나란히 보기의 인식 악보는 <b>PDF 한 단 = 인식 악보 한 단</b>으로, PDF와 같은 마디에서 줄을 바꿉니다(칸 폭에 맞춰 작게 그려지니 필요하면 [크기 +]). [인식 악보]만 볼 때는 예전처럼 화면 폭에 맞춰 줄을 바꿉니다.</p></details></li>
@@ -4187,7 +4189,7 @@ function recHit(ev) {
 function recClick(ev) {
   if (Date.now() - ED.dragEnd < 400 || Date.now() - (ED.downAt || 0) < 700) return;   // 끌어서 높이를 바꾼 뒤·누르며 음을 고른 뒤의 click은 무시(220·230번)
   if (svEditing && state.score && palClick(ev)) return;   // 음표판 넣기·지우기 모드(222번)
-  if (svEditing && state.score && Date.now() - svLongAt >= 800) { const id = edNoteAt(ev); if (id) { edSelect(id); return; } }   // 편집 모드: 누른 음을 고름(219번)
+  if (svEditing && state.score && Date.now() - svLongAt >= 800) { const id = edNoteAt(ev); if (id) { if ((ev.shiftKey || PAL.rng) && ED.sel && ED.sel.id !== id && rngExtend(id)) return; if (ED.rng) { ED.rng = null; rngMark(); } edSelect(id); return; } }   // 266번: Shift(태블릿은 [범위])면 범위   // 편집 모드: 누른 음을 고름(219번)
   svBarAction(recHit(ev));
 }
 function recHover(ev) {
@@ -4333,6 +4335,7 @@ function edMark() {
   if (!svEditing) return;
   if (REC.evIds) for (const [e, id] of REC.evIds) if (e.edited) for (const el of REC.idx.get(id) || []) el.classList.add('ed-mod');
   if (ED.sel) for (const el of REC.idx.get(ED.sel.id) || []) el.classList.add('ed-sel');
+  rngMark();
 }
 function edAfterDraw() {
   ED.dirty = false; edMark(); kbCurShow(); if (!ED.sel) return;
@@ -4479,6 +4482,8 @@ function midiToDia(m, kf) { let d = Math.round((m - 12) * 7 / 12); for (let i = 
 function edDragDown(ev) {
   if (!svEditing || !state.score || PAL.mode !== 'sel' || ev.pointerType === 'touch' || ev.button > 0) return false;
   const id = edNoteAt(ev); if (!id) return false;
+  if ((ev.shiftKey || PAL.rng) && ED.sel && ED.sel.id !== id && rngExtend(id)) { ev.preventDefault(); ED.downAt = Date.now(); return true; }   // 266번: 범위
+  if (ED.rng) { ED.rng = null; rngMark(); }
   if (!ED.sel || ED.sel.id !== id) edSelect(id);
   const c = edCtx(); if (!c || c.s.tie || !c.ce.midis || !c.ce.midis.length) return false;
   const els = REC.idx.get(id) || [], h = els[0] && (els[0].querySelector('.notehead') || els[0]), hb = h && h.getBoundingClientRect();
@@ -4585,7 +4590,7 @@ function rewriteBar(key, bi, fn) {
   pushUndo(sc);
   const L = E.lines[srcKey] || (E.lines[srcKey] = {});
   L[bi] = { bar: { o: barSig(rb), ev } }; if (B0.ok) L[bi].ok = 1;   // 음 수정(성부|순번)은 다시 쓴 사건에 녹여 넣었으므로 지움
-  saveEdits(sc); ED.keep = true; reapplyEdits();
+  saveEdits(sc); ED.keep = true; if (!ED.batch) reapplyEdits();   // 266번: 여러 마디 붙이기는 끝에 한 번(rngBatch)
   return true;
 }
 // 같은 성부에서 [t0, t0+d)와 겹치는 음은 지우고(앞에서 들어온 음은 t0까지로 줄임 — 악보 프로그램의 덮어쓰기와 같음) 새 음을 넣은 목록
@@ -4788,7 +4793,8 @@ function palRender() {
     btn('성부 ⇅', palVoice, { disabled: no, title: '고른 음을 다른 성부로' }), btn('윗성부', () => { PAL.voice = 'R'; palRender(); }, { pressed: PAL.voice === 'R', title: '넣을 성부: 윗성부(기둥 위)' }), btn('아랫성부', () => { PAL.voice = 'L'; palRender(); }, { pressed: PAL.voice === 'L', title: '넣을 성부: 아랫성부(기둥 아래)' }), btn('화음', () => { PAL.chord = !PAL.chord; palRender(); }, { pressed: PAL.chord, title: '같은 박에 음이 있으면 화음으로 더함 (H)' }));
   // 되돌리기(252번 — 사용자 할 일 2): [↶ 되돌리기] 방금 한 편집을 하나씩(Ctrl+Z, 되돌릴 것이 없으면 흐림), [마디 모두] 고른 음이 있는 줄의 그 마디 수정을 한 번에 원래대로(↶로 다시 살림)
   const canUndo = undoCount() > 0, barEd = !!(c && lineBarEdited(c.key, c.bi));
-  grp('되돌리기', btn('🗑', palDelete, { disabled: no, cls: 'pal-del-b', title: '고른 음 지우기 (Delete)' }),
+  grp('복사', btn('범위', () => { PAL.rng = !PAL.rng; palRender(); if (PAL.rng) showMsg('범위: 첫 음을 고른 뒤 끝 음을 누르세요(컴퓨터는 Shift+누르기).'); }, { pressed: !!PAL.rng, cls: 'pal-rng-b', title: '켜고 음을 누르면 고른 음부터 그 음까지 범위 (Shift+누르기)' }), btn('복사', () => clipCopy(false), { disabled: !c && !ED.rng, cls: 'pal-copy-b', title: '고른 음·범위 복사 (Ctrl+C)' }), btn('붙여넣기', clipPaste, { disabled: !ED.clip || (!c && !(PAL.mode === 'note' && ED.cur)), cls: 'pal-paste-b', title: ED.clip ? `복사한 음 ${ED.clip.cnt}개를 고른 음 자리부터 붙이기 (Ctrl+V)` : '먼저 복사하세요' }));
+  grp('되돌리기', btn('🗑', () => ED.rng ? rngClear() : palDelete(), { disabled: no && !ED.rng, cls: 'pal-del-b', title: '고른 음(범위) 지우기 (Delete)' }),
     btn('↶ 되돌리기', () => { if (undoEdit()) showMsg('되돌렸습니다.'); }, { disabled: !canUndo, cls: 'pal-undo-b', title: canUndo ? '방금 한 편집을 하나씩 되돌리기 (Ctrl+Z)' : '되돌릴 편집이 없습니다' }),
     btn('마디 모두 되돌리기', () => { const n = state.bars[c.k] ? state.bars[c.k].number : c.bi + 1; if (clearLineBar(c.key, c.bi)) showMsg(`${n}마디 ${c.name} 수정을 모두 되돌렸습니다. 다시 살리려면 ↶ 되돌리기.`); }, { disabled: !barEd, cls: 'pal-undoall-b', title: barEd ? '고른 음이 있는 마디(이 악기)의 수정을 모두 원래대로' : '음을 고르면 그 마디의 수정을 모두 되돌립니다(고친 것이 있을 때)' }));
   const hint = PAL.mode === 'note' ? `넣기: 오선 위를 누르면 ${durName(String(palDur()))} · ${PAL.voice === 'R' ? '윗' : '아랫'}성부${PAL.chord ? ' · 화음' : ''}${SV_TOUCH ? '' : ' · 자판 C~B 음 · 0 쉼표 · Shift+글자 화음 · T 붙임줄'}` : PAL.mode === 'rest' ? '지우기: 누르는 음을 지웁니다' : '';
@@ -4923,6 +4929,131 @@ document.addEventListener('keydown', ev => {
   else if (code === 'KeyT') kbTie();
   else if (ev.key === 'ArrowLeft') kbMove(-1);
   else if (ev.key === 'ArrowRight') kbMove(1);
+  else done = false;
+  if (done) { ev.preventDefault(); ev.stopImmediatePropagation(); }
+}, true);
+// ---------- 266번: 범위 고르기·복사·붙여넣기(뮤즈스코어 방식) ----------
+// 음을 고른 뒤 Shift+누르기(태블릿은 음표판 [범위] 켜고 누르기) → 같은 줄에서 두 음 사이(두 성부 모두)가 범위(ED.rng = {key, a:{k,t}, b:{k,t}} — b는 끝 음이 끝나는 박)
+// Ctrl+C 복사 · Ctrl+X 잘라내기 · Delete 범위 비우기 · Ctrl+V 고른 음(넣기 모드면 커서) 자리부터 붙이기(그 길이만큼 두 성부를 덮어씀, 여러 마디면 다음 마디들로)
+// 복사한 것은 ED.clip(앞쪽에 선언된 ED에 — 113번 규칙)
+function posLt(a, b) { return a.k < b.k || (a.k === b.k && a.t.lt(b.t)); }
+function rngSet(R) { ED.rng = R; rngMark(); palRender(); if (R) { const n = rngNotes(R).length, A = state.bars[R.a.k], B = state.bars[R.b.k]; showMsg(`범위: ${A ? A.number : ''}${R.a.k !== R.b.k && B ? '~' + B.number : ''}마디 음 ${n}개 — Ctrl+C 복사 · Ctrl+X 잘라내기 · Delete 비우기`); } }
+// 고른 음(시작점)과 누른 음 사이를 범위로. 다른 줄의 음이면 false(그냥 고르기)
+function rngExtend(id) {
+  const c0 = ED.sel && edCtx(), s1 = edParse(id); if (!c0 || !s1 || c0.s.tie) return false;
+  const ks = REC.partKeys[s1.li] || [], k1 = ks[s1.st] != null ? ks[s1.st] : ks[0];
+  if (k1 == null || String(k1) !== String(c0.key)) { showMsg('범위는 같은 악기 줄 안에서만 고릅니다.'); return false; }
+  const c1 = edCtx({ ...s1, key: c0.key }); if (!c1 || c1.s.tie) return false;
+  const p0 = { k: c0.k, t: c0.ce.t, e: c0.ce.t.add(c0.ce.dur) }, p1 = { k: c1.k, t: c1.ce.t, e: c1.ce.t.add(c1.ce.dur) };
+  const A = posLt(p1, p0) ? p1 : p0, B = posLt(p1, p0) ? p0 : p1;
+  rngSet({ key: c0.key, a: { k: A.k, t: A.t }, b: { k: B.k, t: B.e } });
+  return true;
+}
+// 범위 안(시작 박이 [a, b))의 음 — { k, bi, v, ord, e }
+function rngNotes(R) {
+  const out = []; if (!R) return out;
+  for (let k = R.a.k; k <= R.b.k; k++) {
+    const bi = kbBarIdx(R.key, k), cb = bi >= 0 && state.lineRes[R.key] && state.lineRes[R.key].bars[bi]; if (!cb) continue;
+    const s = k === R.a.k ? R.a.t : F(0), e = k === R.b.k ? R.b.t : cb.barLen;
+    for (const v of ['R', 'L']) noteList(cb, v).forEach((ev, ord) => { if (!ev.t.lt(s) && ev.t.lt(e)) out.push({ k, bi, v, ord, e: ev }); });
+  }
+  return out;
+}
+function rngMark() {
+  for (const el of document.querySelectorAll('#recWrap g.note.ed-rng')) el.classList.remove('ed-rng');
+  if (!svEditing || !ED.rng) return;
+  const R = ED.rng; let li = -1, st = -1;
+  REC.partKeys.forEach((ks, i) => ks.forEach((kk, j) => { if (li < 0 && String(kk) === String(R.key)) { li = i; st = j; } }));
+  if (li < 0) return;
+  for (const n of rngNotes(R)) for (const el of REC.idx.get(`n${li}_${st}_${n.k}_${n.v}${n.ord}`) || []) el.classList.add('ed-rng');
+}
+// 같은 줄 items에서 [s, e) 구간을 두 성부 모두 비움(앞에서 들어온 음은 s까지로)
+function clearSpan(items, s, e) {
+  const out = [];
+  for (const x of items) { const xe = x.t.add(x.d); if (!xe.gt(s) || !x.t.lt(e)) out.push(x); else if (x.t.lt(s)) out.push({ ...x, d: s.sub(x.t), ed: true }); }
+  return out;
+}
+// 여러 마디를 한 번에 다시 쓰기 — 되돌리기 한 칸, 다시 그리기 한 번
+function rngBatch(fn) {
+  const u0 = undoStack.length; ED.batch = true; let n = 0;
+  try { n = fn(); } finally { ED.batch = false; }
+  if (undoStack.length > u0 + 1) undoStack.splice(u0 + 1);
+  if (n) { ED.keep = true; reapplyEdits(); }
+  return n;
+}
+function clipCopy(cut) {
+  let R = ED.rng;
+  if (!R) { const c = ED.sel && edCtx(); if (c && !c.s.tie) R = { key: c.key, a: { k: c.k, t: c.ce.t }, b: { k: c.k, t: c.ce.t.add(c.ce.dur) } }; }
+  if (!R) { showMsg('복사할 음을 고르세요(여러 음은 Shift+누르기로 범위).'); return; }
+  const segs = []; let cnt = 0;
+  for (let k = R.a.k; k <= R.b.k; k++) {
+    const bi = kbBarIdx(R.key, k), cb = bi >= 0 && state.lineRes[R.key].bars[bi]; if (!cb) break;
+    const s = k === R.a.k ? R.a.t : F(0), e = k === R.b.k ? R.b.t : cb.barLen, items = [];
+    for (const x of cb.events) {
+      if (x.grace || x.t.lt(s) || !x.t.lt(e)) continue;
+      const end = x.t.add(x.dur).gt(e) ? e : x.t.add(x.dur), pit = x.midis && x.midis.length;
+      items.push({ t: x.t.sub(s), d: end.sub(x.t), v: x.voice, m: x.midis ? x.midis.slice() : x.midis, p: pit ? null : x.pos, dia: x.dia ? { ...x.dia } : null, tie: !!x.tie && !x.t.eq(s), gu: x.gu || '' });
+      if (!x.tie) cnt++;
+    }
+    segs.push({ span: e.sub(s), items });
+  }
+  ED.clip = { perc: kbIsPerc(R.key), segs, cnt, bars: segs.length };
+  if (cut) { rngClear(R); showMsg(`음 ${cnt}개를 잘라 냈습니다. 붙일 곳의 음을 고르고 Ctrl+V`); }
+  else showMsg(`음 ${cnt}개${ED.clip.bars > 1 ? `(${ED.clip.bars}마디)` : ''}를 복사했습니다. 붙일 곳의 음을 고르고 Ctrl+V`);
+  palRender();
+}
+function rngClear(R) {
+  R = R || ED.rng; if (!R) return;
+  if (state.playing) pause();
+  rngBatch(() => {
+    let n = 0;
+    for (let k = R.a.k; k <= R.b.k; k++) {
+      const bi = kbBarIdx(R.key, k), cb = bi >= 0 && state.lineRes[R.key].bars[bi]; if (!cb) continue;
+      const s = k === R.a.k ? R.a.t : F(0), e = k === R.b.k ? R.b.t : cb.barLen;
+      if (rewriteBar(R.key, bi, items => clearSpan(items, s, e))) n++;
+    }
+    return n;
+  });
+  ED.rng = null; edSelect(null); rngMark(); palRender();
+}
+function clipPaste() {
+  if (!ED.clip) { showMsg('먼저 Ctrl+C로 복사해 주세요.'); return; }
+  const c = ED.sel && edCtx(), T = PAL.mode === 'note' && ED.cur ? kbNorm(ED.cur) : c && !c.s.tie ? { key: c.key, k: c.k, v: c.s.v, t: c.ce.t } : null;
+  if (!T) { showMsg('붙일 자리의 음을 고르세요.'); return; }
+  if (ED.clip.perc !== kbIsPerc(T.key)) { showMsg(ED.clip.perc ? '타악 음은 타악 줄에만 붙입니다.' : '선율 음은 선율 악기 줄에만 붙입니다.'); return; }
+  if (state.playing) pause();
+  let lastK = T.k, endT = T.t;
+  const n = rngBatch(() => {
+    let n = 0;
+    ED.clip.segs.forEach((sg, i) => {
+      const k = T.k + i, bi = k < state.bars.length ? kbBarIdx(T.key, k) : -1; if (bi < 0) return;
+      const L = state.lineRes[T.key].bars[bi].barLen, s = i === 0 ? T.t : F(0); if (!s.lt(L)) return;
+      const e = s.add(sg.span).gt(L) ? L : s.add(sg.span);
+      const ok = rewriteBar(T.key, bi, items => {
+        const out = clearSpan(items, s, e);
+        for (const it of sg.items) { const t = s.add(it.t); if (!t.lt(e)) continue; const d = t.add(it.d).gt(e) ? e.sub(t) : it.d; out.push({ i: -1, t, d, v: it.v, m: it.m ? it.m.slice() : it.m, p: it.p, dia: it.dia, tie: it.tie, ed: true, gu: it.gu }); }
+        return out;
+      });
+      if (ok) { n++; lastK = k; endT = e; }
+    });
+    return n;
+  });
+  if (!n) return;
+  ED.rng = null;
+  const id = edIdAt(T.key, T.k, T.v, T.t) || edIdAt(T.key, T.k, T.v === 'R' ? 'L' : 'R', T.t);
+  if (PAL.mode === 'note') { ED.cur = kbNorm({ key: T.key, k: lastK, v: T.v, t: endT }); ED.kbLast = null; }
+  edSelect(id); rngMark(); kbCurShow(); palRender();
+  showMsg(`음 ${ED.clip.cnt}개를 붙였습니다${ED.clip.bars > 1 ? `(${ED.clip.bars}마디)` : ''}. 되돌리려면 Ctrl+Z`);
+}
+document.addEventListener('keydown', ev => {
+  if (!svEditing || editorBar != null || document.querySelector('.edit-back')) return;
+  const t = ev.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+  const mod = (ev.ctrlKey || ev.metaKey) && !ev.altKey && !ev.shiftKey; let done = true;
+  if (mod && ev.code === 'KeyC') clipCopy(false);
+  else if (mod && ev.code === 'KeyX') clipCopy(true);
+  else if (mod && ev.code === 'KeyV') clipPaste();
+  else if (ED.rng && !mod && (ev.key === 'Delete' || ev.key === 'Backspace')) rngClear();
+  else if (ED.rng && ev.key === 'Escape') { ED.rng = null; rngMark(); palRender(); }
   else done = false;
   if (done) { ev.preventDefault(); ev.stopImmediatePropagation(); }
 }, true);
@@ -5075,7 +5206,7 @@ document.addEventListener('keydown', ev => {
   else done = false;
   if (done) { ev.preventDefault(); ev.stopImmediatePropagation(); }
 }, true);
-window.__ed = { select: id => edSelect(id), sel: () => ED.sel && { ...ED.sel }, ctx: () => { const c = edCtx(); return c && { key: c.key, bi: c.bi, number: c.nb.number, now: c.ce.midis, dur: String(c.ce.dur), orig: c.re.midis, rec: c.rec }; }, verdict: () => ED.verdict && ED.verdict.v, judge: () => edJudge(), ids: () => [...REC.idx.keys()], barOk: () => { const c = edCtx(); return !!c && barOk(c.key, c.bi); }, diff: () => diffIdx.map(f => [f.key, f.number, f.n, f.memo]), evs: (key, k) => { const b = state.lineRes[key] && state.lineRes[key].bars[k]; return b ? b.events.map(e => [String(e.t), String(e.dur), e.voice, e.midis || null, e.pos == null ? null : e.pos, !!e.edited, !!e.tie]) : null; }, xml: () => { const x = buildMusicXml(); return x.length; }, xmlFile: () => buildMusicXml(), pos: (x, y) => { const e = document.elementFromPoint(x, y), ch = e && e.closest('.rec-chunk'); if (!ch) return 'no chunk'; const P = recPosAt({ currentTarget: ch, clientX: x, clientY: y }, palDur()); return P && { k: P.k, key: P.key, t: String(P.t), pitch: P.pitch }; }, pal: () => ({ ...PAL, el: !!PAL.el && !PAL.el.hidden, ghost: null }), pdfAt: (x, y) => { const el = document.elementFromPoint(x, y), d = el && el.closest('.sv-page'); if (!d) return 'no page'; const pi = +(d.dataset.panel != null ? d.dataset.panel : d.dataset.page); return edPdfNoteAt(pi, d, { clientX: x, clientY: y }); } };   // 시험용
+window.__ed = { select: id => edSelect(id), barLen: (key, k) => { const b = state.lineRes[key] && state.lineRes[key].bars[k]; return b ? String(b.barLen) : null; }, sel: () => ED.sel && { ...ED.sel }, ctx: () => { const c = edCtx(); return c && { key: c.key, bi: c.bi, number: c.nb.number, now: c.ce.midis, dur: String(c.ce.dur), orig: c.re.midis, rec: c.rec }; }, verdict: () => ED.verdict && ED.verdict.v, judge: () => edJudge(), ids: () => [...REC.idx.keys()], barOk: () => { const c = edCtx(); return !!c && barOk(c.key, c.bi); }, diff: () => diffIdx.map(f => [f.key, f.number, f.n, f.memo]), evs: (key, k) => { const b = state.lineRes[key] && state.lineRes[key].bars[k]; return b ? b.events.map(e => [String(e.t), String(e.dur), e.voice, e.midis || null, e.pos == null ? null : e.pos, !!e.edited, !!e.tie]) : null; }, xml: () => { const x = buildMusicXml(); return x.length; }, xmlFile: () => buildMusicXml(), pos: (x, y) => { const e = document.elementFromPoint(x, y), ch = e && e.closest('.rec-chunk'); if (!ch) return 'no chunk'; const P = recPosAt({ currentTarget: ch, clientX: x, clientY: y }, palDur()); return P && { k: P.k, key: P.key, t: String(P.t), pitch: P.pitch }; }, pal: () => ({ ...PAL, el: !!PAL.el && !PAL.el.hidden, ghost: null }), pdfAt: (x, y) => { const el = document.elementFromPoint(x, y), d = el && el.closest('.sv-page'); if (!d) return 'no page'; const pi = +(d.dataset.panel != null ? d.dataset.panel : d.dataset.page); return edPdfNoteAt(pi, d, { clientX: x, clientY: y }); } };   // 시험용
 window.__recSys = () => { const G = svGeo(); return REC.chunks.flatMap(c => [...c.el.querySelectorAll('g.system')].map(sy => [...sy.querySelectorAll('g.measure')].map(m => { const k = c.from + c.ms.indexOf(m), g = G && G.geo[k]; return g ? g.page + '.' + g.staff : '?'; }))); };   // 시험용(221번): 인식 악보 단마다 마디의 PDF 쪽.단
 window.__recSrcs = () => REC.chunks.map(c => c.src);   // 속도 재기용(229번)
 window.__recState = () => ({ nRender: REC.nRender || 0, tok: REC.tok, nbars: state.bars.length, hl: REC.hl && !REC.hl.hidden ? REC.hl.textContent : '', status: REC.status, chunks: REC.chunks.map(c => [c.from, c.to, c.ms ? c.ms.length : -1]), idx: REC.idx.size, on: REC.on.length, part: svPart, src: svSrcEff(), enc: !!REC.enc, encF: REC.chunks.map(c => c.encF ? +c.encF.toFixed(2) : 0), encK: REC.encK || 1 });
