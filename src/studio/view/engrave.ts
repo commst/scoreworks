@@ -103,7 +103,8 @@ function optsOf(o: EngraveOpts) {
     svgViewBox: true, svgHtml5: true, svgRemoveXlink: true,
     justificationMaxVertical: 0,
     // 233번 뒤: 나란히(원래 줄 바꿈)는 조각마다 단 하나라 모든 단이 '마지막 단'이 되어, 80% 못 차면 늘리지 않아 칸 폭 절반쯤에서 끝났음 → 늘 끝까지
-    ...(o.breaks === 'encoded' ? { minLastJustification: 0 } : {}),
+    // 276번: 나란히는 PDF 한 단의 마디를 모두 한 단에 넣어야 해서 음 사이를 좁게(기본 0.25·0.6) — 빽빽한 단이 덜 줄어 글자가 큼
+    ...(o.breaks === 'encoded' ? { minLastJustification: 0, spacingLinear: 0.15, spacingNonLinear: 0.5 } : {}),
   };
 }
 const noTimemap = () => { throw new Error('일꾼으로 그린 악보에는 timemap이 없습니다'); };

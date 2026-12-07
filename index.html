@@ -2227,7 +2227,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 8일</h3>
-      <h4>기능 업데이트 <small>1</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>2</small></h4><ul class="hlist">
+        <li><details><summary>나란히 보기: 빽빽한 단도 글자를 크게</summary><p>나란히 보기는 원본 PDF 한 단을 인식 악보 한 단에 맞춰 그리느라, 16분음표가 많은 단은 글자가 아주 작았습니다. 이제 음 사이를 조금 좁혀 그려 같은 단이 약 1.5배 크게 보입니다. 아주 빽빽한 단은 너무 작아지지 않게 옆으로 넓혀 그리므로 옆으로 밀어 보세요.</p></details></li>
         <li><details><summary>정간보에 장구 말고 다른 타악도 적음</summary><p>정간보에서 꽹과리·징·북 같은 타악 줄을 고르면 빈 칸만 나왔습니다. 이제 치는 자리마다 <b>갱</b>(꽹과리)·<b>징</b>·<b>궁</b>(북·모듬북·좌고)·<b>박</b>·<b>챙</b>(자바라·심벌)을 적습니다. 한 줄에 여러 악기가 섞여 있거나 모르는 악기는 <b>●</b>, 굴림은 뒤에 <b>~</b>를 붙입니다.</p></details></li>
       </ul>
       <details class="hbug"><summary>버그 수정 <small>1건</small></summary><ul class="hlist bug">
@@ -7878,7 +7879,8 @@ onmessage = async (ev) => {
       svgRemoveXlink: true,
       justificationMaxVertical: 0,
       // 233번 뒤: 나란히(원래 줄 바꿈)는 조각마다 단 하나라 모든 단이 '마지막 단'이 되어, 80% 못 차면 늘리지 않아 칸 폭 절반쯤에서 끝났음 → 늘 끝까지
-      ...o.breaks === "encoded" ? { minLastJustification: 0 } : {}
+      // 276번: 나란히는 PDF 한 단의 마디를 모두 한 단에 넣어야 해서 음 사이를 좁게(기본 0.25·0.6) — 빽빽한 단이 덜 줄어 글자가 큼
+      ...o.breaks === "encoded" ? { minLastJustification: 0, spacingLinear: 0.15, spacingNonLinear: 0.5 } : {}
     };
   }
   var noTimemap = () => {
@@ -10292,7 +10294,7 @@ function recEncFactor(from, to) {
   const G = svGeo(); if (!G) return 1;
   let mx = 1, n = 0;
   for (let i = from; i < to; i++) { const g = G.geo[i], g0 = i > from ? G.geo[i - 1] : null; if (g0 && g && (g.page !== g0.page || g.staff !== g0.staff)) n = 0; n++; if (n > mx) mx = n; }
-  return Math.max(1, Math.min(4, mx / (SV_PHONE ? 2 : 3)));
+  return Math.max(1, Math.min(4, mx / (SV_PHONE ? 3 : 4.5)));   // 276번: 음 사이를 좁혀 그리므로 한 화면 폭에 4.5마디(휴대폰 3)로 어림 — 넘치면 recRender가 넓힘
 }
 function recOverflow(el) {
   const svg = el.querySelector('svg'); if (!svg) return 1;
@@ -10331,7 +10333,7 @@ async function recRender(c, src, width, decide, pre, onCut) {
   }
   if (enc && f !== f0 && est > 0) REC.encK = Math.max(REC.encK || 1, f / est);   // 넘쳤으면 다음 조각부터 그만큼 넓게
   c.encF = enc ? f : 0; c.src = src;
-  c.el.style.width = enc ? (recEncZoom() * 100) + '%' : '';   // 230번: 나란히는 한 단을 PDF와 같게 그려 작으므로 크기는 CSS로 키움(옆으로 굴려 봄)
+  c.el.style.width = enc ? (recEncZoom(c) * 100) + '%' : '';   // 230번: 나란히는 한 단을 PDF와 같게 그려 작으므로 크기는 CSS로 키움(옆으로 굴려 봄)
   const N = REC.parts.length ? REC.parts[0].ms.length : 0;
   if (decide && c.to < N) {   // 마지막 단을 잘라 다음 조각이 그 마디부터
     const sys = c.el.querySelectorAll('g.system'), ms = c.el.querySelectorAll('g.measure');
@@ -10840,8 +10842,11 @@ function recSetXml(xml) {
   REC.xml = xml; REC.split = sp;
 }
 // 나란히(인식 악보 한 단 = PDF 한 단)에서 인식 악보 크기(230번): [크기 −/+]를 CSS로(옆으로 굴려 봄 — 다시 그리지 않음)
-function recEncZoom() { return svZoom; }
-function recApplyZoom() { if (!REC.enc) return; const z = (recEncZoom() * 100) + '%'; for (const c of REC.chunks) if (c.el.style.width !== z) c.el.style.width = z; recAfterDraw(); }
+// 276번: 나란히는 PDF 한 단을 인식 악보 한 단으로 그려(폭 f배 → 1/f로 줄어 보임) 빽빽한 단(16분음표 많은 7~8마디, f 4~6)은 글자가 아주 작았음
+// → 음 사이를 좁혀 그리고(engrave.ts spacing) 처음 어림을 4.5마디로, 그래도 아주 빽빽하면 줄어드는 정도를 REC_ENC_FMAX배까지로 막고, 그보다 넓은 단은 조각을 칸보다 넓게(옆으로 굴려 봄 — [크기 +]와 같은 방식)
+const REC_ENC_FMAX = 3;
+function recEncZoom(c) { return svZoom * (c && c.encF > REC_ENC_FMAX ? c.encF / REC_ENC_FMAX : 1); }
+function recApplyZoom() { if (!REC.enc) return; for (const c of REC.chunks) { const z = (recEncZoom(c) * 100) + '%'; if (c.el.style.width !== z) c.el.style.width = z; } recAfterDraw(); }
 function recXmlOpts() { return { ids: true, evIds: new Map(), lab: svLab, base: svBase, hanja: svHanja }; }   // 화면용 MusicXML 선택(인식 악보·검사기 판정이 같은 글을 쓰게 — 225번 아래 글자 포함)
 function edEnsureIds() {
   if (!ED.dirty && REC.doc && REC.evIds) return;
@@ -16366,7 +16371,7 @@ $('histBtn').addEventListener('click', openHistory); $('histBtn2').addEventListe
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-08 03:20';
+const APP_VERSION = '2026-12-08 03:24';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();

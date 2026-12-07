@@ -1,6 +1,6 @@
 # ScoreWorks(옛 이름 합주연습기) 인수인계 메모
 
-새 대화에서 이어 작업할 때 먼저 읽는 문서입니다. 무엇을 왜 고쳤는지는 CHANGELOG.md, 사용법·구성·빌드는 README.md에 있습니다. 이 문서는 **작업 규칙, 작업 환경, 샘플 목록, 검사 순서, 남은 과제**만 모았습니다. (마지막 갱신: 2026-12-08, CHANGELOG 275번까지)
+새 대화에서 이어 작업할 때 먼저 읽는 문서입니다. 무엇을 왜 고쳤는지는 CHANGELOG.md, 사용법·구성·빌드는 README.md에 있습니다. 이 문서는 **작업 규칙, 작업 환경, 샘플 목록, 검사 순서, 남은 과제**만 모았습니다. (마지막 갱신: 2026-12-08, CHANGELOG 276번까지)
 
 
 ## ★ Studio 기능 접목 (11-25~) — 기획·롤백
@@ -20,7 +20,7 @@
 - **218 사용설명서 갱신 끝**(그림 tools/manual/mancap11.cjs, 훅 window.__svBarRect)
 - **219 3단계 1차 끝 — 편집 모드·검사기**(자세한 것은 CHANGELOG 219): [연습|✎ 편집](#svPractice/#svEdit, 악보 칸 도구줄), 상태 `ED`(REC 앞에 선언), edNoteAt → edSelect(id) → edCtx(줄·마디·raw/cur 음·수정 기록) → edRender(#edInsp) → edPatch = setEdit. 판정 edJudge(그 마디 recSlice → xmlReadBack(n.id) → xmlNoteXY ↔ geo.heads). 보이게 edReveal/edRevealPdf(REC.sync로 함께 넘기기 잠깐 멈춤). 이 마디 듣기 ED.playOne(svShow). 훅 window.__ed, window.__barClick(n). 시험 test/pwed.cjs(FROM=100)
 - **220 — 불러오면 원본 PDF + 3단계 2차 끝**(자세한 것은 CHANGELOG 220): clearScoreUi에서 svSrc='pdf'. xmlCheck `edEvAt` → p.intent(주황 점선 ✎ `.sv-ovn.intent`, 짝 없는 머리 mk.iMiss 주황 네모, 확인할 곳·악보대로 고치기에서 빠짐), `svOverData.intents` → #svDiff [✎ 악보와 다르게 n]·openDiffSheet(diffIdx, fixRender에서 셈 — overStale은 편집 중·목록 있을 때도 fixSoon). ✓ 맞음 = 수정 기록 마디 칸 `ok: 1`(setBarOk·barOk, applyEdits → rb.okd, countEdits(e, all)·countOks), 겹쳐 보기 `.sv-okd`. PDF 머리 고르기 edPdfNoteAt(EV_SRC → 화면용 id, edEnsureIds). 끌어서 높이 edDragDown/edDragTo/edDragEnd(마우스·펜, midiToDia). 편집 자판은 .edit-back 창이 있으면 안 받음. 시험 test/pwed2.cjs
-- **221 — 나란히: 인식 악보 단 = PDF 단**(사용자 제보 11-25): REC.enc이면 recSlice가 기준 geo의 쪽·오선이 바뀌는 마디에 `<print new-system>`, Verovio breaks 'encoded', 그릴 폭 recEncFactor(PDF 단 마디 수 ÷ 3, 휴대폰 ÷ 2) → 넘치면 recOverflow만큼 한 번 더(최대 6배), c.encF. 시험 test/pwside.cjs(훅 __recSys). 남은 것: 단이 아주 빽빽하면(16분음표 많은 7~8마디) 글자가 작음 — 사용자가 [크기 +]로 키우거나, 필요하면 나란히 기본 크기를 올릴 것
+- **221 — 나란히: 인식 악보 단 = PDF 단**(사용자 제보 11-25): REC.enc이면 recSlice가 기준 geo의 쪽·오선이 바뀌는 마디에 `<print new-system>`, Verovio breaks 'encoded', 그릴 폭 recEncFactor(PDF 단 마디 수 ÷ 3, 휴대폰 ÷ 2) → 넘치면 recOverflow만큼 한 번 더(최대 6배), c.encF. 시험 test/pwside.cjs(훅 __recSys). ~~단이 아주 빽빽하면 글자가 작음~~(276번)
 - **222 — 4단계 구조 편집·음표판·전체화면 편집**(자세한 것은 CHANGELOG 222): PAL·palRender·palPlace·palClick·palHover, recPosAt(오선 줄·음표 data-id로 박·높이), opInsert/opDelete/opVoice → rewriteBar → 수정 기록 마디 칸 `bar {o: barSig, ev}` → applyEdits가 applyRewrite(지문 같을 때만), baseBar(그 위 음 수정 기준). 겹쳐 보기 rb.rew 마디의 짝 없는 머리 = 주황. 전체화면: body.sv-lock이면 검사기·음표판 z 1600, palPlace가 .sv-fdock 위로. recHit·recPosAt은 세로로 가장 가까운 마디. 시험 test/pwpal.cjs(PC·휴대폰)
 - **223 — 마디 정보 줄**(사용자가 고른 1+4안): svTipPref('strip' 처음·'hover'·'off', hapju-view.tip), svInfoShow(#svInfo, [상세 ▸] → showBarTip). 시험 pwnomap
 - **224 — 인식 악보 긴 악기 이름 여러 줄**(사용자 11-25: 이름이 길면 두세 줄로 접더라도 마디 폭을 넓게): buildMusicXml 화면용(SCREEN)만 `wrapPartName`(폭 12, '/'·','·'·'·빈칸 뒤, `&#10;` → Verovio 여러 줄). 시험 test/pwname.cjs
@@ -63,7 +63,7 @@
 - **271(12-07, 사용자: 남은 일 중 '바로 할 만한 것' 실행)**: 큰 총보 불러오기 멈춤 — 맞춰 읽을 줄이면 다른 줄 해석을 lineRawWarm에서 한 줄씩 쉬며(alignWants), 연습 번호 네모 칸은 쪽마다 한 번(REH_BOX). 소나기 PC 최대 멈춤 5.4 → 0.7초, 전체 시간은 그대로(약 12초 — 줄이려면 extractPages를 일꾼으로, 큰 작업). 다음: 인식 악보 그리기 속도 → 사용설명서 PDF·그림
 - **272**: 인식 악보 처음 그릴 때 recAfterDraw를 새 조각만(전에는 400ms마다 모든 조각 — 19줄 1.1 → 0.25초). 남은 것: 전체 9초는 대부분 Verovio 일꾼 시간 + 조각 자르기 자리를 재는 레이아웃(recRender getBoundingClientRect 1.5초 — 화면에 그릴 때 어차피 드는 비용). '보이는 곳 둘레만 그리기'는 조각 경계가 앞 조각 결과에 달려 큰 구조 변경이라 하지 않음. pwperf에 ALL=1(모든 줄)·PARENT=함수(부른 쪽별 시간)
 - **273**: 사용설명서 그림 43장 다시 찍고(mancap12) PDF 다시 만듦(54쪽, 6.5MB) — 265~270·262번 글이 이제 PDF에도. 이로써 '바로 할 만한 것' 세 가지 끝
-- **12-08 사용자: 남은 일 작은 것부터 → 큰 것, 정할 것은 추천안으로 진행 후 알림**: 274 꺾쇠 끊김 끝, 275 정간보 다른 타악(갱·징·궁·박·챙, 여러 악기 줄은 ●) 끝
+- **12-08 사용자: 남은 일 작은 것부터 → 큰 것, 정할 것은 추천안으로 진행 후 알림**: 274 꺾쇠 끊김 끝, 275 정간보 다른 타악(갱·징·궁·박·챙, 여러 악기 줄은 ●) 끝, 276 나란히 빽빽한 단 글자(음 사이 좁힘·어림 4.5마디·REC_ENC_FMAX 3) 끝
 - **다음 할 일**: 6단계 태블릿 손가락 끌기는 269번에서 끝남(줄 사이가 좁으면 [크기 +] 안내만 — 자동 키우기는 안 함). 사용자 요청(12-07): 요소 넣기·지우기·고치기를 뮤즈스코어처럼 쉽게 — 계획을 사용자와 정한 뒤 진행. 5단계에서 남은 것: ~~정간보에 장구 말고 다른 타악~~(275번), 산조가야금 줄 구음(12현)은 25현 쓰는 늘봄에는 안 넣음, ~~한자 율명 고르기~~(262번 — 사용설명서 PDF에는 아직 글만 manual.html에, 다음 그림 다시 찍을 때 PDF도)
 - 남은 시험 문제: ~~pwovfix2 'Ctrl+Z 뒤 단추 1개'~~ — 260번 뒤 통과. 예전 시험(pwedit·pwshare)은 219번에서 마디맵 없는 화면으로 옮김. 다른 시험에도 `#bars .b`(마디 칸)를 쓰는 것이 남아 있으면 같은 방식(__openEditor·__barClick)으로 옮길 것
 - 214(긴급): MuseScore 3 PDF('MScore' 글꼴이 SMuFL 번호)를 못 읽던 것 고침 — 글꼴마다 두 번호표 맞는 수로 고름. 샘플 신아리랑 73929564 — 비공개 샘플 저장소에는 사용자가 직접 올리기로 함(11-25). 216: 음표를 거의 못 읽은 악보 경고(glyphStats·readHealth, test/pwreadwarn.cjs), 옛 저장 설정 바로잡기(줄 설정 pitched, test/pwcfgfix.cjs)

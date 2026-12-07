@@ -22,6 +22,10 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   ok('나란히: 인식 악보 단마다 한 PDF 단의 마디만', !mixed.length, `단 ${sys.length}개, 섞인 단 ${mixed.length}` + (mixed[0] ? ' 예 ' + mixed[0].join(',') : ''));
   ok('나란히: PDF 한 단이 인식 악보 한 단(나뉘지 않음)', !dup.length, dup.slice(0, 5).join(' '));
   const per = sys.map(a => a.length); console.log('  단마다 마디 수', per.slice(0, 12).join(' '));
+  // 276번: 빽빽한 단도 너무 작아지지 않음 — 조각 폭 ÷ (그린 폭 = 칸 폭 × encF) ≥ 1/3 (넘치는 단은 옆으로 굴림)
+  const sc = await p.evaluate(() => { const s = window.__recState(), W = Math.max(260, document.getElementById('recWrap').clientWidth - 12), cs = [...document.querySelectorAll('#recWrap .rec-chunk')];
+    const r = cs.map((c, i) => s.encF[i] ? c.getBoundingClientRect().width / (W * s.encF[i]) : 1); return { min: Math.min(...r), maxF: Math.max(...s.encF), wide: cs.filter(c => c.getBoundingClientRect().width > W + 20).length }; });
+  ok('276: 나란히 빽빽한 단도 1/3 아래로 줄지 않음', sc.min >= 0.33, JSON.stringify(sc));
   await p.screenshot({ path: '/tmp/pwside-' + (phone ? 'phone' : 'pc') + '.png' });
   // 230번: 왼쪽 원본 PDF도 켠 줄 오선만(총보 19줄 중 2줄) — 띠 = 단 수 × 켠 줄 수, 오른쪽 단 수와 같은 단
   const strips = await p.evaluate(() => ({ n: document.querySelectorAll('#svWrap .sv-strip').length, sys1: document.querySelectorAll('#svWrap .sv-strip.sv-sys1').length, keys: window.__ovDbgApi ? 0 : 0 }));
