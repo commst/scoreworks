@@ -2218,7 +2218,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 7일</h3>
-      <h4>기능 업데이트 <small>8</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>9</small></h4><ul class="hlist">
+        <li><details><summary>편집을 켤 때 인식 악보 그리는 동안 덜 멈춤</summary><p>악기를 모두 켠 큰 총보에서 편집을 켜면, 인식 악보를 조각조각 그리면서 그릴 때마다 앞 조각까지 모두 다시 정리해 화면이 자주 멈췄습니다. 이제 새로 그린 조각만 정리합니다(정리 시간 1.1초 → 0.25초). 다 그리는 데 걸리는 시간은 비슷합니다.</p></details></li>
         <li><details><summary>큰 총보를 불러올 때 화면이 멈추던 것 줄임</summary><p>악기 줄이 많은 총보(소나기 등)를 불러오면 다른 줄과 박을 맞춰 읽는 동안 화면이 5초 넘게 멈췄습니다. 이제 줄을 하나씩 쉬어 가며 읽어, 가장 길게 멈추는 시간이 1초 아래(컴퓨터 기준 5.4초 → 0.7초)로 줄었습니다. 읽은 결과는 예전과 똑같습니다.</p></details></li>
         <li><details><summary>빈 마디에도 붙여넣기</summary><p>음이 하나도 없는 마디(쉬는 마디)는 누를 음이 없어 붙여넣을 수 없었습니다. 이제 음을 복사해 둔 뒤 빈 마디의 오선을 누르면 그 마디 <b>첫 박이 붙일 자리</b>로 잡히고(파란 표시 '여기에 붙이기'), <b>Ctrl+V</b>(태블릿은 [붙여넣기])로 붙습니다. 다른 악기 줄의 빈 마디에도 됩니다. Esc로 취소.</p></details></li>
         <li><details><summary>태블릿: 손가락으로 음 끌기</summary><p>태블릿에서 편집할 때 인식 악보의 음을 <b>길게(0.35초) 누르면</b> 그 음이 골라지고 살짝 떠오릅니다. 손을 떼지 않고 <b>위아래로 끌면 높이</b>가, <b>옆으로 끌면 다른 박·마디로 옮겨</b>집니다(컴퓨터의 마우스 끌기와 같음). 길게 누르기 전에 움직이면 예전처럼 화면이 굴러갑니다. 음이 작아 누르기 어려우면 [크기 +]로 키우세요.</p></details></li>
@@ -3964,7 +3965,7 @@ async function recBuild() {
   const sheet = document.createElement('div'); sheet.className = 'rec-sheet'; wrap.appendChild(sheet);
   const staves = REC.parts.filter(P => !keep || keep.has(P.id)).reduce((n, P) => n + (P.ms[0] && P.ms[0].getElementsByTagName('staves')[0] ? +P.ms[0].getElementsByTagName('staves')[0].textContent || 1 : 1), 0);
   const t0 = performance.now(), encAll = REC.enc;   // 나란히: 조각 경계를 미리 정하고 다음 조각을 미리 그림
-  let pre = null;
+  let pre = null, done = 0;   // 271번: done = 그린 뒤 처리(recAfterDraw)를 마친 조각 수 — 새 조각만 처리(예전에는 매번 모든 조각을 다시 — 19줄 곡에서 1.1초)
   for (let a = 0, i = 0; a < N; i++) {
     const el = document.createElement('div'); el.className = 'rec-chunk'; sheet.appendChild(el);
     el.addEventListener('click', ev => recClick(ev)); el.addEventListener('mousemove', ev => { recHover(ev); svTipHover(recHit(ev), 'rec'); }); el.addEventListener('mouseleave', () => { if (REC.ehl) REC.ehl.hidden = true; svTipLeave(); });
@@ -3977,9 +3978,9 @@ async function recBuild() {
     catch (e) { console.warn('인식 악보', e); if (tok === REC.tok) { el.appendChild(tipNode('div', 'rec-msg', `${c.from + 1}~${c.to}번째 마디를 그리지 못했습니다: ${e.message}`)); } }
     if (tok !== REC.tok) return;
     a = c.to; if (pre && pre.c.from !== a) pre = null;   // 미리 그린 조각이 실제 자른 자리와 다르면 버림
-    if (i === 0 || performance.now() - t0 > 400 * (i + 1)) { recAfterDraw(); await new Promise(r => setTimeout(r, 0)); if (tok !== REC.tok) return; }
+    if (i === 0 || performance.now() - t0 > 400 * (i + 1)) { recAfterDraw(REC.chunks.slice(done)); done = REC.chunks.length; await new Promise(r => setTimeout(r, 0)); if (tok !== REC.tok) return; }
   }
-  recAfterDraw(); REC.full = false; REC.status = 'done';
+  if (done < REC.chunks.length) recAfterDraw(REC.chunks.slice(done)); REC.full = false; REC.status = 'done';
   document.documentElement.dataset.recDone = String(tok);
 }
 // 나란히(221번): PDF 단의 마디를 한 단에 다 넣으려면 그릴 폭을 넓혀(화면에서는 칸 폭에 맞춰 줄여 보임) — PDF 단의 마디 수로 처음 폭을 정하고, 단이 쪽 밖으로 넘치면 한 번 더 넓힘

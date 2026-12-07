@@ -1965,6 +1965,13 @@
 - 남은 것: 꺾쇠(< >)는 아직 경계에서 끊김
 - 시험: 새 test/pwxtie.cjs(월광 총보 모든 줄 — 시작·끝 붙임줄 41·이음줄 20, 제자리·누르기 안 받음·크기 바꿔도 한 겹, 휴대폰), pwrec·pwside·pwed·pwed2·pwpal·pwdnd·pwyul·pwnomap·pwboot ALL OK
 
+## 2026-12-07 (272) · 인식 악보 처음 그릴 때 뒤처리를 새 조각만
+- 사용자 요청(12-07): 남은 일 '인식 악보 그리기 속도'
+- 잰 것(test/pwperf.cjs 9203ad49 pc edit, 새 ALL=1 — 모든 줄 19줄): 편집 켜기 → 다 그림 9.4초, 화면 멈춤 합 3.8초. 그중 recAfterDraw 1.1초 — 조각을 그리며 400ms마다 부를 때 앞 조각까지 모두(율명 맞추기·조각 경계 붙임줄·음 id 표) 다시 했음. 그 밖에 조각 자르기 자리를 재는 레이아웃(recRender의 getBoundingClientRect, 1.5초 — 새 PARENT=함수로 부른 쪽별 시간), 나머지는 Verovio 일꾼을 기다리는 시간
+- 고친 것: recBuild가 그린 뒤 처리를 마친 조각 수(done)를 세어 `recAfterDraw(새 조각들)`만(229번의 only 길 — 고친 조각만 다시 그릴 때 쓰던 것), 끝에 남은 조각
+- 결과: recAfterDraw 1.1 → 0.25초, 멈춤 합 3.8 → 3.3초, 전체 시간은 비슷(일꾼이 그리는 시간). '보이는 곳 둘레만 그리기'는 조각 경계가 앞 조각 결과에 달려 큰 구조 변경이라 하지 않음
+- 시험: pwrec·pwside·pwed2·pwclip·pworn·pwboot
+
 ## 2026-12-07 (271) · 큰 총보 불러오기 — 화면 멈춤 5.4초 → 0.7초
 - 사용자 요청(12-07): 남은 일 '악보 불러오기 속도'
 - 잰 것(test/pwperf.cjs 61c75dd1 pc load, INCL=1): '읽었습니다'까지 11.4초, 가장 긴 멈춤 5.4초 — 켠 줄이 다른 줄과 박을 맞춰 읽어야 하면(alignRaw — '박자보다 김' 등) 다른 줄 22개를 한 덩어리로 해석(analyzeLine). 나머지는 줄 해석(parseScore) 4.3초, PDF 쪽 읽기(extractPages) 2.8초, 소리 만들기 1.2초
