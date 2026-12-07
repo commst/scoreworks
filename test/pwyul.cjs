@@ -65,6 +65,17 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   if (jangKey) { await setSel('svPartSel', jangKey); await p.waitForTimeout(1000); }
   const jj = await p.evaluate(() => [...document.querySelectorAll('#jgWrap .jg-col')].slice(0, 3).map(c => c.textContent).join(' | '));
   ok('  장구만 → 구음 정간보', !!jangKey && /덩|덕|쿵/.test(jj), jj.slice(0, 80));
+  // 장구 말고 타악(꽹과리 갱·징·북 궁 — 여러 악기 이름이면 ●): 빈 정간보가 아님 — 모든 줄을 켜고
+  await p.evaluate(() => { const b = document.getElementById('allOn'); if (b) b.click(); }); await p.waitForTimeout(3000);
+  const percs = await p.evaluate(() => [...document.getElementById('svPartSel').options].filter(o => /꽹|징|북|좌고|박|바라|Cymbal|Drum|타악|Perc/i.test(o.textContent) && !/장구|장고/.test(o.textContent)).map(o => [o.value, o.textContent]));
+  for (const [k, nm] of percs.slice(0, 4)) {
+    await setSel('svPartSel', k); await p.waitForTimeout(900);
+    const r = await p.evaluate(() => { const cols = [...document.querySelectorAll('#jgWrap .jg-col')]; return { n: cols.filter(c => /[갱징궁박챙●]/.test(c.textContent)).length, head: (document.querySelector('#jgWrap .jg-head span') || {}).textContent, s: cols.map(c => c.textContent).find(t => /[갱징궁박챙●]/.test(t.replace(/^\d+/, ''))) || '' }; });
+    const want = /[/,·]/.test(nm) ? '●' : /꽹/.test(nm) ? '갱' : /징/.test(nm) ? '징' : /북|좌고/.test(nm) ? '궁' : '';
+    ok(`  타악 정간보 ${nm.trim().slice(0, 24)}`, r.n > 0 && /타악 치는 자리/.test(r.head) && (!want || r.s.includes(want)), `${r.n}줄 ${r.s.slice(0, 30)}`);
+  }
+  ok('  타악 줄이 하나 이상 있음', percs.length > 0, String(percs.length));
+  if (jangKey) { await setSel('svPartSel', jangKey); await p.waitForTimeout(800); }
   // 누르면 재생·칠함
   await p.evaluate(() => document.querySelectorAll('#jgWrap .jg-col')[9].click());
   let on = null; for (let i = 0; i < 30; i++) { await p.waitForTimeout(400); on = await p.evaluate(() => { const c = document.querySelector('#jgWrap .jg-col.on'); return c ? +c.dataset.k : null; }); if (on != null && on >= 9) break; }

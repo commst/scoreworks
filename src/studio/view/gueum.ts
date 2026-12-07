@@ -37,6 +37,31 @@ export function jangguOnsets(part: Part, mi: number, staff = 0): { t: Frac; gu: 
   return ts.map(t => { const at = evs.filter(e => cmp(e.t, t) === 0); return { t, gu: jangguAt(part, at), evs: at }; }).filter(x => x.gu);
 }
 
+// 장구 말고 타악(274번 뒤 — 정간보): 악기 이름으로 치는 소리 글자 하나. 이름에 악기가 여럿(/·,)이거나 모르는 악기면 ●
+// 꽹과리 갱, 징 징, 북(좌고·모듬북·소리북·용고·소고) 궁, 박 박, 자바라·바라·심벌 챙. 굴림(트레몰로·트릴)은 뒤에 ~
+const PERC_GU: [RegExp, string][] = [
+  [/꽹과리|꽹|kkwaeng/i, '갱'], [/징|jing/i, '징'], [/좌고|모듬북|소리북|용고|소고|북|buk/i, '궁'],
+  [/(^|[^가-힣])박([^가-힣]|$)|clapper|^bak$/i, '박'], [/자바라|바라|심벌|cymbal/i, '챙'],
+];
+export function percGuName(p: Part): string {
+  const nm = (p.name || '').replace(/\s+/g, ' ').trim();
+  if (/[/,·]/.test(nm)) return '●';
+  for (const [r, g] of PERC_GU) if (r.test(nm)) return g;
+  return '●';
+}
+export function percOnsets(part: Part, mi: number, staff = 0): { t: Frac; gu: string; evs: Ev[] }[] {
+  const base = percGuName(part);
+  const evs = (part.measures[mi]?.events || []).filter(e => (!staff || e.staff === staff) && !e.hidden);
+  const ts: Frac[] = [];
+  for (const e of evs) if (!e.rest && e.notes && e.notes.length && !e.grace && !ts.some(t => cmp(t, e.t) === 0)) ts.push(e.t);
+  ts.sort(cmp);
+  return ts.map(t => {
+    const at = evs.filter(e => cmp(e.t, t) === 0 && !e.rest && e.notes && !e.grace);
+    const roll = at.some(e => (e.marks || []).some(m => m.k === 'tremolo' || m.k === 'trill'));
+    return { t, gu: base + (roll ? '~' : ''), evs: at };
+  });
+}
+
 // 산조가야금 열두 줄: 징(6현) 기준 반음 거리. 지(8현)는 마1(+4)로(유파에 따라 바1)
 export const SANJO_GU = ['청', '흥', '둥', '당', '동', '징', '땅', '지', '찡', '칭', '쫑', '쨍'];
 const SANJO_OFF = [-17, -12, -10, -5, -3, 0, 2, 4, 7, 9, 12, 14];

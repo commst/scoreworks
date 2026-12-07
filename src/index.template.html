@@ -2112,7 +2112,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
         <button type="button" id="viewScore" aria-pressed="false" title="올린 악보 PDF를 그대로 봅니다">원본 악보</button>
         <button type="button" id="viewRec" aria-pressed="false" title="읽어 낸 내용(내보낼 MusicXML)을 오선보로 그려 봅니다">인식 악보</button>
         <button type="button" id="viewSide" aria-pressed="false" title="원본 PDF와 인식 악보를 나란히 놓고 같은 마디를 함께 봅니다">나란히 보기</button>
-        <button type="button" id="viewJg" aria-pressed="false" title="읽어 낸 내용을 정간보로(한 악기씩 — 보기에서 악기를 고름). 율명, 장구는 구음">정간보 보기</button>
+        <button type="button" id="viewJg" aria-pressed="false" title="읽어 낸 내용을 정간보로(한 악기씩 — 보기에서 악기를 고름). 율명, 장구는 구음, 다른 타악은 갱·징·궁 등">정간보 보기</button>
       </div></div>
       <button type="button" class="drawer-h" id="sideTgl" aria-expanded="true" aria-label="설정 패널 열기·닫기" title="설정 패널(악기·빠르기·연주·저장·음색) 열기·닫기"><span>›</span></button><button type="button" class="drawer-h" id="topTgl" aria-expanded="true" aria-label="위 막대·보기 설정 줄 접기·펴기" title="위 막대(곡 이름·악보·이력·사용법)와 보기 설정 줄 접기·펴기"><span>▴</span></button>
       <div class="summary" id="summary"></div>
@@ -2219,6 +2219,9 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 8일</h3>
+      <h4>기능 업데이트 <small>1</small></h4><ul class="hlist">
+        <li><details><summary>정간보에 장구 말고 다른 타악도 적음</summary><p>정간보에서 꽹과리·징·북 같은 타악 줄을 고르면 빈 칸만 나왔습니다. 이제 치는 자리마다 <b>갱</b>(꽹과리)·<b>징</b>·<b>궁</b>(북·모듬북·좌고)·<b>박</b>·<b>챙</b>(자바라·심벌)을 적습니다. 한 줄에 여러 악기가 섞여 있거나 모르는 악기는 <b>●</b>, 굴림은 뒤에 <b>~</b>를 붙입니다.</p></details></li>
+      </ul>
       <details class="hbug"><summary>버그 수정 <small>1건</small></summary><ul class="hlist bug">
         <li><details><summary>인식 악보에서 꺾쇠(&lt; &gt;)가 중간에 끊기던 것</summary><p>인식 악보를 몇 마디씩 나눠 그리는 자리를 넘어가는 크레셴도·디크레셴도 꺾쇠가 사라졌습니다. 이제 앞쪽에서는 벌어지며 오른쪽 끝까지, 다음 단에서는 이어 벌어진 채로 끝나는 꺾쇠가 보입니다. 소리와 MusicXML 파일은 예전부터 그대로였습니다.</p></details></li>
       </ul></details>
@@ -4501,7 +4504,7 @@ function jgBuild() {
     const score = SWS.parseMusicXml(xml), li = (xo.partKeys || []).findIndex(ks => ks.includes(key)); if (li < 0) throw new Error('줄을 찾지 못함');
     const st = xo.partKeys[li].indexOf(key) + 1, cfg = state.lineCfg[key] || {};
     JG.cols = SWS.renderJeonggan(box, score, li, { base: svBase, hanja: svHanja, jing: 67, sanjo: false, mode: () => svLab === 'gu' ? 'gu' : 'yul', inst: () => cfg.inst || '', unit: null, staff: st });
-    const head = box.querySelector('.jg-head span'); if (head) head.textContent = `${dispNameOf(key) || key}${xo.partKeys[li].length > 1 ? (st === 1 ? ' (윗줄)' : ' (아랫줄)') : ''} · 정간보 · ${cfg.role === 'perc' ? (isJangguName(dispNameOf(key)) ? '장구 구음' : '타악(장구 말고는 아직 정간보에 적지 않음)') : svLab === 'gu' ? '구음(검사기에서 적은 것)' : `율명 (황종 = ${pitchName(svBase)})`}${lines.length > 1 && !svPart ? ' — 다른 악기는 보기에서 고르세요' : ''}`;
+    const head = box.querySelector('.jg-head span'); if (head) head.textContent = `${dispNameOf(key) || key}${xo.partKeys[li].length > 1 ? (st === 1 ? ' (윗줄)' : ' (아랫줄)') : ''} · 정간보 · ${cfg.role === 'perc' ? (isJangguName(dispNameOf(key)) ? '장구 구음' : '타악 치는 자리(갱·징·궁·박·챙 — 여러 악기는 ●, 굴림 ~)') : svLab === 'gu' ? '구음(검사기에서 적은 것)' : `율명 (황종 = ${pitchName(svBase)})`}${lines.length > 1 && !svPart ? ' — 다른 악기는 보기에서 고르세요' : ''}`;
     JG.cols.forEach((c, i) => { const b = state.bars[i]; if (!b) return; c.dataset.k = i; c.title = `${b.number}마디부터 재생`; c.addEventListener('click', () => { if (pickBar(b.number)) return; playFromBar(b.number); }); });
     if (svCurrent >= 0) jgShow(svCurrent, true);
   } catch (e) { console.warn('정간보', e); box.textContent = ''; box.append(tipNode('div', 'rec-msg', '정간보를 그리지 못했습니다: ' + e.message)); JG.cols = []; }

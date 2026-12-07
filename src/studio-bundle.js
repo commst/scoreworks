@@ -589,6 +589,31 @@ onmessage = async (ev) => {
       return { t, gu: jangguAt(part, at), evs: at };
     }).filter((x) => x.gu);
   }
+  var PERC_GU = [
+    [/꽹과리|꽹|kkwaeng/i, "갱"],
+    [/징|jing/i, "징"],
+    [/좌고|모듬북|소리북|용고|소고|북|buk/i, "궁"],
+    [/(^|[^가-힣])박([^가-힣]|$)|clapper|^bak$/i, "박"],
+    [/자바라|바라|심벌|cymbal/i, "챙"]
+  ];
+  function percGuName(p) {
+    const nm = (p.name || "").replace(/\s+/g, " ").trim();
+    if (/[/,·]/.test(nm)) return "●";
+    for (const [r, g] of PERC_GU) if (r.test(nm)) return g;
+    return "●";
+  }
+  function percOnsets(part, mi, staff = 0) {
+    const base = percGuName(part);
+    const evs = (part.measures[mi]?.events || []).filter((e) => (!staff || e.staff === staff) && !e.hidden);
+    const ts = [];
+    for (const e of evs) if (!e.rest && e.notes && e.notes.length && !e.grace && !ts.some((t) => cmp(t, e.t) === 0)) ts.push(e.t);
+    ts.sort(cmp);
+    return ts.map((t) => {
+      const at = evs.filter((e) => cmp(e.t, t) === 0 && !e.rest && e.notes && !e.grace);
+      const roll = at.some((e) => (e.marks || []).some((m) => m.k === "tremolo" || m.k === "trill"));
+      return { t, gu: base + (roll ? "~" : ""), evs: at };
+    });
+  }
   var SANJO_GU = ["청", "흥", "둥", "당", "동", "징", "땅", "지", "찡", "칭", "쫑", "쨍"];
   var SANJO_OFF = [-17, -12, -10, -5, -3, 0, 2, 4, 7, 9, 12, 14];
   function gayageumGu(midi, jing) {
@@ -701,7 +726,7 @@ onmessage = async (ev) => {
     head.className = "jg-head";
     head.innerHTML = `<b></b><span></span>`;
     head.querySelector("b").textContent = score.meta.title || "";
-    head.querySelector("span").textContent = `${part.name}${part.staves > 1 ? ` (${o.staff === 1 ? "윗" : "아랫"}줄)` : ""} · 정간보 · ${jang ? "장구 구음" : mode === "gu" ? "구음" : `율명 (황종 = ${noteNameOf(o.base)})`}`;
+    head.querySelector("span").textContent = `${part.name}${part.staves > 1 ? ` (${o.staff === 1 ? "윗" : "아랫"}줄)` : ""} · 정간보 · ${jang ? "장구 구음" : part.kind === "perc" ? "타악 치는 자리" : mode === "gu" ? "구음" : `율명 (황종 = ${noteNameOf(o.base)})`}`;
     box.appendChild(head);
     const grid = document.createElement("div");
     grid.className = "jg";
@@ -719,7 +744,8 @@ onmessage = async (ev) => {
       col.appendChild(no);
       let ons = [];
       if (jang) ons = jangguOnsets(part, mi).map((x) => ({ t: toV(x.t), names: [x.evs.map(manualGu).find(Boolean) || x.gu], rest: false }));
-      else if (part.kind !== "perc") {
+      else if (part.kind === "perc") ons = percOnsets(part, mi, part.staves > 1 ? o.staff : 0).map((x) => ({ t: toV(x.t), names: [x.evs.map(manualGu).find(Boolean) || x.gu], rest: false }));
+      else {
         const evs = (part.measures[mi]?.events || []).filter((e) => e.staff === o.staff && e.voice === 1 && !e.grace && !e.hidden).sort((a, b) => cmp(a.t, b.t));
         ons = evs.map((e) => {
           if (e.rest || !e.notes) return { t: toV(e.t), names: [], rest: true };

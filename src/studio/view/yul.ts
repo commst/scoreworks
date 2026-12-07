@@ -4,7 +4,7 @@
 import type { Score, Ev, Pitch } from '../swc/model.ts';
 import { midiOf } from '../swc/pitch.ts';
 import { cmp, type Frac } from '../swc/frac.ts';
-import { type LabelMode, isJanggu, isGayageum, manualGu, jangguOnsets, gayageumGu } from './gueum.ts';
+import { type LabelMode, isJanggu, isGayageum, manualGu, jangguOnsets, gayageumGu, percOnsets } from './gueum.ts';
 
 export const YUL_KO = ['황', '대', '태', '협', '고', '중', '유', '임', '이', '남', '무', '응'];
 export const YUL_HJ = ['黃', '大', '太', '夾', '姑', '仲', '蕤', '林', '夷', '南', '無', '應'];
@@ -104,7 +104,7 @@ export function renderJeonggan(box: HTMLElement, score: Score, pi: number, o: Jg
   const head = document.createElement('div'); head.className = 'jg-head';
   head.innerHTML = `<b></b><span></span>`;
   (head.querySelector('b') as HTMLElement).textContent = score.meta.title || '';
-  (head.querySelector('span') as HTMLElement).textContent = `${part.name}${part.staves > 1 ? ` (${o.staff === 1 ? '윗' : '아랫'}줄)` : ''} · 정간보 · ${jang ? '장구 구음' : mode === 'gu' ? '구음' : `율명 (황종 = ${noteNameOf(o.base)})`}`;
+  (head.querySelector('span') as HTMLElement).textContent = `${part.name}${part.staves > 1 ? ` (${o.staff === 1 ? '윗' : '아랫'}줄)` : ''} · 정간보 · ${jang ? '장구 구음' : part.kind === 'perc' ? '타악 치는 자리' : mode === 'gu' ? '구음' : `율명 (황종 = ${noteNameOf(o.base)})`}`;
   box.appendChild(head);
   const grid = document.createElement('div'); grid.className = 'jg'; box.appendChild(grid);
   let time: [number, number] | undefined;
@@ -118,7 +118,8 @@ export function renderJeonggan(box: HTMLElement, score: Score, pi: number, o: Jg
     type On = { t: number; names: string[]; rest: boolean; cont?: boolean };
     let ons: On[] = [];
     if (jang) ons = jangguOnsets(part, mi).map(x => ({ t: toV(x.t), names: [x.evs.map(manualGu).find(Boolean) || x.gu], rest: false }));
-    else if (part.kind !== 'perc') {
+    else if (part.kind === 'perc') ons = percOnsets(part, mi, part.staves > 1 ? o.staff : 0).map(x => ({ t: toV(x.t), names: [x.evs.map(manualGu).find(Boolean) || x.gu], rest: false }));
+    else {
       const evs = (part.measures[mi]?.events || []).filter(e => e.staff === o.staff && e.voice === 1 && !e.grace && !e.hidden).sort((a, b) => cmp(a.t, b.t));
       ons = evs.map(e => {
         if (e.rest || !e.notes) return { t: toV(e.t), names: [], rest: true };
