@@ -2226,7 +2226,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 7일</h3>
-      <h4>기능 업데이트 <small>9</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>10</small></h4><ul class="hlist">
+        <li><details><summary>사용설명서 새로 만듦</summary><p>[사용설명서 받기]의 PDF에 그동안 더한 편집 기능(자판으로 음 넣기, 복사·붙여넣기와 빈 마디 붙이기, 꾸밈표, 박자·조표·빠르기, 태블릿 손가락 끌기)과 한자 율명을 넣고, 그림 43장을 지금 화면으로 모두 다시 찍었습니다(54쪽).</p></details></li>
         <li><details><summary>편집을 켤 때 인식 악보 그리는 동안 덜 멈춤</summary><p>악기를 모두 켠 큰 총보에서 편집을 켜면, 인식 악보를 조각조각 그리면서 그릴 때마다 앞 조각까지 모두 다시 정리해 화면이 자주 멈췄습니다. 이제 새로 그린 조각만 정리합니다(정리 시간 1.1초 → 0.25초). 다 그리는 데 걸리는 시간은 비슷합니다.</p></details></li>
         <li><details><summary>큰 총보를 불러올 때 화면이 멈추던 것 줄임</summary><p>악기 줄이 많은 총보(소나기 등)를 불러오면 다른 줄과 박을 맞춰 읽는 동안 화면이 5초 넘게 멈췄습니다. 이제 줄을 하나씩 쉬어 가며 읽어, 가장 길게 멈추는 시간이 1초 아래(컴퓨터 기준 5.4초 → 0.7초)로 줄었습니다. 읽은 결과는 예전과 똑같습니다.</p></details></li>
         <li><details><summary>빈 마디에도 붙여넣기</summary><p>음이 하나도 없는 마디(쉬는 마디)는 누를 음이 없어 붙여넣을 수 없었습니다. 이제 음을 복사해 둔 뒤 빈 마디의 오선을 누르면 그 마디 <b>첫 박이 붙일 자리</b>로 잡히고(파란 표시 '여기에 붙이기'), <b>Ctrl+V</b>(태블릿은 [붙여넣기])로 붙습니다. 다른 악기 줄의 빈 마디에도 됩니다. Esc로 취소.</p></details></li>
@@ -16244,7 +16245,7 @@ $('histBtn').addEventListener('click', openHistory); $('histBtn2').addEventListe
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-08 00:40';
+const APP_VERSION = '2026-12-08 00:47';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();
