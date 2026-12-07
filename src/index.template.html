@@ -257,6 +257,7 @@ body.picking .b, body.picking .sv-page, body.picking #svPages > * { cursor: cros
 .rec-chunk { position: relative; overflow: hidden; cursor: pointer; }
 .rec-chunk svg { display: block; width: 100%; height: auto; color: #111; }
 .rec-chunk svg.rec-xtie { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: currentColor; }   /* 263번 조각 경계 붙임줄·이음줄 */
+.rec-chunk svg.rec-xtie path.wedge { fill: none; stroke: currentColor; stroke-linecap: round; }   /* 274번 조각 경계 꺾쇠 */
 .sv-editing .rec-chunk { cursor: cell; }
 .rec-wrap .sv-hl, .rec-wrap .sv-cur, .rec-wrap .sv-ehl, .rec-wrap .sv-mark { position: absolute; }
 .rec-wrap g.note.rec-on, .rec-wrap g.note.rec-on * { fill: var(--c, #e0442a); stroke: var(--c, #e0442a); }
@@ -2217,6 +2218,11 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 
 <template id="histTpl">
+  <section class="hday"><h3>12월 8일</h3>
+      <details class="hbug"><summary>버그 수정 <small>1건</small></summary><ul class="hlist bug">
+        <li><details><summary>인식 악보에서 꺾쇠(&lt; &gt;)가 중간에 끊기던 것</summary><p>인식 악보를 몇 마디씩 나눠 그리는 자리를 넘어가는 크레셴도·디크레셴도 꺾쇠가 사라졌습니다. 이제 앞쪽에서는 벌어지며 오른쪽 끝까지, 다음 단에서는 이어 벌어진 채로 끝나는 꺾쇠가 보입니다. 소리와 MusicXML 파일은 예전부터 그대로였습니다.</p></details></li>
+      </ul></details>
+  </section>
   <section class="hday"><h3>12월 7일</h3>
       <h4>기능 업데이트 <small>10</small></h4><ul class="hlist">
         <li><details><summary>사용설명서 새로 만듦</summary><p>[사용설명서 받기]의 PDF에 그동안 더한 편집 기능(자판으로 음 넣기, 복사·붙여넣기와 빈 마디 붙이기, 꾸밈표, 박자·조표·빠르기, 태블릿 손가락 끌기)과 한자 율명을 넣고, 그림 43장을 지금 화면으로 모두 다시 찍었습니다(54쪽).</p></details></li>
@@ -4118,9 +4124,11 @@ function recXTies(c) {
       if (c.to < nb) { for (const id of openT.values()) dangle.push([id, 'start', 'tie']); for (const id of openS.values()) dangle.push([id, 'start', 'slur']); }
       if (c.from > 0) { for (const id of stopT) dangle.push([id, 'stop', 'tie']); for (const id of stopS) dangle.push([id, 'stop', 'slur']); }
     }
-    if (!dangle.length) return;
+    const wedges = recXWedgeList(c);   // 274번: 꺾쇠(< >)도
+    if (!dangle.length && !wedges.length) return;
     const cb = c.el.getBoundingClientRect(), NS = 'http://www.w3.org/2000/svg';
     const box = document.createElementNS(NS, 'svg'); box.setAttribute('class', 'rec-xtie'); box.setAttribute('aria-hidden', 'true');
+    recXWedgeDraw(c, wedges, box, cb, NS);
     for (const [id, kind, what] of dangle) {
       const el = c.el.querySelector(`g.note[data-id="${CSS.escape(id)}"]`); if (!el) continue;
       const hd = (el.querySelector('.notehead') || el).getBoundingClientRect(), me = el.closest('g.measure'); if (!hd.width || !me) continue;
@@ -4142,6 +4150,89 @@ function recXTies(c) {
     if (box.childNodes.length) c.el.appendChild(box);
   } catch (e) { console.warn('조각 경계 붙임줄', e); }
 }
+// 274번: 조각 경계를 넘는 꺾쇠(< >) — Verovio는 시작만 있는 꺾쇠를 빈 요소로, 끝만 있는 꺾쇠는 버림(붙임줄과 같음).
+// 조각마다 화면용 악보에서 짝 없는 wedge 시작·끝(오선·번호로 짝)을 찾아 [{ kind, type, P, staff, mi, id, off }] — mi는 마디 번호, id는 바로 뒤 음(없으면 마디 끝)
+function recXWedgeList(c) {
+  const nb = state.bars.length, out = [];
+  const txt = (n, t) => { const e = n.getElementsByTagName(t)[0]; return e ? e.textContent : ''; };
+  const pointOf = (m, i, d) => {   // 지시 d 바로 뒤의 첫 음(같은 성부 줄 — backup 전까지)
+    let id = null, dur = 0, nxt = null;
+    for (let x = d.nextElementSibling; x; x = x.nextElementSibling) {
+      if (x.tagName === 'backup') break;
+      if (x.tagName !== 'note' || x.getElementsByTagName('chord').length || x.getAttribute('print-object') === 'no') continue;
+      if (!id) { id = x.getAttribute('id'); dur = +txt(x, 'duration') || 0; if (!id) break; } else { nxt = x.getAttribute('id'); break; }
+    }
+    return { mi: i, id, nxt, off: +txt(d, 'offset') || 0, dur };
+  };
+  for (const P of REC.parts) {
+    const open = new Map(), stops = [];
+    for (let i = c.from; i < c.to && i < P.ms.length; i++) for (const d of P.ms[i].children) {
+      if (d.tagName !== 'direction') continue;
+      for (const w of d.getElementsByTagName('wedge')) {
+        const ty = w.getAttribute('type'), st = txt(d, 'staff') || '1', key = st + '|' + (w.getAttribute('number') || '1');
+        if (ty === 'stop') { if (open.has(key)) open.delete(key); else stops.push({ kind: 'stop', key, P, staff: st, ...pointOf(P.ms[i], i, d) }); }
+        else if (ty === 'crescendo' || ty === 'diminuendo') open.set(key, { kind: 'start', type: ty, key, P, staff: st, ...pointOf(P.ms[i], i, d) });
+      }
+    }
+    if (c.to < nb) out.push(...open.values());
+    if (c.from > 0 && stops.length) {   // 끝만 있는 꺾쇠: 앞 조각들에서 아직 열려 있는 것만(종류도 거기서)
+      const pre = new Map();
+      for (let i = 0; i < c.from && i < P.ms.length; i++) for (const w of P.ms[i].getElementsByTagName('wedge')) {
+        const d = w.closest('direction'), key = ((d && txt(d, 'staff')) || '1') + '|' + (w.getAttribute('number') || '1'), t = w.getAttribute('type');
+        if (t === 'stop') pre.delete(key); else if (t === 'crescendo' || t === 'diminuendo') pre.set(key, t);
+      }
+      for (const s of stops) if (pre.has(s.key)) { out.push({ ...s, type: pre.get(s.key) }); pre.delete(s.key); }
+    }
+  }
+  return out;
+}
+function recXWedgeDraw(c, list, box, cb, NS) {
+  const noteEl = id => id ? c.el.querySelector(`[data-id="${CSS.escape(id)}"]`) : null;
+  const lines = st => { const ls = [...st.children].filter(x => x.tagName === 'path').slice(0, 5).map(x => x.getBoundingClientRect()); if (ls.length < 2) { const r = st.getBoundingClientRect(); return { top: r.top, bot: r.bottom }; } return { top: Math.min(...ls.map(r => r.top)), bot: Math.max(...ls.map(r => r.bottom)) }; };
+  for (const w of list) {
+    // 이 줄·오선의 g.staff 순서: 마디 안 그 줄의 음 하나로 찾음
+    let si = -1;
+    const findIdx = i => { const me = c.ms && c.ms[i - c.from]; if (!me) return -1;
+      const a = noteEl(w.mi === i ? w.id : null) || (() => { for (const n of w.P.ms[i].getElementsByTagName('note')) { if ((txt0(n, 'staff') || '1') !== w.staff) continue; const e = noteEl(n.getAttribute('id')); if (e) return e; } return null; })();
+      const st = a && a.closest('g.staff'); return st ? [...me.querySelectorAll(':scope > g.staff')].indexOf(st) : -1; };
+    const range = w.kind === 'start' ? [w.mi, c.to - 1] : [c.from, w.mi];
+    for (let i = range[0]; i <= range[1] && si < 0; i++) si = findIdx(i);
+    if (si < 0) continue;
+    const segs = [];   // 단마다 [x0, x1, y, sp]
+    for (let i = range[0]; i <= range[1]; i++) {
+      const me = c.ms[i - c.from], st = me && me.querySelectorAll(':scope > g.staff')[si]; if (!st) continue;
+      const mr = me.getBoundingClientRect(), L = lines(st), sp = (L.bot - L.top) / 4 || 8, y = L.bot + sp * 2 - cb.top;
+      let x0 = mr.left - cb.left, x1 = mr.right - cb.left - sp * 0.3;
+      const at = () => {   // 지시 자리(음 머리 앞, offset이면 다음 음 쪽으로)
+        const e = noteEl(w.id); if (!e) return mr.right - cb.left - sp * 0.4;
+        const hd = (e.querySelector('.notehead') || e).getBoundingClientRect(); let x = hd.left - cb.left;
+        if (w.off > 0 && w.dur > 0) { const n2 = noteEl(w.nxt), x2 = n2 ? (n2.querySelector('.notehead') || n2).getBoundingClientRect().left - cb.left : mr.right - cb.left; x += (x2 - x) * Math.min(1, w.off / w.dur); }
+        return x;
+      };
+      const last = segs[segs.length - 1], newRow = !last || Math.abs(last[2] - y) > sp;
+      if (newRow) {   // 단 앞쪽: 음자리표·조표 뒤 첫 음부터
+        const n0 = st.querySelector('g.note, g.rest, g.chord'); if (n0) x0 = Math.max(x0, n0.getBoundingClientRect().left - cb.left - sp * 0.8);
+      }
+      if (w.kind === 'start' && i === w.mi) x0 = at();
+      if (w.kind === 'stop' && i === w.mi) x1 = at();
+      if (newRow) segs.push([x0, x1, y, sp]); else last[1] = x1;
+    }
+    const tot = segs.reduce((n, s) => n + Math.max(0, s[1] - s[0]), 0); if (!(tot > 2)) continue;
+    // 벌어짐(0~1): 시작만 있으면 경계에서 덜 벌어진 채로, 끝만 있으면 반쯤 벌어진 채로 시작
+    const cr = w.type === 'crescendo', a0 = w.kind === 'start' ? (cr ? 0 : 1) : (cr ? 0.35 : 0.65), a1 = w.kind === 'start' ? (cr ? 0.7 : 0.3) : (cr ? 1 : 0);
+    let acc = 0, d = '';
+    for (const [x0, x1, y, sp] of segs) {
+      if (x1 - x0 < 1) continue;
+      const h0 = (a0 + (a1 - a0) * acc / tot) * sp * 0.75; acc += x1 - x0; const h1 = (a0 + (a1 - a0) * acc / tot) * sp * 0.75;
+      d += `M${x0.toFixed(1)} ${(y - h0).toFixed(1)}L${x1.toFixed(1)} ${(y - h1).toFixed(1)}M${x0.toFixed(1)} ${(y + h0).toFixed(1)}L${x1.toFixed(1)} ${(y + h1).toFixed(1)}`;
+    }
+    if (!d) continue;
+    const pth = document.createElementNS(NS, 'path'); pth.setAttribute('d', d); pth.setAttribute('class', 'wedge'); pth.setAttribute('stroke-width', (segs[0][3] * 0.1).toFixed(2));
+    pth.setAttribute('data-kind', w.kind + '-wedge'); pth.setAttribute('data-type', w.type); if (w.id) pth.setAttribute('data-for', w.id);
+    box.appendChild(pth);
+  }
+}
+function txt0(n, t) { const e = n.getElementsByTagName(t)[0]; return e ? e.textContent : ''; }
 // 마디 k(state.bars 번호)의 조각 안 자리(px): { c, x, y, w, h }
 function recMeasEl(k) { const c = REC.chunks.find(c => k >= c.from && k < c.to && c.ms); return c ? { c, el: c.ms[k - c.from] } : null; }
 function recRect(k) {
@@ -5465,6 +5556,7 @@ document.addEventListener('keydown', ev => {
 window.__ed = { select: id => edSelect(id), silent: key => state.bars.map((b, k) => { const bi = kbBarIdx(key, k); return bi >= 0 && barSilent(state.lineRes[key].bars[bi]) ? k : -1; }).filter(k => k >= 0), stPt: (key, k) => { const S = recStaffOf(key, k); if (!S) return null; const r = S.m.getBoundingClientRect(); return [r.left + r.width * 0.5, (S.top + S.bot) / 2]; }, ptgt: () => ED.ptgt && { key: ED.ptgt.key, k: ED.ptgt.k }, keys: () => Object.keys(state.lineRes).join(','), lvl: k => state.bars[k] ? state.bars[k].events.filter(e => String(e.line) === '0').map(e => +(e.lvl || 0).toFixed(2)) : null, barLen: (key, k) => { const b = state.lineRes[key] && state.lineRes[key].bars[k]; return b ? String(b.barLen) : null; }, sel: () => ED.sel && { ...ED.sel }, ctx: () => { const c = edCtx(); return c && { key: c.key, bi: c.bi, number: c.nb.number, now: c.ce.midis, dur: String(c.ce.dur), orig: c.re.midis, rec: c.rec }; }, verdict: () => ED.verdict && ED.verdict.v, judge: () => edJudge(), ids: () => [...REC.idx.keys()], barOk: () => { const c = edCtx(); return !!c && barOk(c.key, c.bi); }, diff: () => diffIdx.map(f => [f.key, f.number, f.n, f.memo]), evs: (key, k) => { const b = state.lineRes[key] && state.lineRes[key].bars[k]; return b ? b.events.map(e => [String(e.t), String(e.dur), e.voice, e.midis || null, e.pos == null ? null : e.pos, !!e.edited, !!e.tie]) : null; }, xml: () => { const x = buildMusicXml(); return x.length; }, xmlFile: () => buildMusicXml(), pos: (x, y) => { const e = document.elementFromPoint(x, y), ch = e && e.closest('.rec-chunk'); if (!ch) return 'no chunk'; const P = recPosAt({ currentTarget: ch, clientX: x, clientY: y }, palDur()); return P && { k: P.k, key: P.key, t: String(P.t), pitch: P.pitch }; }, pal: () => ({ ...PAL, el: !!PAL.el && !PAL.el.hidden, ghost: null }), pdfAt: (x, y) => { const el = document.elementFromPoint(x, y), d = el && el.closest('.sv-page'); if (!d) return 'no page'; const pi = +(d.dataset.panel != null ? d.dataset.panel : d.dataset.page); return edPdfNoteAt(pi, d, { clientX: x, clientY: y }); } };   // 시험용
 window.__recSys = () => { const G = svGeo(); return REC.chunks.flatMap(c => [...c.el.querySelectorAll('g.system')].map(sy => [...sy.querySelectorAll('g.measure')].map(m => { const k = c.from + c.ms.indexOf(m), g = G && G.geo[k]; return g ? g.page + '.' + g.staff : '?'; }))); };   // 시험용(221번): 인식 악보 단마다 마디의 PDF 쪽.단
 window.__recSrcs = () => REC.chunks.map(c => c.src);   // 속도 재기용(229번)
+window.__recWedges = () => ({ n: (REC.parts || []).reduce((n, P) => n + P.ms.reduce((k, m) => k + m.getElementsByTagName('wedge').length, 0), 0), chunks: REC.chunks.map(c => recXWedgeList(c).map(w => w.kind + ':' + w.mi)) });   // 274번 시험
 window.__recState = () => ({ nRender: REC.nRender || 0, tok: REC.tok, nbars: state.bars.length, hl: REC.hl && !REC.hl.hidden ? REC.hl.textContent : '', status: REC.status, chunks: REC.chunks.map(c => [c.from, c.to, c.ms ? c.ms.length : -1]), idx: REC.idx.size, on: REC.on.length, part: svPart, src: svSrcEff(), enc: !!REC.enc, encF: REC.chunks.map(c => c.encF ? +c.encF.toFixed(2) : 0), encK: REC.encK || 1 });
 // ---------- 악보 보기의 마디 미리보기(217번 — 마디맵에서 옮김) ----------
 // PC: 마디 위에 마우스를 잠깐(0.6초) 두면 / 손가락 기기: 마디를 길게(0.45초) 누르면. 음 고치기 중에는 띄우지 않음

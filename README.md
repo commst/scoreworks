@@ -516,6 +516,7 @@ python3 tools/gen_outline_templates.py <fonts 폴더> src/outline-templates.js
 | `node test/pwreadwarn.cjs [html]`, `node test/pwcfgfix.cjs <214번 전 html> [html]` | 음표를 거의 못 읽은 악보 경고·원인, 옛 저장 설정(저절로 타악이 된 줄) 바로잡기(216번). 신아리랑(73929564) 필요 |
 | `node test/pwdnd.cjs [접두어] [phone]` | 228번: 음표판 8분음표를 악보로 끌어 넣기(미리 보기·고름·음표판 길이 그대로·Ctrl+Z, 휴대폰은 손가락), 음을 옆으로 끌어 옮기기·위아래 끌기는 높이만(PC) |
 | `node test/pwxtie.cjs [접두어] [phone]` | 263번: 인식 악보 조각 경계를 넘는 붙임줄·이음줄 겉그림(svg.rec-xtie) — 기본 월광 총보 모든 줄, 시작·끝 모두 그림·제자리·누르기 안 받음·다시 그려도 한 겹 |
+| `node test/pwxwedge.cjs [접두어] [phone]` | 274번: 인식 악보 조각 경계를 넘는 꺾쇠(< >) 겉그림(path.wedge) — 기본 프론티어 총보 모든 줄, 시작·끝 모두·시작마다 다음 조각에 끝·제자리·누르기 안 받음·다시 그려도 한 겹 |
 | `node test/pwyul.cjs [접두어] [phone]` | 225번: 아래 글자 율명(중·임, 262번 한자 仲·林, 황종 바꾸기)·장구 구음, 검사기 구음 → 수정 기록·파일 MusicXML 가사 하나·구음 보기, 정간보(170줄·율명·장구 구음·누르면 재생·칠함) |
 | `node test/pwname.cjs [접두어]` | 224번: 인식 악보에서 긴 악기 이름이 여러 줄·이름 칸이 쪽 폭의 18% 안(프론티어 총보: 213 → 116px) |
 | `node test/pwpal.cjs [접두어] [phone]` | 222번 음표판·마디 다시 쓰기: 지우기·Ctrl+Z, 넣기(미리 보기·8분음표·높이), 화음, 성부 바꾸기, MusicXML, 다시 열어도 남음, 전체화면에서 음표판·검사기(맨 위·연주 막대 안 가림)·지우기 |
