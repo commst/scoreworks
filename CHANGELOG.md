@@ -1965,6 +1965,12 @@
 - 남은 것: 꺾쇠(< >)는 아직 경계에서 끊김
 - 시험: 새 test/pwxtie.cjs(월광 총보 모든 줄 — 시작·끝 붙임줄 41·이음줄 20, 제자리·누르기 안 받음·크기 바꿔도 한 겹, 휴대폰), pwrec·pwside·pwed·pwed2·pwpal·pwdnd·pwyul·pwnomap·pwboot ALL OK
 
+## 2026-12-07 (267) · 꾸밈표 넣고 지우기(아티큘레이션·이음줄·셈여림·꺾쇠)
+- 사용자 요청(12-07 뮤즈스코어처럼 편집 ③)
+- 고친 것: 음표판 새 묶음 '꾸밈' — > 악센트·• 스타카토·− 테누토(Shift+V·S·N, 고른 음 또는 범위의 모든 음, 모두 붙어 있으면 뗌), ◠ 이음(S — 범위 첫 음~끝 음 / 이음줄 처음·끝 음을 고르면 짝 음까지 지움), 셈여림 select(ppp~fff, 같은 자리의 읽은 셈여림 글자는 가림), 꺾쇠 < >(범위), mf✕(그 자리 셈여림·꺾쇠 지우기)
+- 저장(더하기만): 음 칸 `ar`·`slS`·`slE`(setEdit이 원래와 같으면 지움), 마디 다시 쓰기 ev에도 `ar`·`slS`·`slE`(rewriteBar가 원래 음과 다를 때만 — 음을 넣어 마디를 다시 써도 꾸밈표가 남음, 복사·붙여넣기도 실어 나름), 마디 칸 `dyn`·`hp`·`dynX` → `dynMerge`가 줄 `marks.dyn`에 섞음. setEdit도 `ED.batch`면 다시 그리기를 미룸(여러 음 꾸밈표 = 되돌리기 한 칸). 시험 훅 `__ed.lvl`
+- 시험: 새 test/pworn.cjs, pwclip·pwkbd·pwpal·pwundo·pwed·pwboot
+
 ## 2026-12-07 (266) · 범위 고르기·복사·붙여넣기
 - 사용자 요청(12-07 뮤즈스코어처럼 편집 ②)
 - 고친 것: 고른 음에서 Shift+누르기(태블릿은 음표판 새 묶음 '복사'의 [범위])로 같은 줄 두 음 사이를 범위로(`rngExtend` → `ED.rng`, 두 성부 모두, 청록 `.ed-rng`). Ctrl+C·Ctrl+X(`clipCopy` — 마디별 조각, 범위 끝을 넘는 음은 끝까지로, 꾸밈음 빼고), Delete·🗑(`rngClear`), Ctrl+V·[붙여넣기](`clipPaste` — 고른 음 또는 넣기 커서 자리부터 복사한 길이만큼 두 성부 덮어쓰기(`clearSpan`), 여러 마디면 다음 마디들로, 마디 끝에서 자름, 선율↔타악은 막음). 여러 마디 다시 쓰기를 `rngBatch`로 묶어 Ctrl+Z 한 번·다시 그리기 한 번(`rewriteBar`가 `ED.batch`면 reapplyEdits를 미룸). 복사한 것은 `ED.clip`(113번 규칙 — 앞쪽 ED에). 시험 훅 `__ed.barLen`
