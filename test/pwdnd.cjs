@@ -51,7 +51,12 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
     m = await meas();
     await p.mouse.move(h.x, h.y); await p.mouse.down(); await p.mouse.move(h.x + 30, h.y, { steps: 4 }); await p.mouse.move(m.l + m.w * 0.47, h.y, { steps: 8 });
     const tip = await p.evaluate(() => (document.querySelector('.ed-dragtip') || {}).textContent);
+    // 280번: 끄는 동안 놓일 자리에 음표 미리 보기(파란 머리가 오선 줄 높이에, 원래 음은 흐리게)
+    const gh = await p.evaluate(() => { const g = document.querySelector('.ed-ghost'), e = g && g.querySelector('ellipse'); if (!g || g.hidden || !e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, src: document.querySelectorAll('#recWrap g.note.ed-src').length }; });
+    if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '-move.png', clip: { x: Math.max(0, h.x - 260), y: Math.max(0, h.y - 120), width: 600, height: 240 } });
+    ok('  끄는 동안 놓일 자리 음표 보임', gh && Math.abs(gh.y - h.y) < 3 && gh.x > h.x + 10 && Math.abs(gh.x - (m.l + m.w * 0.47)) < m.w * 0.12 && gh.src >= 1, JSON.stringify({ gh, h, tx: m.l + m.w * 0.47 }));
     await p.mouse.up(); await p.waitForTimeout(1200);
+    ok('  놓으면 미리 보기 사라짐', await p.evaluate(() => { const g = document.querySelector('.ed-ghost'); return (!g || g.hidden) && !document.querySelector('g.note.ed-src'); }));
     const e2 = await evs(), moved = e2.filter(e => e[5] && e[2] === 'R' && e[3] && e[3][0] === 68 && e[0] !== '0' && e[1] === '1/4');   // 옮긴 음(덮어쓰기로 줄어든 이웃 음은 빼고)
     ok('② 옆으로 끌어 다른 박으로 옮김(높이·길이 그대로)', !e2.some(e => e[0] === '0' && e[2] === 'R') && moved.length >= 1 && moved[0][1] === '1/4', `${tip} → ${JSON.stringify(e2)}`);
     const s2 = await p.evaluate(() => window.__ed.sel());
@@ -62,7 +67,11 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
     await drawn(); await p.waitForTimeout(600);
     await p.evaluate(() => window.__ed.select('n0_0_114_R0')); await p.waitForTimeout(800);
     const h3 = await p.evaluate(() => { const e = document.querySelector('#recWrap g.note.ed-sel'); const hd = e.querySelector('.notehead') || e, r = hd.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, hh: r.height }; });
-    await p.mouse.move(h3.x, h3.y); await p.mouse.down(); await p.mouse.move(h3.x + 3, h3.y - h3.hh, { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(900);
+    await p.mouse.move(h3.x, h3.y); await p.mouse.down(); await p.mouse.move(h3.x + 3, h3.y - h3.hh, { steps: 6 });
+    const g3 = await p.evaluate(() => { const g = document.querySelector('.ed-ghost'), e = g && g.querySelector('ellipse'); if (!g || g.hidden || !e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+    if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '-up.png', clip: { x: Math.max(0, h3.x - 200), y: Math.max(0, h3.y - 120), width: 400, height: 240 } });
+    ok('  위로 끄는 동안 한 칸 위에 음표 보임', g3 && Math.abs(g3.x - h3.x) < 2 && h3.y - g3.y > h3.hh * 0.6 && h3.y - g3.y < h3.hh * 1.4, JSON.stringify({ g3, h3 }));
+    await p.mouse.up(); await p.waitForTimeout(900);
     const c3 = await p.evaluate(() => window.__ed.ctx());
     ok('③ 위아래로 끌면 높이만 바뀜', c3 && c3.rec && c3.rec.m && c3.rec.m[0] > 68 && (await evs()).length === e0.length, JSON.stringify(c3 && c3.rec));
   }

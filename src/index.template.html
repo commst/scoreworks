@@ -294,6 +294,10 @@ body.picking .b, body.picking .sv-page, body.picking #svPages > * { cursor: cros
 /* 편집 모드 검사기(219번) */
 .rec-wrap g.note.ed-mod, .rec-wrap g.note.ed-mod * { fill: #7a4fd0; stroke: #7a4fd0; }
 .rec-wrap g.note.ed-sel, .rec-wrap g.note.ed-sel * { fill: #1f6feb; stroke: #1f6feb; }
+.rec-wrap g.note.ed-src { opacity: .28; }   /* 280번 끄는 동안 원래 자리 음은 흐리게 */
+.ed-ghost { position: fixed; z-index: 60; pointer-events: none; color: #1f6feb; }
+.ed-ghost[hidden] { display: none; }
+.ed-ghost svg { position: absolute; left: 0; top: 0; overflow: visible; }
 .rec-wrap g.note.ed-lift { filter: drop-shadow(0 0 3px rgba(31, 111, 235, .9)); }   /* 269번 손가락으로 든 음 */
 body.ed-mode .rec-wrap { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }   /* 길게 누르기에 글자 고르기·메뉴가 뜨지 않게 */
 .rec-wrap g.note.ed-rng, .rec-wrap g.note.ed-rng * { fill: #0a9396; stroke: #0a9396; }   /* 266번 범위 */
@@ -352,7 +356,7 @@ body.pal-del .sv-editing .rec-chunk { cursor: not-allowed; }
 .pal-drag svg { width: 30px; height: 38px; }
 body.pal-dragging, body.pal-dragging * { cursor: grabbing !important; user-select: none; }
 .pal-ghost::after { content: attr(data-label); position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); white-space: nowrap; font: 600 12px/1.3 system-ui, sans-serif; color: #fff; background: #1f6feb; padding: 2px 7px; border-radius: 6px; }
-body.sv-lock .ed-pal, body.sv-lock .ed-insp, body.sv-lock .ed-dragtip { z-index: 1600; }
+body.sv-lock .ed-pal, body.sv-lock .ed-insp, body.sv-lock .ed-dragtip, body.sv-lock .ed-ghost { z-index: 1600; }
 @media (min-width: 1101px) { body.ed-open .score-view.sv-full { padding-right: 340px; } }
 @media (max-width: 900px) { .ed-pal { gap: 4px 6px; padding: 4px 6px; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; } .ed-pal .pal-grp { flex: none; } .ed-pal .pal-grp { padding-right: 6px; } .ed-pal button { min-height: 40px; min-width: 40px; padding: 2px 6px; font-size: 13px; } .ed-pal .pal-hint { display: none; } }
 /* 252번: 휴대폰 한 줄 음표판은 되돌리기 묶음을 맨 앞에(옆으로 밀지 않아도 보이게) */
@@ -2219,7 +2223,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 8일</h3>
-      <h4>기능 업데이트 <small>5</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>6</small></h4><ul class="hlist">
+        <li><details><summary>음을 끄는 동안 놓일 자리를 보여 줌</summary><p>편집 모드에서 음을 끌면 음이 손을 제대로 따라오지 않아 어디에 놓일지 알기 어려웠습니다. 이제 끄는 동안 원래 음은 흐려지고, 놓일 박과 높이에 파란 음표(필요하면 덧줄까지)가 바로 보입니다. 옆에 마디·박·음 이름도 함께 나옵니다. 다른 단으로 옮길 때도 그 단에서 가리킨 높이로 놓입니다.</p></details></li>
         <li><details><summary>사용법·사용설명서 보강</summary><p>사용법 창과 [사용설명서 받기] PDF에 정간보 보기(율명·장구 구음·다른 타악), 나란히 보기의 빽빽한 단, 악기 녹음을 따로 받는 것과 합성음으로 들릴 때 할 일을 더했습니다.</p></details></li>
         <li><details><summary>큰 총보를 더 빨리 읽음</summary><p>악보를 읽을 때 같은 계산을 악기 줄마다 되풀이하던 곳을 한 번만 하게 고쳐, 소나기 같은 큰 총보를 읽는 시간이 약 4분의 1 줄었습니다(컴퓨터 기준 9.3초 → 6.9초). 읽은 결과는 예전과 똑같습니다.</p></details></li>
         <li><details><summary>앱이 빨리 열림(16MB → 1.5MB)</summary><p>웹 주소로 여는 앱 파일에 악기·장구 녹음이 모두 들어 있어 16MB였고, 새 판이 나올 때마다 다시 받았습니다. 이제 앱은 1.5MB만 받고, 녹음은 필요한 악기만 따로 받아 둡니다(새 판이 나와도 녹음은 다시 받지 않음). 녹음을 받지 못하면 합성음으로 연주하고 알려 줍니다.</p></details></li>
@@ -4616,6 +4621,7 @@ function edDragDown(ev) {
   const els = REC.idx.get(id) || [], h = els[0] && (els[0].querySelector('.notehead') || els[0]), hb = h && h.getBoundingClientRect();
   const half = Math.max(3, (hb && hb.height ? hb.height : 10) / 2);
   ED.drag = { id, x0: ev.clientX, y0: ev.clientY, half, steps: 0, dx: 0, move: false, P: null, els, el: ev.currentTarget, pid: ev.pointerId, midis: c.ce.midis.slice(), kf: c.re.kf || 0, tip: null, dur: c.ce.dur, key: c.key };
+  edDragAnchor(ED.drag, hb);
   try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch (e) {}
   ev.preventDefault(); ED.downAt = Date.now();   // 230번: 누르며 고른 음 — 고른 음을 보이게 굴린 뒤 오는 click이 다른 마디를 누른 것으로 읽혀 음 목록 창이 뜨던 것
   return true;
@@ -4636,6 +4642,7 @@ function edTouchDown(ev) {
     const els = REC.idx.get(id) || [], h = els[0] && (els[0].querySelector('.notehead') || els[0]), hb = h && h.getBoundingClientRect();
     const half = Math.max(5, (hb && hb.height ? hb.height : 10) / 2);   // 손가락은 반 칸이 너무 좁으면 5px마다
     ED.drag = { id, x0: x, y0: y, half, steps: 0, dx: 0, move: false, P: null, els, el, pid, midis: c.ce.midis.slice(), kf: c.re.kf || 0, tip: null, dur: c.ce.dur, key: c.key, touch: true };
+    edDragAnchor(ED.drag, hb);
     ED.downAt = Date.now();
     for (const e of els) e.classList.add('ed-lift');
     try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
@@ -4651,32 +4658,61 @@ document.addEventListener('touchmove', ev => {
 }, { capture: true, passive: false });
 for (const ty of ['touchend', 'touchcancel']) document.addEventListener(ty, () => { if (ED.tlong) { clearTimeout(ED.tlong.t); ED.tlong = null; } }, true);
 function edDragTo(ms, d) { d = d || ED.drag; return d.midis.map(m => { const dd = midiToDia(m, d.kf), base = diaToMidi(dd, d.kf); return Math.max(12, Math.min(120, diaToMidi(dd + ms, d.kf) + (m - base))); }); }
+// 280번: 끄는 동안 놓일 자리에 음표 미리 보기. 예전에는 음 그림을 CSS transform(px)으로 옮겼는데, Verovio SVG 안에서 px은 악보 그림 단위라
+// 손보다 덜 움직이고 오선과도 안 맞았음(옆으로 끌면 다른 조각 SVG 밖은 잘림). 이제 원래 음은 흐리게 두고, 놓일 박·높이에 파란 음표(머리·기둥·덧줄)를 화면 위에 그림
+function edDragAnchor(d, hb) {
+  d.hx = hb ? hb.left + hb.width / 2 : d.x0; d.hy = hb ? hb.top + hb.height / 2 : d.y0;
+  const P0 = recPosAtPoint(d.hx, d.hy, d.dur); d.P0 = P0 && P0.key === d.key && P0.pitch.dia != null ? P0 : null;
+  // 잡은 머리의 온음 번호(화음이면 누른 자리에 가장 가까운 음) — 다른 단으로 옮길 때 높이를 그 단의 오선에서 다시 셈
+  d.dia0 = null; if (d.P0) { let bd = 99; for (const m of d.midis) { const dd = midiToDia(m, d.kf), q = Math.abs(dd - d.P0.pitch.dia); if (q < bd) { bd = q; d.dia0 = dd; } } }
+}
+function edGhost(G) {
+  const g = ED.ghost || (ED.ghost = tipNode('div', 'ed-ghost', ''));
+  if (!g.parentNode) document.body.append(g);
+  if (!G) { g.hidden = true; return; }
+  const sp = G.sp, kf = G.kf, dias = G.nm.map(m => midiToDia(m, kf)), y = di => G.bot - (di - G.cl) * sp / 2;
+  const hw = sp * 0.66, hh = sp * 0.5, v = G.dur ? G.dur.v : 0.25, open = v >= 0.5, stem = v < 1;
+  const lo = Math.min(...dias), hi = Math.max(...dias), up = (lo + hi) / 2 < G.cl + 4;
+  let h = '';
+  for (let di = G.cl - 2; di >= lo; di -= 2) h += `<line x1="${-hw * 1.6}" x2="${hw * 1.6}" y1="${y(di)}" y2="${y(di)}" stroke="currentColor" stroke-width="1.3"/>`;   // 아래 덧줄
+  for (let di = G.cl + 10; di <= hi; di += 2) h += `<line x1="${-hw * 1.6}" x2="${hw * 1.6}" y1="${y(di)}" y2="${y(di)}" stroke="currentColor" stroke-width="1.3"/>`;   // 위 덧줄
+  for (const di of dias) h += `<ellipse cx="0" cy="${y(di)}" rx="${hw}" ry="${hh}" transform="rotate(-20 0 ${y(di)})" ${open ? 'fill="rgba(255,255,255,.85)" stroke="currentColor" stroke-width="' + Math.max(1.2, sp * 0.16) + '"' : 'fill="currentColor"'}/>`;
+  if (stem) { const sx = up ? hw * 0.92 : -hw * 0.92, y1 = up ? y(lo) : y(hi), y2 = up ? y(hi) - sp * 3.3 : y(lo) + sp * 3.3; h += `<line x1="${sx}" x2="${sx}" y1="${y1}" y2="${y2}" stroke="currentColor" stroke-width="${Math.max(1.2, sp * 0.13)}"/>`; }
+  g.innerHTML = `<svg width="1" height="1" style="filter: drop-shadow(0 0 2px rgba(255,255,255,.9))">${h}</svg>`;
+  g.style.left = G.x + 'px'; g.style.top = '0px'; g.hidden = false;
+}
 document.addEventListener('pointermove', ev => {
   const d = ED.drag; if (!d || ev.pointerId !== d.pid) return;
   const steps = Math.round((d.y0 - ev.clientY) / d.half), dx = ev.clientX - d.x0;
   if (!d.move && Math.abs(dx) > 14) d.move = true;   // 228번: 옆으로 끌면 다른 박·마디로 옮기기
   if (steps === d.steps && !d.move) return;
   d.steps = steps; d.dx = dx;
-  for (const el of d.els) el.style.transform = d.move ? `translate(${dx}px, ${-steps * d.half}px)` : steps ? `translateY(${-steps * d.half}px)` : '';
   if (!d.tip) { d.tip = tipNode('div', 'ed-dragtip', ''); document.body.append(d.tip); }
-  const nm = steps ? edDragTo(steps) : d.midis;
+  for (const el of d.els) el.classList.add('ed-src');
+  let G = null, nm;
   if (d.move) {
-    for (const el of d.els) el.style.visibility = 'hidden';
-    d.P = recPosAtPoint(ev.clientX, ev.clientY, d.dur);   // 마디·박은 가리킨 자리로(높이는 위아래로 끈 만큼 — edDragTo)
+    d.P = recPosAtPoint(ev.clientX, ev.clientY, d.dur);   // 마디·박은 가리킨 자리로
     if (d.P && d.P.key !== d.key) d.P = null;
-    for (const el of d.els) el.style.visibility = '';
-    palGhostAt(d.P);
+    d.ms = d.P && d.dia0 != null && d.P.pitch.dia != null ? d.P.pitch.dia - d.dia0 : steps;   // 높이: 놓을 단의 오선에서 가리킨 높이(280번 — 예전에는 끈 거리라 아래 단으로 옮기면 몇 옥타브 내려감)
+    nm = d.ms ? edDragTo(d.ms) : d.midis;
+    if (d.P) G = { x: d.P.x, bot: d.P.bot, cl: d.P.cl, sp: d.P.sp };
     d.tip.textContent = d.P ? `${state.bars[d.P.k].number}마디 ${+(d.P.t.v / d.P.L.v * meterBeats(state.lineRes[d.P.key].bars[d.P.bi]).main + 1).toFixed(2)}박 · ${nm.map(pitchName).join('·')}` : '같은 줄 오선 위에 놓아 주세요';
-  } else d.tip.textContent = nm.map(pitchName).join('·');
+  } else {
+    d.ms = steps; nm = steps ? edDragTo(steps) : d.midis;
+    if (d.P0 && steps) G = { x: d.hx, bot: d.P0.bot, cl: d.P0.cl, sp: d.P0.sp };
+    d.tip.textContent = nm.map(pitchName).join('·');
+  }
+  edGhost(G && { ...G, kf: d.kf, nm, dur: d.dur });
+  if (!G) for (const el of d.els) el.classList.remove('ed-src');   // 미리 볼 자리가 없으면(제자리·오선 밖) 원래 음을 그대로
   d.tip.style.left = (ev.clientX + 14) + 'px'; d.tip.style.top = (ev.clientY - 28) + 'px';
 }, true);
 function edDragEnd(ev, cancel) {
   const d = ED.drag; if (!d || (ev && ev.pointerId !== d.pid)) return;
-  ED.drag = null; for (const el of d.els) { el.style.transform = ''; el.classList.remove('ed-lift'); } if (d.tip) d.tip.remove(); if (PAL.ghost) PAL.ghost.hidden = true;
+  ED.drag = null; for (const el of d.els) { el.style.transform = ''; el.classList.remove('ed-lift', 'ed-src'); } if (d.tip) d.tip.remove(); if (PAL.ghost) PAL.ghost.hidden = true; if (ED.ghost) ED.ghost.hidden = true;
   try { d.el.releasePointerCapture(d.pid); } catch (e) {}
   if (cancel || (!d.steps && !d.move)) return;
   ED.dragEnd = Date.now();
-  if (d.move) { const c = edCtx(); if (!c || !d.P) return; if (d.P.k === c.k && d.P.t.eq(c.ce.t) && !d.steps) return; if (state.playing) pause(); edMoveNote(c, d.P, d.steps ? edDragTo(d.steps, d) : d.midis); return; }
+  if (d.move) { const c = edCtx(); if (!c || !d.P) return; if (d.P.k === c.k && d.P.t.eq(c.ce.t) && !d.ms) return; if (state.playing) pause(); edMoveNote(c, d.P, d.ms ? edDragTo(d.ms, d) : d.midis); return; }
   const nm = edDragTo(d.steps, d); if (JSON.stringify(nm) !== JSON.stringify(d.midis)) edPatch({ m: nm });
 }
 document.addEventListener('pointerup', ev => edDragEnd(ev, false), true);
@@ -4854,7 +4890,7 @@ function recPosAt(ev, dur) {
   const cl = tpl.cl != null ? tpl.cl : 30, kf = tpl.kf || 0, dia = cl + steps;
   const perc = cfg.role === 'perc' || !(cb.events.some(e => e.midis && e.midis.length) || raw.bars.some(b => b.events.some(e => e.midis && e.midis.length)));
   const pitch = perc ? { p: 4 - steps } : { m: diaToMidi(dia, kf), dia };
-  return { k, bi, key, li, st, t, L, pitch, perc, x: tToX(t.v), y: best.bot - steps * sp / 2, sp, chunk: c };
+  return { k, bi, key, li, st, t, L, pitch, perc, x: tToX(t.v), y: best.bot - steps * sp / 2, sp, bot: best.bot, cl, chunk: c };
 }
 function palDur() { let d = parseFr(PAL.dur); if (PAL.dot) d = d.mul(F(3, 2)); if (PAL.tri) d = d.mul(F(2, 3)); return d; }
 function palSetMode(m) { if (m === 'note' && PAL.mode !== 'note') { ED.cur = kbCurFromSel() || ED.cur; ED.kbLast = null; } PAL.mode = m; palRender(); kbCurShow(); document.body.classList.toggle('pal-ins', m === 'note'); document.body.classList.toggle('pal-del', m === 'rest'); if (m !== 'note' && PAL.ghost) PAL.ghost.hidden = true; }
