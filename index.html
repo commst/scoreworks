@@ -351,10 +351,10 @@ body.picking .b, body.picking .sv-page, body.picking #svPages > * { cursor: cros
 @media (min-width: 901px) { .ed-pal .pal-grp { position: relative; padding-top: 15px; } .ed-pal .pal-grp::before { content: attr(data-l); position: absolute; top: 0; left: 2px; font-size: 10.5px; line-height: 13px; color: var(--muted); white-space: nowrap; letter-spacing: .02em; } }
 .ed-pal button { min-height: 32px; min-width: 32px; padding: 2px 8px; border-radius: 9px; border: 1px solid var(--line); background: var(--btn-bg); color: var(--ink); font: inherit; font-size: 13.5px; cursor: pointer; }
 .ed-pal button:disabled, .ed-pal button[aria-disabled="true"] { opacity: .4; cursor: default; }
-.near-tip { position: fixed; z-index: 400; padding: 6px 12px; border-radius: 8px; background: #1f2a44; color: #fff; font-size: 14px; font-weight: 600; white-space: nowrap; pointer-events: none; box-shadow: 0 6px 18px rgba(20, 26, 40, .28); opacity: 0; transform: translateY(4px); transition: opacity .15s, transform .15s; }
+.near-tip { position: fixed; z-index: 400; padding: 6px 12px; border-radius: 8px; background: #1f2a44; color: #fff; font-size: 14px; font-weight: 600; max-width: min(440px, calc(100vw - 12px)); line-height: 1.4; pointer-events: none; box-shadow: 0 6px 18px rgba(20, 26, 40, .28); opacity: 0; transform: translateY(4px); transition: opacity .15s, transform .15s; }
 .near-tip.warn { background: #b3261e; }
 .near-tip.show { opacity: 1; transform: none; }
-.ed-pal button.shake { animation: btnShake .4s; }
+.ed-pal button.shake, .view-switch button.shake { animation: btnShake .4s; }
 @keyframes btnShake { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
 .ed-pal .sym { font: 700 16px/1 Georgia, 'Times New Roman', serif; } .ed-pal i.sym { font-weight: 700; font-size: 14px; }
 .ed-pal select.pal-dyn { min-height: 32px; border-radius: 9px; border: 1px solid var(--line); background: var(--btn-bg); color: var(--ink); font: inherit; font-size: 13px; padding: 2px 4px; }   /* 267번 셈여림 */
@@ -2272,7 +2272,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 8일</h3>
-      <h4>기능 업데이트 <small>17</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>18</small></h4><ul class="hlist">
+        <li><details><summary>흐린 보기 단추는 왜 안 되는지 바로 알려 줌</summary><p>MusicXML 악보를 열면 [원본 악보]·[나란히 보기]가 흐려지는데, 눌렀을 때 알림이 화면 맨 위에 떠서 놓치기 쉬웠습니다. 이제 누른 단추 바로 아래에 'PDF 악보를 올렸을 때만 됩니다' 말풍선이 뜨고, 마우스를 올려도 까닭이 보입니다.</p></details></li>
         <li><details><summary>빠르기가 없는 마디: 노란 [빠르기 넣기 ▸]</summary><p>악보 위 마디 정보 줄의 '빠르기 입력 필요'가 오류처럼 빨갛게 보였습니다. 이제 노란 <b>[빠르기 넣기 ▸]</b> 단추가 되고, 누르면 빠르기 표가 열립니다(컴퓨터는 빈 BPM 칸에 바로 커서).</p></details></li>
         <li><details><summary>재생 칸 ◀◀ [4마디] ▶▶</summary><p>재생 칸 가운데 숫자가 지금 마디처럼 보였습니다. 이 숫자는 ◀◀·▶▶를 한 번 누를 때 건너뛸 마디 수라서, 칸 안에 '마디'를 붙여 <b>[4마디]</b>로 보입니다.</p></details></li>
         <li><details><summary>편집: 음표판이 악보를 덜 가림, 안내는 한 줄로</summary><p>편집을 켜면 화면 아래 음표판이 악보 칸 아래쪽을 덮었습니다. 이제 악보 칸이 음표판 위에서 끝나 마지막 줄까지 보입니다. 늘 세 줄로 펼쳐져 있던 편집 안내도 한 줄로 접고, <b>[자세히 ▸]</b>를 누르면 펼칩니다.</p></details></li>
@@ -9761,7 +9762,8 @@ function svSyncView() {
   $('viewScore2').setAttribute('aria-pressed', 'true'); $('viewMap2').setAttribute('aria-pressed', 'false');
   for (const [id, v] of [['viewScore', 'pdf'], ['viewRec', 'rec'], ['viewSide', 'side'], ['viewJg', 'jg']]) {
     $(id).setAttribute('aria-pressed', String(viewMode === 'score' && eff === v));
-    if (v !== 'rec' && v !== 'jg') { if (pdfOk) $(id).removeAttribute('aria-disabled'); else $(id).setAttribute('aria-disabled', 'true'); }
+    if (v !== 'rec' && v !== 'jg') { const b = $(id); if (b.dataset.t0 == null) b.dataset.t0 = b.title;   // 293번: 흐린 까닭을 마우스를 올리면 보이게
+      if (pdfOk) { b.removeAttribute('aria-disabled'); b.title = b.dataset.t0; } else { b.setAttribute('aria-disabled', 'true'); b.title = (state.score ? 'PDF 악보를 올렸을 때만 볼 수 있습니다(지금 악보는 MusicXML이라 쪽 그림이 없음)' : '예시 장단에는 악보 그림이 없습니다'); } }
   }
   $('svWrap').hidden = viewMode === 'score' && (eff === 'rec' || eff === 'jg'); $('recWrap').hidden = !(viewMode === 'score' && (eff === 'rec' || eff === 'side')); $('jgWrap').hidden = !(viewMode === 'score' && eff === 'jg');
   $('svPanes').classList.toggle('side', eff === 'side'); recSideLayout(); if (svEditing) palPlace();   // 290번: 보기를 바꾸면(나란히 위아래 ↔ 하나) 음표판만큼 줄인 칸 높이도 다시
@@ -9813,13 +9815,13 @@ function svSwitchScroll(was) {
 }
 $('viewJg').addEventListener('click', () => { if (svEditing) setSvEdit(false); const was = viewMode === 'score', k = svCurrent; setView('score', 'jg'); if (k >= 0) { svCurrent = -1; svShow(k, true); } svSwitchScroll(was); });   // 정간보(225번): 편집은 오선보에서
 for (const [id, v] of [['viewRec', 'rec'], ['viewSide', 'side']]) $(id).addEventListener('click', () => {
-  if (v === 'side' && !svHasPdf()) { showMsg('이 악보는 쪽 그림(PDF 마디 위치)이 없어 인식 악보만 볼 수 있습니다.'); return; }
+  if (v === 'side' && !svHasPdf()) { const t = state.score ? '나란히 보기는 PDF 악보를 올렸을 때만 됩니다' : '예시 장단에는 악보 그림이 없어 나란히 볼 수 없어요'; if (!nearTip($('viewSide'), t, true, true)) showMsg(t + '.'); return; }
   const was = viewMode === 'score', k = svCurrent; svKey = null; setView('score', v); if (k >= 0) { svCurrent = -1; svShow(k, true); } svSwitchScroll(was);
 });
 // 연주 칸의 같은 단추: 보기를 바꾸고 그 칸으로 옮겨 간다
 for (const [id, mode] of [['viewScore2', 'score'], ['viewMap2', 'score']]) $(id).addEventListener('click', () => { setView(mode); $('tBars').closest('section').scrollIntoView({ block: 'start', behavior: 'smooth' }); });
 $('viewScore').addEventListener('click', () => {
-  if (!svHasPdf() && state.bars.length) { showMsg(state.score ? '이 악보는 쪽 그림(PDF 마디 위치)이 없어 원본 PDF로 볼 수 없습니다. 인식 악보로 보여 드립니다.' : '예시 장단에는 악보 그림이 없습니다. 인식 악보로 보여 드립니다.'); }
+  if (!svHasPdf() && state.bars.length) { const t = state.score ? '원본은 PDF 악보를 올렸을 때만 볼 수 있어요 — 인식 악보로 보여 드립니다' : '예시 장단에는 악보 그림이 없어요 — 인식 악보로 보여 드립니다'; if (!nearTip($('viewScore'), t, true, true)) showMsg(t + '.'); }   // 293번: 맨 위 알림 대신 누른 탭 아래 말풍선
   const was = viewMode === 'score', k = svCurrent; if (svSrc !== 'pdf') svKey = null; setView('score', svHasPdf() ? 'pdf' : undefined); if (k >= 0) { svCurrent = -1; svShow(k, true); } svSwitchScroll(was); });
 $('svFollow').addEventListener('change', saveViewPref);
 $('svCurNotes').addEventListener('change', saveViewPref);
@@ -12489,16 +12491,16 @@ function undoTap() {
   if (!nearTip(document.querySelector('.pal-undo-b'), t, !ok)) showMsg(t + '.');
   return ok;
 }
-function nearTip(el, text, shake) {
+function nearTip(el, text, shake, preferBelow) {   // 293번: preferBelow — 단추 아래에(위에 붙은 줄의 탭 등)
   if (!el || !el.isConnected) return false;
   const r = el.getBoundingClientRect(); if (!r.width || r.bottom < 0 || r.top > innerHeight) return false;
   let tip = document.getElementById('nearTip'); if (!tip) { tip = document.createElement('div'); tip.id = 'nearTip'; tip.className = 'near-tip'; tip.setAttribute('role', 'status'); document.body.appendChild(tip); }
   tip.textContent = text; tip.classList.toggle('warn', !!shake); tip.classList.remove('show'); tip.style.left = '0px'; tip.style.top = '0px';
-  const w = tip.offsetWidth, h = tip.offsetHeight, below = r.top < h + 12;
+  const w = tip.offsetWidth, h = tip.offsetHeight, below = preferBelow ? r.bottom + h + 12 < innerHeight : r.top < h + 12;
   tip.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width / 2 - w / 2)) + 'px';
   tip.style.top = (below ? r.bottom + 8 : r.top - h - 8) + 'px'; tip.classList.toggle('below', below);
   void tip.offsetWidth; tip.classList.add('show');
-  clearTimeout(nearTip.t); nearTip.t = setTimeout(() => tip.classList.remove('show'), 1800);
+  clearTimeout(nearTip.t); nearTip.t = setTimeout(() => tip.classList.remove('show'), Math.max(1800, text.length * 75));
   if (shake) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); setTimeout(() => el.classList.remove('shake'), 450); }
   return true;
 }
@@ -16672,7 +16674,7 @@ $('histBtn').addEventListener('click', openHistory); $('histBtn2').addEventListe
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-08 15:19';
+const APP_VERSION = '2026-12-08 15:22';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();
