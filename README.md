@@ -502,7 +502,7 @@ python3 tools/gen_outline_templates.py <fonts 폴더> src/outline-templates.js
 | `node test/pwui257.cjs` | 257번(외부 UI 점검 반영): 예시 장단 인식 악보·정간보, 라벨 키보드, 창 안 Tab, 예시 장단 단추 흐림, 마디 범위, 단추 이름 |
 | `node test/pwprefresh.cjs [접두어]` | 256번: 불러온 직후 재생·저장한 설정 불러온 뒤·미리 만들다 그만둔 뒤 소리를 새로 만드는지 |
 | `node test/pwresize.cjs` · `node test/pwdlgdrag.cjs` · `node test/pwui254.cjs [phone]` | 254번: 창을 줄여도 화면 밖으로 잘리는 메뉴 없음 · 창 안에서 끌어 바깥에 놓아도 창이 안 닫힘 · 숫자 칸 누르면 고르기, 따라가기 자리 |
-| `node test/pwperf.cjs <접두어> [pc\|phone] [load\|loadscroll\|edit\|scroll\|drag\|pal\|all]` | 속도 측정(253번): 단계별 시간·화면 멈춤(long task)·CPU 프로파일. `CPU=4`(휴대폰 흉내)·`NOPRE=1`·`INCL=1`. 앱은 가짜 주소 http://sw.test/로(Verovio 일꾼 사용) |
+| `node test/pwperf.cjs <접두어> [pc\|phone] [load\|loadscroll\|edit\|scroll\|drag\|pal\|hover\|all]` | 속도 측정(253번): 단계별 시간·화면 멈춤(long task)·CPU 프로파일. `CPU=4`(휴대폰 흉내)·`NOPRE=1`·`INCL=1`. 앱은 가짜 주소 http://sw.test/로(Verovio 일꾼 사용) |
 | `node test/asyncmix.mjs` | 소리 미리 만들기의 나눠 하기(mixAsync·fitLevelAsync·encodeWavAsync)가 한 번에 하기와 같은지(253번) |
 | `node test/pwtouch.cjs [접두어]` | 269번 iPad Pro 11 가로, CDP 진짜 터치: 그냥 밀면 스크롤(음 그대로), 길게 누르면 고름, 길게 눌러 위로 끌면 높이(화면 안 구름)·되돌리기, 옆으로 끌면 옮김 |
 | `node test/pwmeta.cjs [접두어]` | 268번 박자 4/4(그 마디·다음 마디·다른 줄·MusicXML·음 그대로·Ctrl+Z), 조표 ♯2(fifths·소리 그대로·칸 표시·다시 열어도·악보대로), [빠르기] → 빠르기 표 |

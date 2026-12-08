@@ -27,12 +27,19 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
     ok(`  ${sp.top ? '맨 윗단' : '아랫단'} 마디(조각 ${sp.ci}) 글자 안 잘림`, r && r.bt >= r.ct - 0.5 && /마디 고치기/.test(r.text), JSON.stringify(r));
     if (sp.top && process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '-' + sp.ci + '.png', clip: { x: Math.max(0, r.bl - 40), y: Math.max(0, r.ct - 30), width: 420, height: 150 } });
   }
-  // 286번: 음 머리 위면 ↕ 모양(조각에 ed-on-note), 빈 곳이면 없음. SVG 안 도형은 누르기를 받지 않음(마우스가 가리키는 것은 SVG 뿌리)
-  { const h = await p.evaluate(() => { const n = document.querySelector('#recWrap g.note[data-id^="n"] .notehead'); n.scrollIntoView({ block: 'center' }); const r = n.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  // 286번(288번: ↕ → 손 모양, 올린 음 파랑): 음 머리 위면 손 모양(조각에 ed-on-note), 빈 곳이면 없음. SVG 안 도형은 누르기를 받지 않음(마우스가 가리키는 것은 SVG 뿌리)
+  { const h = await p.evaluate(() => { const n = document.querySelector('#recWrap g.note[data-id^="n0_"] .notehead'); n.scrollIntoView({ block: 'center' }); const r = n.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
     await p.waitForTimeout(300); await p.mouse.move(h.x + 1, h.y); await p.waitForTimeout(100); await p.mouse.move(h.x, h.y); await p.waitForTimeout(150);
-    const on = await p.evaluate(h => { const c = document.querySelector('#recWrap .rec-chunk.ed-on-note'), el = document.elementFromPoint(h.x, h.y); return { on: !!c, cur: c ? getComputedStyle(c).cursor : '', hit: el && el.tagName }; }, h);
-    ok('음 머리 위: ↕ 마우스 모양', on.on && on.cur === 'ns-resize' && on.hit === 'svg', JSON.stringify(on));
+    const on = await p.evaluate(h => { const c = document.querySelector('#recWrap .rec-chunk.ed-on-note'), el = document.elementFromPoint(h.x, h.y), hv = document.querySelectorAll('#recWrap g.note.ed-hov'), hd = hv[0] && hv[0].querySelector('.notehead'); return { on: !!c, cur: c ? getComputedStyle(c).cursor : '', hit: el && el.tagName, hov: hv.length, fill: hd ? getComputedStyle(hd).fill : '' }; }, h);
+    ok('음 머리 위: 손 모양', on.on && on.cur === 'grab' && on.hit === 'svg', JSON.stringify(on));
+    ok('288 올린 음이 파랑', on.hov >= 1 && /74, 140, 247/.test(on.fill), JSON.stringify(on));
     await p.mouse.move(h.x, h.y - 400); await p.waitForTimeout(150); await p.mouse.move(h.x + 2, h.y - 400); await p.waitForTimeout(150);
+    ok('288 음에서 벗어나면 파랑 없어짐', await p.evaluate(() => !document.querySelector('#recWrap g.note.ed-hov')));
+    await p.mouse.move(h.x + 1, h.y); await p.waitForTimeout(100); await p.mouse.move(h.x, h.y); await p.waitForTimeout(150); await p.mouse.down(); await p.mouse.move(h.x, h.y - 3); await p.waitForTimeout(100);
+    const g = await p.evaluate(() => { const c = document.querySelector('#recWrap .rec-chunk.ed-grabbing'); return c ? getComputedStyle(c).cursor : JSON.stringify(window.__ed.ctx()); });
+    ok('288 끄는 동안 쥔 손', g === 'grabbing', g);
+    await p.mouse.move(h.x, h.y); await p.mouse.up(); await p.waitForTimeout(300);
+    ok('288 놓으면 쥔 손 풀림', await p.evaluate(() => !document.querySelector('#recWrap .rec-chunk.ed-grabbing')));
   }
   ok('페이지 오류 없음', !errs.length, errs.slice(0, 3).join(' | '));
   await b.close(); console.log(fail ? 'FAIL ' + fail : 'ALL OK'); process.exit(fail ? 1 : 0);

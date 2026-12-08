@@ -1965,6 +1965,12 @@
 - 남은 것: 꺾쇠(< >)는 아직 경계에서 끊김
 - 시험: 새 test/pwxtie.cjs(월광 총보 모든 줄 — 시작·끝 붙임줄 41·이음줄 20, 제자리·누르기 안 받음·크기 바꿔도 한 겹, 휴대폰), pwrec·pwside·pwed·pwed2·pwpal·pwdnd·pwyul·pwnomap·pwboot ALL OK
 
+## 2026-12-08 (288) · 편집: 음 위 마우스 모양을 손으로, 마우스를 올린 음을 파랗게
+- 사용자(12-08): 음 편집 때 음 머리 위 마우스 모양이 ↕(220번 — 위아래로 끌어 높이만 바꾸던 때)인데, 228·280번부터 옆으로 끌어 옮기기도 됨 → 손 모양으로, 그리고 마우스를 올린 음을 파랗게
+- 고친 것: `.rec-chunk.ed-on-note`를 `cursor: grab`, 음을 끄는 동안 그 조각에 `.ed-grabbing`(grabbing — edDragDown에서 달고 끝날 때 뗌). recOnNote(el, id)가 올린 음의 g.note들(REC.idx)에 `.ed-hov`(#4a8cf7 — 고른 음 #1f6feb보다 조금 연함), 음이 바뀔 때만 바꾸고 다시 그려 떨어진 요소면 새로 찾음. 끄는 동안·넣기 모드·손가락은 표시 안 함. 클래스는 그 음에만(286번 — 악보 위쪽에 물려받는 값을 바꾸지 않음)
+- 속도(프론티어 19줄·CPU 4배, test/pwperf.cjs 새 `hover` 갈래 — 음 30개 위를 차례로): 멈춤 합 314 → 1080ms(새 음으로 옮길 때마다 약 25ms — 큰 SVG 다시 칠하기), 가장 긴 멈춤은 113 → 106ms로 같음. PC 실제 속도에서는 한 번 몇 ms
+- 시험: pwehl(손 모양·올린 음 파랑·벗어나면 없어짐·끄는 동안 쥔 손·놓으면 풀림 — 끌 음은 선율 줄 n0_), pwdnd·pwed·pwtouch·pwehlside·pwboot 통과
+
 ## 2026-12-08 (287) · 음표판 끌어 넣기 멈춤·태블릿에서 끌기 취소, 되돌릴 것이 없을 때 알림
 - 사용자(12-08): ① 팔레트에서 음표를 끌어올 때 매우 느림 ② 되돌리기를 거듭 눌러 더 되돌릴 것이 없을 때 알려 주기
 - 원인 ①: 끄는 동안 `body.pal-dragging, body.pal-dragging * { cursor: grabbing; user-select: none }` — 끌기 시작·놓기 때 body 클래스가 바뀌어 인식 악보 SVG(약 10만 요소) 전체 스타일을 다시 셈(286번과 같은 원인). 프론티어 총보 19줄·CPU 4배(태블릿 흉내): 끌기 시작 첫 elementFromPoint에서 1.2초, 놓은 뒤 setBarVars(offsetHeight)에서 1.4초

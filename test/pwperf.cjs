@@ -1,4 +1,4 @@
-// 253번 속도 측정: NODE_PATH=… node test/pwperf.cjs <접두어> [pc|phone] [load|loadscroll|edit|scroll|drag|pal|all]
+// 253번 속도 측정: NODE_PATH=… node test/pwperf.cjs <접두어> [pc|phone] [load|loadscroll|edit|scroll|drag|pal|hover|all]
 // 환경변수: ALL=1(모든 줄 켜기), PARENT=함수(부른 쪽별 시간), CPU=4(CPU 4배 느리게 — 휴대폰 흉내), NOPRE=1(소리 미리 만들기 끄기), INCL=1(포함 시간), TOP=n(위 n개), SETTLE=ms(끌기 전 기다림)
 // 결과: 단계마다 걸린 시간, 화면 멈춤(long task) 수·합·최대, CPU 프로파일 위 함수들
 // 앱은 http://sw.test/ 가짜 주소로(Playwright가 저장소 파일을 돌려줌) — file://와 달리 Verovio 일꾼(Web Worker)을 씀
@@ -77,6 +77,11 @@ const APP = process.env.APP || 'index.html', REPO = process.env.REPO || require(
     const h2 = await p.evaluate(() => { const e = document.querySelector('#recWrap g.note.ed-sel'); const r = (e.querySelector('.notehead') || e).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
     await prof(async () => { await p.mouse.move(h2[0], h2[1]); await p.mouse.down(); for (let i = 1; i <= 30; i++) { await p.mouse.move(h2[0], h2[1] - i); await p.waitForTimeout(16); } }, '음 머리 끌기(30px, 놓기 전)');
     await prof(async () => { await p.mouse.up(); await p.waitForTimeout(2500); }, '놓은 뒤(음 고치기 반영)');
+  }
+  if (what === 'hover' || what === 'all') {   // 288번: 편집 중 음 머리 위를 차례로 지나감(손 모양·올린 음 파랑)
+    await p.evaluate(() => { const n = document.querySelector('#recWrap g.note[data-id^="n0_0_114_"]'); n.scrollIntoView({ block: 'center' }); }); await p.waitForTimeout(+(process.env.SETTLE || 800));
+    const hs = await p.evaluate(() => [...document.querySelectorAll('#recWrap g.note[data-id^="n"] .notehead')].map(n => n.getBoundingClientRect()).filter(r => r.width && r.top > 80 && r.bottom < innerHeight - 200).slice(0, 30).map(r => [r.left + r.width / 2, r.top + r.height / 2]));
+    await prof(async () => { for (const [x, y] of hs) { await p.mouse.move(x, y, { steps: 3 }); await p.waitForTimeout(90); } return `(음 ${hs.length}개)`; }, '음 머리 위 지나가기');
   }
   if (what === 'pal' || what === 'all') {   // 287번: 음표판 길이 단추를 악보로 끌어 넣기
     await p.evaluate(() => { const n = document.querySelector('#recWrap g.note[data-id^="n0_0_114_"]'); n.scrollIntoView({ block: 'center' }); }); await p.waitForTimeout(+(process.env.SETTLE || 800));
