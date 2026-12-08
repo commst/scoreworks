@@ -60,7 +60,13 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
     const ov = await p.evaluate(() => { const o = (window.__ovl || {}).ed || [], n = o.find(q => q && q.k === 'note'), lb = o.find(q => q && q.k === 'label'); if (!n) return null; return lb && lb.y + lb.h <= n.top + 1 ? 0 : [lb, n.top]; });   // 281번: 글자가 음표(기둥) 위
     ok('  안내 글자가 미리 보기 음표와 겹치지 않음', ov === 0, JSON.stringify(ov));
     ok('  끄는 동안 놓일 자리 음표 보임', gh && gh.canvas && Math.abs(gh.y - h.y) < 3 && gh.x > h.x + 10 && Math.abs(gh.x - (m.l + m.w * 0.47)) < m.w * 0.12 && gh.src >= 1, JSON.stringify({ gh, h, tx: m.l + m.w * 0.47 }));
-    await p.mouse.up(); await p.waitForTimeout(1200);
+    const top0 = (await meas()).top;
+    await p.evaluate(() => window.addEventListener('pointerup', () => { requestAnimationFrame(() => { window.__heldGhost = !!((window.__ovl || {}).ed || []).find(q => q && q.k === 'note'); }); let sc = document.getElementById('recWrap'); while (sc && sc.scrollHeight <= sc.clientHeight + 2) sc = sc.parentElement; if (sc && sc !== document.body && sc !== document.documentElement) sc.scrollTop -= 120; else window.scrollBy(0, -120); }, { once: true }));
+    await p.mouse.up();
+    await p.waitForTimeout(1200);
+    ok('  놓은 뒤 새 그림 전까지 미리 보기 음표 남음', await p.evaluate(() => window.__heldGhost));
+    const top1 = (await meas()).top;
+    ok('  다시 그린 뒤 고친 마디가 놓기 전 화면 자리', Math.abs(top1 - top0) < 3, top0 + ' → ' + top1);
     ok('  놓으면 미리 보기 사라짐', await p.evaluate(() => { const c = document.querySelector('.ovl-cv'); return (!c || c.hidden) && !document.querySelector('g.note.ed-src'); }));
     const e2 = await evs(), moved = e2.filter(e => e[5] && e[2] === 'R' && e[3] && e[3][0] === 68 && e[0] !== '0' && e[1] === '1/4');   // 옮긴 음(덮어쓰기로 줄어든 이웃 음은 빼고)
     ok('② 옆으로 끌어 다른 박으로 옮김(높이·길이 그대로)', !e2.some(e => e[0] === '0' && e[2] === 'R') && moved.length >= 1 && moved[0][1] === '1/4', `${tip} → ${JSON.stringify(e2)}`);
