@@ -2271,7 +2271,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 8일</h3>
-      <h4>기능 업데이트 <small>24</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>25</small></h4><ul class="hlist">
+        <li><details><summary>MusicXML: 글리산도 줄</summary><p>악보의 글리산도(음에서 다음 음까지 비스듬히 미끄러지는 줄)를 MusicXML로 내보냅니다. 가야금·거문고·양금·피아노는 글리산도 줄, 해금·아쟁·관악기는 슬라이드 줄로 나가 피날레·뮤즈스코어에서도 보입니다. 다음 음이 없는 글리산도는 'gliss.' 글자와 올림·내림 표시로 나갑니다.</p></details></li>
         <li><details><summary>음을 고친 뒤 조금 더 빨리 그려짐</summary><p>음 하나를 고칠 때마다 악보 전체를 MusicXML로 다시 만드는데, 악기(줄)마다 곡 전체 음을 다시 거르던 것을 한 번으로 줄여 20~30% 빨라졌습니다(내보내는 파일은 그대로). 다시 그린 조각만 마디 자리를 다시 잽니다.</p></details></li>
         <li><details><summary>사용설명서를 지금 화면으로</summary><p>[설명서]로 받는 사용설명서(PDF)의 그림 43장을 오늘 바뀐 화면으로 모두 다시 찍고, 글도 맞췄습니다 — 첫 화면 [총보 올리기], 재생 칸 [4 마디], 노란 [빠르기 넣기 ▸], 편집 안내 한 줄과 음 끌기 미리 보기, 되돌리기 말풍선, 휴대폰 도구줄 한 줄.</p></details></li>
         <li><details><summary>재생할 때 화면이 더 부드러움(나란히 보기·태블릿)</summary><p>인식 악보나 나란히 보기로 재생하면 빨간 재생 선이 움직일 때마다 큰 악보 전체의 배치를 다시 계산해 태블릿에서 선이 뚝뚝 끊겼습니다. 이제 선만 따로 옮기고, 계속 울리는 음의 색 표시는 그대로 두어 새로 난 음만 바꿉니다. 태블릿 기준으로 1초에 그리는 화면이 약 20장에서 60장으로 늘었습니다. 나란히 보기에서 인식 악보 쪽을 굴릴 때 마디를 찾는 일도 약 10배 빨라졌습니다.</p></details></li>
@@ -2297,7 +2298,11 @@ body, button, input, select, textarea { font-family: var(--font-body); }
         <li><details><summary>나란히 보기: 빽빽한 단도 글자를 크게</summary><p>나란히 보기는 원본 PDF 한 단을 인식 악보 한 단에 맞춰 그리느라, 16분음표가 많은 단은 글자가 아주 작았습니다. 이제 음 사이를 조금 좁혀 그려 같은 단이 약 1.5배 크게 보입니다. 아주 빽빽한 단은 너무 작아지지 않게 옆으로 넓혀 그리므로 옆으로 밀어 보세요.</p></details></li>
         <li><details><summary>정간보에 장구 말고 다른 타악도 적음</summary><p>정간보에서 꽹과리·징·북 같은 타악 줄을 고르면 빈 칸만 나왔습니다. 이제 치는 자리마다 <b>갱</b>(꽹과리)·<b>징</b>·<b>궁</b>(북·모듬북·좌고)·<b>박</b>·<b>챙</b>(자바라·심벌)을 적습니다. 한 줄에 여러 악기가 섞여 있거나 모르는 악기는 <b>●</b>, 굴림은 뒤에 <b>~</b>를 붙입니다.</p></details></li>
       </ul>
-      <details class="hbug"><summary>버그 수정 <small>9건</small></summary><ul class="hlist bug">
+      <details class="hbug"><summary>버그 수정 <small>13건</small></summary><ul class="hlist bug">
+        <li><details><summary>이음줄 끝 음이 소리 나지 않던 것</summary><p>높이가 다른 음을 잇는 이음줄(슬러)을 같은 음을 잇는 붙임줄로 잘못 읽어, 이음줄 끝 음이 울리지 않던 곳이 있었습니다(예: 달빛항해 해금 10·12마디, 소금 44·50마디, 월광 피리 65마디 등 5곡 70여 마디). 이제 그 음이 제대로 울립니다.</p></details></li>
+        <li><details><summary>MusicXML: 다음 줄로 넘어가는 이음줄·비스듬한 이음줄이 빠지던 것</summary><p>악보 줄 끝에서 다음 줄로 이어지는 이음줄과, 높이가 많이 다른 두 음을 잇는 이음줄이 내보낸 MusicXML에서 빠졌습니다. 이제 피날레·뮤즈스코어에서도 이어져 보입니다.</p></details></li>
+        <li><details><summary>MusicXML: '2nd time only' 같은 글자가 위 악기에 붙던 것</summary><p>두 악기 사이에 적힌 '2nd time only'·'1st time' 같은 글자가 위 악기로 나가던 것을, 글자 뒤로 이어지는 점선을 보고 아래 악기에 붙입니다.</p></details></li>
+        <li><details><summary>MusicXML: 악보에 없는 쉼표가 보이던 것</summary><p>'쉼표 일부 숨김' 마디에서 박을 채우려고 넣은 쉼표가 내보낸 MusicXML에 보이게 나갔습니다. 이제 숨긴 쉼표로 나가 피날레·뮤즈스코어에서 악보와 같게 보입니다(박·소리는 그대로).</p></details></li>
         <li><details><summary>느린 태블릿·컴퓨터에서 음을 끌어 놓으면 음 목록 창이 열리던 것</summary><p>편집 중 음을 끌어 다른 자리에 놓을 때, 기기가 느려 고치는 데 0.4초가 넘게 걸리면 놓는 순간의 누르기가 그 마디를 누른 것으로 읽혀 마디 음 목록 창(✎)이 열리고 화면이 더 멈췄습니다. 이제 고치기를 마친 뒤부터 셉니다. 음표판에서 끌어 넣을 때도 같습니다.</p></details></li>
         <li><details><summary>다른 총보를 연 뒤 'OO만' 보기에 앞 악보 그림이 나올 수 있던 것</summary><p>원본 악보에서 한 악기만 보거나 여러 악기 띠를 볼 때, 다른 총보를 열면 쪽 번호가 같은 앞 악보의 그림이 잠깐 남아 보일 수 있었습니다. 이제 악보마다 따로 기억합니다. 같은 쪽의 띠 여러 개를 한 번만 그려 더 빨리 보이고, 뒤에서 미리 만들던 소리는 재생을 누르면 바로 멈춰 소리를 더 빨리 만듭니다.</p></details></li>
         <li><details><summary>휴대폰: 고른 율명·구음 단추 글자가 안 보이던 것</summary><p>휴대폰·태블릿에서 [율명]이나 [구음]을 누르면 그 단추가 연한 색에 흰 글자로 바뀌어 무엇이 골라졌는지 알아보기 어려웠습니다. 이제 진한 색으로 또렷하게 보입니다.</p></details></li>
@@ -8770,6 +8775,26 @@ function buildMusicXml(xo) {
       // 연주 지시 글자(pizz.·arco·div.·Solo·빠르게 등): 악보에서 읽은 자리에 그대로
       // pizz.·arco에는 <sound pizzicato>를 붙여 피날레·뮤즈스코어도 뜯는 소리로 재생(208번). 음 수정으로 아쟁 주법을 고친 줄은
       // 악보 글자 대신 고친 결과(음마다 e.pz)가 바뀌는 자리에 pizz.·arco를 새로 적는다
+      // 299번: 글리산도 — 다음 음(같은 성부, 이 마디 뒤나 다음 마디 첫 음)이 선 끝(endW, 1/8 안)에 있고 오르내림이 맞으면 짝을 지어 줄을 긋는다
+      // (뜯는 악기 가야금·거문고·양금·피아노는 <glissando>, 관·현악기는 <slide>). 선이 쉼표·마디 끝으로 사라지면(가야금 훑기 — 대부분) 그 음에 'gliss.' 글자와
+      // doit(올림)·falloff(내림). 열쇠 = 마디|성부|시각. 악보의 'gliss.' 글자 조각('gl'·'is'·'ss.' — 비스듬히 찍혀 끊겨 읽힘)은 글리산도 둘레에서 뺀다
+      const glS = new Map(), glE = new Map(), glBars = new Set(), glFrag = new Set(), glKey = (bi, e) => bi + '|' + e.voice + '|' + e.t.v;
+      if (!perc) {
+        const gc = state.lineCfg[ln.key] || {}, pluck = /^(gayageum|geomungo|yanggeum|piano|harp)/.test(gc.inst || '') || ['pluck', 'piano'].includes(INSTRUMENTS[gc.inst] && INSTRUMENTS[gc.inst].kind);
+        state.bars.forEach((b, bi) => evOf(bi, ln.key).forEach(e => {
+          if (!e.gliss || !e.midis || !e.midis.length || e.tie) return;
+          glBars.add(bi);
+          const L0 = b.barLen.v, hi = x => Math.max(...x.midis), dir = Math.sign(e.gliss.steps || 0);
+          const nx = [...evOf(bi, ln.key).filter(x => x.voice === e.voice && !x.tie && x.midis && x.midis.length && x.t.v > e.t.v + 1e-9).map(x => [bi, x, x.t.v]),
+            ...(bi + 1 < nb ? evOf(bi + 1, ln.key).filter(x => x.voice === e.voice && !x.tie && x.midis && x.midis.length).map(x => [bi + 1, x, L0 + x.t.v]) : [])].sort((p, q) => p[2] - q[2])[0];
+          if (nx && Math.abs(nx[2] - e.gliss.endW) <= 1 / 8 + 1e-9 && (!dir || Math.sign(hi(nx[1]) - hi(e)) === dir)) {
+            glS.set(glKey(bi, e), { slide: !pluck, wavy: !!e.gliss.wavy }); glE.set(glKey(nx[0], nx[1]), { slide: !pluck, wavy: !!e.gliss.wavy });
+          } else {
+            glS.set(glKey(bi, e), { fall: dir < 0 ? 'falloff' : dir > 0 ? 'doit' : null });
+            add(bi, Math.round(e.t.v * W), `<direction placement="above"><direction-type><words font-style="italic">gliss.</words></direction-type>@STAFF@</direction>`);
+          }
+        }));
+      }
       const pzEdited = !perc && state.bars.some((b, bi) => evOf(bi, ln.key).some(e => e.pzEd));
       const pzSound = on => on == null ? '' : `<sound pizzicato="${on ? 'yes' : 'no'}"/>`;
       for (const w of (res && res.marks && res.marks.words) || []) {
@@ -8780,7 +8805,11 @@ function buildMusicXml(xo) {
         const pw = perc ? null : pizzWord(w.text);
         if (pzEdited && pw != null) continue;
         const [bi, pos] = atP(w.p0), latin = /^[A-Za-z .,()'"\-]+$/.test(w.text);
-        add(bi, pos, `<direction placement="${w.above === false ? 'below' : 'above'}"><direction-type><words${latin ? ' font-style="italic"' : ''}>${esc(w.text)}</words></direction-type>@STAFF@${pzSound(pw)}</direction>`);
+        // 299번: 글리산도 글자 조각은 글리산도 둘레(위에서 한 번 적음)면 빼고, 선을 못 읽은 곳이면 마디마다 'gliss.' 하나로
+        const wt = w.text.trim().toLowerCase(), glw = wt.length >= 2 && ('gliss.'.includes(wt) || /^gliss(\.|ando)?$/.test(wt));
+        if (glw && (glBars.has(bi) || glBars.has(bi - 1) || glFrag.has(bi))) continue;
+        if (glw) glFrag.add(bi);
+        add(bi, pos, `<direction placement="${w.above === false ? 'below' : 'above'}"><direction-type><words${latin ? ' font-style="italic"' : ''}>${esc(glw ? 'gliss.' : w.text)}</words></direction-type>@STAFF@${pzSound(pw)}</direction>`);
       }
       if (pzEdited) {
         let on = false;
@@ -8793,7 +8822,7 @@ function buildMusicXml(xo) {
           add(bi, pos, `<direction placement="above"><direction-type><words font-style="italic">${pz ? 'pizz.' : 'arco'}</words></direction-type>@STAFF@${pzSound(pz)}</direction>`);
         }
       }
-      return { ln, gOct, perc, pcb, oct, mine, allM, avg, res, lb: res ? res.bars : null, oneLine: !!(item && item.oneLine), cls, dirs, lastNote: new Map(), endAt: new Map(), ttPend: new Set() };
+      return { ln, gOct, perc, pcb, oct, mine, allM, avg, res, lb: res ? res.bars : null, oneLine: !!(item && item.oneLine), cls, dirs, lastNote: new Map(), endAt: new Map(), ttPend: new Set(), glS, glE, glKey };
     });
     const perc = SS[0].perc, two = SS.length > 1;
     // 마디별 조표: 그 마디에서 여러 줄이 읽은 조표(다수) → 앞 마디 → 음으로 추정
@@ -8827,10 +8856,12 @@ function buildMusicXml(xo) {
         // snap: 잇단음표가 반쯤만 읽힌 마디(셋잇단과 보통 음이 한 박에 섞임) — 그런 음만 16분음표 칸에 맞춘다 (뮤즈스코어가 '깨진 파일'로 여기지 않게)
         if (snap && (st % G || (st + nat) % G)) { const s2 = Math.min(L - S16, Math.round(st / S16) * S16), e2 = Math.max(s2 + S16, Math.min(L, Math.round((st + nat) / S16) * S16)); st = s2; nat = e2 - s2; }
         const pc = !snap && !perc && e.midis && e.pcs && e.pcs.length > 1 ? e.pcs.map(f => Math.round(f.v * W)) : null;
+        // 299번: 글리산도 표시 — 끝(시작 표시)은 붙임줄 마지막 조각, 받는 음(끝 표시)은 첫 조각. 화면용(SCREEN)은 그대로
+        const gS = !SCREEN && e.gliss ? S.glS.get(S.glKey(bi, e)) : null, gE = !SCREEN && S.glE.size ? S.glE.get(S.glKey(bi, e)) : null;
         if (pc && pc.every(v => v > 0) && pc.reduce((a, c) => a + c, 0) === nat) {
           let p = st;
-          pc.forEach((d, k) => { evs.push({ st: p, nat: d, sid: SID && SID.get(e) && (k ? SID.get(e) + 'c' + k : SID.get(e)), e: k === 0 ? { ...e, pcs: null, stacc: false } : { ...e, pcs: null, tie: true, tieTimes: null, accent: false, ten: false, trill: false, vib: false, slurS: 0, slurE: 0, slurNs: null, slurNe: null, graceMidis: null, stacc: k === pc.length - 1 && e.stacc } }); p += d; });
-        } else evs.push({ e, st, nat, sid: SID && SID.get(e) });
+          pc.forEach((d, k) => { evs.push({ st: p, nat: d, sid: SID && SID.get(e) && (k ? SID.get(e) + 'c' + k : SID.get(e)), e: { ...(k === 0 ? { ...e, pcs: null, stacc: false } : { ...e, pcs: null, tie: true, tieTimes: null, accent: false, ten: false, trill: false, vib: false, slurS: 0, slurE: 0, slurNs: null, slurNe: null, graceMidis: null, stacc: k === pc.length - 1 && e.stacc }), _glS: k === pc.length - 1 ? gS : null, _glE: k === 0 ? gE : null } }); p += d; });
+        } else evs.push({ e: gS || gE ? { ...e, _glS: gS, _glE: gE } : e, st, nat, sid: SID && SID.get(e) });
       }
       const R = evs.filter(x => x.e.voice !== 'L'), Lv = evs.filter(x => x.e.voice === 'L');
       // 같은 때 시작하는 음은 한 화음으로 (붙임줄로 이어 온 음과 새로 치는 음이 같이 있어도). 음마다 이어 온 음인지 기억. 타악은 자리(pos)마다 머리
@@ -8844,6 +8875,7 @@ function buildMusicXml(xo) {
             for (const n of hs) if (!h.hs.some(o => o.pos === n.pos)) h.hs.push(n);
             h.nat = Math.min(h.nat, x.nat);
             if (!x.e.tie) { h.e = { ...h.e, accent: h.e.accent || x.e.accent, stacc: h.e.stacc || x.e.stacc, ten: h.e.ten || x.e.ten, trill: h.e.trill || x.e.trill, vib: h.e.vib || x.e.vib, roll: h.e.roll || x.e.roll, graceMidis: h.e.graceMidis || x.e.graceMidis, tie: false }; }
+            if (x.e._glS || x.e._glE) h.e = { ...h.e, _glS: h.e._glS || x.e._glS, _glE: h.e._glE || x.e._glE };
             if (x.e.slurS || x.e.slurE) h.e = { ...h.e, slurS: h.e.slurS || x.e.slurS, slurE: h.e.slurE || x.e.slurE,
               slurNs: x.e.slurNs ? [...(h.e.slurNs || []), ...x.e.slurNs] : h.e.slurNs, slurNe: x.e.slurNe ? [...(h.e.slurNe || []), ...x.e.slurNe] : h.e.slurNe };
           } else out.push({ ...x, ms, hs });
@@ -8908,6 +8940,7 @@ function buildMusicXml(xo) {
             ps.forEach((pd, pi) => {
               const piece = ms.map((mm, j) => ({ sid: SCREEN && sidOf[mm] ? sidOf[mm] + '_' + pi + '_' + j : undefined, gu: fresh && pi === 0 && j === 0 ? e.gu : undefined, d: pd, voice, st: p, midi: mm, dia: diaOf[mm], K, chord: j > 0, accent: fresh && pi === 0 && e.accent, stacc: fresh && pi === ps.length - 1 && e.stacc, ten: fresh && pi === 0 && e.ten, trill: fresh && pi === 0 && e.trill, vib: j === 0 && pi === 0 && !!e.vib, roll: j === 0 && fresh && pi === 0 && !!e.roll && !e.trill, twoV,
                 slurS: j === 0 && pi === 0 && !!e.slurS, slurE: j === 0 && pi === ps.length - 1 && !!e.slurE,
+                glS: j === 0 && pi === ps.length - 1 ? e._glS || null : null, glE: j === 0 && pi === 0 && fresh ? e._glE || null : null,
                 slurNs: j === 0 && pi === 0 && e.slurNs && e.slurNs.length ? e.slurNs : null, slurNe: j === 0 && pi === ps.length - 1 && e.slurNe && e.slurNe.length ? e.slurNe : null }));
               piece.forEach((o, j) => {
                 if (pi === 0 && tied.has(o.midi) && ttOf[o.midi]) {
@@ -8989,6 +9022,22 @@ function buildMusicXml(xo) {
         if (al !== cur && !o.inner) { o.acc = ACCN[al]; accState[id] = al; }
         else if (al !== cur) accState[id] = al;
       });
+      // 299번: 숨은 쉼표 — 해석기가 쉼표 자리를 추정한 마디('쉼표 일부 숨김'·'숨은 쉼표' 경고)에서 악보에 쉼표가 적히지 않은 빈 자리(hiddenGaps — 악보 보기의
+      // 흐린 빗금 칸과 같음)를 채운 쉼표는 print-object="no"(피날레에서 숨긴 쉼표 — 예전에는 보이게 나가 악보에 없는 쉼표가 생겼음). 박·소리는 그대로.
+      // 파일로 내보낼 때만(인식 악보 화면은 그대로), 고친 마디는 예전대로 모두 보임
+      const lbb = !SCREEN && S.lb && S.lb[bi];
+      const hg = lbb && !lbb.edited ? hiddenGaps(lbb) : [];
+      if (hg.length) {
+        const gapV = v => hg.filter(h => h.voice === v).map(h => [Math.round(h.t * W), Math.round((h.t + h.dur) * W)]);
+        const wr = (lbb.rests || []).map(r => [Math.round(r.t.v * W), Math.round((r.t.v + r.dur.v) * W)]);
+        const inGap = (gs, a, c) => gs.some(([g0, g1]) => a >= g0 - 1 && c <= g1 + 1);
+        for (const o of objs) {
+          if (!o.rest) continue;
+          const a = o.st, c = o.st + o.d;
+          o.hidden = twoV ? inGap(gapV(o.voice - vb === 1 ? 'R' : 'L'), a, c)
+            : (inGap(gapV('R'), a, c) || inGap(gapV('L'), a, c)) && !wr.some(([r0, r1]) => r0 < c - 1 && a < r1 - 1);
+        }
+      }
       return objs;
     };
     // 지시(셈여림·빠르기 등)를 첫 성부의 그 자리 음 앞에 끼운다 (음 가운데면 <offset>)
@@ -9130,7 +9179,9 @@ function buildMusicXml(xo) {
         if (o.tieStop) nots.push('<tied type="stop"/>'); if (o.tieStart) nots.push('<tied type="start"/>');
         for (const k of o.slurStops || []) nots.push(`<slur type="stop" number="${k}"/>`); for (const k of o.slurStarts || []) nots.push(`<slur type="start" number="${k}"/>`);
         if (o.tupS) nots.push('<tuplet type="start" bracket="yes"/>'); if (o.tupE) nots.push('<tuplet type="stop"/>');
-        const art = (o.accent ? '<accent/>' : '') + (o.stacc ? '<staccato/>' : '') + (o.ten ? '<tenuto/>' : '');
+        if (o.glE) nots.push(o.glE.slide ? '<slide type="stop" number="1"/>' : '<glissando type="stop" number="1"/>');   // 299번 글리산도
+        if (o.glS && !o.glS.fall && o.glS.slide != null) nots.push(o.glS.slide ? '<slide type="start" number="1" line-type="solid"/>' : `<glissando type="start" number="1" line-type="${o.glS.wavy ? 'wavy' : 'solid'}">gliss.</glissando>`);
+        const art = (o.accent ? '<accent/>' : '') + (o.stacc ? '<staccato/>' : '') + (o.ten ? '<tenuto/>' : '') + (o.glS && o.glS.fall ? `<${o.glS.fall}/>` : '');
         if (art) nots.push(`<articulations>${art}</articulations>`);
         const orn = (o.trill ? '<trill-mark/>' : '') + (o.vib && !o.trill ? '<wavy-line type="start" number="1"/><wavy-line type="stop" number="1"/>' : '') + (o.roll ? '<tremolo type="single">3</tremolo>' : '');
         if (orn) nots.push(`<ornaments>${orn}</ornaments>`);

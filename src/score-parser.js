@@ -69,7 +69,7 @@ function textRuns(glyphs) {
     }
   }
   return runs.map(r => ({ text: r.g.map(g => String.fromCodePoint(g.code)).join(''), x0: r.g[0].x0, x1: r.g[r.g.length - 1].x1,
-    y: r.g[0].oy, size: r.g[0].size, used: false }));
+    y: r.g[0].oy, size: r.g[0].size, used: false, xs: r.g.map(g => g.x0) }));   // xs: 글자마다 왼쪽 자리(299번 — 덩어리 뒷글자만 쓸 때)
 }
 
 // 획(stroke)으로 그린 선분
@@ -972,7 +972,10 @@ function pagePrepV(pg, layout, pi) {
   }
   // 곡선(붙임줄·이음줄). 피날레 PDF 가운데에는 곡선을 짧은 직선 수십 개로 펴서 그린 것도 있다(채운 다각형, 납작하고 가로로 긴 모양)
   const polyCurve = d => d.type.includes('f') && d.items.length >= 12 && d.items.every(i => i.op === 'l') && d.rect.width > 6 && d.rect.width > d.rect.height * 2.2 && d.rect.height < 30;
-  const curves0 = [...fills.filter(d => d.items.some(i => i.op === 'c')).map(d => d.rect), ...drawings.filter(polyCurve).map(d => d.rect), ...tieRects,
+  // 299번: 곡선 양 끝(가장 왼쪽·오른쪽 점)의 높이 ly·ry — 높이가 다른 두 음을 잇는 비스듬한 이음줄은 테두리 위·아래만으로는 끝 음을 못 찾음(달빛항해 해금 9→10→11마디)
+  const withEnds = d => { let l = null, r = null; for (const it of d.items) for (const q of it.op === 'l' ? [it.p, it.q] : it.op === 'c' ? [it.pts[0], it.pts[it.pts.length - 1]] : []) { if (!q) continue; if (!l || q[0] < l[0]) l = q; if (!r || q[0] > r[0]) r = q; }
+    return l && r ? Object.assign({}, d.rect, { ly: l[1], ry: r[1] }) : d.rect; };
+  const curves0 = [...fills.filter(d => d.items.some(i => i.op === 'c')).map(withEnds), ...drawings.filter(polyCurve).map(withEnds), ...tieRects,
     ...rects.filter(r => !tieRects.includes(r) && r.height <= 6 && r.width > 8 && looseTie(r)),   // 곡선 테두리 안 채움(폭이 조금 다른 붙임줄 채움)
     // 윈도 인쇄 Encore(소나기 새 판)는 붙임줄 반쪽의 채움을 사각형 명령이 아닌 선 4개 다각형으로 그린다 — 예전에는 곡선으로 보지 않아
     // 붙임줄이 통째로 빠짐(소나기 해금 파트보 91마디 점2분 화음 ⌒ 점2분 화음)
@@ -988,8 +991,8 @@ function pagePrepV(pg, layout, pi) {
       && ((Math.abs(c.x1 - r.x0) < 0.4 && Math.abs(c.y0 - r.y0) < 0.4 && Math.abs(c.y1 - r.y1) < 0.4)
         || !glyphs.some(g => isMusicFont(g.font) && g.x0 - 4 < r.x0 && r.x0 < g.x1 + 4 && Math.abs(g.oy - (r.y0 + r.y1) / 2) < Math.min(14, (g.size || 20) * 0.6))));
     // (세로 기준을 글자 크기의 60%로: 빽빽한 총보(소나기 12pt 오선)에서 위 오선의 음표 머리(13pt 위)에 걸려 붙임줄 반쪽을 잇지 못하던 것 — 신디 79마디)
-    if (prev) { prev.x1 = Math.max(prev.x1, r.x1); prev.y0 = Math.min(prev.y0, r.y0); prev.y1 = Math.max(prev.y1, r.y1); prev.width = prev.x1 - prev.x0; prev.height = prev.y1 - prev.y0; }
-    else curves.push({ x0: r.x0, y0: r.y0, x1: r.x1, y1: r.y1, width: r.width, height: r.height, _chain: true });
+    if (prev) { if (r.x1 > prev.x1) prev.ry = r.ry; prev.x1 = Math.max(prev.x1, r.x1); prev.y0 = Math.min(prev.y0, r.y0); prev.y1 = Math.max(prev.y1, r.y1); prev.width = prev.x1 - prev.x0; prev.height = prev.y1 - prev.y0; }
+    else curves.push({ x0: r.x0, y0: r.y0, x1: r.x1, y1: r.y1, width: r.width, height: r.height, _chain: true, ly: r.ly, ry: r.ry });
   }
   const thickH = drawings.filter(d => d.type === 's' && d.items.length === 1 && (d.width || 0) > 1.5 && d.rect.height < 0.2 && d.rect.width > 20).map(d => d.rect);
   const boxes = drawings.filter(d => d.type === 's' && ((d.items.length === 1 && d.items[0].op === 're') ||
@@ -1099,6 +1102,7 @@ export function parseScore(pages, opts = {}) {
   const tempoMarks = [];
   let pendingTimesig = null, pendingTwoBar = false, prevRightDouble = false;
   const pendingTie = {};
+  let pendingSlur = null;   // 299번: 단 끝까지 가는 이음줄의 시작 음 — 다음 단 첫머리에서 들어오는 곡선의 끝 음과 잇는다(MusicXML 내보내기용)
   let scanned = 0, maestroCount = 0;
   const marks = [];       // 셈여림·템포 변화 (마디 인덱스 + 마디 안 위치)
   const codaSigns = [];
@@ -1129,7 +1133,7 @@ export function parseScore(pages, opts = {}) {
     maestroCount += maestro.length;
     if (!staves.length) { scanned++; return; }
 
-    curPage = { sg: maestro, all: pg.glyphs, runs, segs, staffOf, sysOf, sysTop, smallSize, normSize };
+    curPage = { sg: maestro, all: pg.glyphs, runs, segs, staffOf, sysOf, sysTop, smallSize, normSize, staves };
     // 큰 박자표 (Sibelius 등 '단 위에 크게' 쓰는 박자표): 오선 밖, 오선 높이보다 훨씬 큰 숫자를 위아래로 쌓은 것.
     // 바로 아래 오선이 속한 단의 모든 오선에 적용한다
     const bigTs = (() => {
@@ -1549,6 +1553,7 @@ export function parseScore(pages, opts = {}) {
         }
       }
       const curvePairs = [];   // 곡선의 시작 음·끝 음 (음높이를 정한 뒤 이음줄인지 가린다 — MusicXML 내보내기용)
+      const tieCurves = new Set();   // 붙임줄로 쓴 곡선(단을 넘는 붙임줄 포함) — 단을 넘는 이음줄 찾기에서 뺀다(299번)
       // 곡선 주인 가리기(184번): 빽빽한 총보에서 위 오선 화음의 아래쪽 붙임줄이 아래 오선 머리 가까이 지나 이 오선 음의 붙임줄로 읽히던 것
       // (소나기 거문고 6·8·10…마디: 가야금 붙임줄이 거문고 C3·C2에 붙어 짝수 마디 첫 박을 치지 않음 — 173번부터). 곡선 양 끝 가로 자리에
       // 다른 오선의 머리가 있고, 그 머리가 이 오선의 머리보다 곡선에 더 가까우면(양 끝 모두) 그 곡선은 이 오선 것이 아니다
@@ -1681,6 +1686,22 @@ export function parseScore(pages, opts = {}) {
           headNotes.some(o => o.grace ? (o.x < c.x0 + 2 && c.x0 - o.x < 10) : (c.x1 - c.x0 < 7 && o.x < c.x0 - 2 && c.x0 - o.x < 60))) end.length = 0;
         const rk = rankTie.get(c);
         if (rk) { end.length = 0; end.push(rk[1]); start.length = 0; start.push(rk[0]); }
+        // 299번: 시작 음 없이 끝 음만 잡혔는데 곡선 왼쪽 끝에 다른 높이 머리만 있으면(같은 높이 머리 없음) 붙임줄이 아니라 높이가 다른 음을 잇는 이음줄
+        // (달빛항해 해금 9→10→11→12마디 F4⌒F5⌒F4⌒F5 — 끝 음을 붙임줄 뒷음으로 보아 10·12마디가 울리지 않았음). 단 맨 앞에서 넘어오는 붙임줄 끝은 그 왼쪽에 머리가 없어 그대로
+        // 끝 후보(화음) 가운데 시작 쪽에 같은 높이 머리가 있는 음이 따로 있으면 그 음만 붙임줄(해금 E♭·A♭ ⌒ E♭·G — 예전에는 x가 같은 첫 후보 G를 이어 G가 안 울리고 E♭가 다시 울렸음)
+        else if (end.length && !start.length) {
+          const e0 = end.reduce((b, n) => n.x < b.x ? n : b), same = (o, n) => Math.abs(o.y - n.y) < 1;
+          const sh = headNotes.filter(o => !o.grace && c.x0 - 10 <= o.x && o.x <= c.x0 + 4 && o.x < e0.x - 2);
+          if (sh.length && !sh.some(o => same(o, e0)) && sh.some(o => o.y > c.y0 - hd * 2 && o.y < c.y1 + hd * 2)) {
+            // 같은 기둥의 다른 머리(다른 성부 포함 — 아래 better()가 고르던 것, 달빛항해 대금 113마디 위 A♭·아래 E♭)도 후보로
+            // (곡선 끝에서 1.5칸 안 머리만 — 곡선이 닿지 않는 화음 아래 음은 아님: 프론티어 피아노 38마디 E♭5⌒D5 이음줄 아래 F4, 월광 피리 188마디 F4⌒C5 이음줄 아래 F4.
+            //  끝 높이 ry를 알면 그것으로 — 비스듬한 곡선은 테두리가 시작 쪽 낮은 음 높이까지 덮음)
+            const near1 = n => (c.ry != null ? Math.abs(n.y - c.ry) : dOut(n)) < hd * 1.5;
+            const keep = [...new Set([...end, ...headNotes.filter(n => !n.grace && Math.abs(n.x - e0.x) < 2)])].filter(n => n.x < e0.x + 2 && near1(n) && sh.some(o => same(o, n)));
+            end.length = 0;
+            if (keep.length) { end.push(...keep); start.push(...sh.filter(o => keep.some(n => same(o, n)))); }
+          }
+        }
         if (end.length) {
           // 한 기둥 화음에서 시작·끝 후보가 여럿이면 같은 높이(1pt 안) 머리끼리 짝 — 그런 짝이 여럿이면 곡선에 가장 가까운 것.
           // 예전에는 x가 0.0002pt 작은 머리를 골라 화음 아래 곡선이 바뀐 가운데 음에 붙던 것(방황 피리 64→65마디: C를 다시 치고 바뀐 E를 이음).
@@ -1698,13 +1719,15 @@ export function parseScore(pages, opts = {}) {
           const sn = rk ? rk[0] : sn0 ? better(sn0, headNotes.filter(n => !n.grace && n.x < en.x), '_tieOut') : null;
           if (sn) sn._tieOut = true;
           if (sn && sn !== en && sn.x < en.x) curvePairs.push([sn, en, voice]);
+          tieCurves.add(c);
         }
-        else if (start.length && c.x1 > st.x1 - 15) pendingTie[voice] = true;
+        else if (start.length && c.x1 > st.x1 - 15) { pendingTie[voice] = true; tieCurves.add(c); }
       }
       // 이음줄(슬러) 찾기: 붙임줄로 쓰이지 않은 곡선의 양 끝 가까이(위로 굽으면 음 위, 아래로 굽으면 음 아래)에 음이 있으면 그 두 음을 잇는다.
       // 소리에는 쓰지 않고 MusicXML 내보내기에서만 쓴다 (붙임줄 처리와 무관)
       {
         const taken = new Set(curvePairs.map(p => p[1])), sp = (st.bottom - st.top) / 4 || 7;
+        let slIn = null, slOut = null;   // 299번: 이 단에 들어오는·나가는 이음줄 끝 음(아래 openEnd)
         for (const c of scurves) {
           if (!(st.top - 40 < c.y0 && c.y1 < st.bottom + 40) || c.width < 8) continue;
           const near = (x, y, dir) => headNotes.filter(n => !n.grace && !n.rest && Math.abs(n.x - x) < sp * 1.6 && (dir > 0 ? n.y - y > -sp * 0.8 && n.y - y < sp * 4 : y - n.y > -sp * 0.8 && y - n.y < sp * 4))
@@ -1714,10 +1737,34 @@ export function parseScore(pages, opts = {}) {
             const y = dir > 0 ? c.y1 : c.y0, a = near(c.x0, y, dir), b = near(c.x1, y, dir);
             if (a && b && a !== b && a.x < b.x - 2 && (!best || Math.abs(a.y - y) + Math.abs(b.y - y) < best.d)) best = { a, b, d: Math.abs(a.y - y) + Math.abs(b.y - y) };
           }
-          if (!best || taken.has(best.b)) continue;
+          // 299번: 못 찾으면 곡선 양 끝 높이(ly·ry)로 한 번 더 — 높이가 다른 음을 잇는 비스듬한 곡선
+          if (!best && c.ly != null && !tieCurves.has(c)) for (const dir of [1, -1]) {
+            const a = near(c.x0, c.ly, dir), b = near(c.x1, c.ry, dir);
+            if (a && b && a !== b && a.x < b.x - 2 && (!best || Math.abs(a.y - c.ly) + Math.abs(b.y - c.ry) < best.d)) best = { a, b, d: Math.abs(a.y - c.ly) + Math.abs(b.y - c.ry) };
+          }
+          if (!best) { if (!tieCurves.has(c)) openEnd(c, near); continue; }
+          if (taken.has(best.b)) continue;
           if (curvePairs.some(p => p[0] === best.a && p[1] === best.b)) continue;
           curvePairs.push([best.a, best.b, best.a.voice, true]);
         }
+        // 299번: 단을 넘는 이음줄(달빛항해 해금 9→10마디) — 단 끝까지 가는 곡선(시작 음만 있음)과 다음 단 맨 앞에서 들어오는 곡선(끝 음만 있음)을 잇는다.
+        // 예전에는 양 끝 음이 한 단 안에 있어야 해서 둘 다 버렸음. 곡선 끝 가장 가까운 머리가 이 오선 머리일 때만, 한 단에 들어오는 것·나가는 것 하나씩
+        function openEnd(c, near) {
+          const mineAt = (n, x, y) => { let bd = 1e9, bh = null; for (const h of pageHeads) { const d = Math.abs((h.x0 + h.x1) / 2 - x) + Math.abs(h.oy - y) * 0.3; if (d < bd) { bd = d; bh = h; } } return !bh || myHeads.has(bh) || Math.abs(bh.oy - n.y) < 1; };
+          const pick = x => { let r = null; for (const dir of [1, -1]) { const y = dir > 0 ? c.y1 : c.y0, n = near(x, y, dir); if (n && (!r || Math.abs(n.y - y) < r.d) && mineAt(n, x, y)) r = { n, d: Math.abs(n.y - y) }; } return r && r.n; };
+          if (c.x1 > st.x1 - 15 && !headNotes.some(n => n.x > c.x1 - 2)) {   // 단 끝까지(뒤에 음 없음): 시작 음
+            const a = pick(c.x0); if (a && (!slOut || a.x > slOut.x)) slOut = a;
+          }
+          else if (c.x0 - st.x0 < 70 && !headNotes.some(n => n.x < c.x0 + 2)) {   // 단 맨 앞(왼쪽에 음 없음): 끝 음
+            const b = pick(c.x1); if (b && (!slIn || b.x < slIn.x)) slIn = b;
+          }
+        }
+        // 붙임줄로 이어진 음(뒷조각)은 소리 사건에서 앞 음에 합쳐져 표시가 사라지므로 이 단 안 붙임줄 첫 음으로 — 끝만 사라져 시작이 엉뚱한 끝과 짝지어지지 않게
+        // (프론티어 대금 27→28마디: 들어오는 곡선 끝이 G5.⌒G5의 뒷음). 앞 단에서 넘어오는 붙임줄 끝이면(이 단에 첫 음 없음) 버림
+        const chainHead = n => { for (let k = 0; n && n.tied && k < 64; k++) { const p = curvePairs.find(q => q[1] === n && !q[3]); n = p ? p[0] : null; } return n; };
+        slIn = chainHead(slIn); slOut = chainHead(slOut);
+        if (slIn && pendingSlur && pendingSlur !== slIn) { pendingSlur.slurS = (pendingSlur.slurS || 0) + 1; slIn.slurE = (slIn.slurE || 0) + 1; }
+        pendingSlur = slOut;
       }
       const ferm = sg.filter(g => g.code === FERMATA);
       const trills = sg.filter(g => g.code === TRILL_EXT).sort((a, b) => a.x0 - b.x0);
@@ -1730,7 +1777,7 @@ export function parseScore(pages, opts = {}) {
       // 글리산도(209번): 음표 머리 바로 오른쪽에서 비스듬히 오르내리는 곧은 선(프론티어 가야금 20·52마디 — X 머리 + 'gliss.')과 비스듬한 물결선.
       // 음표에 gliss = { steps: 끝까지 오르내린 온음계 단계(반 칸 = 1, 위가 +), x1: 끝 가로 자리 } — 재생이 그 사이를 훑는다(뜯는 악기)
       const glissLines = [];
-      if (pitchedStaff) for (let k = rollSpans.length - 1; k >= 0; k--) if (rollSpans[k].ymax - rollSpans[k].ymin > 4) { const w = rollSpans[k]; glissLines.push({ x0: w.x0, y0: w.y, x1: w.x1, y1: w.yl }); rollSpans.splice(k, 1); }   // 타악 굴림 물결선은 그대로(달빛항해 장구 137마디)
+      if (pitchedStaff) for (let k = rollSpans.length - 1; k >= 0; k--) if (rollSpans[k].ymax - rollSpans[k].ymin > 4) { const w = rollSpans[k]; glissLines.push({ x0: w.x0, y0: w.y, x1: w.x1, y1: w.yl, wavy: true }); rollSpans.splice(k, 1); }   // 타악 굴림 물결선은 그대로(달빛항해 장구 137마디)
       // (278번: 오선과 상관없는 조건(길이·기울기)을 먼저 통과한 선의 차례만 쪽마다 한 번 — 줄마다 복사한 segs도 차례는 같음)
       let segIdx = SEG_GLISS.get(pg);
       if (pitchedStaff && (!segIdx || segIdx.n !== segs.length || segIdx.layout !== layout)) SEG_GLISS.set(pg, segIdx = { layout, n: segs.length, idx: segs.map((s, k) => { const dx = s.x1 - s.x0, dy = s.y1 - s.y0; return dx < 14 || Math.hypot(dx, dy) < 18 || Math.abs(dy) / dx > 2.5 ? -1 : k; }).filter(k => k >= 0) });
@@ -1994,7 +2041,8 @@ export function parseScore(pages, opts = {}) {
           const c = m.notes.filter(n => !n.rest && !n.grace && n.midi != null && gl.x0 - n.x > 1 && gl.x0 - n.x < 26 && Math.abs(gl.y0 - n.y) < staffSp * 2.2).sort((a, b) => Math.abs(a.y - gl.y0) - Math.abs(b.y - gl.y0));
           // 선 바로 왼쪽의 음이 다음 마디에 있으면 그 음 것(프론티어 총보 20마디 X 머리 — 앞 마디 끝 음에 붙던 것)
           if (!c.length || notes.some(n => !n.rest && !n.grace && n.x > c[0].x + 1 && n.x < gl.x0 - 1 && Math.abs(gl.y0 - n.y) < staffSp * 2.2)) continue;
-          c[0].gliss = { steps: Math.round((gl.y0 - gl.y1) / (staffSp / 2)), x1: gl.x1 }; gl.done = true; if (gl.seg) gl.seg.used = true;
+          c[0].gliss = { steps: Math.round((gl.y0 - gl.y1) / (staffSp / 2)), x1: gl.x1, ...(gl.wavy ? { wavy: true } : {}) };   // wavy: 물결선(MusicXML line-type, 299번)
+          gl.done = true; if (gl.seg) gl.seg.used = true;
         }
         // 물결선 없이 'tr' 글자만 음표 위·아래에 적은 트릴(판놀음II 마지막 마디 온음표 tr + 늘임표)
         if (trSyms.length) m.notes.forEach(n => { if (!n.rest && !n.grace && !n.roll && trSyms.some(g => Math.abs(cx(g) - n.x) < 6 && Math.abs(g.oy - n.y) < staffSp * 6)) n.roll = true; });
@@ -2026,7 +2074,7 @@ export function parseScore(pages, opts = {}) {
   function readMarks(st, si, sm, base) {
     if (!sm.length) return;
     const pg = curPage;
-    const { sg, runs, segs, staffOf, sysOf, sysTop } = pg;
+    const { sg, runs, segs, staffOf, sysOf, sysTop, staves } = pg;
     const sameSys = i => i != null && sysOf(i) === sysOf(si);
     const tTop = sysTop(si).top;
     const posAt = x => {
@@ -2106,6 +2154,21 @@ export function parseScore(pages, opts = {}) {
       return { x, found };
     };
 
+    // 299번: 지시 글자 뒤에 연장선(실선 한 줄·점선 토막·'- - -')이 이어지면('2nd time only ____') 두 오선 사이 글자의 주인은 아래 오선(피날레는 이런 글자를
+    // 오선 위에 둠). 연장선이 없거나 오선 안 글자, 옥타브 줄·페달(오선 아래에도 둠)은 null — 예전대로 가장 가까운 오선
+    const wordOwnerBelow = (r, yy) => {
+      if (/^(8v|15m|loco|ped)/i.test(r.text.trim())) return null;
+      const hz = s => Math.abs(s.y1 - s.y0) < 0.3 && s.y0 > r.y - 9 && s.y0 < r.y + 2;
+      // 글자 끝에서 시작하는 선만 — 글자 왼쪽부터 이어 오는 선(오선 아래 점선 괄호 밑에 적은 글자, 월광 대금 17마디)은 연장선이 아님
+      const ext = segs.find(s => hz(s) && s.x0 >= r.x1 - 1 && s.x0 - r.x1 < 14
+        && (s.x1 - s.x0 > 20 || segs.some(q => q !== s && hz(q) && Math.abs(q.y0 - s.y0) < 0.3 && q.x0 > s.x1 && q.x0 - s.x1 < 14)));
+      const line = /-\s*-\s*$|[_\-–]{3,}\s*$/.test(r.text) || (ext && !segs.some(q => Math.abs(q.y1 - q.y0) < 0.3 && Math.abs(q.y0 - ext.y0) < 0.3 && q.x0 < r.x1 - 1 && q.x1 > r.x0 - 20));
+      if (!line || staves.some(s => s.top <= yy && yy <= s.bottom)) return null;
+      let dn = null;
+      staves.forEach((s, i) => { if (s.top > yy && (dn == null || s.top < staves[dn].top)) dn = i; });
+      return dn != null && staves[dn].top - yy <= 45 ? dn : null;
+    };
+
     const TEMPO_WORD = /^(rit|rall|allarg|slent|accel|string(\.|endo|e\b)|a tempo|in tempo)|점점\s*(느리게|빠르게)/i;
     // 'poco a poco accel. & cresc.'처럼 빠르기와 셈여림을 함께 적은 글자: 셈여림 변화도 넣는다
     const alsoDyn = (r, tc, e) => {
@@ -2120,9 +2183,19 @@ export function parseScore(pages, opts = {}) {
       // (파트보에서 단 아래에 적은 '약간 accel'이 다음 단 첫 마디로 가던 문제)
       const yy = r.size && TEMPO_WORD.test(r.text.replace(/^((poco\s+a\s+poco|un\s+poco|poco|molto|sempre|subito|più|piu|ancora|약간|조금)\s*)+/i, '').trim()) ? r.y - r.size * 0.35 : r.y;
       const own = staffOf(yy) === si, sys = sameSys(staffOf(yy));
-      if (!sys) continue;
-      let t = r.text.replace(/\s+/g, ' ').trim();
-      if (!t || /=/.test(t)) continue;
+      // 299번: 연장선이 붙은 지시 글자('2nd time only ____')는 오선 위에 적는다(피날레 기본) — 두 오선 사이면 아래 오선 것.
+      // 가장 가까운 오선(staffOf)으로 정하면 위 오선 바로 밑에 놓인 글자가 위 악기 것이 되었음(달빛항해 1마디 해금 글자가 태평소로). 셈여림·빠르기 글자는 그대로
+      const below = wordOwnerBelow(r, yy), ownW = below != null ? below === si : own;
+      if (!sys && below !== si) continue;
+      const wordsOnly = !sys;   // 아래 오선이 다른 단이면(단 사이 글자) 지시 글자로만 쓴다 — 빠르기·반복 글자를 두 단에 넣지 않게
+      let t = r.text.replace(/\s+/g, ' ').trim(), tx = r.x0;
+      // 299번: 빠르기 표시와 한 덩어리로 읽힌 'N time only'(달빛항해 1마디 '♩.=105 경쾌하게 2nd time only')는 뒷글자만 지시 글자로
+      if (/=/.test(t)) {
+        const tl = r.text.match(/(\b(\d\s*(st|nd|rd|th)|first|second|third|last)\s+time\b.*)$/i);
+        if (!tl || !r.xs) continue;
+        t = tl[1].replace(/\s+/g, ' ').trim(); tx = r.xs[Array.from(r.text.slice(0, tl.index)).length] ?? r.x0;
+      }
+      if (!t) continue;
       // 단 왼쪽 바깥의 글자는 악기 이름(예: 'D. S. 1' = Drum Set 1)이지 지시어가 아니다
       if (r.x1 < st.x0 + 2) continue;
       if (/^([A-Za-z]-){2,}/.test(t)) t = t.replace(/([A-Za-z])-(?=[A-Za-z])/g, '$1').replace(/^([A-Za-z]+)-/, '$1 -');
@@ -2132,7 +2205,21 @@ export function parseScore(pages, opts = {}) {
       const tc = t.replace(/^((poco\s+a\s+poco|un\s+poco|poco|molto|sempre|subito|più|piu|ancora|약간|조금)\s*)+/i, '');
       // 빠르기 변화 글자가 두 단 사이에 있으면 글자 밑줄(기준선)이 아니라 글자 가운데로 어느 단 것인지 정한다
       // (파트보에서 단 아래에 적은 '약간 accel'이 다음 단 첫 마디로 가던 문제)
-      if (/(^|[^A-Za-z])D\.\s?S\.?|^D\.?S\.?$|달\s*세뇨/.test(t)) { const m = mAt(r.x1 - 2); m.ds = true; addLabel(m, 'D.S.'); }
+      // 그 밖의 연주 지시 글자(pizz.·arco·div.·SOLO·빠르게·여유있게 등): 소리에는 쓰지 않고 MusicXML 내보내기에 글자로 옮긴다.
+      // 숫자·쪽 번호·연습 번호(대문자 한 글자)·이 줄에서 먼 글자(제목·저작권 등)는 뺀다
+      const isWords = () => ownW && t.length >= 2 && t.length <= 40 && !(r.size > 13) && !/^[\d\s.,:;()~\-–/×x]+$/i.test(t) && !/^[A-Z](-\d+)?$/.test(t) && !/^[가-힣]$/.test(t)
+        && !/작곡|편곡|작사|채보|composed|arranged|arr\.|\bby\b|lyrics|words|copyright|ⓒ|©/i.test(t) && !/^(cre|cres|sc\.?|esc\.?|resc\.?|dim|im\.?)$/i.test(t)
+        && /[A-Za-z가-힣]{2}|[가-힣]/.test(t) && !/曲|^\s*-\s*\d+\s*-|-\s*\d+\s*-\s*$|[\u0080-\u00ff]{2,}|\.(tif|pdf|mus|musx|jpg|png)\b|\(score\)|_\d|관현악단|악단$|orchestra|ensemble|ㅡ/i.test(t)
+        && !/^[A-G][#b♯♭]?(m|maj|min|dim|aug|sus)?\d*$/.test(t)   // 코드 이름 && !(typeof pi !== 'undefined' && pi === 0 && sysOf(si) === sysOf(0) && yy < tTop)   // 첫 쪽 첫 단 위(제목·작곡자)는 빼기
+        && yy > st.top - 40 && yy < st.bottom + 40;
+      const pushWords = () => {
+        // 굵게 보이려고 같은 글자를 겹쳐 두 번 찍은 PDF('세세'·'징징'): 거의 같은 자리의 같은 글자는 하나로
+        let tw = t;
+        if (r.g && r.g.length > 1) { const dd = r.g.filter((g, k) => !(k && g.code === r.g[k - 1].code && Math.abs(g.x0 - r.g[k - 1].x0) < Math.max(1.2, (g.x1 - g.x0) * 0.5))); if (dd.length < r.g.length) tw = dd.map(g => String.fromCodePoint(g.code)).join('').replace(/\s+/g, ' ').trim(); }
+        marks.push({ type: 'words', text: tw, a: at(tx + 1), above: yy < (st.top + st.bottom) / 2 });
+      };
+      if (wordsOnly) { if (isWords()) pushWords(); else hit = false; }
+      else if (/(^|[^A-Za-z])D\.\s?S\.?|^D\.?S\.?$|달\s*세뇨/.test(t)) { const m = mAt(r.x1 - 2); m.ds = true; addLabel(m, 'D.S.'); }
       else if (/(^|[^A-Za-z])D\.\s?C\.?|^D\.?C\.?$|다\s*카\s*포/.test(t)) { const m = mAt(r.x1 - 2); m.dc = true; addLabel(m, 'D.C.'); }
       else if (/to\s*coda|코다로/i.test(t)) { const m = mAt(r.x1 - 2); m.toCoda = true; addLabel(m, 'To Coda'); }
       else if (/^coda$|^코다$/i.test(t)) codaSigns.push({ mi: posAt(r.x0 + 2).mi });
@@ -2143,18 +2230,7 @@ export function parseScore(pages, opts = {}) {
       else if (/^(accel|string(\.|endo|e\b))|점점\s*빠르게/i.test(tc)) { const e = rampEnd(r); marks.push({ type: 'tramp', kind: 'accel', a: at(r.x0 + 2), b: posAt(e.x), dashed: e.found, gradual: /poco\s+a\s+poco/i.test(t) }); addLabel(mAt(r.x0), 'accel.'); alsoDyn(r, tc, e); }
       else if (/^cresc|점점\s*세게/i.test(t)) { const e = rampEnd(r); marks.push({ type: 'dramp', dir: 1, a: at(r.x0 + 2), b: posAt(e.x), dashed: e.found }); addLabel(mAt(r.x0), 'cresc.'); }
       else if (/^(dim|decresc)|점점\s*여리게/i.test(t)) { const e = rampEnd(r); marks.push({ type: 'dramp', dir: -1, a: at(r.x0 + 2), b: posAt(e.x), dashed: e.found }); addLabel(mAt(r.x0), 'dim.'); }
-      // 그 밖의 연주 지시 글자(pizz.·arco·div.·SOLO·빠르게·여유있게 등): 소리에는 쓰지 않고 MusicXML 내보내기에 글자로 옮긴다.
-      // 숫자·쪽 번호·연습 번호(대문자 한 글자)·이 줄에서 먼 글자(제목·저작권 등)는 뺀다
-      else if (own && t.length >= 2 && t.length <= 40 && !(r.size > 13) && !/^[\d\s.,:;()~\-–/×x]+$/i.test(t) && !/^[A-Z](-\d+)?$/.test(t) && !/^[가-힣]$/.test(t)
-        && !/작곡|편곡|작사|채보|composed|arranged|arr\.|\bby\b|lyrics|words|copyright|ⓒ|©/i.test(t) && !/^(cre|cres|sc\.?|esc\.?|resc\.?|dim|im\.?)$/i.test(t)
-        && /[A-Za-z가-힣]{2}|[가-힣]/.test(t) && !/曲|^\s*-\s*\d+\s*-|-\s*\d+\s*-\s*$|[\u0080-\u00ff]{2,}|\.(tif|pdf|mus|musx|jpg|png)\b|\(score\)|_\d|관현악단|악단$|orchestra|ensemble|ㅡ/i.test(t)
-        && !/^[A-G][#b♯♭]?(m|maj|min|dim|aug|sus)?\d*$/.test(t)   // 코드 이름 && !(typeof pi !== 'undefined' && pi === 0 && sysOf(si) === sysOf(0) && yy < tTop)   // 첫 쪽 첫 단 위(제목·작곡자)는 빼기
-        && yy > st.top - 40 && yy < st.bottom + 40) {
-        // 굵게 보이려고 같은 글자를 겹쳐 두 번 찍은 PDF('세세'·'징징'): 거의 같은 자리의 같은 글자는 하나로
-        let tw = t;
-        if (r.g && r.g.length > 1) { const dd = r.g.filter((g, k) => !(k && g.code === r.g[k - 1].code && Math.abs(g.x0 - r.g[k - 1].x0) < Math.max(1.2, (g.x1 - g.x0) * 0.5))); if (dd.length < r.g.length) tw = dd.map(g => String.fromCodePoint(g.code)).join('').replace(/\s+/g, ' ').trim(); }
-        marks.push({ type: 'words', text: tw, a: at(r.x0 + 1), above: yy < (st.top + st.bottom) / 2 });
-      }
+      else if (isWords()) pushWords();
       else hit = false;
       if (hit) r.used = true;
     }
@@ -2297,7 +2373,7 @@ function timing(m, barLen) {
     if (n.roll && n.midi != null) { ev.trill = true; ev.trillInt = n.upInt || 2; }   // 선율의 트릴(tr + 물결선): 위 음과 빠르게 오간다
     if (n.vib) ev.vib = true;   // 'tr' 없는 물결선 = 농현(182번)
     // 글리산도(209번): 온음계 단계 수와 끝 시각(온음표 단위, 선 끝의 가로 자리를 마디 안 비율로 — 적어도 이 음 끝까지)
-    if (n.gliss && n.midi != null) { const fr = Math.max(0, Math.min(1, (n.gliss.x1 - m.x0) / Math.max(1, m.x1 - m.x0))); ev.gliss = { steps: n.gliss.steps, endW: Math.max(onset.get(n).add(n.dur).v, fr * barLen.v) }; }
+    if (n.gliss && n.midi != null) { const fr = Math.max(0, Math.min(1, (n.gliss.x1 - m.x0) / Math.max(1, m.x1 - m.x0))); ev.gliss = { steps: n.gliss.steps, endW: Math.max(onset.get(n).add(n.dur).v, fr * barLen.v), ...(n.gliss.wavy ? { wavy: true } : {}) }; }
     seen.set(key, ev); evs.push(ev);
   }
   // 화음 가운데 일부 음만 붙임줄로 이어졌으면 이어진 음만 길게 두고 나머지 음은 떼어 낸다

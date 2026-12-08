@@ -1,6 +1,6 @@
 # ScoreWorks(옛 이름 합주연습기) 인수인계 메모
 
-새 대화에서 이어 작업할 때 먼저 읽는 문서입니다. 무엇을 왜 고쳤는지는 CHANGELOG.md, 사용법·구성·빌드는 README.md에 있습니다. 이 문서는 **작업 규칙, 작업 환경, 샘플 목록, 검사 순서, 남은 과제**만 모았습니다. (마지막 갱신: 2026-12-08, CHANGELOG 298번까지)
+새 대화에서 이어 작업할 때 먼저 읽는 문서입니다. 무엇을 왜 고쳤는지는 CHANGELOG.md, 사용법·구성·빌드는 README.md에 있습니다. 이 문서는 **작업 규칙, 작업 환경, 샘플 목록, 검사 순서, 남은 과제**만 모았습니다. (마지막 갱신: 2026-12-08, CHANGELOG 299번까지)
 
 
 ## ★ Studio 기능 접목 (11-25~) — 기획·롤백
@@ -63,6 +63,7 @@
 - **272**: 인식 악보 처음 그릴 때 recAfterDraw를 새 조각만(전에는 400ms마다 모든 조각 — 19줄 1.1 → 0.25초). 전체 9초는 대부분 Verovio 일꾼 시간 + 조각 자르기 자리를 재는 레이아웃(recRender getBoundingClientRect 1.5초 — 화면에 그릴 때 어차피 드는 비용). '보이는 곳 둘레만 그리기'는 하지 않음(12-08 할 일에서 뺌). pwperf에 ALL=1(모든 줄)·PARENT=함수(부른 쪽별 시간)
 - **280**(사용자 제보 12-08): 음 끌기 중 미리 보기 — 원래 음은 흐리게(.ed-src), 놓일 자리에 파란 음표 `edGhost`(.ed-ghost, 화면 고정 좌표). 예전 CSS transform(px)은 Verovio SVG 단위라 손을 못 따라왔음. 옆으로 옮길 때 높이는 놓을 단 기준(`edDragAnchor`·d.ms). 시험 pwdnd(SHOT=경로)·pwtouch
 - **UI 개선 제안(사용자 12-08 '추천 순서대로')**: ①·② 악보 칸 넓히기(290 끝) → ③ 편집 때 음표판이 악보를 가림·편집 안내 늘 펼침(291 끝) → ④ 재생 칸 `◀◀ [4] ▶▶` 숫자 뜻 → ⑤ '빠르기 입력 필요' 빨강(④⑤ 292 끝) → ⑥ 흐린 보기 탭 이유 알리기(293 끝) → ⑦ 위 상태 글 초록·잘림(294 끝) → ⑧ 휴대폰 탭 글자(290에서 함께 끝) → ⑨ 휴대폰 로고(294 끝) → ⑩ 첫 화면 [총보 추가]가 아래로 밀림(295 끝) — **열 가지 모두 끝남(12-08)**. 사용설명서 그림·PDF는 297번에서 다시 만듦
+- **299**(남은 일 — MusicXML): 해석기 이음줄 — 단을 넘는 것(`openEnd`가 단 끝으로 나가는 곡선의 시작 음 `slOut`·단 앞에서 들어오는 곡선의 끝 음 `slIn`을 잡고 `pendingSlur`로 다음 단과 짝, `chainHead`로 붙임줄 첫 음, 붙임줄 곡선 `tieCurves`는 뺌), 비스듬한 것(곡선 양 끝 높이 `ly`·`ry` — pagePrep `withEnds`, 예전 방법으로 못 찾을 때만), **시작 음 없이 끝만 잡힌 곡선의 왼쪽 끝에 다른 높이 머리만 있으면 붙임줄 아님**(소리 바뀜 — 5곡 71마디, 같은 기둥에 같은 높이 짝이 곡선 끝 1.5칸 안에 있으면 그 음만 붙임줄). 글자 주인 `wordOwnerBelow`(연장선이 오른쪽으로 이어지면 아래 단 — readMarks에 `staves`). 내보내기: 숨은 쉼표 `print-object="no"`(staffObjs 끝 `hiddenGaps`), 글리산도 `glS`·`glE`(SS 앞 처리 — 다음 음이 끝 박이면 `<glissando>`(뜯는 악기)/`<slide>`, 아니면 'gliss.' 글자 + doit/falloff). 겹친 이음줄은 안쪽만(시작만 남은 것은 내보내기가 버림 — integrity 짝 오류 0). 이음줄만 보는 비교 `node test/_slurdiff.mjs <옛 parser> <pdf…>`(UNBAL = 시작·끝 수가 안 맞는 줄), 글자 `_wordsdiff.mjs`, 글리산도 `_glisslist.mjs`
 - **298**(같은 요청 — 속도): 놓은 뒤 `ED.dragEnd`·`PAL.dragDone`을 고치기를 마친 뒤 다시 적음(느린 기기에서 놓으면 음 목록 창이 열리던 것 — pwdnd ④), buildMusicXml 줄별 음 목록 `EVL`·`evOf`(결과 글자 하나까지 같음 — 바꾸면 예전 판과 화면용·파일용 MusicXML을 견줄 것: 작업 공간 scratchpad의 xmlprof 방식 `window.__swScreenXml()`·`__swFileXml()`), recAfterDraw(only)는 그 조각만 마디 칸 다시 재기(`c.rg`). 다시 그린 조각 하나의 스타일·배치(태블릿 약 1.2초 — 조각 요소 수에 비례)·재생 음 색 캔버스·마우스 올림 파랑·마디 테두리는 하지 않음(CHANGELOG 298 까닭). 성능 재기: `ALL=1 CPU=4 NOPRE=1 INCL=1 node test/pwperf.cjs 9203ad49 pc drag`, 부른 쪽 `PARENT=getBoundingClientRect DEPTH=4`, 예전 판과 견주기 `APP=<옛 index.html>`(저장소 맨 위에 두고)
 - **297**(사용자 12-08 '남은 두 가지 모두'): 클라우드 작업 공간 준비 — add_repo commst/scoreplay_sample → /home/user/scoreplay_sample에 받고 `/home/claude/scoreplay_sample`로 링크, `SW_ROOT=/home/claude NPM_TOOLS=/opt/npm-tools bash tools/setup-workspace.sh`. 사용설명서 글꼴: /home/claude/work/fonts(npm i pretendard@1.3.9 @fontsource-variable/outfit), /home/claude/work/manual/fonts에 woff2 둘, ~/.fonts에 Pretendard OTF, `pip install pikepdf`. 편집 시험 5개 통과, 설명서 글(288~295 화면)·그림 43장·PDF 54쪽
 - **296**(사용자 12-08 '버그·문제점, 특히 성능'): 재생 중 빨간 선은 멈춘 WAAPI 애니메이션 currentTime(`curMove` — left·transform은 매 화면 Layout·Layerize), 선 자리는 `REC.curC`·`svPlaceW`에 두고 ResizeObserver·`REC.rgen`으로만 버림. tick은 읽기(선·음) 먼저 쓰기(글자·막대) 나중. svShow 재기→굴리기→쓰기(`*Measure`·`*Apply`). 음 표시 차이만(`svNoteOn`·`REC.on`). `recRectOf` WeakMap. 쪽 그림 기억 열쇠에 악보(`svDocIds`) — 다른 총보 뒤 앞 그림 섞임. runBg 재생이 넘어가면 abort. 인식 악보 음 색(rec-on) 바뀜마다 SVG 배치+Layerize(PC 약 8ms) — 298번에서 하지 않기로(60fps 나옴, 모양 바뀔 위험). 성능 재기는 CDP Profiler/Tracing(Emulation.setCPUThrottlingRate 4 = 태블릿)
@@ -110,7 +111,7 @@
 
 ## 209번(11-24) 사용자 제보 6가지 — 끝남
 
-- 글리산도: 해석기 glissLines(곧은 선은 'gliss.' 글자 조각이나 다음 음에서 끝날 때만) → e.gliss {steps, endW}, renderPlan GLISS_PLUCK 악기만 음계(scaleOf)로 훑음. 시험 `node test/glissplan.mjs`. MusicXML <glissando>는 6장 '남은 할 일'
+- 글리산도: 해석기 glissLines(곧은 선은 'gliss.' 글자 조각이나 다음 음에서 끝날 때만) → e.gliss {steps, endW}, renderPlan GLISS_PLUCK 악기만 음계(scaleOf)로 훑음. 시험 `node test/glissplan.mjs`. MusicXML은 299번(다음 음이 끝 박이면 `<glissando>`/`<slide>`, 아니면 'gliss.'+doit/falloff)
 - 두 오선 첫 악기 아랫줄 함께 켜기(총보 칸), 마디 이동 JUMP_PRE, 빨간 선 고르게(svCurNotes 끄면), 메트로놈 metroDiv(`node test/metrodiv.mjs`)
 
 ## 208번(11-23) 아쟁 pizz.·arco — 끝남
@@ -333,8 +334,9 @@
 ## 6. 남은 과제·알려진 한계
 
 **남은 할 일(12-08 정리 — 리스크 대비 효과가 작은 것은 지움, ★ 절 메모)**:
-- MusicXML 내보내기(규칙 11 — 내보내기만 고치므로 해석기 회귀 없음): 마디를 넘는 이음줄(예: 달빛항해 해금 9→10), '2nd Time' 같은 글자, 숨긴 쉼표가 보이는 것, 글리산도 `<glissando>`·`<slide>`(209번 — 소리는 가야금류만)
-- MusicXML 일괄 점검(코드는 안 고치는 점검 — pwxml·xsdcheck·integrity, 찾은 것은 하나씩 리스크를 따져 정함)
+- ~~MusicXML 내보내기: 마디를 넘는 이음줄(달빛항해 해금 9→10), '2nd Time' 같은 글자, 숨긴 쉼표가 보이는 것, 글리산도~~ — 299번 끝(해석기도 고침: 이음줄을 붙임줄로 읽어 안 울리던 음 71마디)
+- ~~MusicXML 일괄 점검~~ — 299번에서 6곡(프론티어·달빛항해 두 판·월광·미락흘·소나기) pwxml → XSD VALID, integrity 오류 0
+- 남은 것(작음): 겹친 이음줄(이음줄 안 이음줄 — 프론티어 대금 33→36)·끝이 붙임줄 뒷음인 이음줄(프론티어 해금 61·129)은 내보내기에서 빠짐, 한 음에서 화음으로 갈라지는 두 곡선 중 붙임줄 쪽을 못 읽는 곳(프론티어 해금 파트보 31마디 — 위 곡선이 음에서 10pt 넘게 떨어짐)
 
 **알려진 한계(고치지 않음)**: 스캔 PDF는 읽지 못함(신뱃놀이 파트 5개), 뮤즈스코어로 열면 쪽 수가 늘어나는 곡(뮤즈스코어가 마디 폭을 쓰지 않음 — 아름다운 인생 2 42→71쪽 등), 앱의 기준 줄(master)은 경고가 가장 적은 줄이라 경고 수가 바뀌면 기준 줄이 바뀔 수 있음(103번 월광 8·16마디)
 
