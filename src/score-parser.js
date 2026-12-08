@@ -944,7 +944,16 @@ function pagePrepV(pg, layout, pi) {
     && d.items.every(i => Math.abs(i.p[0] - i.q[0]) < 0.1 || Math.abs(i.p[1] - i.q[1]) < 0.1)).map(d => d.rect)
     .filter(r => !looseTie(r));   // 붙임줄 채움(곡선 테두리와 같은 크기)은 빼고
   // 한 도형에 사각형 여러 개(선 4개씩)를 담아 그린 빔(Microsoft Print to PDF의 16분음표 두 겹 빔: 소나기 총보 북)은 4개씩 나눠 본다
-  const quadParts = d => d.items.length >= 3 && d.items.length <= 5 ? [d.items] : d.items.length % 4 === 0 && d.items.length <= 16 && d.rect.width >= d.rect.height * 1.5 ? Array.from({ length: d.items.length / 4 }, (_, k) => d.items.slice(k * 4, k * 4 + 4)) : [];
+  const quadParts = d => d.items.length >= 3 && d.items.length <= 5 ? [d.items] : d.items.length % 4 === 0 && d.items.length <= 16 && d.rect.width >= d.rect.height * (narrowOk(d) ? 1 : 1.5) ? Array.from({ length: d.items.length / 4 }, (_, k) => d.items.slice(k * 4, k * 4 + 4)) : [];
+  // 302번: 짧은 두 겹 빔(16분음표 두 개 — 폭 5.5pt, 두 빔 높이 합 3.8pt)은 폭이 높이의 1.5배가 안 되어 빔으로 못 읽고 4분음표가 됨(소나기 총보 145마디 소아쟁 G3·B♭3 ♬).
+  // 양 끝에 기둥이 하나씩 닿아 있으면(기둥 끝이 도형 안) 폭이 높이 이상만 되어도 빔으로 본다 — 임시표 등 빔이 아닌 도형은 기둥이 양 끝에 닿지 않음
+  let vSegs = null;
+  const narrowOk = d => {
+    const r = d.rect; if (!r || r.height > 8 || r.width < 2) return false;
+    if (!vSegs) { vSegs = []; for (const e of drawings) if (e.type === 's' && e.items.length === 1 && e.items[0].op === 'l' && e.rect && e.rect.width < 0.3 && e.rect.height > 3) vSegs.push(e.rect); }
+    const at = x => vSegs.some(s => Math.abs(s.x0 - x) < 0.6 && ((s.y0 >= r.y0 - 0.6 && s.y0 <= r.y1 + 0.6) || (s.y1 >= r.y0 - 0.6 && s.y1 <= r.y1 + 0.6)) && (s.y1 > r.y1 + 3 || s.y0 < r.y0 - 3));
+    return at(r.x0) && at(r.x1);
+  };
   for (const d of fills) for (const items of quadParts(d)) {
   if (!items.every(i => i.op === 'l')) continue;
   // 붙임줄 채움(곡선 테두리 안의 납작한 사각형 — Microsoft Print to PDF Encore는 붙임줄을 반쪽씩 곡선+채움으로 그림)은 빔이 아니다
@@ -1059,7 +1068,26 @@ function pagePrepV(pg, layout, pi) {
     for (const g of maestro) {
       if (!HEADS.has(g.code)) continue;
       const i = staffOf(g.oy); if (i == null) continue; const t = staves[i];
-      const up = g.oy < t.top, out = up ? t.top - g.oy : g.oy - t.bottom; if (out < spM * 0.3) continue;   // 오선 바로 밖 칸(덧줄 없이 적는 자리)이어도 이웃 오선의 덧줄이 머리까지 이어져 있으면 이웃 것
+      const up = g.oy < t.top, out = up ? t.top - g.oy : g.oy - t.bottom;
+      if (out < spM * 0.3) {
+        // 302번: 이웃 오선의 덧줄 음이 이 오선의 맨 아랫줄·맨 윗줄에 꼭 겹쳐 놓인 것(덧줄 셋 너머 칸 = 이 오선 바깥 줄) — 소나기 총보 244마디 대금 F6가
+        // 소금 맨 아랫줄(E♭4)로, 228마디 소아쟁 낮은 음이 대아쟁 맨 윗줄로 읽혀 두 줄 모두 마디가 넘침. 이웃 오선 쪽 덧줄이 머리까지 빠짐없이(둘 이상) 있고,
+        // 같은 자리에 다른 머리가 없고, 머리의 기둥이 이 오선 쪽으로 뻗지 않았을 때만 이웃 것
+        // Encore는 덧줄을 글자로 찍어 이웃 오선 안에도 덧줄이 남음 → 덧줄 넷 넘는 음(소나기 238·240마디 대금 G6·A♭6 — 소금 오선 맨 아래 칸)도 바깥 줄에서 1.6칸 안이면
+        // 같은 방법으로 가림(다른 악보 프로그램은 오선 안 덧줄을 덧줄로 세지 않아 바깥 줄 위 음만 해당)
+        const onTop = g.oy < t.mid, dIn = onTop ? g.oy - t.top : t.bottom - g.oy;
+        if (dIn > spM * 1.6 || t.oneLine || !t.lines || t.lines.length !== 5) continue;
+        const j = onTop ? i - 1 : i + 1, o = staves[j]; if (!o) continue;
+        const oOut = onTop ? g.oy - o.bottom : o.top - g.oy; if (oOut < 0 || oOut > 45) continue;
+        const [co, no] = support(g, o, !onTop);
+        if (no < 2 || co !== no || ownStem(g, onTop)) continue;
+        if (maestro.some(h => h !== g && HEADS.has(h.code) && Math.abs(h.ox - g.ox) < 0.5 && Math.abs(h.oy - g.oy) < 0.5)) continue;
+        ownerFix.set(g, j);
+        // 같은 가로 자리에서 이 머리와 이웃 오선 사이에 있는 머리(화음의 다른 음)도 이웃 것 — 소나기 353·355마디 대금 F6·C6: C6 자리에 소금 덧줄(C4)도 그려져 있어
+        // 덧줄로는 못 가림
+        for (const h of maestro) if (h !== g && HEADS.has(h.code) && !ownerFix.has(h) && Math.abs(h.ox - g.ox) < 0.5 && (onTop ? h.oy < g.oy - 0.5 && h.oy > o.bottom + spM * 0.3 : h.oy > g.oy + 0.5 && h.oy < o.top - spM * 0.3) && staffOf(h.oy) === i) ownerFix.set(h, j);
+        continue;
+      }   // 오선 바로 밖 칸(덧줄 없이 적는 자리)이어도 이웃 오선의 덧줄이 머리까지 이어져 있으면 이웃 것
       const j = up ? i - 1 : i + 1, o = staves[j]; if (!o) continue;
       const oOut = up ? g.oy - o.bottom : o.top - g.oy; if (oOut < 0 || oOut > 45) continue;
       const [co, no] = support(g, o, !up), [cs, ns] = support(g, t, up);
@@ -1071,9 +1099,22 @@ function pagePrepV(pg, layout, pi) {
     // 옮긴 머리에 딸린 기호(임시표·점·아티큘레이션)도 같은 오선으로
     if (ownerFix.size) {
       const moved = [...ownerFix.keys()];
+      const movedH = moved.filter(h => HEADS.has(h.code));
       for (const g of maestro) {
         if (ownerFix.has(g) || HEADS.has(g.code)) continue;
-        const i = staffOf(g.oy); if (i == null) continue; const t = staves[i]; if (t.top - 0.5 <= g.oy && g.oy <= t.bottom + 0.5) continue;
+        const i = staffOf(g.oy); if (i == null) continue; const t = staves[i];
+        if (t.top - 0.5 <= g.oy && g.oy <= t.bottom + 0.5) {
+          // 302번: 옮긴 머리가 이 오선 바깥 줄 위·바로 밖이면 그 임시표(머리 왼쪽)·점(머리 오른쪽)은 오선 안에 있음 — 머리와 거의 같은 높이이고, 가로로 가장 가까운 머리가
+          // 그 머리일 때만(소나기 234·236마디 대금 E♭6 ♩.: 셋째 덧줄 음의 점이 소금 맨 아랫줄에 찍혀 점이 빠지고 4분음표가 됨 — 처음부터)
+          const isDot = g.code === DOT; if (!movedH.length || !(isDot || [98, 35, 110, 186, 220].includes(g.code))) continue;
+          const near = h => Math.abs(h.oy - g.oy) < spM * 0.6 && (isDot ? g.x0 > h.x1 - 0.5 && g.x0 < h.x1 + spM * 2.6 : g.x1 < h.x0 + 0.5 && g.x1 > h.x0 - spM * 2.6);
+          const h = movedH.find(h => staffOf(h.oy) === i && near(h));
+          if (!h) continue;
+          const dx = q => Math.max(q.x0 - g.x1, g.x0 - q.x1, 0);
+          if (maestro.some(q => q !== h && HEADS.has(q.code) && !ownerFix.has(q) && near(q) && dx(q) <= dx(h))) continue;
+          ownerFix.set(g, ownerFix.get(h));
+          continue;
+        }
         const h = moved.find(h => staffOf(h.oy) === i && Math.abs(h.oy - g.oy) < spM * 1.3 && g.x1 > h.x0 - spM * 2.6 && g.x0 < h.x1 + spM * 2.6);
         if (h) ownerFix.set(g, ownerFix.get(h));
       }
@@ -1244,7 +1285,27 @@ export function parseScore(pages, opts = {}) {
         }
         else if (g.code === HEAD_WHOLE) n.dur = F(1);
         else {
-          const cand = stems.filter(v => g.x0 - 1.2 <= v[0] && v[0] <= g.x1 + 1.2 && v[1] - 3 <= g.oy && g.oy <= v[2] + 3);
+          let cand = stems.filter(v => g.x0 - 1.2 <= v[0] && v[0] <= g.x1 + 1.2 && v[1] - 3 <= g.oy && g.oy <= v[2] + 3);
+          // 302번: 다른 오선 머리에서 뻗어 와 이 머리 바로 앞에서 끝난 기둥은 그 머리 것 — 소나기 총보 244마디: 대금 덧줄 F6 𝅗𝅥.(화음 윗머리, 기둥은 아랫머리 B♭5에서 시작)
+          // 위에 소금 F5 𝅗𝅥.의 아래 기둥 끝이 닿아 F6를 윗성부 2분음표로 읽음. 그런 기둥만 걸리면, 같은 가로 자리 같은 오선 머리(화음)의 기둥 중 이 머리 반대쪽으로 뻗은 것을 씀
+          if (cand.length) {
+            const fromForeign = c => { const far = c[1] < g.oy - 4 && c[2] <= g.oy + 3 ? c[1] : c[2] > g.oy + 4 && c[1] >= g.oy - 3 ? c[2] : null;
+              return far != null && pg.glyphs.some(h => (h.code === HEAD_FILLED || h.code === HEAD_HALF) && !heads.includes(h) && Math.abs(h.oy - far) < 1 && Math.abs(c[0] - (far < g.oy ? h.x0 : h.x1)) < 0.8); };   // 그 머리에 제자리로 붙은 기둥(위 머리는 왼쪽 끝 아래 기둥, 아래 머리는 오른쪽 끝 위 기둥)
+            const own = cand.filter(c => !fromForeign(c));
+            if (own.length < cand.length) {
+              if (own.length) cand = own;
+              else {
+                let mate = null;
+                for (const h of heads) {
+                  if (h === g || h.code !== g.code || h.size !== g.size || Math.abs(h.ox - g.ox) > 0.5 || Math.abs(h.oy - g.oy) < 1 || Math.abs(h.oy - g.oy) > staffSp * 2.6) continue;
+                  const below = h.oy > g.oy;   // 짝 머리가 아래면 그 머리에서 아래로 뻗은 기둥
+                  const s = stems.find(c => h.x0 - 1.2 <= c[0] && c[0] <= h.x1 + 1.2 && (below ? Math.abs(c[1] - h.oy) < 1 && c[2] > h.oy + 4 : Math.abs(c[2] - h.oy) < 1 && c[1] < h.oy - 4));
+                  if (s) { mate = below ? [s[0], g.oy, ...s.slice(2)] : [s[0], s[1], g.oy, ...s.slice(3)]; break; }
+                }
+                if (mate) cand = [mate];
+              }
+            }
+          }
           let beams = 0, flags = 0;
           if (cand.length) {
             // 가장 가까운 기둥. 거리가 거의 같으면 제자리 쪽 기둥(위 기둥은 머리 오른쪽, 아래 기둥은 왼쪽)을 먼저:
@@ -1269,6 +1330,24 @@ export function parseScore(pages, opts = {}) {
             const endAt = c => Math.abs(c[1] - g.oy) < 3.5 || Math.abs(c[2] - g.oy) < 3.5;
             if (!forceStem && twins.length < 2 && !endAt(v)) { const own = cand.filter(endAt); if (own.length) v = own.reduce((b, c) => Math.abs(c[0] - cx(g)) < Math.abs(b[0] - cx(g)) ? c : b); }
             let up = v[1] < g.oy - 4;
+            // 302번: 기둥이 이 머리를 지나가고 한쪽 끝에만 다른 오선의 머리가 있으면, 위·아래 오선 음의 기둥이 한 줄로 이어진 것(Encore 기둥 토막을 잇는
+            // convertEncore — 소나기 총보 228마디 소금 ♪의 아래 기둥 끝에 대금 덧줄 C6 머리, 그 머리의 아래 기둥이 이어짐): 이 머리부터 다른 쪽 끝까지가 이 음의 기둥.
+            // 예전에는 다른 오선 머리 쪽을 기둥 끝으로 보아 대금 C6를 꼬리 없는 윗성부 4분음표로 읽어 마디가 넘침
+            if (!forceStem && !endAt(v) && v[1] < g.oy - 4 && v[2] > g.oy + 4) {
+              // 그 머리에 제자리로 붙은 기둥일 때만(위 끝 머리는 아래 기둥 = 머리 왼쪽 끝, 아래 끝 머리는 위 기둥 = 오른쪽 끝) — 위 오선 화음 아랫머리에 아래 오선
+              // 위 기둥 끝이 우연히 닿은 것(신디 아랫줄 138마디, 기둥은 위 머리 오른쪽 끝 밖)은 아님
+              const foreignEnd = (y, top) => pg.glyphs.some(h => (h.code === HEAD_FILLED || h.code === HEAD_HALF) && !heads.includes(h) && Math.abs(h.oy - y) < 1 && Math.abs(v[0] - (top ? h.x0 : h.x1)) < 0.8);
+              const fTop = foreignEnd(v[1], true), fBot = foreignEnd(v[2], false);
+              if (fTop !== fBot) { v = fTop ? [v[0], g.oy, ...v.slice(2)] : [v[0], v[1], g.oy, ...v.slice(3)]; up = !fTop; }
+            }
+            // 302번: 2분음표 기둥이 다른 오선 머리(같은 쪽에 기둥이 붙은 — 그 음의 기둥이 이어진 것)를 지나 그 너머 빔까지 가면 기둥 끝은 그 머리 —
+            // 소나기 226마디 대아쟁 𝅗𝅥.의 위 기둥이 소아쟁 G3 ♪의 기둥·빔까지 이어져 빔을 세어 ♩.로 읽음(2분음표는 빔·꼬리가 없으니 다른 음은 바뀌지 않음)
+            if (!forceStem && g.code === HEAD_HALF && endAt(v)) {
+              const side = h => Math.abs(v[0] - (up ? h.x1 : h.x0)) < 0.8;
+              let cut = null;
+              for (const h of pg.glyphs) if ((h.code === HEAD_FILLED || h.code === HEAD_HALF) && !heads.includes(h) && side(h) && (up ? h.oy > v[1] + 1 && h.oy < g.oy - staffSp : h.oy < v[2] - 1 && h.oy > g.oy + staffSp) && (cut == null || Math.abs(h.oy - g.oy) < Math.abs(cut - g.oy))) cut = h.oy;
+              if (cut != null) v = up ? [v[0], cut, ...v.slice(2)] : [v[0], v[1], cut, ...v.slice(3)];
+            }
             // 한 기둥에 머리가 여럿인 화음: 기둥 가운데 놓인 머리는 위·아래로 모두 기둥이 뻗어 있다. 기둥 한쪽 끝에만 머리가 있으면
             // 머리가 없는 끝이 기둥 끝 (아래 음이 '위 기둥'으로 읽혀 위·아래 음이 다른 성부·다른 길이로 갈리던 문제: 바르도 거문고 144마디)
             if (!forceStem && !endAt(v) && v[1] < g.oy - 4 && v[2] > g.oy + 4) {
@@ -1342,6 +1421,8 @@ export function parseScore(pages, opts = {}) {
             // (꾸밈음 작은 머리 밑의 점은 제 점 — 달빛항해 장구 41마디 아랫성부 ♩.)
             && ((!isRest && !pitchedStaff && st.bottom - st.top < staffSp * 3) || !heads.some(h => h !== g && (pitchedStaff && !isRest || h.size > g.size * 0.8) && h.x0 > g.x1 - 0.5 && Math.abs((dg.x0 + dg.x1) / 2 - (h.x0 + h.x1) / 2) < (h.x1 - h.x0) * 0.2 && Math.abs(dg.oy - h.oy) > staffSp * 0.6 && Math.abs(dg.oy - h.oy) < staffSp * 1.8))   // 다른 머리 한가운데 위·아래 점 = 스타카토
             && !bars.some(b => b[0] > g.x1 - 0.5 && b[0] < dg.x0 + 0.5)
+            // 302번: 꾸밈음(작은 머리)과 점 사이에 큰 머리가 있으면 그 머리의 점 — 월광 소금·대금 17마디 ♬(꾸밈음) A♭♩.: 꾸밈음이 점을 가져가 ♩.이 ♩가 됨
+            && (isRest || !heads.some(h => h !== g && h.size > g.size * 1.25 && h.x0 > gx1 && h.x1 <= dg.x0 + 0.3 && Math.abs(h.oy - dg.oy) < staffSp))
             // 점과 이 머리 사이에(같은 높이) 다른 오선 머리가 있으면 그 머리의 점(196번 — 소나기 신디 𝅗𝅥.의 점을 아래 오선 16분음표가 가져가던 것)
             && (isRest || !pg.glyphs.some(h => (h.code === HEAD_HALF || h.code === HEAD_FILLED) && h !== g && !heads.includes(h) && Math.abs(h.oy - dg.oy) < dotTol(g) && h.x1 > gx1 + 0.5 && h.x1 <= dg.x0 + 0.3))) { if (share) sharedDots.add(i); else usedDots.set(i, g); nd++; firstDot = firstDot || dg; lastDot = dg; }
         });
@@ -1921,8 +2002,9 @@ export function parseScore(pages, opts = {}) {
             else if (pv) {
               // 한 박: 빗금 앞 음을 거꾸로 더해 가며 ♩(1/4)·♩.(3/8)에 꼭 닿는 길이 가운데, 빗금 앞 전체 길이가 그 배수인 것
               // (16분음표 넷 → 1/4, 12/8의 ♩♪·♩♪♩♪·16분음표 여섯 → 3/8. 둘 다 맞으면 1/4)
-              const xs = new Set(), seq = [];
-              for (const n of m.notes.filter(n => n.voice === pv.voice && !n.grace && n.x < cx(g)).sort((a, b) => a.x - b.x)) { const k = Math.round(n.x); if (xs.has(k)) continue; xs.add(k); seq.push(n.dur); }
+              // 302번: 음이 없는 성부의 쉼표도 넣음 — 월광 가야금 윗줄 46·52마디: 𝄿 C F A♭ C(♪) 빗금 셋에서 𝄿가 아랫성부로 나뉘어 한 박을 3/8이 아니라 1/4로 읽음
+              const xs = new Set(), seq = [], noteV = new Set(m.notes.filter(n => !n.rest && !n.grace).map(n => n.voice));
+              for (const n of m.notes.filter(n => (n.voice === pv.voice || (n.rest && !noteV.has(n.voice))) && !n.grace && n.x < cx(g)).sort((a, b) => a.x - b.x)) { const k = Math.round(n.x); if (xs.has(k)) continue; xs.add(k); seq.push(n.dur); }
               const S = frSum(seq), hit = new Set(); let acc = ZERO;
               for (let q = seq.length - 1; q >= 0; q--) { acc = acc.add(seq[q]); if (acc.eq(F(1, 4))) hit.add('q'); if (acc.eq(F(3, 8))) hit.add('dq'); if (acc.gt(F(3, 8))) break; }
               const mult = c => S.v > 0 && Math.abs(S.v / c.v - Math.round(S.v / c.v)) < 1e-9;
@@ -2792,7 +2874,7 @@ export function resolveBars(measures, systemNumbers = []) {
           e.events.push(c);
         }
       }
-      if (slashes.length) { for (const ev of e.events) delete ev._slashCopy; e.events.sort((a, b) => a.t.v - b.t.v); }
+      if (slashes.length) { for (const ev of e.events) delete ev._slashCopy; e.events.sort((a, b) => a.t.v - b.t.v); e.slashRep = true; }   // slashRep: 세로 맞추기가 베낀 음을 한 화음으로 뭉치지 않게(302번)
       // 적힌 쉼표(성부·시각·길이): 앱이 '숨은 쉼표'(음도 적힌 쉼표도 없는 빈 자리)를 보여 줄 때 씀(198번). 소리·마디 읽기에는 안 씀
       { const rs = m.notes.filter(n => n.rest && !n.slash && !n.grace && n.onset != null && n.dur).map(n => ({ voice: n.voice, t: n.onset, dur: n.tuplet ? n.dur.mul(n.tuplet) : n.dur }));
         if (rs.length) e.rests = rs; }
@@ -3308,6 +3390,9 @@ export function alignToSystem(res, others, opts) {
     const short = !!(pn && pn.lines >= 2 && Math.max(vsum('R'), vsum('L')) < pn.L.v - 1e-9);
     if (!bad && !short) return b;
     const pk = short ? pn : pick(true); if (!pk) return b;
+    // 302번: 박 되풀이 빗금으로 베낀 음은 가로 자리가 빗금 하나라(같은 성부에 자리가 같은데 시각이 다른 음) 자리로 시각을 못 정함 —
+    // 맞추면 한 화음으로 뭉친다(월광 가야금 윗줄 46·47·52·53마디: ♬ 묶음 뒤 빗금 셋)
+    if (b.slashRep) for (const e of b.events) if (e.x != null && !e.tie && b.events.some(o => o !== e && o.voice === e.voice && !o.tie && o.x != null && Math.abs(o.x - e.x) < 0.3 && !o.t.eq(e.t))) return b;
     const { L, raw } = pk;
     // 가로로 가까운 점(2pt 안)은 하나로 — 시각이 다르면 믿지 않는다
     raw.sort((p, q) => p.x - q.x);
@@ -3323,12 +3408,16 @@ export function alignToSystem(res, others, opts) {
     const tol = Math.max(1.5, Math.min(5, gap * 0.45));
     // 이 줄의 음마다 가장 가까운 자리의 시각 (하나라도 못 맞추면 이 마디는 그대로)
     const evs = [], pend = [];
+    const estV = new Set(['R', 'L'].filter(v => b.warnings.some(w => w.startsWith((v === 'R' ? '윗' : '아랫') + '성부 쉼표 일부 숨김'))));
     for (const e of b.events) {
       if (e.x == null) return b;
       let best = null; for (const a of A) { const d = Math.abs(a.x - e.x); if (d <= tol && (!best || d < best.d)) best = { d, a }; }
       if (!best) { pend.push(e); continue; }
       const tt = best.a.t; if (!(tt >= 0 && tt < L.v)) return b;
-      if (!e.t.n && tt > 1e-9 && !short) return b;   // 마디 첫 음(처음 읽기에서 시각 0)이 뒤로 밀리면 기준 자리가 어긋난 것 — 손대지 않음(짧은 마디는 앞에 숨은 쉼표가 있을 수 있음)
+      // 마디 첫 음(처음 읽기에서 시각 0)이 뒤로 밀리면 기준 자리가 어긋난 것 — 손대지 않음(짧은 마디는 앞에 숨은 쉼표가 있을 수 있음).
+      // 302번: 그 성부가 '쉼표 일부 숨김 → 위치로 추정'이었으면 시각 0도 짐작이라 밀려도 됨 — 달빛항해 가야금 윗줄 51·75마디: 글리산도로 잇는 온음표 둘(E♭5 → B♭3)을
+      // 위·아래 성부로 나눠 차례로 읽어 마디(5/4)가 2/1로 넘쳤다. 다른 줄 자리로 1/2·1에 놓임
+      if (!e.t.n && tt > 1e-9 && !short && !estV.has(e.voice)) return b;
       if (short && best.d > 3) return b;   // 짧은 마디는 자리가 확실할 때만
       evs.push({ ...e, t: best.a.tf });
     }
@@ -3336,8 +3425,16 @@ export function alignToSystem(res, others, opts) {
     // 그 시각이 양옆 자리(가로로 앞·뒤 기준점)의 시각 사이에 들어갈 때만 받아들인다
     for (const e of pend.sort((p, q) => p.x - q.x)) {
       const prev = evs.filter(o => o.voice === e.voice && o.x < e.x - 0.5).sort((p, q) => q.x - p.x)[0];
-      if (!prev) return b;
-      const t = prev.t.add(prev.dur), lo = A.filter(a => a.x < e.x).pop(), hi = A.find(a => a.x > e.x);
+      const lo = A.filter(a => a.x < e.x).pop(), hi = A.find(a => a.x > e.x);
+      if (!prev) {
+        // 302번: 짐작한 성부(쉼표 일부 숨김)나 넘친 마디의 앞 음 없는 음은 양옆 기준 자리 사이를 가로 비율로 나눈 때(8분 단위, 그보다 짧은 음은 그 길이 단위) —
+        // 달빛항해 다른 판(5a5e4c8e) 가야금 윗줄 51마디, 월광 가야금 윗줄 199마디(숨은 16분쉼표 뒤 16분음표 15개)
+        if (!(estV.has(e.voice) || bad) || !lo || !hi) return b;
+        const gd = Math.min(32, Math.max(8, e.dur.d)), q = Math.round((lo.t + (hi.t - lo.t) * (e.x - lo.x) / (hi.x - lo.x)) * gd);
+        if (!(q / gd > lo.t - 1e-9 && q / gd < hi.t + 1e-9)) return b;   // 양옆 자리 안(그 자리 시각 포함 — 넓은 온음표 머리는 가운데가 오른쪽으로 치우침)
+        evs.push({ ...e, t: F(q, gd) }); continue;
+      }
+      const t = prev.t.add(prev.dur);
       if (!(lo && t.v > lo.t + 1e-9) || (hi ? !(t.v < hi.t - 1e-9) : !(t.v < L.v))) return b;
       evs.push({ ...e, t });
     }
@@ -3370,8 +3467,9 @@ export function alignToSystem(res, others, opts) {
         const r = F(pv.d.n * pv.d0.d, pv.d.d * pv.d0.n);
         if ([3, 5, 6, 7].includes(r.d) && d0.mul(r).lt(e.dur)) e.dur = d0.mul(r);
       }
-      if (e.sus && e.sus.gt(e.dur)) e.sus = e.dur;
-      if (e.pcs) delete e.pcs;
+      // 302번: 마디 안 붙임줄로 이은 길이(sus·pcs)는 적힌 길이를 그대로 두었고 같은 성부 다음 음 전에 끝나면 살림 — 월광 소금 17마디 A♭♩.⌒♩가 ♩.로 줄던 것
+      const keepTie = e.sus && e.pcs && e.dur.eq(d0) && !e.sus.gt(lim);
+      if (!keepTie) { if (e.sus && e.sus.gt(e.dur)) e.sus = e.dur; if (e.pcs) delete e.pcs; }
       if (!e.tie) prevOf.set(e.voice, { d0, d: e.dur });
     }
     changed++;

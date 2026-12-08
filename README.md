@@ -516,6 +516,8 @@ python3 tools/gen_outline_templates.py <fonts 폴더> src/outline-templates.js
 | `node test/percword.mjs` | 타악(251번, 시험 전용 — 악보를 다 열지 않고 고친 곳만): 젬베 글자, 장구·꽹과리·북 줄의 특수 악기가 글자 없이 주인 악기로 돌아오기(앱 percWordMarks), 줄 아래 꽹과리 붙임줄, 장고 옆 소금 붙임줄을 장고 것으로 안 읽기, 마디 넘는 굴림(susX), 음⌒꾸밈음은 붙임줄 아님 |
 | `node test/dots300.mjs` | 300번 해석기 점 읽기: 겹점은 앞 점 바로 옆일 때만(미락흘 232), 타악 오선·쉼표가 다음 음 스타카토 점을 가져가지 않음(월광 쇠 38·소금 30·32·징 17·55), 꾸밈음 밑 점은 제 점(달빛항해 Score 판 장구 41) |
 | `node test/spill301.mjs` | 301번 남은 잘림 마디: 옆에 붙여 적은 두 성부 같은 음(프론티어 대금 42·74·134·해금 74·피리 132·대금 파트보), 다른 머리에서 끝나는 기둥·끝 음 하나만 반대 기둥(소나기 장고 186~192), 겹쳐 그린 쉼표(월광 소금 31), 머리와 같은 자리 쉼표(월광 모듬북 81~83) |
+| `node test/spill302.mjs` | 302번 남은 잘림 마디(앱처럼 줄 맞춰 읽은 결과): 이웃 오선에 겹친 덧줄 음의 주인(소나기 소금·대금 244·238·240), 이어 그린 두 오선 기둥(대금·대아쟁·소아쟁 228, 소아쟁 145), 좁은 겹 꼬리(피리 태평소 218·223), 다른 줄 자리로 시각 정하기(달빛항해 가야금 윗줄 51·75, 월광 가야금 199·201), 빗금 한 박(월광 가야금 46), 꾸밈음 뒤 점음표·붙임줄 길이(월광 소금·대금 17·143·30) |
+| `node test/_alreg.mjs [접두어…]` | 줄 맞춰 읽기(alignCrossStaff·alignToSystem)까지 거친 결과를 옛(PREV=)·새 해석기로 견줌 — snap check는 analyzeLine만 보므로 줄 맞춰 읽기를 고치면 함께. 보조: `_appbars.mjs <접두어> <줄> <마디…>`(앱처럼 읽은 마디), `_allx.mjs <접두어> <마디>`(한 마디 모든 줄 x·시각), `_reg.mjs`(쪽 영역 글자·그림·오선) |
 | `node test/flatexpr.mjs` | 300번 악센트·꺾쇠 플랫 재생: opts.expr이 없으면 악센트 음·꺾쇠 구간도 같은 세기(꽹과리길게 아님), 켜면 예전처럼 |
 | `node test/pizzmark.mjs [악보.pdf…]`, `node test/pwpizz.cjs <html> [desktop\|mobile]` | 아쟁 주법(208번): 악보 pizz.·arco 구간, 음 수정의 '주법', 재생 계획의 뜯는 소리, MusicXML pizz.·arco(`/tmp/pwpizz-*.musicxml` → xsdcheck.py). 기본 샘플은 월광 소아쟁(5139dcdd)·바르도 소아쟁(01391308) |
 | `node test/glissplan.mjs`, `node test/metrodiv.mjs` | 글리산도 재생 계획(프론티어 가야금 20·52마디), 메트로놈 치는 단위(209번) |
