@@ -8,7 +8,7 @@ const fs = require('fs'); const SM = __SWR + '/samples/'; const pick = p => { co
   await p.goto('file://' + __SWR + '/web/deploy-hapju/index.html#allpanes'); await p.waitForTimeout(800);
   await p.setInputFiles('#pdfInput', pick('b3a31a97')); await p.waitForFunction(() => /마디를 읽었습니다/.test(document.querySelector('#fileInfo').textContent), null, { timeout: 120000 }); await p.waitForTimeout(800);
   const now = () => p.textContent('#nowText');
-  await p.evaluate(() => document.querySelector('.b[data-n="20"]').click()); await p.waitForFunction(() => /20마디/.test(document.querySelector('#nowText').textContent), null, { timeout: 120000 }); await p.waitForTimeout(2500);
+  await p.evaluate(() => window.__barClick(20)); await p.waitForFunction(() => /20마디/.test(document.querySelector('#nowText').textContent), null, { timeout: 120000 }); await p.waitForTimeout(2500);
   const a = await now(); await p.click('#playBtn'); await p.waitForTimeout(300); const pa = await now();
   await p.waitForTimeout(800); await p.click('#playBtn'); await p.waitForTimeout(700); const r1 = await now();
   console.log('playing', a, '| paused', pa, '| resumed', r1);

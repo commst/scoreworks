@@ -1965,6 +1965,26 @@
 - 남은 것: 꺾쇠(< >)는 아직 경계에서 끊김
 - 시험: 새 test/pwxtie.cjs(월광 총보 모든 줄 — 시작·끝 붙임줄 41·이음줄 20, 제자리·누르기 안 받음·크기 바꿔도 한 겹, 휴대폰), pwrec·pwside·pwed·pwed2·pwpal·pwdnd·pwyul·pwnomap·pwboot ALL OK
 
+## 2026-12-08 (296) · 재생·나란히 보기 속도, 쪽 그림 섞임 등 버그 점검
+- 사용자(12-08): 버그·문제점 찾아 고치기, 특히 성능. Chrome 성능 기록(CDP)으로 재생·스크롤·편집을 재어 봄
+- 원인(속도): 재생 중 빨간 선(.sv-cur)을 `left`로 옮겨 매 화면 배치(Layout)·층 나누기(Layerize)를 다시 함 — 인식 악보(19줄 ≈ 16만 개 그림 요소)가 있으면 PC 한 화면 약 9ms, 태블릿 약 4배. tick이 글자·진행 막대를 먼저 쓰고 선 자리(clientWidth·getBoundingClientRect)를 읽어 억지 배치가 매 화면 한 번 더. 음 동그라미(svNotesAt)·인식 악보 음 색(recNotesAt)은 음 하나만 바뀌어도 모두 지우고 다시 씀. 마디가 바뀔 때 svShow가 쓰기·읽기를 섞어(마디 정보 글 → 자리 재기 → scrollTo) 억지 배치 2~3번. 나란히 보기 인식 악보 칸을 굴리면 마디 찾기(recBarAt)가 매번 모든 마디 칸 querySelectorAll·getBoundingClientRect
+- 고친 것(속도):
+  - 빨간 선: 멈춘 WAAPI 애니메이션의 currentTime으로 옮김(`curMove` — 층만 옮겨 배치·Layerize 없음, 안 되는 브라우저는 transform). 선 자리(칸 폭·단 위치)는 `REC.curC`·`svPlaceW`에 두고 ResizeObserver·다시 그리기·확대(`REC.rgen`)에서만 버림. top·height는 바뀔 때만 씀
+  - tick 순서: 선·음 표시(읽기) → 글자·진행 막대(쓰기)
+  - 음 동그라미·인식 악보 음 색: 계속 울리는 음은 그대로, 새 음만 씀(`svNoteOn` 차이, `REC.on` 차이·색이 같으면 --c 안 씀)
+  - svShow → 재기(`recShowMeasure`·`svPlaceMeasure`) → 굴리기 → 쓰기(`recShowApply`·`svPlaceApply`), 마디 정보 글(svInfoShow)은 맨 끝. 나란히·인식 악보 마디 칸 옮김 애니메이션(transition) 끔
+  - 인식 악보 마디 칸 자리 `recRectOf`를 WeakMap(`RECR`, `REC.rgen`)에 기억 — 나란히 보기 굴리기 40번에 querySelectorAll 96→8ms, getBoundingClientRect 75→5ms
+  - `svCropKeys`: 줄 찾기 `svLineByKey`(WeakMap), exportLines() 대신 state.lineIds
+  - 'OO만'·여러 악기 띠: 같은 쪽 띠 여러 개가 쪽 전체를 저마다 새로 그리던 것을 하나로(`svPagePend`)
+  - 뒤에서 만들던 소리(runBg)를 재생이 새로 만들기로 넘어가면 바로 그만둠(abort) — 예전에는 버릴 소리를 끝까지 만든 뒤에야 재생 쪽이 시작
+  - 인식 악보 가사 맞추기(recLyricFit): 되돌리기 → 재기를 두 번에 나눠 배치 한 번
+- 결과: 나란히 보기 재생 PC 5초 동안 주 스레드 일 5.3 → 2.1초. 태블릿(CPU 4배 느리게) 8초 동안 그린 화면 149~172 → 약 350, 한 화면 가운데 값 45~51 → 16.7ms(60fps)
+- 고친 것(버그):
+  - 쪽 그림 섞임: 'OO만'·여러 악기 띠의 쪽 그림 기억(svPageCache) 열쇠가 쪽 번호·폭뿐이라, 다른 총보를 연 뒤 같은 쪽 번호면 앞 악보 그림이 나올 수 있었음 → 열쇠에 악보(PDF)도
+  - 쪽 그림을 그리는 사이 보기가 바뀌면 만든 캔버스를 놓지 않던 것(svRender — 휴대폰 메모리)
+  - 시험 test/pwpause.cjs: 217번에 없어진 마디 지도(.b[data-n])를 누르던 것 → `__barClick`
+- 시험: 기존 화면 시험 38개(pwed·pwed2·pwpal·pwdnd·pwundo·pwclip·pwkbd·pworn·pwmeta·pwtouch·pwehl·pwehlside·pwnomap·pwyul·pwxtie·pwxwedge·pwname·pwtips·pwui254·pwui257·pwresize·pwdlgdrag·pwnoedit·pwsplit·pwprefresh·pwjump·pwsvfull·pwsvscroll·pwswitch·pwzoom·pwwarngo·pwwarnsheet·pwquick·pwedit·pwtone·pwreload·pwsession·pwstudio0) FAIL 0(pwreload의 그림 PDF·깨진 PDF 견본 /tmp/pick-scan.pdf·pick-broken.pdf는 이 작업 공간에 없어 만들어 씀). 마지막 빌드로 pwboot·tdzcheck·pwpause·pwparts·pwside·pwrec·pwnotes(9203ad49 20)·pwsvscroll·pwprefresh·pwyul·pwspeed(웹 글꼴 받기 네트워크 오류 1건 빼고) 통과, 성능 재기(재생·굴리기, CDP)
+
 ## 2026-12-08 (295) · 첫 화면 소개 아래 [총보 올리기]·[파트보 올리기]
 - 사용자(12-08): UI 개선 제안 10번 — 첫 화면에서 가장 중요한 [총보 추가]가 소개(로고·설명·주의·세 단계) 아래로 밀려 PC 1440×900에서 화면 끝에 겨우 걸침, 휴대폰은 한참 내려야 보임
 - 고친 것: 소개 글(.lede) 바로 아래 `.hero-cta` — `label.btn.primary[for=pdfInput]` '총보 올리기', `label.btn[for=partsInput]` '파트보 올리기', 'PDF·MusicXML · 아래 상자에 끌어 놓아도 됩니다'. 첫 단계 안내 글도 새 단추에 맞춤. 소개(.hero)는 첫 화면(body.welcome)에만 보여 악보를 연 뒤 [악보] 창에는 나오지 않음(1191줄)

@@ -267,6 +267,7 @@ body.picking .b, body.picking .sv-page, body.picking #svPages > * { cursor: cros
 .rec-chunk svg.rec-xtie path.wedge { fill: none; stroke: currentColor; stroke-linecap: round; }   /* 274번 조각 경계 꺾쇠 */
 .sv-editing .rec-chunk { cursor: cell; }
 .rec-wrap .sv-hl, .rec-wrap .sv-cur, .rec-wrap .sv-ehl, .rec-wrap .sv-mark { position: absolute; }
+.rec-wrap .sv-hl, .sv-panes.side .sv-hl { transition: none; }   /* 296번(속도): 인식 악보가 있으면 노란 칸 미끄러짐(0.12초 동안 매 화면 배치·레이어 나누기)을 끄고 한 번에 옮김 */
 .rec-wrap g.note.rec-on, .rec-wrap g.note.rec-on * { fill: var(--c, #e0442a); stroke: var(--c, #e0442a); }
 .rec-msg { padding: 30px 12px; text-align: center; color: var(--muted); font-size: 14px; }
 .rec-msg button { margin-top: 10px; }
@@ -441,7 +442,7 @@ body.no-edit #svModes { display: none !important; }
 .xchk-legend { font-size: 13px; opacity: .85; margin: 6px 0 0; }
 .sv-note { position: absolute; border-radius: 45%; transform: translate(-50%, -50%); pointer-events: none; z-index: 3; background: var(--c, #e0442a); mix-blend-mode: lighten; }   /* 음표 따라가기: 색 칸을 '밝은 쪽' 섞기로 겹쳐 검은 잉크(음표 머리)만 그 색이 되고 흰 종이는 그대로 */
 :root { --nf-wind: #14a050; --nf-string: #2a52e0; --nf-perc: #e8401f; --nf-etc: #9a3fe0; }   /* 악보 종이는 늘 흰색이라 화면 모드와 상관없이 진한 색 */
-.sv-cur { position: absolute; width: 2px; margin-left: -1px; background: #d22; box-shadow: 0 0 0 1px #fff8; pointer-events: none; z-index: 3; }
+.sv-cur { position: absolute; left: 0; width: 2px; margin-left: -1px; background: #d22; box-shadow: 0 0 0 1px #fff8; pointer-events: none; z-index: 3; will-change: transform; }   /* 296번(속도): 재생 선은 transform으로만 움직임 — left를 바꾸면 매 화면 큰 인식 악보(19줄 약 16만 요소) 배치·레이어 나누기를 다시 해 PC에서도 한 화면 약 16ms */
 .sv-hl b { position: absolute; left: 0; top: -18px; padding: 0 5px; border-radius: 4px; background: #e0a100; color: #fff; font: 700 11px/16px var(--font-body); white-space: nowrap; }
 /* 화면 가득 보기: 악보 칸을 화면 전체로 */
 .score-view.sv-full { position: fixed; inset: 0; z-index: 1500; display: flex; flex-direction: column; padding: 8px max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); background: var(--paper); }
@@ -2270,7 +2271,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 8일</h3>
-      <h4>기능 업데이트 <small>21</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>22</small></h4><ul class="hlist">
+        <li><details><summary>재생할 때 화면이 더 부드러움(나란히 보기·태블릿)</summary><p>인식 악보나 나란히 보기로 재생하면 빨간 재생 선이 움직일 때마다 큰 악보 전체의 배치를 다시 계산해 태블릿에서 선이 뚝뚝 끊겼습니다. 이제 선만 따로 옮기고, 계속 울리는 음의 색 표시는 그대로 두어 새로 난 음만 바꿉니다. 태블릿 기준으로 1초에 그리는 화면이 약 20장에서 60장으로 늘었습니다. 나란히 보기에서 인식 악보 쪽을 굴릴 때 마디를 찾는 일도 약 10배 빨라졌습니다.</p></details></li>
         <li><details><summary>첫 화면에 [총보 올리기] 단추</summary><p>첫 화면에서 악보를 올리는 단추가 소개 글 아래로 밀려 화면 끝에 겨우 보였습니다. 이제 소개 바로 아래에 <b>[총보 올리기]</b>·<b>[파트보 올리기]</b>가 있어 바로 누를 수 있습니다.</p></details></li>
         <li><details><summary>휴대폰: 맨 위 줄에 곡 이름이 더 보임</summary><p>악보를 연 휴대폰에서는 맨 위 로고를 그림만 남겨, 잘리던 곡 이름(timeo…)이 더 길게 보입니다.</p></details></li>
         <li><details><summary>맨 위 저장 상태 글을 짧게</summary><p>맨 위 줄의 '아직 저장한 설정이 없습니다. 설정을 …'이 잘리고 초록색이라 잘 된 것처럼 보였습니다. 이제 '설정 저장 전'처럼 짧게 회색으로 쓰고, 저장이 되면 초록, 안 되면 빨강입니다. 마우스를 올리면 긴 설명이 나옵니다.</p></details></li>
@@ -2293,7 +2295,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
         <li><details><summary>나란히 보기: 빽빽한 단도 글자를 크게</summary><p>나란히 보기는 원본 PDF 한 단을 인식 악보 한 단에 맞춰 그리느라, 16분음표가 많은 단은 글자가 아주 작았습니다. 이제 음 사이를 조금 좁혀 그려 같은 단이 약 1.5배 크게 보입니다. 아주 빽빽한 단은 너무 작아지지 않게 옆으로 넓혀 그리므로 옆으로 밀어 보세요.</p></details></li>
         <li><details><summary>정간보에 장구 말고 다른 타악도 적음</summary><p>정간보에서 꽹과리·징·북 같은 타악 줄을 고르면 빈 칸만 나왔습니다. 이제 치는 자리마다 <b>갱</b>(꽹과리)·<b>징</b>·<b>궁</b>(북·모듬북·좌고)·<b>박</b>·<b>챙</b>(자바라·심벌)을 적습니다. 한 줄에 여러 악기가 섞여 있거나 모르는 악기는 <b>●</b>, 굴림은 뒤에 <b>~</b>를 붙입니다.</p></details></li>
       </ul>
-      <details class="hbug"><summary>버그 수정 <small>7건</small></summary><ul class="hlist bug">
+      <details class="hbug"><summary>버그 수정 <small>8건</small></summary><ul class="hlist bug">
+        <li><details><summary>다른 총보를 연 뒤 'OO만' 보기에 앞 악보 그림이 나올 수 있던 것</summary><p>원본 악보에서 한 악기만 보거나 여러 악기 띠를 볼 때, 다른 총보를 열면 쪽 번호가 같은 앞 악보의 그림이 잠깐 남아 보일 수 있었습니다. 이제 악보마다 따로 기억합니다. 같은 쪽의 띠 여러 개를 한 번만 그려 더 빨리 보이고, 뒤에서 미리 만들던 소리는 재생을 누르면 바로 멈춰 소리를 더 빨리 만듭니다.</p></details></li>
         <li><details><summary>휴대폰: 고른 율명·구음 단추 글자가 안 보이던 것</summary><p>휴대폰·태블릿에서 [율명]이나 [구음]을 누르면 그 단추가 연한 색에 흰 글자로 바뀌어 무엇이 골라졌는지 알아보기 어려웠습니다. 이제 진한 색으로 또렷하게 보입니다.</p></details></li>
         <li><details><summary>음표판에서 음표를 끌어올 때 멈추던 것</summary><p>음표판의 길이 단추를 악보로 끌기 시작할 때와 놓을 때 큰 총보에서 1초 넘게 멈췄습니다(끄는 동안 마우스 모양을 악보 전체에 바꾸느라). 이제 끄는 단추에만 바꿔 바로 따라옵니다(태블릿 기준 멈춤 1.3초 → 0.15초).</p></details></li>
         <li><details><summary>태블릿에서 음표판 음표를 비스듬히 끌면 취소되던 것</summary><p>태블릿에서 손가락으로 길이 단추를 옆으로 조금 더 기울여 끌면 음표판을 옆으로 미는 것으로 알아 끌기가 취소됐습니다. 이제 음표판이 화면에 다 들어가면 어느 쪽으로 끌어도 됩니다(음표판이 옆으로 굴러가는 좁은 화면은 위로 끌면 넣기, 옆으로 밀면 굴리기).</p></details></li>
@@ -3402,7 +3405,7 @@ function hideBarTip(delay = 350) {
 }
 // ---------- 악보 보기: 올린 PDF 쪽을 그대로 보여 주고 연주 중인 마디를 표시 ----------
 let svCur = null;
-const svNoteDivs = []; let svNoteKey = '';   // 음표 표시 동그라미(svNotesAt) — 시작할 때 악보 보기를 펼치므로 여기서 선언(113번)
+const svNoteDivs = []; let svNoteKey = '', svNoteOn = new Map();   // 음표 표시 동그라미(svNotesAt) — 시작할 때 악보 보기를 펼치므로 여기서 선언(113번)
 const svLineGeo = new Map();   // 줄 열쇠 → { r, sc, map: 마디 번호 → geo, color }
 let viewMode = 'score', svZoom = 1, svKey = null, svIO = null, svHl = null, svPages = new Map(), svCurrent = -1;
 let overTimer = null;   // 겹쳐 보기 다시 그리기 지연(overStale)
@@ -3413,7 +3416,7 @@ let svOverData = null;   // MusicXML 겹쳐 보기 자료 — 시작할 때 악�
 const PAL = { mode: 'sel', dur: '1/4', dot: false, tri: false, voice: 'R', chord: false, el: null, ghost: null };   // 음표판(222번)
 const OVL = { c: null, items: {}, raf: 0 };   // 283번 끌기 미리 보기 캔버스 — 앞에 둠(113번 규칙)
 const ED = { sel: null, el: null, verdict: null, vTimer: 0, playOne: null, prevSrc: null, dirty: true, rings: [], keep: false, drag: null, dragEnd: 0, ptgt: null, ptEl: null };   // 편집 모드 검사기(219번) — 시작할 때 부르는 함수들이 쓰므로 앞에 둠
-const REC = { ehlM: null, qt: 0, again: false, full: false, key: '', xml: '', doc: null, parts: [], partKeys: [], evIds: null, idx: new Map(), chunks: [], tok: 0, width: 0, hl: null, cur: null, ehl: null, on: [], noteKey: '', status: '', sync: 0, phoneDef: '' };
+const REC = { ehlM: null, qt: 0, again: false, full: false, key: '', xml: '', doc: null, parts: [], partKeys: [], evIds: null, idx: new Map(), chunks: [], tok: 0, width: 0, hl: null, cur: null, curC: null, rgen: 0, ehl: null, on: [], noteKey: '', status: '', sync: 0, phoneDef: '' };
 const SV_TOUCH = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);   // 손가락 기기: 마디 미리보기를 길게 눌러 염(217번)
 let svInfoK = -1, svTipPref = 'strip', svLab = 'none', svBase = 63, svHanja = false;   // svHanja(262번): 율명을 한자로(黃·太·仲…)
    // svLab·svBase(225번): 인식 악보 아래 글자(없음·율명·구음)와 황종 높이   // 마디 정보(223번): 'strip' 정보 줄 · 'hover' 떠오르는 창(예전) · 'off'
@@ -3605,13 +3608,18 @@ let svPart = null;
 function svSelKeys() { return svPart ? [svPart] : svParts.length ? svParts : null; }
 function svSelHas(k) { const s = svSelKeys(); return !s || s.includes(k); }
 // 230번: 나란히 + 총보 전체 + 켠 줄이 그 악보 줄의 일부 → 왼쪽 원본 PDF도 켠 줄의 오선만 잘라 단마다 이어 붙임(오른쪽 인식 악보와 같은 악기·같은 마디가 함께 보이게)
+const svLineByKey = new WeakMap();   // 296번: 줄 목록(state.lineList — 늘 새 배열로 바꿔 넣음) → Map(줄 키 → 줄)
 function svCropKeys() {
   if (svPart || !state.scoreGeo) return null;
-  const sc = state.scoreGeo.sc, ofSc = k => { const it = state.lineList.find(l => cfgKey(l.id) === k); return ((it && it.sourceScore) || state.score) === sc; };
-  if (svParts.length > 1) { const ks = svParts.filter(k => { const r = state.lineRes[k]; return r && r.geo && r.bars.length === state.bars.length && ofSc(k); }); return ks.length ? ks : null; }   // 247번: 고른 여러 악기의 오선 띠
+  // 296번(속도): 재생·스크롤 중 한 화면에 여러 번 불림 — 예전에는 부를 때마다 줄 수²만큼 찾고 켠 줄 목록(exportLines)을 새로 만들었음
+  let byKey = svLineByKey.get(state.lineList);
+  if (!byKey) { byKey = new Map(); for (const l of state.lineList) { const k = cfgKey(l.id); if (!byKey.has(k)) byKey.set(k, l); } svLineByKey.set(state.lineList, byKey); }   // find처럼 앞의 것
+  const sc = state.scoreGeo.sc, ofSc = k => { const it = byKey.get(k); return ((it && it.sourceScore) || state.score) === sc; };
+  const okRes = k => { const r = state.lineRes[k]; return r && r.geo && r.bars.length === state.bars.length && ofSc(k); };
+  if (svParts.length > 1) { const ks = svParts.filter(okRes); return ks.length ? ks : null; }   // 247번: 고른 여러 악기의 오선 띠
   if (svSrcEff() !== 'side') return null;
-  const keys = exportLines().map(l => l.key).filter(k => { const r = state.lineRes[k]; return r && r.geo && r.bars.length === state.bars.length && ofSc(k); });
-  const total = state.lineList.filter(l => ofSc(cfgKey(l.id))).length;
+  const keys = []; for (const id of state.lineIds) { const k = cfgKey(id), c = state.lineCfg[k]; if (c && c.role !== 'off' && okRes(k)) keys.push(k); }   // = exportLines()의 켠 줄 중 이 악보 마디 자리가 있는 것
+  let total = 0; for (const l of state.lineList) if (ofSc(cfgKey(l.id))) total++;
   return keys.length && keys.length < total ? keys : null;
 }
 function svPartRes() {
@@ -3750,20 +3758,27 @@ function svRenderSoon(k) {
 }
 function freeCanvas(c) { if (!c) return; try { c.width = 0; c.height = 0; } catch (e) {} c.remove(); }
 // 쪽 그림 저장(띠 여러 개를 같은 쪽에서 자를 때 다시 그리지 않게, 최근 3쪽만 — 휴대폰은 2쪽)
-const svPageCache = new Map();
+const svPageCache = new Map(), svPagePend = new Map(), svDocIds = new WeakMap(); let svDocN = 0;
 async function svPageCanvas(sc, pi, cssW, myKey) {
-  const ck = pi + '|' + Math.round(cssW);
+  if (!svDocIds.has(sc.doc)) svDocIds.set(sc.doc, ++svDocN);
+  const ck = svDocIds.get(sc.doc) + '|' + pi + '|' + Math.round(cssW);   // 296번: 악보(PDF)도 열쇠에 — 예전에는 쪽 번호·폭만이라 다른 총보를 연 뒤 'OO만'·여러 악기 띠에서 앞 악보의 같은 쪽 그림이 나올 수 있었음
   if (svPageCache.has(ck)) { const c = svPageCache.get(ck); svPageCache.delete(ck); svPageCache.set(ck, c); return c; }
-  const pg = await sc.doc.getPage(pi + 1); if (svKey !== myKey) return null;
-  const vp1 = pg.getViewport({ scale: 1 });
-  const s = svScale(vp1, cssW);
-  const vp = pg.getViewport({ scale: s });
-  const c = document.createElement('canvas'); c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
-  const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height);
-  await pg.render({ canvasContext: cx, viewport: vp }).promise;
-  c._s = s; svPageCache.set(ck, c);
-  while (svPageCache.size > (SV_LOWMEM ? 2 : 3)) { const k = svPageCache.keys().next().value; freeCanvas(svPageCache.get(k)); svPageCache.delete(k); }
-  return c;
+  // 296번(속도): 같은 쪽의 띠 여러 개(한 쪽에 단 2개 × 고른 악기 3개 등)가 한꺼번에 보이면 저마다 쪽 전체를 새로 그렸음 → 그리는 중인 것을 함께 기다림
+  if (svPagePend.has(ck)) { const c = await svPagePend.get(ck); if (svKey !== myKey) return null; return c || svPageCanvas(sc, pi, cssW, myKey); }   // 앞 일이 보기가 바뀌어 그만두었으면 다시
+  const job = (async () => {
+    const pg = await sc.doc.getPage(pi + 1); if (svKey !== myKey) return null;
+    const vp1 = pg.getViewport({ scale: 1 });
+    const s = svScale(vp1, cssW);
+    const vp = pg.getViewport({ scale: s });
+    const c = document.createElement('canvas'); c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
+    const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height);
+    await pg.render({ canvasContext: cx, viewport: vp }).promise;
+    c._s = s; svPageCache.set(ck, c);
+    while (svPageCache.size > (SV_LOWMEM ? 2 : 3)) { const k = svPageCache.keys().next().value; freeCanvas(svPageCache.get(k)); svPageCache.delete(k); }
+    return c;
+  })();
+  svPagePend.set(ck, job);
+  try { return await job; } finally { svPagePend.delete(ck); }
 }
 // 쪽 그림은 보이는 쪽 근처만 그리고, 멀리 떨어진 쪽 그림은 지워 휴대폰 메모리를 아낀다
 async function svRender(pi) {
@@ -3790,7 +3805,7 @@ async function svRender(pi) {
     const c = document.createElement('canvas'); c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
     const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height);
     await pg.render({ canvasContext: cx, viewport: vp }).promise;
-    if (svKey !== myKey) return;
+    if (svKey !== myKey) { freeCanvas(c); return; }   // 296번: 그리는 사이 보기가 바뀌면 바로 놓음(휴대폰 캔버스 메모리)
     P.el.insertBefore(c, P.el.firstChild); P.canvas = c; svOverPanel(P); svHiddenPanel(P);
     const drawn = [...svPages.entries()].filter(([, q]) => q.canvas);
     if (drawn.length > SV_KEEP) {   // 화면(앞뒤 800px 안)에 걸린 쪽은 남기고, 방금 그린 쪽에서 먼 것부터 지운다
@@ -3801,41 +3816,59 @@ async function svRender(pi) {
   } catch (e) { console.warn('악보 보기', e); }
   finally { P.busy = false; }
 }
-function svPlace(k, scroll) {
-  const r = svRect(k), P = svPanelOf(r); if (!P || !P.w) { if (svHl) svHl.hidden = true; return; }
+// 296번(속도): 노란 칸·따라 넘기기는 '재기(읽기)'와 '옮기기(쓰기)'를 나눔 — 쓰고 나서 재면 브라우저가 배치를 억지로 다시 함(인식 악보가 크면 한 번 PC 약 9ms, 태블릿 4배).
+// 마디가 바뀔 때 원본·인식 악보 둘 다 먼저 재고 나서 옮김(svShow)
+function svPlaceMeasure(k, scroll) {
+  const r = svRect(k), P = svPanelOf(r); if (!P || !P.w) return { k, P: null };
+  const M = { k, r, P, w: P.el.clientWidth, sy: null, sx: null };
+  if (scroll && $('svFollow').checked) {
+    // 악보 칸 안에서만 움직인다(화면 전체는 그대로). 지금 단이 칸 위쪽 1/4쯤에 오게
+    const wrap = $('svWrap'), y = P.el.offsetTop + (r.y0 - P.oy) / P.h * P.el.offsetHeight, x = P.el.offsetLeft + (r.x0 - P.ox) / P.w * P.el.offsetWidth;
+    const yb = P.el.offsetTop + (r.y1 - P.oy) / P.h * P.el.offsetHeight;
+    const far = Math.abs(y - wrap.scrollTop) > wrap.clientHeight * 1.5;   // 멀리 떨어진 곳(다른 쪽·도돌이표로 돌아감)은 바로 옮긴다
+    if (y < wrap.scrollTop + 10 || yb > wrap.scrollTop + wrap.clientHeight - 10) M.sy = { top: Math.max(0, y - wrap.clientHeight * 0.22), behavior: far ? 'auto' : 'smooth' };
+    if (x < wrap.scrollLeft || x + 40 > wrap.scrollLeft + wrap.clientWidth) M.sx = { left: Math.max(0, x - 30), behavior: far ? 'auto' : 'smooth' };
+  }
+  return M;
+}
+function svPlaceApply(M) {
+  const { k, r, P } = M; if (!P) { if (svHl) svHl.hidden = true; return; }
+  svPlaceW = { P, w: M.w };   // 재생 선이 이 화면에서 다시 재지 않게(svCursor)
   if (!svHl) { svHl = document.createElement('div'); svHl.className = 'sv-hl'; svHl.appendChild(document.createElement('b')); }
   if (svHl.parentNode !== P.el) P.el.appendChild(svHl);
   svHl.hidden = false;
   svHl.style.left = svPct(r.x0, P.ox, P.w); svHl.style.width = ((r.x1 - r.x0) / P.w * 100) + '%';
   svHl.style.top = svPct(r.y0, P.oy, P.h); svHl.style.height = ((r.y1 - r.y0) / P.h * 100) + '%';
   svHl.firstChild.textContent = `${state.bars[k] ? state.bars[k].number : ''}마디`;
-  if (scroll && $('svFollow').checked) {
-    // 악보 칸 안에서만 움직인다(화면 전체는 그대로). 지금 단이 칸 위쪽 1/4쯤에 오게
-    const wrap = $('svWrap'), y = P.el.offsetTop + (r.y0 - P.oy) / P.h * P.el.offsetHeight, x = P.el.offsetLeft + (r.x0 - P.ox) / P.w * P.el.offsetWidth;
-    const yb = P.el.offsetTop + (r.y1 - P.oy) / P.h * P.el.offsetHeight;
-    const far = Math.abs(y - wrap.scrollTop) > wrap.clientHeight * 1.5;   // 멀리 떨어진 곳(다른 쪽·도돌이표로 돌아감)은 바로 옮긴다
-    if (y < wrap.scrollTop + 10 || yb > wrap.scrollTop + wrap.clientHeight - 10) wrap.scrollTo({ top: Math.max(0, y - wrap.clientHeight * 0.22), behavior: far ? 'auto' : 'smooth' });
-    if (x < wrap.scrollLeft || x + 40 > wrap.scrollLeft + wrap.clientWidth) wrap.scrollTo({ left: Math.max(0, x - 30), behavior: far ? 'auto' : 'smooth' });
-  }
+  svPlaceScroll(M);
 }
+function svPlaceScroll(M) { const wrap = $('svWrap'); if (M.sy) wrap.scrollTo(M.sy); if (M.sx) wrap.scrollTo(M.sx); M.sy = M.sx = null; }   // scrollTo는 배치가 깨끗해야 해 — 쓰기 전에 부르면 억지 배치가 없음
+function svPlace(k, scroll) { svPlaceApply(svPlaceMeasure(k, scroll)); }
+let svPlaceW = null;
 function svShow(k, scroll) {
   if (viewMode !== 'score') return;
-  if (k != null && k >= 0 && svTipPref === 'strip' && k !== svInfoK) svInfoShow(k);   // 연주 중에는 지금 마디
+  svShow0(k, scroll);
+  if (k != null && k >= 0 && svTipPref === 'strip' && k !== svInfoK) svInfoShow(k);   // 연주 중에는 지금 마디. 296번: 정보 줄(글 바꾸기)은 자리를 잰 뒤에
+}
+function svShow0(k, scroll) {
   if (k == null || k < 0) { svCurrent = -1; if (svHl) svHl.hidden = true; if (svCur) svCur.hidden = true; recShow(-1); return; }
   const src = svSrcEff();
   if (k === svCurrent && (src === 'rec' ? REC.hl && !REC.hl.hidden : svHl && !svHl.hidden)) return;
   svCurrent = k;
   if (src === 'jg') { jgShow(k, scroll); return; }
   if (ED.playOne && state.playing) { if (k === ED.playOne.k) ED.playOne.seen = true; else if (ED.playOne.seen) { ED.playOne = null; pause(); } }   // 검사기 [▶ 이 마디]: 그 마디가 끝나면 멈춤
-  if (src !== 'pdf') recShow(k, scroll);
-  if (src === 'rec') return;
-  const r = svRect(k), P0 = svPanelOf(r); if (P0) svRender([...svPages.entries()].find(([, q]) => q === P0)[0]);
-  svPlace(k, scroll);
+  const RM = src !== 'pdf' ? recShowMeasure(k, scroll) : null;   // 296번: 둘 다 먼저 재고
+  const SM = src !== 'rec' ? svPlaceMeasure(k, scroll) : null;
+  if (RM) recShowScroll(RM); if (SM && SM.P) svPlaceScroll(SM);   // 따라 넘기기(scrollTo는 배치를 다시 재므로 쓰기 전에)
+  if (RM) recShowApply(RM);   // 그다음 옮김
+  if (!SM) return;
+  const P0 = SM.P; if (P0) svRender([...svPages.entries()].find(([, q]) => q === P0)[0]);
+  svPlaceApply(SM);
 }
 // 재생 선: 처음 설정은 마디 안에서 시간에 맞춰 고른 빠르기로(209번 — 메트로놈 박과 맞게. 음표를 따라가면 음표 간격이 고르지 않은 마디에서
 // 선이 멈칫하거나 휙 넘어가 박과 어긋나 보였다). '빨간 선 음표 따라'를 켜면 예전처럼 피날레식으로 음표 자리를 따라 움직인다(음표 자리를 모르면 고르게)
 function svCursor(k, f) {
-  if (k !== svCurrent) svShow(k, true);
+  let cw0 = null; if (k !== svCurrent) { svPlaceW = null; svShow(k, true); cw0 = svPlaceW; }   // 296번: 마디가 바뀐 화면은 svShow가 잰 쪽 칸 폭을 씀(옮긴 뒤 다시 재면 배치를 억지로 다시 함)
   if (svSrcEff() === 'jg') return;
   if (svSrcEff() !== 'pdf') { recCursor(k, f); if (svSrcEff() === 'rec') return; }
   const r = svRect(k), P = svPanelOf(r); if (!P || !P.w) return;
@@ -3848,14 +3881,30 @@ function svCursor(k, f) {
   if ($('svCurNotes').checked) pts.push([1, Math.max(pts[pts.length - 1][1] + 2, r.x1 - 4)]);
   let x = pts[0][1];
   for (let i = 1; i < pts.length; i++) if (f <= pts[i][0]) { const [f0, x0] = pts[i - 1], [f1, x1] = pts[i]; x = x0 + (x1 - x0) * (f1 > f0 ? (f - f0) / (f1 - f0) : 0); break; }
+  const px = (x - P.ox) / P.w * (cw0 && cw0.P === P ? cw0.w : P.el.clientWidth);   // 296번: 쪽 칸 안 가로 자리(px) — 재생 중 화면은 tick이 읽기를 먼저 해 배치가 깨끗(읽기 비용 거의 없음)
   if (!svCur) svCur = document.createElement('div'), svCur.className = 'sv-cur';
   if (svCur.parentNode !== P.el) P.el.appendChild(svCur);
-  svCur.hidden = false;
-  svCur.style.left = svPct(x, P.ox, P.w); svCur.style.top = svPct(r.y0, P.oy, P.h); svCur.style.height = ((r.y1 - r.y0) / P.h * 100) + '%';
+  if (svCur.hidden) svCur.hidden = false;
+  const top = svPct(r.y0, P.oy, P.h), h = ((r.y1 - r.y0) / P.h * 100) + '%';
+  if (svCur._top !== top || svCur._h !== h) { svCur._top = top; svCur._h = h; svCur.style.top = top; svCur.style.height = h; }   // 위·높이는 마디(단)가 바뀔 때만
+  curMove(svCur, px);   // 296번: 매 화면은 가로 자리만(배치·칠하기 없이)
+}
+// 296번(속도): 재생 선 가로 자리(px). 멈춰 둔 애니메이션의 시각(1ms = 1px)으로 옮김 — style.left는 매 화면 배치를, style.transform도 크롬에서는
+// 매 화면 레이어 나누기(Layerize)를 다시 해 큰 인식 악보(19줄)에서 PC 한 화면 7~10ms(태블릿 약 4배)였음. 애니메이션 시각만 바꾸면 그 과정을 건너뜀
+function curMove(E, px) {
+  px = Math.max(0, px || 0);
+  if (typeof E.animate === 'function') {
+    try {
+      let a = E._an;
+      if (!a || a.playState === 'idle') { a = E._an = E.animate([{ transform: 'translateX(0px)' }, { transform: 'translateX(100000px)' }], { duration: 100000, fill: 'both' }); a.pause(); }
+      a.currentTime = px; return;
+    } catch (e) { E._an = null; }
+  }
+  E.style.transform = `translateX(${px.toFixed(1)}px)`;
 }
 // 음표 표시: 재생 계획의 marks(음마다 시작·끝 시각, 마디, 줄, 머리 가로 자리)에서 지금 소리 나는 음을 골라, 그 줄의 PDF 음표 머리(geo.heads)에
 // 갈래 색 동그라미를 겹친다. 'OO만' 보기면 그 줄만, 총보 전체면 보이는 PDF와 같은 악보의 켠 줄들(추가한 악보는 다른 PDF라 뺌)
-function svNotesClear() { for (const d of svNoteDivs) d.hidden = true; svNoteKey = ''; recNotesClear(); }
+function svNotesClear() { for (const d of svNoteDivs) d.hidden = true; svNoteKey = ''; svNoteOn.clear(); recNotesClear(); }
 function svLineInfo(key) {
   const r = state.lineRes[key]; if (!r || !r.geo) return null;
   let v = svLineGeo.get(key);
@@ -3885,18 +3934,22 @@ function svNotesAt(t) {
   const key = out.map(o => o.join(',')).join(';');
   if (key === svNoteKey) return;
   svNoteKey = key;
-  let k = 0;
-  for (const [page, staff, x, y, color] of out) {
+  // 296번(속도): 계속 울리는 음의 동그라미는 그대로 두고 새로 난 음만 칸을 씀(예전에는 음 하나만 바뀌어도 모든 동그라미의 자리·색을 다시 써 배치를 다시 했음)
+  const prev = svNoteOn, todo = []; svNoteOn = new Map();
+  for (const o of out) { const nk = o.join(','); if (svNoteOn.has(nk)) continue; const d = prev.get(nk); if (d && !d.hidden && d.isConnected) { prev.delete(nk); svNoteOn.set(nk, d); } else todo.push([nk, o]); }
+  const free = [...prev.values()];
+  for (const el of svNoteDivs) if (el.hidden && !free.includes(el)) free.push(el);
+  for (const [nk, [page, staff, x, y, color]] of todo) {
     const P = svPanelOf({ page, staff }); if (!P || !P.w) { svNoteKey = ''; continue; }   // 쪽 칸이 아직 준비 전이면 다음 화면에서 다시
     const st = sc.layouts[page] && sc.layouts[page].staves[staff], sp = st ? Math.max(4, (st.bottom - st.top) / 4) : 6, dw = sp * 1.6, dh = sp * 1.15;   // 음표 머리 크기만큼(머리 폭 ≈ 오선 간격 1.3배)
-    let el = svNoteDivs[k]; if (!el) { el = document.createElement('div'); el.className = 'sv-note'; svNoteDivs.push(el); }
-    k++;
+    let el = free.pop(); if (!el) { el = document.createElement('div'); el.className = 'sv-note'; svNoteDivs.push(el); }
     if (el.parentNode !== P.el) P.el.appendChild(el);
     el.hidden = false; el.style.setProperty('--c', color);
     el.style.left = svPct(x, P.ox, P.w); el.style.top = svPct(y, P.oy, P.h);
     el.style.width = (dw / P.w * 100) + '%'; el.style.height = (dh / P.h * 100) + '%';
+    svNoteOn.set(nk, el);
   }
-  for (; k < svNoteDivs.length; k++) svNoteDivs[k].hidden = true;
+  for (const el of free) if (!el.hidden) el.hidden = true;
 }
 // 악보를 누르면 그 자리의 마디부터 재생
 // 누른 곳과 같은 가로 자리의 마디 중 위아래로 가장 가까운 단 (단 사이 빈 곳을 눌러도 가까운 단으로, 너무 멀면 무시)
@@ -4181,8 +4234,8 @@ async function recRender(c, src, width, decide, pre, onCut) {
 function recLyricFit(root) {
   const syls = root ? root.querySelectorAll('g.syl > text') : []; if (!syls.length) return;
   const rows = new Map();
+  for (const t of syls) if (t.hasAttribute('transform')) t.removeAttribute('transform');   // 296번: 먼저 모두 지운 뒤 잼 — 지우기·재기(getBBox)를 글자마다 번갈아 하면 줄인 글자마다 화면 배치를 다시 했음(크기 바꾸기 때)
   for (const t of syls) {
-    t.removeAttribute('transform');
     let bb; try { bb = t.getBBox(); } catch (e) { continue; } if (!bb.width) continue;
     const sys = t.closest('g.system'), v = t.closest('g.verse'), y = +t.getAttribute('y') || 0;
     let row = null; for (const [k, r] of rows) if (k.sys === sys && k.v === (v && v.getAttribute('data-n') || '') && Math.abs(k.y - y) < bb.height * 0.5) { row = r; break; }
@@ -4201,6 +4254,8 @@ function recLyricFit(root) {
   }
 }
 function recAfterDraw(only) {
+  REC.rgen++;   // 296번: 담아 둔 마디 칸(recRectOf)·재생 선 자리를 다시 재게(율명 맞추기 등으로 그림이 바뀜)
+  REC.curC = null;
   const cs = only && only.length && REC.idx ? only : REC.chunks;
   for (const c of cs) { recLyricFit(c.el); recXTies(c); }
   if (cs === REC.chunks) REC.idx = new Map();
@@ -4359,35 +4414,66 @@ function recXWedgeDraw(c, list, box, cb, NS) {
 function txt0(n, t) { const e = n.getElementsByTagName(t)[0]; return e ? e.textContent : ''; }
 // 마디 k(state.bars 번호)의 조각 안 자리(px): { c, x, y, w, h }
 function recMeasEl(k) { const c = REC.chunks.find(c => k >= c.from && k < c.to && c.ms); return c ? { c, el: c.ms[k - c.from] } : null; }
-function recRect(k) {
-  const m = recMeasEl(k); if (!m || !m.el) return null;
-  const cb = m.c.el.getBoundingClientRect(), r = m.el.getBoundingClientRect();
+function recRect(k) { const m = recMeasEl(k); return m && m.el ? recRectOf(m.c, m.el) : null; }
+// 296번(속도): 마디 칸(조각 상자 안 좌표)은 그 마디 그림이 바뀌거나(새 요소) 칸 크기가 바뀔 때만(REC.rgen) 다시 잼 — 나란히 함께 넘기기는
+// 스크롤 한 번에 모든 마디를 재서(19줄이면 마디마다 오선 20개 getBoundingClientRect) 한 번 PC 약 5ms(태블릿 4배)였음
+const RECR = new WeakMap();
+function recRectOf(c, el) {
+  const hit = RECR.get(el); if (hit && hit.g === REC.rgen) return { c, x: hit.x, y: hit.y, w: hit.w, h: hit.h };
+  const cb = c.el.getBoundingClientRect(), r = el.getBoundingClientRect();
   // 마디 칸: 그 마디의 오선들(위아래 끝) — g.measure 테두리에는 위·아래 글자도 들어 있어 오선 테두리로 좁힌다
-  const st = [...m.el.querySelectorAll(':scope > g.staff')].map(s => s.getBoundingClientRect()).filter(b => b.height > 0);
+  const st = [...el.querySelectorAll(':scope > g.staff')].map(s => s.getBoundingClientRect()).filter(b => b.height > 0);
   const y0 = st.length ? Math.min(...st.map(b => b.top)) : r.top, y1 = st.length ? Math.max(...st.map(b => b.bottom)) : r.bottom;
-  return { c: m.c, x: r.left - cb.left, y: y0 - cb.top - 6, w: r.width, h: y1 - y0 + 12 };
+  const v = { g: REC.rgen, x: r.left - cb.left, y: y0 - cb.top - 6, w: r.width, h: y1 - y0 + 12 };
+  if (cb.width > 0) RECR.set(el, v);   // 숨은 칸(재면 0)은 담아 두지 않음
+  return { c, x: v.x, y: v.y, w: v.w, h: v.h };
 }
-function recShow(k, scroll) {
-  if (k == null || k < 0) { if (REC.hl) REC.hl.hidden = true; if (REC.cur) REC.cur.hidden = true; return; }
-  const r = recRect(k); if (!r) { if (REC.hl) REC.hl.hidden = true; return; }
+function recShow(k, scroll) { recShowApply(recShowMeasure(k, scroll)); }
+// 296번: 재기(읽기)와 옮기기(쓰기)를 나눔(svPlaceMeasure와 같은 까닭) — 재생 선 자리(REC.curC)도 여기서 함께 재 둠
+function recShowMeasure(k, scroll) {
+  if (k == null || k < 0) return { k: -1 };
+  const r = recRect(k); if (!r) return { k, r: null };
+  const M = { k, r, sy: null };
+  recCurGeom(k, r);
+  if (scroll && $('svFollow').checked) {
+    const wrap = $('recWrap'), y = r.c.el.offsetTop + r.y, yb = y + r.h, far = Math.abs(y - wrap.scrollTop) > wrap.clientHeight * 1.5;
+    if (y < wrap.scrollTop + 10 || yb > wrap.scrollTop + wrap.clientHeight - 10) M.sy = { top: Math.max(0, y - wrap.clientHeight * 0.22), behavior: far ? 'auto' : 'smooth' };
+  }
+  return M;
+}
+function recShowApply(M) {
+  const { k, r } = M;
+  if (k < 0) { if (REC.hl) REC.hl.hidden = true; if (REC.cur) REC.cur.hidden = true; return; }
+  if (!r) { if (REC.hl) REC.hl.hidden = true; return; }
   if (!REC.hl) { REC.hl = document.createElement('div'); REC.hl.className = 'sv-hl'; REC.hl.appendChild(document.createElement('b')); }
   if (REC.hl.parentNode !== r.c.el) r.c.el.appendChild(REC.hl);
   REC.hl.hidden = false; Object.assign(REC.hl.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' });
   REC.hl.firstChild.textContent = `${state.bars[k] ? state.bars[k].number : ''}마디`;
-  if (scroll && $('svFollow').checked) {
-    const wrap = $('recWrap'), y = r.c.el.offsetTop + r.y, yb = y + r.h, far = Math.abs(y - wrap.scrollTop) > wrap.clientHeight * 1.5;
-    if (y < wrap.scrollTop + 10 || yb > wrap.scrollTop + wrap.clientHeight - 10) { REC.sync = performance.now() + 600; wrap.scrollTo({ top: Math.max(0, y - wrap.clientHeight * 0.22), behavior: far ? 'auto' : 'smooth' }); }
-  }
+  recShowScroll(M);
 }
-function recCursor(k, f) {
-  const r = recRect(k); if (!r) { if (REC.cur) REC.cur.hidden = true; return; }
-  if (!REC.cur) { REC.cur = document.createElement('div'); REC.cur.className = 'sv-cur'; }
-  if (REC.cur.parentNode !== r.c.el) r.c.el.appendChild(REC.cur);
-  // 마디 첫 음(없으면 마디 왼쪽 끝)부터 마디선 앞까지 고르게
+function recShowScroll(M) { if (M.sy) { REC.sync = performance.now() + 600; $('recWrap').scrollTo(M.sy); M.sy = null; } }
+// 재생 선이 지나갈 가로 범위: 마디 첫 음(없으면 마디 왼쪽 끝)부터 마디선 앞까지 — 조각 상자 안 좌표
+function recCurGeom(k, r) {
   const m = recMeasEl(k), cb = r.c.el.getBoundingClientRect(), n0 = m && m.el.querySelector('g.note, g.rest, g.mRest, g.chord');
   const xa = n0 ? Math.max(r.x + 2, n0.getBoundingClientRect().left - cb.left - 4) : r.x + 6, xb = Math.max(xa + 2, r.x + r.w - 4);
-  REC.cur.hidden = false; Object.assign(REC.cur.style, { left: (xa + (xb - xa) * f) + 'px', top: r.y + 'px', height: r.h + 'px' });
+  return (REC.curC = { k, c: r.c, m: m.el, xa, xb, y: r.y, h: r.h });
 }
+// 296번(속도): 마디 칸·첫 음 자리는 마디가 바뀌거나 그 조각을 다시 그렸거나 칸 크기가 바뀔 때만 잼(예전에는 매 화면 오선마다 getBoundingClientRect — 19줄이면 20번 넘게).
+// 칸 크기가 바뀌면(창·서랍·크기) 아래 관찰자가 REC.curC를 지움
+function recCursor(k, f) {
+  let C = REC.curC;
+  if (!C || C.k !== k || !C.m.isConnected) {
+    const r = recRect(k); if (!r) { if (REC.cur) REC.cur.hidden = true; REC.curC = null; return; }
+    C = recCurGeom(k, r);
+  }
+  if (!REC.cur) { REC.cur = document.createElement('div'); REC.cur.className = 'sv-cur'; }
+  const E = REC.cur;
+  if (E.parentNode !== C.c.el) C.c.el.appendChild(E);
+  if (E.hidden) E.hidden = false;
+  if (E._at !== C) { E._at = C; E.style.top = C.y + 'px'; E.style.height = C.h + 'px'; }
+  curMove(E, C.xa + (C.xb - C.xa) * f);   // 296번: 매 화면은 가로 자리만
+}
+if ('ResizeObserver' in window) new ResizeObserver(() => { REC.curC = null; REC.rgen++; }).observe($('recWrap')); else window.addEventListener('resize', () => { REC.curC = null; REC.rgen++; });
 function recNotesClear() { for (const el of REC.on) el.classList.remove('rec-on'); REC.on = []; REC.noteKey = ''; }
 function recNotesAt(t, M) {
   if (!M || !M.length || !$('svNotes').checked || !REC.evIds || !REC.idx.size) { if (REC.on.length) recNotesClear(); return; }
@@ -4400,12 +4486,17 @@ function recNotesAt(t, M) {
     const id = REC.evIds.get(m.ev); if (id) keys.push(id);
   }
   const key = keys.join(';'); if (key === REC.noteKey) return;
-  recNotesClear(); REC.noteKey = key;
+  REC.noteKey = key;
+  // 296번(속도): 바뀐 음만 색을 바꿈 — 예전에는 모두 지웠다 다시 칠해 계속 울리는 음까지 큰 SVG 스타일·배치를 매번 다시 셈
+  const want = new Map();
   for (const id of keys) {
     const els = REC.idx.get(id); if (!els) continue;
     const ln = id.split('_')[0].slice(1), L = REC.partKeys[+ln], info = L && svLineInfo(L[0]);
-    for (const el of els) { el.classList.add('rec-on'); if (info) el.style.setProperty('--c', info.color); REC.on.push(el); }
+    for (const el of els) want.set(el, info ? info.color : '');
   }
+  for (const el of REC.on) if (!want.has(el)) el.classList.remove('rec-on');
+  for (const [el, c] of want) { if (c && el._rc !== c) { el.style.setProperty('--c', c); el._rc = c; } if (!el.classList.contains('rec-on')) el.classList.add('rec-on'); }
+  REC.on = [...want.keys()];
 }
 // 누른 자리의 마디: g.measure를 찾아 state.bars 번호로
 function recHit(ev) {
@@ -4467,7 +4558,7 @@ function recBarSpan(k) { const r = recRect(k); return r ? [r.c.el.offsetTop + r.
 function svBarSpanPdf(k) { const r = svRect(k), P = svPanelOf(r); if (!P || !P.w) return null; const f = v => P.el.offsetTop + (v - P.oy) / P.h * P.el.offsetHeight; return [f(r.y0), f(r.y1)]; }
 function recBarAt(y) {
   let best = -1, bd = Infinity;
-  for (const c of REC.chunks) { if (!c.ms) continue; const cb = c.el.getBoundingClientRect(); c.ms.forEach((m, i) => { const r = recRect(c.from + i); if (!r) return; const a = c.el.offsetTop + r.y, b = a + r.h, d = y < a ? a - y : y > b ? y - b : 0; if (d < bd) { bd = d; best = c.from + i; } }); }
+  for (const c of REC.chunks) { if (!c.ms) continue; const top = c.el.offsetTop; c.ms.forEach((m, i) => { if (!m || i >= c.to - c.from) return; const r = recRectOf(c, m), a = top + r.y, b = a + r.h, d = y < a ? a - y : y > b ? y - b : 0; if (d < bd) { bd = d; best = c.from + i; } }); }   // 296번: 담아 둔 마디 칸으로(조각마다 찾기·다시 재기 없이)
   return best;
 }
 function svSideSync(from) {
@@ -4690,7 +4781,7 @@ function recSetXml(xml) {
 // → 음 사이를 좁혀 그리고(engrave.ts spacing) 처음 어림을 4.5마디로, 그래도 아주 빽빽하면 줄어드는 정도를 REC_ENC_FMAX배까지로 막고, 그보다 넓은 단은 조각을 칸보다 넓게(옆으로 굴려 봄 — [크기 +]와 같은 방식)
 const REC_ENC_FMAX = 3;
 function recEncZoom(c) { return svZoom * (c && c.encF > REC_ENC_FMAX ? c.encF / REC_ENC_FMAX : 1); }
-function recApplyZoom() { if (!REC.enc) return; for (const c of REC.chunks) { const z = (recEncZoom(c) * 100) + '%'; if (c.el.style.width !== z) c.el.style.width = z; } recAfterDraw(); }
+function recApplyZoom() { if (!REC.enc) return; REC.curC = null; REC.rgen++; for (const c of REC.chunks) { const z = (recEncZoom(c) * 100) + '%'; if (c.el.style.width !== z) c.el.style.width = z; } recAfterDraw(); }
 function recXmlOpts() { return { ids: true, evIds: new Map(), lab: svLab, base: svBase, hanja: svHanja }; }   // 화면용 MusicXML 선택(인식 악보·검사기 판정이 같은 글을 쓰게 — 225번 아래 글자 포함)
 function edEnsureIds() {
   if (!ED.dirty && REC.doc && REC.evIds) return;
@@ -6723,7 +6814,8 @@ async function runBg() {
   if (bgRunning || building) { bgBuild(); return; }
   if (!(state.rendered && state.dirty && state.spdOnly)) return;
   bgRunning = true; const tok = ++bgTok, base = state.rendered; let r = null;
-  try { r = await buildAudio(null, null, true); } catch (e) { console.error(e); state.dirty = true; }
+  // 296번: 재생 단추가 새로 만들기로 넘어가면(bgTok++) 곧바로 그만둠 — 예전에는 버릴 소리를 끝까지 만든 뒤에야 재생 쪽이 만들기 시작해(큰 총보·태블릿 수 초) 더 기다렸음
+  try { r = await buildAudio(null, null, true, () => tok !== bgTok); } catch (e) { if (e !== BA_ABORT) console.error(e); state.dirty = true; }
   finally { bgRunning = false; }
   if (r && tok === bgTok && state.rendered === base && (!state.dirty || state.spdOnly)) adopt(r);
   if (state.rendered && state.dirty && state.spdOnly) bgBuild();
@@ -6892,13 +6984,16 @@ function tick() {
   const cur = k >= 0 ? bt[k] : null;
   const n = cur ? cur.number : null;
   const restTxt = cur && cur.rest ? ` <span class="pill num">쉼 ${cur.rest.k}/${cur.rest.n}마디</span>` : '';
+  // 296번(속도): 악보 위 재생 선·음 표시(자리를 재는 읽기가 있음)를 먼저 — 아래 글자·진행 막대를 먼저 바꾸면 그 읽기가 화면 배치를 억지로 다시 해
+  // (큰 인식 악보가 있으면 PC 한 번 약 9ms, 태블릿 약 4배) 매 화면 한 번 더 들었음
+  if (viewMode === 'score' && cur) { const nx = bt[k + 1], end = nx ? nx.abs : plan.total; svCursor(cur.idx, Math.max(0, Math.min(1, (t - cur.abs) / Math.max(0.01, end - cur.abs)))); }
+  if (!state.playing) return;   // 검사기 [▶ 이 마디]가 마디 끝에서 멈춤(svShow → pause) — '일시정지' 글을 덮어쓰지 않게
+  if (viewMode === 'score') svNotesAt(t);
   // 화면은 글자가 바뀔 때만 다시 쓴다 (1초에 60번 다시 그리지 않게)
   const html = (cur ? `<b class="num">${n}</b>마디${restTxt} <span class="num" style="color:var(--muted)">· ${fmt(t / spdRate())} / ${fmt(plan.total / spdRate())}</span>` : '<b>카운트인</b>') + rampTxt;
   if (html !== tick.html) { $('nowText').innerHTML = html; tick.html = html; }
   const w = Math.min(100, t / plan.total * 100).toFixed(1) + '%';
   if (!trackDrag && w !== tick.w) { $('trackFill').style.width = w; $('trackKnob').style.left = w; tick.w = w; const tr = $('track'); tr.setAttribute('aria-valuenow', Math.round(parseFloat(w))); tr.setAttribute('aria-valuetext', cur ? `${n}마디 · ${fmt(t / spdRate())}` : '카운트인'); }
-  if (viewMode === 'score' && cur) { const nx = bt[k + 1], end = nx ? nx.abs : plan.total; svCursor(cur.idx, Math.max(0, Math.min(1, (t - cur.abs) / Math.max(0.01, end - cur.abs)))); }
-  if (viewMode === 'score') svNotesAt(t);
   if (n !== lastNow) {
     document.querySelectorAll('.b.now').forEach(e => e.classList.remove('now'));
     if (n) { const el = document.querySelector(`.b[data-n="${n}"]`); if (el) el.classList.add('now'); }
