@@ -198,7 +198,13 @@ export function renderPlan(bars, order, opts) {
     for (let k = 0; k < N; k++) cum[k + 1] = cum[k] + (L / N) * s / tempoFactorAt(tempoItems, bi + (k + 0.5) / N, resets, ritF, accF);
     return w => { const x = Math.max(0, Math.min(N, w / L * N)), k = Math.min(N - 1, Math.floor(x)); return cum[k] + (cum[k + 1] - cum[k]) * (x - k); };
   };
-  const dynAt = p => opts.dyn ? dynLevelAt(opts.dyn, p) / 0.75 : 1;
+  // 300번(사용자 12-08: 악센트·점점 크게/작게가 이상하게 들림 → 플랫하게): opts.expr이 참일 때만 악센트(>)를 세게·꺾쇠(< >)·cresc.·dim.을 살린다.
+  // 아니면 악센트 음도 보통 음처럼, 셈여림은 적힌 글자(p·mf·f 등)만 — 다음 글자까지 같은 크기
+  const EXPR = opts.expr === true, FLAT = new WeakMap();
+  const dynIt = it => EXPR || !it ? it : (FLAT.get(it) || (FLAT.set(it, it.filter(x => x.kind === 'mark')), FLAT.get(it)));
+  const acc = e => EXPR && !!e.accent;
+  const lvlOf = (e, bi, L) => !EXPR && e.dynL ? dynLevelAt(dynIt(e.dynL), bi + e.t.v / L + (e.dynOff || 0)) : e.lvl;
+  const dynAt = p => opts.dyn ? dynLevelAt(dynIt(opts.dyn), p) / 0.75 : 1;
   // 글리산도로 훑을 음계(209번): 그 줄에 가장 많이 나온 음 이름 7개(25현 가야금은 곡의 음계로 줄을 고르므로 그 줄들을 차례로 뜯는 셈)
   const GLISS_PLUCK = /^(gayageum|geomungo|yanggeum|piano|ajaeng_pizz)/, scaleCache = {};
   const scaleOf = line => {
@@ -286,19 +292,19 @@ export function renderPlan(bars, order, opts) {
             continue;
           }
         }
-        let dl = opts.useLvl && e.lvl != null ? e.lvl / 0.75 : dynAt(bi + e.t.v / L);
+        let dl = opts.useLvl && e.lvl != null ? lvlOf(e, bi, L) / 0.75 : dynAt(bi + e.t.v / L);
         let tsH = ts;
         if (e.ten && opts.stacc !== false) dl *= 1.06;   // 테누토: 조금 무게 있게 (길이는 원래대로 꽉)
         if (opts.human) {   // 세기 ±6%, 박 사이 음은 조금 여리게, 치는 때 ±8ms (첫 음은 그대로 두어 카운트인과 어긋나지 않게)
           const [ha, hb] = humanRnd(bi, e.t.v, e.line, e.voice), u = UNIT_FRAC[rowFor(b.number).unit], onBeat = Math.abs(e.t.v / u - Math.round(e.t.v / u)) < 1e-6;
-          dl *= (1 + 0.06 * ha) * (onBeat || e.accent ? 1 : 0.93);
+          dl *= (1 + 0.06 * ha) * (onBeat || acc(e) ? 1 : 0.93);
           if (ts > t0 + 0.02) tsH = ts + 0.008 * hb;
         }
         // 스타카토: 적힌 길이의 절반쯤만 소리 내고 끊는다 (선율 악기)
         const sdur = e.stacc && !e.ten && opts.stacc !== false ? Math.max(0.06, Math.min(dsec * 0.5, 0.35)) : dsec;
         // 아쟁 pizz.(뜯기, 208번): 앱이 악보의 pizz.~arco 구간과 음 수정의 '주법'으로 e.pz를 단다 → 뜯는 소리로, 농현 없이
         const pz = !!e.pz && (mel.inst === 'ajaeng' || mel.inst === 'ajaeng_syn');
-        const nt = { t: tsH, inst: pz ? 'ajaeng_pizz' : mel.inst, midis, dur: sdur, gain: (e.accent ? ACC_MEL : 0.75) * dl * lg, line: e.line, voice: e.voice, bi,
+        const nt = { t: tsH, inst: pz ? 'ajaeng_pizz' : mel.inst, midis, dur: sdur, gain: (acc(e) ? ACC_MEL : 0.75) * dl * lg, line: e.line, voice: e.voice, bi,
           dynL: e.dynL || null, dynOff: e.dynOff || 0,
           trem: !!e.roll && !e.trill, trill: e.trill && opts.trill !== false ? (e.trillInt || 2) : 0, nong: pz || mel.nong === false ? false : e.vib ? 'force' : true,   // 'force': 농현 표시(물결선, 182번) — 길이와 상관없이 농현
           graces: e.graceMidis ? e.graceMidis.map(m => m + 12 * (mel.oct || 0) + (opts.shift || 0)) : null };
@@ -324,7 +330,7 @@ export function renderPlan(bars, order, opts) {
       if (!key || key === 'off' || lg <= 0) continue;
       let ts = cur + clk(e.t.v);
       { const pd = (e.sus || e.dur).v; marks.push({ t: ts, e: ts + (e.t.v + pd <= L + 1e-9 ? clk(e.t.v + pd) - clk(e.t.v) : pd * s), bi, line: e.line, x: e.x, ev: e }); }
-      let dl = (opts.useLvl && e.lvl != null ? e.lvl / 0.75 : dynAt(bi + e.t.v / L)) * lg;
+      let dl = (opts.useLvl && e.lvl != null ? lvlOf(e, bi, L) / 0.75 : dynAt(bi + e.t.v / L)) * lg;
       let sh = 0;
       if (e.ten && opts.stacc !== false) dl *= 1.08;   // 타악 테누토: 조금 세게
       if (key === '꽹과리' && e.xh) key = '꽹과리막음';
@@ -336,11 +342,11 @@ export function renderPlan(bars, order, opts) {
         }
         // 박 머리는 그대로, 박 사이 음은 조금 여리게 + 세기 ±7%, 때 ±3ms (빠르게 몰아칠 때 기계 소리처럼 들리지 않게)
         const u = UNIT_FRAC[rowFor(b.number).unit], onBeat = Math.abs(e.t.v / u - Math.round(e.t.v / u)) < 1e-6;
-        dl *= (onBeat || e.accent ? 1 : 0.88) * (1 + 0.07 * rnd());
+        dl *= (onBeat || acc(e) ? 1 : 0.88) * (1 + 0.07 * rnd());
         if (!e.roll && !e.grace) ts += 0.003 * rnd();
       } else if (opts.human && !e.roll) {   // 다른 타악기도 사람처럼: 세기 ±6%, 박 사이 조금 여리게, 때 ±4ms
         const [ha, hb] = humanRnd(bi, e.t.v, e.line, e.voice), u = UNIT_FRAC[rowFor(b.number).unit], onBeat = Math.abs(e.t.v / u - Math.round(e.t.v / u)) < 1e-6;
-        dl *= (1 + 0.06 * ha) * (onBeat || e.accent ? 1 : 0.93);
+        dl *= (1 + 0.06 * ha) * (onBeat || acc(e) ? 1 : 0.93);
         if (!e.grace && ts > t0 + 0.02) ts += 0.004 * hb;
       }
       if (e.roll) {
@@ -349,12 +355,12 @@ export function renderPlan(bars, order, opts) {
         const rd = (e.rollDur ? e.rollDur.v : e.dur.v) + (e.sus ? e.sus.v - e.dur.v : 0) + (e.susX || 0);
         const dur = rd <= L - e.t.v + 1e-9 ? clk(e.t.v + rd) - clk(e.t.v) : rd * s / (tempoItems ? tempoFactorAt(tempoItems, bi + e.t.v / L, resets, ritF, accF) : 1);
         // 롤(굴림)은 한 덩어리로 넘기고 mix에서 사람이 굴리는 것처럼 만든다
-        hits.push([ts, key, (e.accent ? 1.05 : 0.75) * dl, e.voice, { roll: Math.max(0.08, dur), dynL: e.dynL || null, dynOff: e.dynOff || 0 }]);
+        hits.push([ts, key, (acc(e) ? 1.05 : 0.75) * dl, e.voice, { roll: Math.max(0.08, dur), dynL: e.dynL || null, dynOff: e.dynOff || 0 }]);
         continue;
       }
       for (let gi = 0; gi < e.grace; gi++) hits.push([ts - 0.055 * (e.grace - gi), key, 0.68 * dl, e.voice, sh ? { grace: gi + 1, of: e.grace, sh } : { grace: gi + 1, of: e.grace }]);
-      const ex = e.accent ? { acc: true } : undefined;
-      hits.push([ts, key === '꽹과리' && e.accent ? '꽹과리길게' : key, (e.accent ? ACC_PERC : 0.68) * dl, e.voice, sh ? { ...ex, sh } : ex]);
+      const ex = acc(e) ? { acc: true } : undefined;
+      hits.push([ts, key === '꽹과리' && acc(e) ? '꽹과리길게' : key, (acc(e) ? ACC_PERC : 0.68) * dl, e.voice, sh ? { ...ex, sh } : ex]);
     }
     cur += clk(L);
     const next = order[k + 1];
@@ -376,7 +382,7 @@ export function renderPlan(bars, order, opts) {
     for (const nt of notes) {
       if (!nt.trem || nt.dur < 0.2) continue;
       // 그 줄의 셈여림(dynL)이 있으면 그것으로(앱은 음마다 그 줄의 셈여림을 쓴다), 없으면 곡 전체 셈여림
-      const lv = nt.dynL && opts.useLvl ? (q => dynLevelAt(nt.dynL, q + nt.dynOff)) : dynAt;
+      const lv = nt.dynL && opts.useLvl ? (q => dynLevelAt(dynIt(nt.dynL), q + nt.dynOff)) : dynAt;
       const base = lv(posAt(nt.t)) || 1, env = [];
       for (let t = 0; t < nt.dur; t += 0.04) env.push(dramatic(lv(posAt(nt.t + t)) / base));
       if (env.some(v => Math.abs(v - 1) > 0.02)) { nt.env = env; nt.envStep = 0.04; }
@@ -386,7 +392,7 @@ export function renderPlan(bars, order, opts) {
     for (const h of hits) {
       const x = h[4]; if (!x || !x.roll) continue;
       if (x.roll >= 0.2) {
-        const lv = x.dynL && opts.useLvl ? (q => dynLevelAt(x.dynL, q + x.dynOff)) : dynAt;
+        const lv = x.dynL && opts.useLvl ? (q => dynLevelAt(dynIt(x.dynL), q + x.dynOff)) : dynAt;
         const base = lv(posAt(h[0])) || 1, env = [];
         for (let t = 0; t < x.roll; t += 0.04) env.push(dramatic(lv(posAt(h[0] + t)) / base));
         if (env.some(v => Math.abs(v - 1) > 0.02)) { x.env = env; x.envStep = 0.04; }

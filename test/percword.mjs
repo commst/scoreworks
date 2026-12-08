@@ -40,7 +40,7 @@ ok(percDefaults('꽹과리 / 젬베 / triangle')[0] === '꽹과리', "줄 이름
   ok(all(jg(77), '윈드차임') && all(jg(92), null), '장구 줄 77 windbell, 92 장구 글자');
   const kg = sounds(lineRes(sc, 7), sc.lines[7].label);
   ok(all(kg(53), '봉고') && all(kg(76), '봉고'), "꽹과리 줄 53~76마디 '젬배' → 봉고");
-  ok(all(kg(77), null), '꽹과리 줄 77마디 꽹과리로 돌아옴(음 자리가 바뀜)');
+  ok(all(kg(77), '봉고') && all(kg(92), '봉고'), '꽹과리 줄 77~92마디 젬배 그대로(300번 — 북 종류는 음 자리가 바뀌어도 그 악기, 사용자 12-08)');
   ok(all(kg(93), '트라이앵글') && all(kg(99), '트라이앵글'), '꽹과리 줄 93~100 트라이앵글(같은 자리 — 쉼 뒤에도 그대로)');
   ok(all(kg(105), null), '꽹과리 줄 105마디 꽹과리 글자');
   const cy = sounds(lineRes(sc, 8), sc.lines[8].label);
@@ -53,7 +53,7 @@ ok(percDefaults('꽹과리 / 젬베 / triangle')[0] === '꽹과리', "줄 이름
   const sc = await load('c0b6c20d'), r = lineRes(sc, 0);
   for (const n of [151, 153]) { const b = r.bars.find(x => x.number === n); ok(b.events.length === 2 && String(b.events[1].sus) === '5/8', `꽹과리 파트보 ${n}마디 붙임줄`); }
   const kg = sounds(r, sc.partName || '꽹과리 젬베');
-  ok(all(kg(53), '봉고') && all(kg(77), null), "꽹과리 파트보 52마디 끝 '젬배' → 53마디부터 봉고, 77마디 꽹과리");
+  ok(all(kg(53), '봉고') && all(kg(77), '봉고') && all(kg(105), null), "꽹과리 파트보 52마디 끝 '젬배' → 53~92마디 봉고, 105마디 꽹과리");
 }
 { // 소나기 총보 장고: 아래 소금 줄 붙임줄(덧줄 위 음)을 장고 붙임줄로 읽지 않기
   const sc = await load('61c75dd1'), r = lineRes(sc, 0);
@@ -71,5 +71,30 @@ ok(percDefaults('꽹과리 / 젬베 / triangle')[0] === '꽹과리', "줄 이름
 { // 프론티어 총보 대고: 음 ⌒ 꾸밈음은 붙임줄이 아님
   const sc = await load('363ca361'), r = lineRes(sc, 14);
   ok(r.bars.find(b => b.number === 83).events.length === 4, '대고 83마디 ♩⌒(꾸밈음)♩ — 네 음 모두 침');
+}
+// 300번(사용자 12-08): 채·주법 글자, 악기 안내 글, 글자 주인(쉬는 위 오선 → 음이 있는 아래 오선), 한 소리 악기 뒤 돌아오기
+ok(percWordSound('<maracas stick>') === null && percWordSound('(maracas stick)') === null && percWordSound('w/ maracas stick') === null, "'maracas stick'(채 이름)은 악기 바꾸기 아님");
+ok(percWordSound('(꽹가리채의 대 부분으로 연주)') === null, "'(꽹가리채의 대 부분으로 연주)'는 주법 — 악기 바꾸기 아님");
+ok(percWordSound('피꽹') === null && percWordSound('61피꽹') === null, "'피꽹'(깨진 악기 안내 글)은 악기 이름 아님");
+ok(percWordSound('대북')[0] === '북짧게' && percWordSound('공w/ Hard stick')[0] === '징' && percWordSound('Trgl.')[0] === '트라이앵글', "'대북'·'공w/ Hard stick'·'Trgl.'은 그대로 악기");
+{ // 프론티어 총보(Sibelius): 장구 5, 꽹가리 6, Brasschime 7, 모듬북 8
+  const sc = await load('9203ad49'), r5 = lineRes(sc, 5);
+  ok(!(r5.marks.words || []).some(w => /꽹가리채/.test(w.text)) && (lineRes(sc, 6).marks.words || []).some(w => /꽹가리채/.test(w.text)), "121마디 '(꽹가리채의 대 부분으로 연주)'는 쉬는 장구 줄이 아니라 꽹가리 줄 글자");
+  const jg = sounds(r5, sc.lines[5].label);
+  ok(all(jg(128), null) && all(jg(170), null), '장구 줄 128~170마디 장구 소리(예전: 꽹과리)');
+  const mb = sounds(lineRes(sc, 8), sc.lines[8].label);
+  ok(all(mb(102), '심벌') && all(mb(115), null) && all(mb(117), null) && all(mb(144), null), '모듬북 102마디 cymbal 굴림 뒤 115마디 북 장단부터 줄 설정(예전: 144마디까지 심벌)');
+}
+{ // 달빛항해 총보: 12 장구, 13 OPEN SYMBAL, 17 북
+  const sc = await load('5a5e4c8e');
+  const jg = sounds(lineRes(sc, 12), sc.lines[12].label), cy = sounds(lineRes(sc, 13), sc.lines[13].label), bk = sounds(lineRes(sc, 17), sc.lines[17].label);
+  ok(all(jg(69), null) && all(jg(100), null), "장구 줄은 끝까지 장구 — 65마디 '<꽹과리>'는 아래 OPEN SYMBAL 줄 글자");
+  ok(all(cy(65), '꽹과리') && all(cy(74), '꽹과리'), "OPEN SYMBAL 줄 65마디 '<꽹과리>'부터 꽹과리");
+  ok(all(bk(65), null) && all(bk(80), null), "북 줄 65·79마디 '<maracas stick>'은 북 그대로(예전: 카바사)");
+}
+ok(percWordSound('바바')[0] === '바라' && percWordSound('꽹꽹피')[0] === '꽹과리' && percWordSound('바이올린') === null, "깨진 글꼴 '바바'(바라)·'꽹꽹피'(꽹과리)는 첫 글자로 악기");
+{ // 달빛항해 Score 판(글꼴 깨짐): 11 바라 / opencymbal / 꽹과리 / 공
+  const sc = await load('6a8c363c'), br = sounds(lineRes(sc, 11), sc.lines[11].label);
+  ok(all(br(1), '바라') && all(br(40), '바라') && all(br(41), '심벌') && all(br(65), null), "바라 줄 1~40마디 네모 칸 '바라'(깨져 '바바')는 바라(예전: 꽹과리), 41 open cymbal, 65 '꽹꽹피'(꽹과리)부터 줄 설정(꽹과리)");
 }
 console.log(bad ? `FAILED ${bad}` : 'ALL OK'); process.exit(bad ? 1 : 0);

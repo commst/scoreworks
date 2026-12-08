@@ -1133,7 +1133,7 @@ export function parseScore(pages, opts = {}) {
     maestroCount += maestro.length;
     if (!staves.length) { scanned++; return; }
 
-    curPage = { sg: maestro, all: pg.glyphs, runs, segs, staffOf, sysOf, sysTop, smallSize, normSize, staves };
+    curPage = { sg: maestro, all: pg.glyphs, runs, segs, staffOf, sysOf, sysTop, smallSize, normSize, staves, sgOf };
     // 큰 박자표 (Sibelius 등 '단 위에 크게' 쓰는 박자표): 오선 밖, 오선 높이보다 훨씬 큰 숫자를 위아래로 쌓은 것.
     // 바로 아래 오선이 속한 단의 모든 오선에 적용한다
     const bigTs = (() => {
@@ -1315,19 +1315,24 @@ export function parseScore(pages, opts = {}) {
           }
           n.dur = (g.code === HEAD_HALF ? F(1, 2) : F(1, 4)).div(2 ** (beams + flags));
         }
-        let nd = forceDots ?? 0, firstDot = null;
+        let nd = forceDots ?? 0, firstDot = null, lastDot = null;
         // 2도 화음: 기둥 반대쪽으로 비켜 찍은 머리가 오른쪽에 있으면 점은 그 머리 뒤에 온다
         let gx1 = g.x1;
         if (!isRest && pitchedStaff) for (let k = 0; k < 3; k++) for (const h of heads) if (h !== g && h.x0 > g.x0 + 1 && h.x0 < gx1 + 0.5 && h.x1 > gx1 && Math.abs(h.oy - g.oy) < staffSp * 1.6 && Math.abs(h.size - g.size) < 1) gx1 = h.x1;
         if (forceDots == null) dots.forEach((dg, i) => {
           if (usedDots.has(i) || reserved.has(i)) return;
           if (firstDot && Math.abs(dg.oy - firstDot.oy) > 1) return;   // 겹점은 같은 높이에
+          // 300번: 겹점의 다음 점은 앞 점 바로 옆(1.5칸 안)이고 사이에 다른 머리가 없어야 함 — 촘촘한 ♪.♪.에서 첫 음이 다음 음의 점까지 가져가
+          // 겹점(♪..)이 되고 마디가 모자라 '숨은 쉼표'로 시각을 추정하던 것(미락흘 232마디 거의 모든 줄 — 231마디는 음 간격이 0.5pt 넓어 괜찮았음)
+          if (lastDot && (dg.x0 - lastDot.x1 > staffSp * 1.5 || heads.some(h => h !== g && h.x0 > lastDot.x1 - 0.3 && h.x0 < dg.x0 && Math.abs(h.oy - dg.oy) < staffSp * 3))) return;
           if (gx1 + (isRest ? -0.3 : 0.3) <= dg.x0 && dg.x0 <= gx1 + 6 + nd * 4 && Math.abs(dg.oy - g.oy) < (isRest ? 8 : dotTol(g))
             && (isRest || !heads.some(h => h !== g && Math.abs(cx(h) - cx(g)) < 1.5 && Math.abs(h.oy - dg.oy) < Math.abs(g.oy - dg.oy) - 0.1))   // 화음(타악의 위·아래 성부 포함): 점은 높이가 가장 가까운 머리의 것
-            && (isRest || !pitchedStaff || !heads.some(h => h !== g && h.x0 > g.x1 - 0.5 && Math.abs((dg.x0 + dg.x1) / 2 - (h.x0 + h.x1) / 2) < (h.x1 - h.x0) * 0.2 && Math.abs(dg.oy - h.oy) > staffSp * 0.6 && Math.abs(dg.oy - h.oy) < staffSp * 1.8))   // 다른 머리 한가운데 위·아래 점 = 스타카토
+            // 300번: 타악 오선(다섯 줄)·쉼표도 — 다음 음의 스타카토 점을 점음표·점쉼표 점으로 가져가 마디가 길어지던 것(월광 쇠 38~41마디 ♩ → ♩., 소금 30·32마디 16분쉼표)
+            // (꾸밈음 작은 머리 밑의 점은 제 점 — 달빛항해 장구 41마디 아랫성부 ♩.)
+            && ((!isRest && !pitchedStaff && st.bottom - st.top < staffSp * 3) || !heads.some(h => h !== g && (pitchedStaff && !isRest || h.size > g.size * 0.8) && h.x0 > g.x1 - 0.5 && Math.abs((dg.x0 + dg.x1) / 2 - (h.x0 + h.x1) / 2) < (h.x1 - h.x0) * 0.2 && Math.abs(dg.oy - h.oy) > staffSp * 0.6 && Math.abs(dg.oy - h.oy) < staffSp * 1.8))   // 다른 머리 한가운데 위·아래 점 = 스타카토
             && !bars.some(b => b[0] > g.x1 - 0.5 && b[0] < dg.x0 + 0.5)
             // 점과 이 머리 사이에(같은 높이) 다른 오선 머리가 있으면 그 머리의 점(196번 — 소나기 신디 𝅗𝅥.의 점을 아래 오선 16분음표가 가져가던 것)
-            && (isRest || !pg.glyphs.some(h => (h.code === HEAD_HALF || h.code === HEAD_FILLED) && h !== g && !heads.includes(h) && Math.abs(h.oy - dg.oy) < dotTol(g) && h.x1 > gx1 + 0.5 && h.x1 <= dg.x0 + 0.3))) { usedDots.add(i); nd++; firstDot = firstDot || dg; }
+            && (isRest || !pg.glyphs.some(h => (h.code === HEAD_HALF || h.code === HEAD_FILLED) && h !== g && !heads.includes(h) && Math.abs(h.oy - dg.oy) < dotTol(g) && h.x1 > gx1 + 0.5 && h.x1 <= dg.x0 + 0.3))) { usedDots.add(i); nd++; firstDot = firstDot || dg; lastDot = dg; }
         });
         if (nd === 1) n.dur = n.dur.mul(F(3, 2)); else if (nd >= 2) n.dur = n.dur.mul(F(7, 4));
         n._dots = nd;
@@ -2074,7 +2079,7 @@ export function parseScore(pages, opts = {}) {
   function readMarks(st, si, sm, base) {
     if (!sm.length) return;
     const pg = curPage;
-    const { sg, runs, segs, staffOf, sysOf, sysTop, staves } = pg;
+    const { sg, runs, segs, staffOf, sysOf, sysTop, staves, sgOf } = pg;
     const sameSys = i => i != null && sysOf(i) === sysOf(si);
     const tTop = sysTop(si).top;
     const posAt = x => {
@@ -2169,6 +2174,32 @@ export function parseScore(pages, opts = {}) {
       return dn != null && staves[dn].top - yy <= 45 ? dn : null;
     };
 
+    // 300번: 두 오선 사이 글자 — 가장 가까운 오선이 위 오선(글자가 그 아래)이고 그 마디에 음표 머리가 하나도 없는데(쉼) 바로 아래 오선(같은 단, 45pt 안)에는
+    // 있으면 아래 오선 것(연주 지시는 그 악기 오선 위에 적음). 프론티어 121마디 '(꽹가리채의 대 부분으로 연주)'·달빛항해 65마디 '<꽹과리>'가 쉬는 장구 줄로 가던 것
+    const HEADS_W = new Set([HEAD_FILLED, HEAD_HALF, HEAD_WHOLE]);
+    const restOwnerBelow = (r, yy) => {
+      const near = staffOf(yy); if (near == null || !sgOf || yy <= staves[near].bottom) return null;
+      let dn = null; staves.forEach((s, i) => { if (s.top > yy && (dn == null || s.top < staves[dn].top)) dn = i; });
+      if (dn == null || dn === near || sysOf(dn) !== sysOf(near) || staves[dn].top - yy > 45) return null;
+      const m = sm.find(q => r.x0 + 1 < q.x1); if (!m) return null;
+      // 같은 글자를 오선마다 적은 악보: 글자와 위 오선 사이 간격이 일정하면(오선 아래에 적음 — 월광 8마디 'intro tempo rubato') 위 오선 것,
+      // 아래 오선 사이 간격이 일정하면(오선 위에 적음 — 월광 16마디 '서정적으로') 아래 규칙대로
+      const tt = r.text.trim(), sy = sysOf(near);
+      const chain = runs.filter(q => q.text.trim() === tt && Math.abs(q.x0 - r.x0) < 4 && sysOf(staffOf(q.y)) === sy);
+      if (chain.length >= 2) {
+        const da = [], db = [];
+        for (const q of chain) {
+          let up = null, lo = null;
+          staves.forEach((s, i) => { if (sysOf(i) !== sy) return; if (s.bottom < q.y && (up == null || s.bottom > staves[up].bottom)) up = i; if (s.top > q.y && (lo == null || s.top < staves[lo].top)) lo = i; });
+          if (up != null) da.push(q.y - staves[up].bottom); if (lo != null) db.push(staves[lo].top - q.y);
+        }
+        const spread = a => a.length >= 2 ? Math.max(...a) - Math.min(...a) : Infinity;
+        if (spread(da) + 0.5 < spread(db)) return null;
+      }
+      const heads = i => sgOf(i).some(g => HEADS_W.has(g.code) && g.ox >= m.x0 && g.ox <= m.x1);
+      return !heads(near) && heads(dn) ? dn : null;
+    };
+
     const TEMPO_WORD = /^(rit|rall|allarg|slent|accel|string(\.|endo|e\b)|a tempo|in tempo)|점점\s*(느리게|빠르게)/i;
     // 'poco a poco accel. & cresc.'처럼 빠르기와 셈여림을 함께 적은 글자: 셈여림 변화도 넣는다
     const alsoDyn = (r, tc, e) => {
@@ -2185,7 +2216,7 @@ export function parseScore(pages, opts = {}) {
       const own = staffOf(yy) === si, sys = sameSys(staffOf(yy));
       // 299번: 연장선이 붙은 지시 글자('2nd time only ____')는 오선 위에 적는다(피날레 기본) — 두 오선 사이면 아래 오선 것.
       // 가장 가까운 오선(staffOf)으로 정하면 위 오선 바로 밑에 놓인 글자가 위 악기 것이 되었음(달빛항해 1마디 해금 글자가 태평소로). 셈여림·빠르기 글자는 그대로
-      const below = wordOwnerBelow(r, yy), ownW = below != null ? below === si : own;
+      const below = wordOwnerBelow(r, yy) ?? restOwnerBelow(r, yy), ownW = below != null ? below === si : own;
       if (!sys && below !== si) continue;
       const wordsOnly = !sys;   // 아래 오선이 다른 단이면(단 사이 글자) 지시 글자로만 쓴다 — 빠르기·반복 글자를 두 단에 넣지 않게
       let t = r.text.replace(/\s+/g, ' ').trim(), tx = r.x0;

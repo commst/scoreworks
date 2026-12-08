@@ -7,7 +7,7 @@ const [pre, outF] = process.argv.slice(2), SM = __SWR + '/samples/'; const t = '
   await p.route(/^https:\/\/(?!cdn\.jsdelivr).*/, r => r.abort());
   await p.goto('file://' + path.resolve(__SWR + '/scoreplay/dist/index.html')); await p.waitForFunction(() => window.__appReady === 'ok');
   await p.setInputFiles('#pdfInput', t); await p.waitForFunction(() => /읽었습니다/.test(document.getElementById('fileInfo').textContent), null, { timeout: 200000 }); await p.waitForTimeout(1500);
-  await p.click('#allOn').catch(() => {}); await p.waitForFunction(() => !document.querySelector('.busy, #busy:not([hidden])'), null, { timeout: 300000 }).catch(() => {}); await p.waitForTimeout(6000);
+  await p.evaluate(() => document.getElementById('allOn').click()); await p.waitForFunction(() => !document.querySelector('.busy, #busy:not([hidden])'), null, { timeout: 300000 }).catch(() => {}); await p.waitForTimeout(6000);
   const out = await p.evaluate(() => { const st = window.__st; const bars = st.bars || []; const res = { n: bars.length, lines: Object.keys(st.lineRes || {}).length, spill: [], short: {}, byLine: {} };
     for (const b of bars) { const L = b.barLen.v; const over = {}; for (const e of b.events) { const end = e.t.v + e.dur.v; if (end > L + 1e-6) { const k = e.line; over[k] = Math.max(over[k] || 0, end - L); } }
       for (const k in over) { res.spill.push([b.number, k, +(over[k]).toFixed(3), b.barLen.n + '/' + b.barLen.d]); res.byLine[k] = (res.byLine[k] || 0) + 1; } }

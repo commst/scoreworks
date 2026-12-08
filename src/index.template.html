@@ -289,6 +289,7 @@ body.picking .b, body.picking .sv-page, body.picking #svPages > * { cursor: cros
 .sv-part-pop input { width: 18px; height: 18px; accent-color: var(--accent); }
 .sv-part-pop .pp-hint { padding: 4px 8px 2px; font-size: 12px; color: var(--muted); }
 .sv-strip { margin-bottom: 4px; }
+.sv-strip .sv-lname { position: absolute; left: 0; transform: translateY(-50%); box-sizing: border-box; padding: 0 5px 0 3px; text-align: right; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; word-break: keep-all; overflow-wrap: anywhere; font-size: 11.5px; line-height: 14px; font-weight: 600; color: #3a3a3a; pointer-events: none; z-index: 1; }   /* 300번: 고른 악기 이름(띠 왼쪽 흰 칸) */
 .vs-bar .sv-mode-sw { margin-left: auto; padding: 4px; }
 .vs-bar .sv-mode-sw .btn { min-height: 40px; padding: 6px 20px; font-size: 15px; font-weight: 600; }
 .sv-mode-sw #svEdit[aria-pressed="true"], .sv-mode-sw #svEdit[aria-pressed="true"]:hover { background: var(--edit-ink, #6d4fc2); color: #fff; }
@@ -1708,7 +1709,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
       <dd>PDF 말고 <b>MusicXML</b>(.musicxml, .xml, 압축된 .mxl) 파일도 총보·파트보·악보 추가 칸에 그대로 올릴 수 있습니다. 뮤즈스코어·도리코·시벨리우스·피날레에서 '내보내기 → MusicXML'로 만든 파일입니다. 음 높이·길이·빠르기·셈여림·도돌이표·연습 번호가 파일에 그대로 들어 있어 PDF처럼 잘못 읽는 일이 없습니다. 파트(악기)마다 한 줄이고, 피아노처럼 오선이 둘인 파트는 윗줄·아랫줄로 나뉩니다. 쪽 그림이 없어 원본 PDF로는 볼 수 없고 인식 악보(오선보)로 봅니다. PDF와 섞어 올려도 됩니다.</dd>
       <dt>원본 악보 · 인식 악보 · 나란히 보기 · 정간보 보기</dt>
       <dd>악보 칸 위의 [원본 악보 · 인식 악보 · 나란히 보기 · 정간보 보기]로 볼 것을 고릅니다(악보를 아래로 내려도 이 단추 줄은 위에 붙어 있습니다). <b>인식 악보</b>는 프로그램이 읽어 낸 내용(내보낼 MusicXML과 같은 것)을 깨끗한 오선보로 그려 보여 주고, <b>나란히 보기</b>는 원본 PDF와 인식 악보를 함께 놓아(컴퓨터는 좌우, 세로로 긴 화면은 위아래) 틀리게 읽은 곳을 눈으로 견줄 수 있게 합니다. 한쪽을 넘기면 다른 쪽도 같은 마디로 따라옵니다. 나란히 보기의 인식 악보는 원본 PDF와 같은 자리에서 줄을 바꿔 그리고, 아주 빽빽한 단은 너무 작아지지 않게 옆으로 넓혀 그리므로 옆으로 밀어 봅니다. <b>정간보 보기</b>는 읽어 낸 내용을 한 악기씩 정간보로 보여 줍니다(한 줄 = 한 마디, 오른쪽부터 읽음, 악기는 '보기'에서 'OO만'으로 고름). 선율은 율명, 장구는 구음(덩·쿵·덕), 다른 타악은 치는 자리마다 갱(꽹과리)·징·궁(북)·박·챙(자바라)이고, 여러 악기가 섞인 줄은 ●입니다.
-        두 보기 모두 재생하면 지금 마디(노란 칸)·빨간 선·소리 나는 음표를 따라가고, 마디를 누르면 그 마디부터 재생합니다. [연습 | ✎ 편집]·'OO만' 보기·크기 −/+도 함께 씁니다. 휴대폰은 처음에 첫 줄 하나만 보여 줍니다('보기'에서 '총보 전체'로 바꿀 수 있음).
+        두 보기 모두 재생하면 지금 마디(노란 칸)·빨간 선·소리 나는 음표를 따라가고, 마디를 누르면 그 마디부터 재생합니다. [연습 | ✎ 편집]·'OO만' 보기·크기 −/+도 함께 씁니다. 원본 악보에서 '보기'로 악기를 고르면 그 오선만 잘라 이어 보여 주고, 띠마다 왼쪽에 악기 이름을 적습니다. 휴대폰은 처음에 첫 줄 하나만 보여 줍니다('보기'에서 '총보 전체'로 바꿀 수 있음).
         MusicXML로 올린 악보처럼 쪽 그림이 없는 악보도 인식 악보로 볼 수 있습니다. 인식 악보를 처음 열 때 악보 그리기 도구(약 2MB)를 한 번 받습니다.</dd>
       <dt>1. 올리기</dt>
       <dd>새 악보를 올리거나 같은 악보를 다시 올리면 앞 악보의 정보를 모두 지우고 새로 읽습니다(저장해 둔 이 악보의 설정·음 수정은 다시 불러옴). 읽을 수 없는 악보(스캔 PDF·손상된 파일)는 이유를 보여 주고 첫 화면으로 돌아갑니다.
@@ -1943,8 +1944,9 @@ body, button, input, select, textarea { font-family: var(--font-body); }
             <label><input type="checkbox" id="sArtic" checked>스타카토·트릴 연주</label>
             <label><input type="checkbox" id="sStereo" checked>좌우 배치 (입체 음향)</label>
             <label><input type="checkbox" id="sHuman" checked>사람처럼 연주 (세기·박을 살짝 흔들기)</label>
+            <label><input type="checkbox" id="sExpr">악센트(&gt;)·점점 크게/작게 살리기</label>
           </div>
-          <p class="hint">재생과 음원 저장에 함께 적용됩니다. 사람처럼 연주는 음마다 세기를 조금씩(±6%), 치는 때를 아주 조금씩(선율 ±8ms, 타악 ±4ms) 달리하고 박 사이 음을 살짝 여리게 해 기계 소리처럼 들리지 않게 합니다(같은 악보는 늘 같은 결과). 조옮김·기준음은 선율 악기에만(타악은 그대로). 좌우 배치는 국악관현악 자리처럼 가야금·거문고는 왼쪽, 아쟁·대금은 오른쪽으로 나눠 들리게 하고, 줄마다 '좌우 위치'로 바꿀 수 있습니다(타악은 가운데). 긴 소리(휴대폰·태블릿 5분, 컴퓨터 10분 넘게)는 메모리를 생각해 한 줄(모노)로 만듭니다.</p>
+          <p class="hint">재생과 음원 저장에 함께 적용됩니다. 악센트·점점 크게/작게는 처음엔 꺼져 있어 고르게(플랫하게) 들립니다 — 켜면 악센트 음을 세게, 꺾쇠(&lt; &gt;)·cresc.·dim.을 점점 크게/작게 냅니다(셈여림 글자 p·f 등은 '셈여림 반영'을 따름). 사람처럼 연주는 음마다 세기를 조금씩(±6%), 치는 때를 아주 조금씩(선율 ±8ms, 타악 ±4ms) 달리하고 박 사이 음을 살짝 여리게 해 기계 소리처럼 들리지 않게 합니다(같은 악보는 늘 같은 결과). 조옮김·기준음은 선율 악기에만(타악은 그대로). 좌우 배치는 국악관현악 자리처럼 가야금·거문고는 왼쪽, 아쟁·대금은 오른쪽으로 나눠 들리게 하고, 줄마다 '좌우 위치'로 바꿀 수 있습니다(타악은 가운데). 긴 소리(휴대폰·태블릿 5분, 컴퓨터 10분 넘게)는 메모리를 생각해 한 줄(모노)로 만듭니다.</p>
         </details>
       </section>
       <section class="panel" aria-labelledby="tOrderH">
@@ -1983,11 +1985,12 @@ body, button, input, select, textarea { font-family: var(--font-body); }
               <span class="eg">12/8 쉬는 마디 → 박만: 딱·똑·똑·똑 / 분박까지: 딱 착 착 똑 착 착 똑 착 착 똑 착 착</span>
               <span class="eg">메트로놈은 끄고 이것만 켜면 → 칠 때는 악기 소리만, 쉴 때는 박 소리만</span></dd>
             <dt>셈여림 반영</dt>
-            <dd>악보의 p, mf, f, 크레셴도 등을 소리 크기에 반영합니다. 끄면 모든 음을 같은 크기로 냅니다. 악센트(&gt;)는 어느 쪽이든 강하게 납니다.</dd>
+            <dd>악보의 p, mf, f 등 셈여림 글자를 소리 크기에 반영합니다(다음 글자까지 같은 크기). 끄면 모든 음을 같은 크기로 냅니다. 악센트(&gt;)와 점점 크게/작게(꺾쇠 &lt; &gt;·cresc.·dim.)는 처음엔 고르게(플랫하게) 냅니다 — 살리려면 아래 '소리 다듬기'의 <b>악센트·점점 크게/작게 살리기</b>를 켜세요.</dd>
             <dt>소리 다듬기</dt>
             <dd><b>조옮김</b>: 선율 악기를 반음 단위로 올리거나 내립니다(타악은 그대로). <b>기준음 A4</b>: 라(A4) 높이를 Hz로 정합니다. 보통 440, 악기를 442에 맞췄다면 442.
               <b>늘임표</b>: 악보의 늘임표(𝄐가 있는 마디)에서 울리던 음을 몇 박 더 늘이고 그만큼 쉽니다. <b>잔향</b>: 방에서 울리는 것처럼 소리에 울림을 더합니다(처음 값 '보통').
               <b>스타카토·트릴 연주</b>: 스타카토 점이 찍힌 선율 음은 절반쯤 짧게 끊고, 물결선 트릴은 바로 위 음(조표·임시표 따름)과 빠르게 오갑니다.
+              <b>악센트·점점 크게/작게 살리기</b>(처음엔 끔): 켜면 악센트(&gt;) 음을 세게(꽹과리는 길게 울림), 꺾쇠·cresc.·dim. 구간을 점점 크게/작게 냅니다. 끄면 악센트 음도 다른 음과 같은 세기, 셈여림은 글자만 따릅니다.
               <b>좌우 배치</b>: 국악관현악 자리처럼 가야금·거문고·양금은 왼쪽, 아쟁·대금·소금은 오른쪽, 피리는 가운데쯤으로 나눠 들리게 합니다. 줄마다 '좌우 위치'로 바꿀 수 있고, 타악은 가운데입니다. 긴 소리(휴대폰·태블릿 5분, 컴퓨터 10분 넘게)는 메모리를 생각해 한 줄(모노)로 만듭니다.
               모두 재생과 음원 저장에 함께 적용되고, 이 악보의 설정에 저장됩니다.</dd>
             <dt>연주 순서</dt>
@@ -2271,7 +2274,9 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 8일</h3>
-      <h4>기능 업데이트 <small>25</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>27</small></h4><ul class="hlist">
+        <li><details><summary>악센트·점점 크게/작게는 고르게(플랫하게) 재생</summary><p>악센트(&gt;)와 꺾쇠(&lt; &gt;)·cresc.·dim.이 이상하게 들려, 이제 처음엔 고르게 재생합니다 — 악센트 음도 다른 음과 같은 세기, 셈여림은 적힌 글자(p·mf·f 등)만 따라 다음 글자까지 같은 크기. 예전처럼 듣고 싶으면 [소리] 탭 '소리 다듬기'의 <b>악센트(&gt;)·점점 크게/작게 살리기</b>를 켜 주세요(설정 저장에 함께 남음). 음원 저장·MIDI도 같습니다. MusicXML의 악센트·꺾쇠 표시는 그대로 나갑니다.</p></details></li>
+        <li><details><summary>원본 악보에서 고른 악기 이름을 띠 왼쪽에</summary><p>[보기]에서 악기를 골라 그 오선만 잘라 볼 때(나란히 보기 왼쪽도), 쪽 왼쪽의 악기 이름이 잘려 어느 악기인지 알기 어려웠습니다. 이제 띠마다 왼쪽 흰 칸에 그 악기 이름(예: 장구·모듬북)이 보입니다. 휴대폰처럼 띠가 얇으면 한 줄로 줄이고 넘치면 …로 줄입니다.</p></details></li>
         <li><details><summary>MusicXML: 글리산도 줄</summary><p>악보의 글리산도(음에서 다음 음까지 비스듬히 미끄러지는 줄)를 MusicXML로 내보냅니다. 가야금·거문고·양금·피아노는 글리산도 줄, 해금·아쟁·관악기는 슬라이드 줄로 나가 피날레·뮤즈스코어에서도 보입니다. 다음 음이 없는 글리산도는 'gliss.' 글자와 올림·내림 표시로 나갑니다.</p></details></li>
         <li><details><summary>음을 고친 뒤 조금 더 빨리 그려짐</summary><p>음 하나를 고칠 때마다 악보 전체를 MusicXML로 다시 만드는데, 악기(줄)마다 곡 전체 음을 다시 거르던 것을 한 번으로 줄여 20~30% 빨라졌습니다(내보내는 파일은 그대로). 다시 그린 조각만 마디 자리를 다시 잽니다.</p></details></li>
         <li><details><summary>사용설명서를 지금 화면으로</summary><p>[설명서]로 받는 사용설명서(PDF)의 그림 43장을 오늘 바뀐 화면으로 모두 다시 찍고, 글도 맞췄습니다 — 첫 화면 [총보 올리기], 재생 칸 [4 마디], 노란 [빠르기 넣기 ▸], 편집 안내 한 줄과 음 끌기 미리 보기, 되돌리기 말풍선, 휴대폰 도구줄 한 줄.</p></details></li>
@@ -2298,7 +2303,13 @@ body, button, input, select, textarea { font-family: var(--font-body); }
         <li><details><summary>나란히 보기: 빽빽한 단도 글자를 크게</summary><p>나란히 보기는 원본 PDF 한 단을 인식 악보 한 단에 맞춰 그리느라, 16분음표가 많은 단은 글자가 아주 작았습니다. 이제 음 사이를 조금 좁혀 그려 같은 단이 약 1.5배 크게 보입니다. 아주 빽빽한 단은 너무 작아지지 않게 옆으로 넓혀 그리므로 옆으로 밀어 보세요.</p></details></li>
         <li><details><summary>정간보에 장구 말고 다른 타악도 적음</summary><p>정간보에서 꽹과리·징·북 같은 타악 줄을 고르면 빈 칸만 나왔습니다. 이제 치는 자리마다 <b>갱</b>(꽹과리)·<b>징</b>·<b>궁</b>(북·모듬북·좌고)·<b>박</b>·<b>챙</b>(자바라·심벌)을 적습니다. 한 줄에 여러 악기가 섞여 있거나 모르는 악기는 <b>●</b>, 굴림은 뒤에 <b>~</b>를 붙입니다.</p></details></li>
       </ul>
-      <details class="hbug"><summary>버그 수정 <small>13건</small></summary><ul class="hlist bug">
+      <details class="hbug"><summary>버그 수정 <small>19건</small></summary><ul class="hlist bug">
+        <li><details><summary>프론티어: 장구가 128마디부터 꽹과리 소리, 모듬북이 115~144마디 심벌 소리로 나던 것</summary><p>꽹과리 줄의 '(꽹가리채의 대 부분으로 연주)'를 바로 위 쉬는 장구 줄 글자로 읽고, 채 이름을 악기 이름(꽹과리)으로 알아 장구가 128마디부터 꽹과리로 났습니다. 모듬북은 102마디 'cymbal' 뒤 북 장단으로 돌아와도 144마디까지 심벌로 났습니다. 이제 쉬는 오선 아래 글자는 음이 있는 아래 오선 것, '…채로'·'maracas stick'·'w/ … stick' 같은 채·주법 글자는 악기 바꾸기가 아니고, 한 소리 악기(심벌 등) 자리 밖 음이 나오면 바로 줄 소리로 돌아옵니다(11월 24일 '타악 글자로 소리 바꾸기'부터 있던 문제).</p></details></li>
+        <li><details><summary>미락흘: 꽹과리 줄 77마디 젬베(봉고) 리듬이 꽹과리로 나던 것</summary><p>53마디 '젬배'부터 봉고 소리인데, 77마디에서 음 자리가 줄 위로 바뀌자 꽹과리로 돌아갔습니다(11월 30일 '특수 악기 뒤 돌아오기'부터). 이제 봉고처럼 자리가 여럿인 북 종류는 자리가 바뀌어도 다음 악기 글자(93마디 triangle)까지 그대로입니다.</p></details></li>
+        <li><details><summary>미락흘 232마디 리듬이 231마디와 다르게 들리던 것</summary><p>음 간격이 촘촘한 ♪.♪.에서 앞 음이 뒤 음의 점까지 가져가 ♪..(겹점)으로 읽혀, 거의 모든 줄의 232마디 리듬이 어긋났습니다. 이제 겹점은 앞 점 바로 옆에 있을 때만 셉니다.</p></details></li>
+        <li><details><summary>스타카토 점을 점음표로 읽어 박이 밀리던 것(월광 쇠·소금·징·피리, 프론티어 다른 판 등)</summary><p>타악 오선과 쉼표에서 다음 음 위의 스타카토 점을 앞 음·쉼표의 점으로 읽어 마디가 박자보다 길어지고 뒤 음이 늦게 났습니다(월광 쇠 38~41·103·105마디, 소금 30·32마디, 징 17·55마디, 피리 46마디, 프론티어 다른 판 소금 111·대아쟁·거문고 95~99마디, 달빛항해 해금 83마디). 이제 다른 음 한가운데 위·아래 점은 스타카토로 봅니다.</p></details></li>
+        <li><details><summary>달빛항해(Score 판): 바라 줄 1~40마디가 꽹과리 소리로 나던 것</summary><p>네모 칸 '바라' 글자가 깨진 글꼴로 '바바'로 읽혀 알아보지 못하고 줄 이름의 꽹과리 소리로 났습니다. 이제 바라 소리로 납니다.</p></details></li>
+        <li><details><summary>달빛항해: 장구 줄이 65마디부터 꽹과리, 북 줄이 카바사로 나던 것</summary><p>아래 OPEN SYMBAL 줄의 '&lt;꽹과리&gt;'를 쉬는 장구 줄 글자로 읽었고, 북 줄의 '&lt;maracas stick&gt;'(마라카스 채로 치기)을 악기 이름으로 알아 카바사로 났습니다. 이제 장구·북 그대로입니다.</p></details></li>
         <li><details><summary>이음줄 끝 음이 소리 나지 않던 것</summary><p>높이가 다른 음을 잇는 이음줄(슬러)을 같은 음을 잇는 붙임줄로 잘못 읽어, 이음줄 끝 음이 울리지 않던 곳이 있었습니다(예: 달빛항해 해금 10·12마디, 소금 44·50마디, 월광 피리 65마디 등 5곡 70여 마디). 이제 그 음이 제대로 울립니다.</p></details></li>
         <li><details><summary>MusicXML: 다음 줄로 넘어가는 이음줄·비스듬한 이음줄이 빠지던 것</summary><p>악보 줄 끝에서 다음 줄로 이어지는 이음줄과, 높이가 많이 다른 두 음을 잇는 이음줄이 내보낸 MusicXML에서 빠졌습니다. 이제 피날레·뮤즈스코어에서도 이어져 보입니다.</p></details></li>
         <li><details><summary>MusicXML: '2nd time only' 같은 글자가 위 악기에 붙던 것</summary><p>두 악기 사이에 적힌 '2nd time only'·'1st time' 같은 글자가 위 악기로 나가던 것을, 글자 뒤로 이어지는 점선을 보고 아래 악기에 붙입니다.</p></details></li>
@@ -2931,6 +2942,7 @@ const state = { bars: [], tempoRows: [], title: '', custom: {}, sounds: null, re
   score: null, lineIds: [], lineRes: {}, lineRaw: {}, parts: [], extras: [], sourceScores: [], soundSel: {}, lineCfg: {}, lineList: [],
   marks: { dyn: [], tempo: [] }, manualOrder: null, tempoChanges: [], tempoChEdited: false, scoreGeo: null, solo: new Set(), mute: new Set() };
 window.__st = state;   // 시험 도구(test/stems.mjs)용
+window.__lines = () => { refreshPercSnd(); return exportLines(); };   // 300번 시험 도구(test/pwplaycheck.cjs): 켠 줄(이름·역할·소리), 타악 글자 소리(e.snd)를 재생 직전처럼 채움
 // 음량 막대: 들리는 크기 %(사람 귀는 10dB 커지면 두 배로 크게 느낌) ↔ 소리 배율(c.vol)
 function pctToVol(p) { return p > 0 ? Math.pow(10, 10 * Math.log2(p / 100) / 20) : 0; }
 function volToPct(v) { return v > 0 ? Math.min(200, Math.max(0, 100 * Math.pow(2, 20 * Math.log10(v) / 10))) : 0; }
@@ -3719,7 +3731,12 @@ function svLayoutPart(G, vps, pages) {
   const wrap = $('svWrap');
   svIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => { for (const e of es) { const k = +e.target.dataset.panel, P = svPages.get(k); if (P) P.vis = e.isIntersecting; if (e.isIntersecting) svRenderSoon(k); } }, { root: wrap, rootMargin: '800px 0px' }) : null;
   const seen = new Set(), strips = [];
-  const strip = (g, key, first) => {
+  // 300번(사용자 12-08): 잘라 붙인 띠 왼쪽에 흰 칸(악기 이름 자리)을 덧대고 그 줄 이름을 적는다 — 쪽 왼쪽의 원래 악기 이름은 잘려 어느 악기인지 알기 어려웠음.
+  // 칸 폭은 화면에서 약 46~60px(휴대폰도 두세 글자가 들어가게), 이름은 '보기'에서 고른 줄(한 오선을 여러 줄이 같이 쓰면 함께)
+  const scrW = Math.max(240, (wrap.clientWidth || 600) * svZoom), gutPx = scrW < 500 ? 46 : 60;
+  const nm = k => (svPartName(k).replace(/\s*\(.*?\)/g, '').trim() || svPartName(k)).replace(/\s*([\/,])\s*/g, '$1');
+  const namesAt = (g, k) => G.keys ? G.keys.filter(key => { const x = state.lineRes[key].geo[k]; return x && x.page === g.page && x.staff === g.staff; }).map(nm) : svPart ? [nm(svPart)] : [];
+  const strip = (g, key, first, k) => {
     const L = G.sc.layouts[g.page], st = L && L.staves[g.staff]; if (!st) return;
     const vp = vps[pages.indexOf(g.page)] || { width: 595, height: 842 };
     // 위아래 오선과 겹치지 않게: 바로 위 오선 아래 끝·바로 아래 오선 위 끝 사이 가운데까지만
@@ -3727,18 +3744,23 @@ function svLayoutPart(G, vps, pages) {
     const below = L.staves.filter(o => o !== st && o.top > st.bottom && o.x1 > st.x0 && o.x0 < st.x1).reduce((m, o) => Math.min(m, o.top), Infinity);
     const x0 = Math.max(0, st.x0 - 6), x1 = Math.min(vp.width, st.x1 + 6);
     const y0 = Math.max(0, st.top - 30, above > -Infinity ? (above + st.top) / 2 : 0), y1 = Math.min(vp.height, st.bottom + 24, below < Infinity ? (below + st.bottom) / 2 : vp.height);
-    strips.push({ page: g.page, staff: g.staff, ox: x0, oy: y0, w: x1 - x0, h: y1 - y0, key, first });
+    const names = namesAt(g, k), gut = names.length ? gutPx * (x1 - x0) / (scrW - gutPx) : 0;
+    strips.push({ page: g.page, staff: g.staff, ox: x0 - gut, oy: y0, w: x1 - x0 + gut, h: y1 - y0, gut, names, mid: ((st.top + st.bottom) / 2 - y0) / (y1 - y0), key, first });
   };
   G.geo.forEach((g, k) => { if (!g) return; const id = g.page + '.' + g.staff; if (seen.has(id)) return; seen.add(id);
-    if (!G.keys) { strip(g, null, true); return; }
+    if (!G.keys) { strip(g, null, true, k); return; }
     // 여러 줄(230번): 이 단에서 켠 줄마다 그 줄의 오선(위에서 아래 차례)
     const gs = G.keys.map(key => ({ key, g: state.lineRes[key].geo[k] })).filter(x => x.g && x.g.page === g.page).sort((a, b) => a.g.staff - b.g.staff);
-    const done = new Set(); gs.forEach((x, j) => { if (done.has(x.g.staff)) return; done.add(x.g.staff); strip(x.g, x.key, j === 0); });
+    const done = new Set(); gs.forEach((x, j) => { if (done.has(x.g.staff)) return; done.add(x.g.staff); strip(x.g, x.key, j === 0, k); });
   });
   strips.forEach((sp, i) => {
     const d = document.createElement('div'); d.className = 'sv-page sv-strip' + (G.keys && sp.first ? ' sv-sys1' : ''); d.dataset.panel = i;
     d.style.width = (svZoom * 100) + '%'; d.style.aspectRatio = `${sp.w} / ${sp.h}`;
     if (i === 0 || strips[i - 1].page !== sp.page) d.appendChild(tipNode('span', 'sv-pno', `${sp.page + 1}쪽`));
+    if (sp.names.length) {   // 띠가 얇으면(휴대폰) 한 줄, 넘치면 … (긴 이름이 이웃 띠 이름과 겹쳤음)
+      const n = tipNode('span', 'sv-lname', sp.names.join('·')); n.style.width = (sp.gut / sp.w * 100) + '%'; n.style.top = (sp.mid * 100) + '%'; n.title = sp.names.join(', ');
+      n.style.webkitLineClamp = String(Math.max(1, Math.min(3, Math.floor((scrW * sp.h / sp.w - 2) / 14)))); d.appendChild(n);
+    }
     d.addEventListener('click', ev => svClick(i, d, ev));
     d.addEventListener('mousemove', ev => { svHover(i, d, ev); svTipHover(svHit(i, d, ev), 'pdf'); });
     d.addEventListener('mouseleave', () => { if (svEhl && svEhl.parentNode === d) svEhl.hidden = true; recEhlMirror(-1); svTipLeave(); });
@@ -3797,7 +3819,9 @@ async function svRender(pi) {
       const vpW = await G.sc.doc.getPage(P.page + 1).then(pg => pg.getViewport({ scale: 1 }).width);
       const src = await svPageCanvas(G.sc, P.page, (P.el.clientWidth || 600) * vpW / P.w, myKey); if (!src || svKey !== myKey) return;
       const s = src._s, c = document.createElement('canvas'); c.width = Math.ceil(P.w * s); c.height = Math.ceil(P.h * s);
-      c.getContext('2d').drawImage(src, P.ox * s, P.oy * s, P.w * s, P.h * s, 0, 0, c.width, c.height);
+      const cx = c.getContext('2d'), gx = (P.gut || 0) * s;   // 300번: 왼쪽 악기 이름 칸(gut)은 흰 칸으로 두고 그 오른쪽에 오선 띠
+      if (gx) { cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height); }
+      cx.drawImage(src, (P.ox + (P.gut || 0)) * s, P.oy * s, P.w * s - gx, P.h * s, gx, 0, c.width - gx, c.height);
       P.el.insertBefore(c, P.el.firstChild); P.canvas = c; svOverPanel(P); svHiddenPanel(P);
       const drawn = [...svPages.entries()].filter(([, q]) => q.canvas);
       if (drawn.length > 40) { const far = drawn.filter(([, q]) => !q.vis).sort((a, b) => Math.abs(b[0] - pi) - Math.abs(a[0] - pi)); for (const [qi, q] of far.slice(0, drawn.length - (SV_LOWMEM ? 24 : 40))) if (qi !== pi) { freeCanvas(q.canvas); q.canvas = null; } }
@@ -6104,17 +6128,26 @@ function markPizz(res) {
   return { ...res, bars, pizzUsed: true };
 }
 const lineResOf = (raw, sc, srcKey) => markPizz(applyEdits(raw, sc, srcKey));
-const PERC_NAME = /[젬잼]\s*[베배]|djemb|윈드\s*차임|윈드\s*벨|wind\s*(chime|bell)|w\.\s*chime|제금|봉고|bongo|탬버린|템버린|tamb|트라이앵글|triang|카바사|카바스|cabasa|마라카스|maracas|쉐이커|셰이커|shaker|장구|장고|북|대고|징|(?:^|[^가-힣])공(?:$|[^가-힣])|gong|tam-?\s*tam|꽹|쇠|심벌|cym|sym\b|sym\.|바라|타악|perc|drum|드럼|하이\s*햇|hi-?\s*hat|b\.\s*d\b|목탁|모듬|스네어|스내어|snare/i;
+const PERC_NAME = /[젬잼]\s*[베배]|djemb|trgl|윈드\s*차임|윈드\s*벨|wind\s*(chime|bell)|w\.\s*chime|제금|봉고|bongo|탬버린|템버린|tamb|트라이앵글|triang|카바사|카바스|cabasa|마라카스|maracas|쉐이커|셰이커|shaker|장구|장고|북|대고|징|(?:^|[^가-힣])공(?:$|[^가-힣])|gong|tam-?\s*tam|꽹|쇠|심벌|cym|sym\b|sym\.|바라|타악|perc|drum|드럼|하이\s*햇|hi-?\s*hat|b\.\s*d\b|목탁|모듬|스네어|스내어|snare/i;
 // ----- 타악 줄 마디별 소리 바꾸기 (210번) -----
 // 한 줄에 여러 타악기가 적힌 악보(예: 미락흘 'Cymbals·windbell·징·대북', 바르도 '바라 / 트라이앵글 / 우드블럭')는 바뀌는 곳에 악기 이름을 적는다
 // ('cym.'·'대북'·'windbell.'·'(트라이앵글)'). 음마다 e.snd(소리 이름)를 정하는 순서: ① 악보 글자(자동, 줄마다 끌 수 있음 c.autoWords)
 // ② 줄 카드 '구간별 소리' 표(c.segs: [{bar, v: '*'|'R'|'L', snd}], 같은 마디면 글자보다 나중) ③ 음 수정(✎)의 '소리'(e.psEd: 'f:소리' 여기부터, '1:소리' 이 음만).
 // 다음 표시가 나올 때까지 이어지고, 소리가 정해지지 않은 음은 줄 설정(윗성부·아랫성부 소리)대로
-const PERC_GROUPS = [/꽹|쇠/, /징/, /심벌|cym|sym\b|crash/i, /바라|제금/, /장구|장고/, /윈드\s*(차임|벨)|wind\s*(chime|bell)|차임/i, /트라이앵글|triang/i, /탬버린|템버린|tamb/i,
+const PERC_GROUPS = [/꽹|쇠/, /징/, /심벌|cym|sym\b|crash/i, /바라|제금/, /장구|장고/, /윈드\s*(차임|벨)|wind\s*(chime|bell)|차임/i, /트라이앵글|triang|trgl/i, /탬버린|템버린|tamb/i,
   /(?:^|[^가-힣])공(?:$|[^가-힣])|gong|tam-?\s*tam/i, /봉고|bongo/i, /팀파니|timp/i, /스네어|snare/i, /하이\s*햇|hi-?\s*hat/i, /카바사|cabasa|마라카스|maracas|쉐이커|셰이커|shaker/i, /[젬잼]\s*[베배]|djemb/i, /북|대고|drum/i];
 // 글자 → 'reset'(줄 설정으로 — 악기 이름이 둘 이상, 예: '꽹과리 징') · [윗성부, 아랫성부] 소리 · null(악기 이름 아님: '타악 솔로', '북편' 등)
+// 300번: 채·주법 글자는 악기 이름이 아님 — '<maracas stick>'(북을 마라카스 채로)·'(꽹가리채의 대 부분으로 연주)'·'w/ soft stick'·'북채로'는 그 부분을 빼고 봄
+const PERC_TOOL = /\b(w\/|with)\s.*$|[A-Za-z.]+\s*(stick|mallet|beater|brush|rod)s?\b|[가-힣]*채(로|의|를|는|만|편)?/gi;
 function percWordSound(t) {
+  t = String(t || '').replace(PERC_TOOL, ' ');
+  // 300번: 깨진 한글 글꼴(첫 글자가 되풀이되어 나옴 — 달빛항해 Score 판 네모 칸 '바라' → '바바', '<꽹과리>' → '꽹꽹피')은 첫 글자로 악기 이름(해석기 줄 이름 교정과 같은 방식).
+  // 예전에는 '바바'를 못 알아봐 1~40마디 바라가 줄 이름의 꽹과리 소리로 났음. 장·북 등은 넣지 않음(프론티어 타악 파트보 굵은 '장구'(깨져 '장장')는 위 줄 안내 — 아래 꽹과리 줄 소리가 아님)
+  { const w = t.replace(/[<>()[\]\s]/g, ''), B = { 바: '바라', 꽹: '꽹과리' }; if (/^[가-힣]{2,3}$/.test(w) && w[1] === w[0] && B[w[0]]) t = B[w[0]]; }
   if (!PERC_NAME.test(t) || /타악|perc|편|solo|솔로/i.test(t)) return null;
+  // 300번: 악기 이름 앞에 다른 한글이 붙은 글자는 악기 이름이 아님(프론티어 타악 파트보 '피꽹' — 글꼴이 깨진 '피리) + 해금)' 안내 글). 대북·소북·큰북·모듬북 등은 그대로
+  { const m = t.match(PERC_NAME), i = m ? m.index + (/^[^가-힣A-Za-z]/.test(m[0]) ? 1 : 0) : -1; let j = i; while (j > 0 && /[가-힣]/.test(t[j - 1])) j--;
+    if (j < i && !/^(대|소|중|큰|작은|모듬|사물|오픈)$/.test(t.slice(j, i))) return null; }
   if (PERC_GROUPS.filter(r => r.test(t)).length >= 2) return 'reset';
   return percDefaults(t);
 }
@@ -6122,8 +6155,11 @@ function percWordSound(t) {
 // 장구·꽹과리·북이 주인 줄(줄 이름으로 정한 소리가 이 셋)에 적힌 다른 악기(윈드벨·트라이앵글·젬베 등)는 보통 한두 마디만 치고 글자 없이 주인 악기로
 // 돌아온다(사용자 11-30, 251번): 글자 뒤 첫 음들의 오선 자리를 그 악기 자리로 보고, 그 뒤 음이 있는 마디의 음이 하나도 그 자리에 없으면
 // 그 마디부터 줄 설정으로 돌아감 — 미락흘 장구 150마디 windbell(가운데 줄) → 153마디 장구(위·아래), 꽹과리 53마디 젬배(아래) → 77마디 꽹과리(가운데).
-// 같은 자리에 적는 악기(꽹과리 줄 트라이앵글 93~100마디)는 다음 글자까지 그대로
-const MAIN_PERC = /^(따|궁|덩|꽹과리|꽹과리막음|북|북녹음|북짧게|북테)$/;
+// 같은 자리에 적는 악기(꽹과리 줄 트라이앵글 93~100마디)는 다음 글자까지 그대로.
+// 300번: ① 음 자리가 여럿인 북 종류(젬베·봉고 등 — HAND_DRUM)는 음 자리가 바뀌어도 그 악기 그대로(미락흘 꽹과리 줄 53마디 '젬배' → 77마디 줄 위 음도 젬베,
+// 93마디 'triangle'까지 — 251번에서 77마디를 꽹과리로 돌렸던 것) ② 한 소리 악기(심벌·윈드벨 등)는 그 악기 자리 밖의 음이 하나라도 있는 마디부터 돌아옴
+// (예전: 하나도 그 자리에 없을 때만 — 프론티어 모듬북 102마디 cymbal 굴림 뒤 115마디 북 장단(위·아래 두 자리)이 144마디까지 심벌로 났음)
+const MAIN_PERC = /^(따|궁|덩|꽹과리|꽹과리막음|북|북녹음|북짧게|북테)$/, HAND_DRUM = /^(봉고|봉고높게|팀파니|팀파니높게|스네어|베이스드럼)$/;
 function percWordMarks(r, lineDef) {
   const out = [], W = [];
   for (const w of (r && r.marks && r.marks.words) || []) { const d = percWordSound(w.text || ''); if (d && w.p0 >= 0) W.push([w.p0 - 0.03, d]); }   // 글자는 음 머리보다 조금 앞뒤에 찍힘
@@ -6133,14 +6169,14 @@ function percWordMarks(r, lineDef) {
   W.forEach(([p, d], k) => {
     if (d === 'reset' || (d[0] === lineDef[0] && d[1] === lineDef[1])) { out.push(['*', p, null]); return; }   // 줄 이름의 악기로 돌아옴 → 줄 설정(사용자가 고른 소리)대로
     out.push(['R', p, d[0]], ['L', p, d[1]]);
-    if (!mainLine || (MAIN_PERC.test(d[0]) && MAIN_PERC.test(d[1]))) return;
+    if (!mainLine || (MAIN_PERC.test(d[0]) && MAIN_PERC.test(d[1])) || (HAND_DRUM.test(d[0]) && HAND_DRUM.test(d[1]))) return;
     const np = k + 1 < W.length ? W[k + 1][0] : Infinity;
     let bi = Math.max(0, Math.floor(p)), S = null;
     for (; bi < bars.length && bi < np; bi++) { const ps = posAfter(bi, p); if (ps.length) { S = new Set(ps); break; } }
     if (!S) return;
     for (let bj = bi + 1; bj < bars.length && bj < np; bj++) {
       const ps = posAfter(bj, -1); if (!ps.length) continue;
-      if (!ps.some(x => S.has(x))) { out.push(['*', bj - 0.02, null, 'back']); break; }   // 'back': 글자 없이 돌아온 곳(줄 카드 목록에 보임)
+      if (ps.some(x => !S.has(x))) { out.push(['*', bj - 0.02, null, 'back']); break; }   // 'back': 글자 없이 돌아온 곳(줄 카드 목록에 보임)
     }
   });
   return out;
@@ -6569,7 +6605,7 @@ function percDefaults(name) {
   if (/(?:^|[^가-힣])공(?:$|[^가-힣])|gong|tam-?\s*tam/i.test(name)) return ['징', '징'];   // 공(Gong)·탐탐은 우선 징 소리로 (꽹과리·심벌·바라·북과 함께 적힌 줄은 그쪽을 따름)
   if (/윈드\s*차임|윈드\s*벨|wind\s*(chime|bell)|w\.\s*chime|차임/i.test(name) && !/장구|장고/.test(name)) return ['윈드차임', '윈드차임'];
   if (/탬버린|템버린|tamb/i.test(name)) return ['탬버린', '탬버린'];
-  if (/트라이앵글|triang/i.test(name)) return ['트라이앵글', '트라이앵글'];
+  if (/트라이앵글|triang|trgl/i.test(name)) return ['트라이앵글', '트라이앵글'];
   if (/카바사|카바스|cabasa|마라카스|maracas|쉐이커|셰이커|shaker/i.test(name)) return ['카바사', '카바사'];
   if (/[젬잼]\s*[베배]|djemb/i.test(name)) return ['봉고', '봉고'];   // 젬베(악보에 '젬배'·'잼베'로도 적음) — 녹음이 없어 가장 비슷한 손북 봉고(낮은 쪽)로 (251번)
   return ['따', '궁'];
@@ -6697,7 +6733,7 @@ function soundOpts() {
   let tune = +$('sTune').value; if (!(tune >= 415 && tune <= 466)) { tune = 440; $('sTune').value = 440; }
   const tr = +$('sTranspose').value || 0;
   return { transpose: tr, tune, shift: tr + 12 * Math.log2(tune / 440), fermata: +$('sFermata').value, reverb: +$('sReverb').value || 0,
-    artic: $('sArtic').checked, stereo: $('sStereo').checked, human: $('sHuman').checked };
+    artic: $('sArtic').checked, stereo: $('sStereo').checked, human: $('sHuman').checked, expr: $('sExpr').checked };
 }
 function soundSummary() {
   const o = soundOpts(), parts = [];
@@ -6706,9 +6742,10 @@ function soundSummary() {
   parts.push(o.reverb ? `잔향 ${$('sReverb').selectedOptions[0].textContent}` : '잔향 없음');
   parts.push(o.stereo ? '입체' : '모노');
   if (!o.human) parts.push('기계처럼');
+  if (o.expr) parts.push('악센트·점점');
   $('soundSum').textContent = '· ' + parts.join(' · ');
 }
-['sTranspose', 'sTune', 'sFermata', 'sReverb', 'sArtic', 'sStereo', 'sHuman'].forEach(id => $(id).addEventListener('change', () => { soundSummary(); changed(); renderLineList(); }));
+['sTranspose', 'sTune', 'sFermata', 'sReverb', 'sArtic', 'sStereo', 'sHuman', 'sExpr'].forEach(id => $(id).addEventListener('change', () => { soundSummary(); changed(); renderLineList(); }));
 // 국악관현악 자리처럼 처음 좌우 위치 (-1 왼쪽 ~ 1 오른쪽)
 const PAN_DEFAULT = { gayageum: -0.55, geomungo: -0.35, yanggeum: -0.45, haegeum: -0.2, ajaeng: 0.45, daegeum: 0.15, sogeum: 0.3, piri: -0.05, daepiri: 0.05, taepyeongso: 0.2, saenghwang: -0.15, piano: -0.3, timpani: 0.4 };
 function panOf(c) { if (typeof c.pan === 'number') return c.pan; const k = (c.inst || '').replace(/_syn$/, ''); return PAN_DEFAULT[k] ?? 0; }
@@ -6767,7 +6804,7 @@ async function buildAudio(onProgress, o = null, bg = false, abort = null) {
     countIn: o.countIn, metronome: o.metronome, restCount: o.restCount, metroDiv: $('optMetroDiv').value,   // 메트로놈 치는 단위(209번) — 음원 저장도 재생 설정을 따름
     dyn: o.dyn && state.marks.dyn.length ? state.marks.dyn : null,
     tempo: tempoItems(), ritF: pctIn('ritF', 80, 30, 100) / 100, accF: pctIn('accF', 120, 100, 200) / 100,
-    shift: snd.shift, fermata: snd.fermata, stacc: snd.artic, trill: snd.artic, human: snd.human,
+    shift: snd.shift, fermata: snd.fermata, stacc: snd.artic, trill: snd.artic, human: snd.human, expr: snd.expr,
   });
   pt('plan'); // 선율 음은 조금씩 나눠 합성해 휴대폰에서도 화면이 멈추지 않게
   const notes = plan.notes;
@@ -7385,7 +7422,7 @@ function collectSettings() {
     // 악기를 모두 꺼 마디가 없을 때는 순서 칸 글을 그대로 (마디 번호로 다시 읽으므로)
     order: state.manualOrder ? (state.manualOrder.every(k => k < state.bars.length) ? orderToText(state.bars, state.manualOrder) : $('orderText').value) : null,
     tempoChanges: state.tempoChEdited ? state.tempoChanges.map(c => ({ ...c })) : null,
-    sound: (({ transpose, tune, fermata, reverb, artic, stereo, human }) => ({ transpose, tune, fermata, reverb, artic, stereo, human }))(soundOpts()),
+    sound: (({ transpose, tune, fermata, reverb, artic, stereo, human, expr }) => ({ transpose, tune, fermata, reverb, artic, stereo, human, expr }))(soundOpts()),
     extras: (state.extras || []).map(x => ({ name: x.file.name, fp: x.sc.fp })) };
 }
 const fmtTime = iso => { try { const d = new Date(iso); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; } catch (e) { return ''; } };
@@ -7454,7 +7491,7 @@ function applyRestSettings(S) {
   if (S.sound) {
     const D = S.sound;
     if (D.transpose != null) $('sTranspose').value = String(D.transpose); if (D.tune) $('sTune').value = D.tune; if (D.fermata != null) $('sFermata').value = String(D.fermata);
-    if (D.reverb != null) $('sReverb').value = String(D.reverb); if (typeof D.artic === 'boolean') $('sArtic').checked = D.artic; if (typeof D.stereo === 'boolean') $('sStereo').checked = D.stereo; if (typeof D.human === 'boolean') $('sHuman').checked = D.human;
+    if (D.reverb != null) $('sReverb').value = String(D.reverb); if (typeof D.artic === 'boolean') $('sArtic').checked = D.artic; if (typeof D.stereo === 'boolean') $('sStereo').checked = D.stereo; if (typeof D.human === 'boolean') $('sHuman').checked = D.human; $('sExpr').checked = D.expr === true;
     if (state.score) renderLineList();   // 좌우 위치 막대(입체를 끄면 못 바꿈)를 불러온 설정에 맞춘다
   }
   soundSummary();
@@ -8433,7 +8470,7 @@ function buildMidi() {
   const order = (state.manualOrder || playbackOrder(state.bars, { repeats: $('optRepeat').checked })).filter(k => state.bars[k]);
   const meta = [], tracks = lines.map(() => []);
   let tick = 0, lastQ = null, lastTs = null;
-  const shift = (soundOpts().transpose || 0);
+  const shift = (soundOpts().transpose || 0), expr = soundOpts().expr;   // 300번: 악센트는 '악센트·점점 살리기'를 켰을 때만 세게
   const open = lines.map(() => new Map());   // 붙임줄로 이을 음: midi → 음
   order.forEach(bi => {
     const b = state.bars[bi], L = Math.round(b.barLen.v * W);
@@ -8449,12 +8486,12 @@ function buildMidi() {
           for (const m of ms) {
             const prev = open[li].get(m);
             if (e.tie && prev && Math.abs(prev.end - t0) < 3) { prev.end = t0 + dur; continue; }   // 이을 앞 음이 없으면 새 음으로
-            const nt = { start: t0, end: t0 + dur, m, v: e.accent ? 112 : 80 }; tracks[li].push(nt); open[li].set(m, nt);
+            const nt = { start: t0, end: t0 + dur, m, v: expr && e.accent ? 112 : 80 }; tracks[li].push(nt); open[li].set(m, nt);
           }
         } else if (ln.c.role === 'perc' && !e.tie) {
           const key = e.snd || ln.c[e.voice === 'L' ? 'L' : 'R']; const m = GM_DRUM[key];   // e.snd: 마디별로 바꾼 소리(210번) if (!m || key === 'off') continue;
           const dur = Math.max(30, Math.min(Math.round(e.dur.v * W), TPQ));
-          tracks[li].push({ start: t0, end: t0 + dur, m, v: e.accent ? 115 : key === '꽹과리막음' ? 60 : 84, drum: true });
+          tracks[li].push({ start: t0, end: t0 + dur, m, v: expr && e.accent ? 115 : key === '꽹과리막음' ? 60 : 84, drum: true });
         }
       }
     });
