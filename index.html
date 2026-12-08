@@ -378,6 +378,7 @@ body.no-edit #svModes { display: none !important; }
 #svEdit[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink, #fff); }
 .sv-editing .sv-page { cursor: cell; }
 .sv-ehl { position: absolute; border-radius: 4px; outline: 2px dashed var(--accent); background: rgba(80, 120, 220, .10); pointer-events: none; z-index: 2; }
+.sv-ehl.in b { bottom: auto; top: 0; margin: 0; border-radius: 0 0 4px 0; }   /* 283번: 조각 맨 윗단이면 글자를 칸 안쪽 위에(조각 밖은 잘림) */
 .sv-ehl b { position: absolute; left: 0; bottom: 100%; margin-bottom: 2px; padding: 0 5px; border-radius: 4px; background: var(--accent); color: #fff; font: 700 11px/16px var(--font-body); white-space: nowrap; }
 .sv-mark { position: absolute; transform: translate(-30%, -70%); padding: 0 3px; border-radius: 4px; background: var(--accent); color: #fff; font: 700 10px/14px var(--font-body); pointer-events: none; z-index: 2; }
 .sv-ov { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
@@ -10660,6 +10661,7 @@ function recHover(ev) {
   if (!REC.ehl) { REC.ehl = document.createElement('div'); REC.ehl.className = 'sv-ehl'; REC.ehl.appendChild(document.createElement('b')); }
   if (REC.ehl.parentNode !== r.c.el) r.c.el.appendChild(REC.ehl);
   REC.ehl.hidden = false; Object.assign(REC.ehl.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' });
+  REC.ehl.classList.toggle('in', r.y < 20);   // 283번: 위에 글자 놓을 자리(약 18px)가 조각 안에 없으면 칸 안쪽으로
   const pe = ED.clip && pasteEmptyAt(ev);   // 270번
   REC.ehl.firstChild.textContent = pe ? `📋 ${state.bars[k].number}마디에 붙일 자리로` : `✎ ${state.bars[k].number}마디 고치기`;
 }
@@ -16464,7 +16466,7 @@ $('histBtn').addEventListener('click', openHistory); $('histBtn2').addEventListe
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-08 08:49';
+const APP_VERSION = '2026-12-08 09:14';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();
