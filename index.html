@@ -1059,7 +1059,8 @@ body.svfit .app2 { min-height: 0; }
 .tb-song span { font-size: 13px; color: var(--muted); white-space: nowrap; flex: none; }
 .tb-song:hover { background: var(--accent-soft); }
 .tb-gap { flex: 1; }
-.tb-state { font-size: 12.5px; color: var(--ok-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+.tb-state { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
+.tb-state.ok { color: var(--ok-ink); } .tb-state.bad { color: var(--bad, #c0392b); }   /* 294번 */
 .tb-btn { padding: 7px 12px; font-size: 14px; background: var(--btn-bg); white-space: nowrap; text-decoration: none; color: var(--ink); }
 
 /* 몸: 왼쪽 설정 칸 + 가운데 */
@@ -1477,6 +1478,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
   .tb-right { gap: 6px; }
 }
 @media (max-width: 370px) { .topbar .tb-logo .wm { display: none; } }
+@media (max-width: 560px) { body:not(.welcome) .topbar .tb-logo .wm, body:not(.welcome) .topbar .tb-logo .wm-studio { display: none; } }   /* 294번: 악보를 연 휴대폰은 로고 그림만 — 곡 이름이 더 보이게 */
 /* Studio 표시(ScoreWorks Studio의 제목 디자인 — 11-25) */
 .wm-studio { margin-left: 2px; padding: 4px 9px 5px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font: 600 13px/1 var(--font-logo); letter-spacing: .02em; -webkit-text-fill-color: currentColor; }
 .load-view .hero h1.wm .wm-studio { display: inline-block; vertical-align: middle; margin-left: 10px; padding: 6px 14px 7px; font-size: clamp(15px, 1.9vw, 20px); letter-spacing: .02em; position: relative; top: -0.12em; }
@@ -2272,7 +2274,9 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 8일</h3>
-      <h4>기능 업데이트 <small>18</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>20</small></h4><ul class="hlist">
+        <li><details><summary>휴대폰: 맨 위 줄에 곡 이름이 더 보임</summary><p>악보를 연 휴대폰에서는 맨 위 로고를 그림만 남겨, 잘리던 곡 이름(timeo…)이 더 길게 보입니다.</p></details></li>
+        <li><details><summary>맨 위 저장 상태 글을 짧게</summary><p>맨 위 줄의 '아직 저장한 설정이 없습니다. 설정을 …'이 잘리고 초록색이라 잘 된 것처럼 보였습니다. 이제 '설정 저장 전'처럼 짧게 회색으로 쓰고, 저장이 되면 초록, 안 되면 빨강입니다. 마우스를 올리면 긴 설명이 나옵니다.</p></details></li>
         <li><details><summary>흐린 보기 단추는 왜 안 되는지 바로 알려 줌</summary><p>MusicXML 악보를 열면 [원본 악보]·[나란히 보기]가 흐려지는데, 눌렀을 때 알림이 화면 맨 위에 떠서 놓치기 쉬웠습니다. 이제 누른 단추 바로 아래에 'PDF 악보를 올렸을 때만 됩니다' 말풍선이 뜨고, 마우스를 올려도 까닭이 보입니다.</p></details></li>
         <li><details><summary>빠르기가 없는 마디: 노란 [빠르기 넣기 ▸]</summary><p>악보 위 마디 정보 줄의 '빠르기 입력 필요'가 오류처럼 빨갛게 보였습니다. 이제 노란 <b>[빠르기 넣기 ▸]</b> 단추가 되고, 누르면 빠르기 표가 열립니다(컴퓨터는 빈 BPM 칸에 바로 커서).</p></details></li>
         <li><details><summary>재생 칸 ◀◀ [4마디] ▶▶</summary><p>재생 칸 가운데 숫자가 지금 마디처럼 보였습니다. 이 숫자는 ◀◀·▶▶를 한 번 누를 때 건너뛸 마디 수라서, 칸 안에 '마디'를 붙여 <b>[4마디]</b>로 보입니다.</p></details></li>
@@ -15645,7 +15649,14 @@ document.addEventListener('dragenter', ev => {
   if (ev.dataTransfer && [...(ev.dataTransfer.types || [])].includes('Files')) setFiles(true);
 });
 // 이 악보의 설정 저장 상태를 위 막대에도
-new MutationObserver(() => { $('tbState').textContent = $('setState').textContent; }).observe($('setState'), { childList: true, subtree: true, characterData: true });
+// 294번: 위 막대에는 짧게(긴 글은 마우스를 올리면), 잘 된 것만 초록 · 안 된 것은 빨강 · 나머지는 회색
+function tbStateSync() {
+  const st = $('setState'), t = st.textContent || '', el = $('tbState');
+  const short = /^아직 저장한 설정이 없습니다/.test(t) ? '설정 저장 전' : /에 저장한 설정이 있습니다/.test(t) ? '저장한 설정 있음' : t.split(/\.\s|\s\(/)[0].replace(/\.$/, '');
+  el.textContent = short; el.title = t;
+  el.classList.toggle('ok', st.classList.contains('ok')); el.classList.toggle('bad', /못했습니다|아닙니다/.test(t));
+}
+new MutationObserver(tbStateSync).observe($('setState'), { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class'] });
 
 // 연주 막대: 구간 반복 · 속도
 const syncLoopBtn = () => $('dockLoop').setAttribute('aria-pressed', $('optLoop').checked ? 'true' : 'false');
@@ -16674,7 +16685,7 @@ $('histBtn').addEventListener('click', openHistory); $('histBtn2').addEventListe
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-08 15:22';
+const APP_VERSION = '2026-12-08 15:25';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();
