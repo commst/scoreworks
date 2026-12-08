@@ -2279,7 +2279,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 8일</h3>
-      <h4>기능 업데이트 <small>23</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>24</small></h4><ul class="hlist">
+        <li><details><summary>음을 고친 뒤 조금 더 빨리 그려짐</summary><p>음 하나를 고칠 때마다 악보 전체를 MusicXML로 다시 만드는데, 악기(줄)마다 곡 전체 음을 다시 거르던 것을 한 번으로 줄여 20~30% 빨라졌습니다(내보내는 파일은 그대로). 다시 그린 조각만 마디 자리를 다시 잽니다.</p></details></li>
         <li><details><summary>사용설명서를 지금 화면으로</summary><p>[설명서]로 받는 사용설명서(PDF)의 그림 43장을 오늘 바뀐 화면으로 모두 다시 찍고, 글도 맞췄습니다 — 첫 화면 [총보 올리기], 재생 칸 [4 마디], 노란 [빠르기 넣기 ▸], 편집 안내 한 줄과 음 끌기 미리 보기, 되돌리기 말풍선, 휴대폰 도구줄 한 줄.</p></details></li>
         <li><details><summary>재생할 때 화면이 더 부드러움(나란히 보기·태블릿)</summary><p>인식 악보나 나란히 보기로 재생하면 빨간 재생 선이 움직일 때마다 큰 악보 전체의 배치를 다시 계산해 태블릿에서 선이 뚝뚝 끊겼습니다. 이제 선만 따로 옮기고, 계속 울리는 음의 색 표시는 그대로 두어 새로 난 음만 바꿉니다. 태블릿 기준으로 1초에 그리는 화면이 약 20장에서 60장으로 늘었습니다. 나란히 보기에서 인식 악보 쪽을 굴릴 때 마디를 찾는 일도 약 10배 빨라졌습니다.</p></details></li>
         <li><details><summary>첫 화면에 [총보 올리기] 단추</summary><p>첫 화면에서 악보를 올리는 단추가 소개 글 아래로 밀려 화면 끝에 겨우 보였습니다. 이제 소개 바로 아래에 <b>[총보 올리기]</b>·<b>[파트보 올리기]</b>가 있어 바로 누를 수 있습니다.</p></details></li>
@@ -2304,7 +2305,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
         <li><details><summary>나란히 보기: 빽빽한 단도 글자를 크게</summary><p>나란히 보기는 원본 PDF 한 단을 인식 악보 한 단에 맞춰 그리느라, 16분음표가 많은 단은 글자가 아주 작았습니다. 이제 음 사이를 조금 좁혀 그려 같은 단이 약 1.5배 크게 보입니다. 아주 빽빽한 단은 너무 작아지지 않게 옆으로 넓혀 그리므로 옆으로 밀어 보세요.</p></details></li>
         <li><details><summary>정간보에 장구 말고 다른 타악도 적음</summary><p>정간보에서 꽹과리·징·북 같은 타악 줄을 고르면 빈 칸만 나왔습니다. 이제 치는 자리마다 <b>갱</b>(꽹과리)·<b>징</b>·<b>궁</b>(북·모듬북·좌고)·<b>박</b>·<b>챙</b>(자바라·심벌)을 적습니다. 한 줄에 여러 악기가 섞여 있거나 모르는 악기는 <b>●</b>, 굴림은 뒤에 <b>~</b>를 붙입니다.</p></details></li>
       </ul>
-      <details class="hbug"><summary>버그 수정 <small>8건</small></summary><ul class="hlist bug">
+      <details class="hbug"><summary>버그 수정 <small>9건</small></summary><ul class="hlist bug">
+        <li><details><summary>느린 태블릿·컴퓨터에서 음을 끌어 놓으면 음 목록 창이 열리던 것</summary><p>편집 중 음을 끌어 다른 자리에 놓을 때, 기기가 느려 고치는 데 0.4초가 넘게 걸리면 놓는 순간의 누르기가 그 마디를 누른 것으로 읽혀 마디 음 목록 창(✎)이 열리고 화면이 더 멈췄습니다. 이제 고치기를 마친 뒤부터 셉니다. 음표판에서 끌어 넣을 때도 같습니다.</p></details></li>
         <li><details><summary>다른 총보를 연 뒤 'OO만' 보기에 앞 악보 그림이 나올 수 있던 것</summary><p>원본 악보에서 한 악기만 보거나 여러 악기 띠를 볼 때, 다른 총보를 열면 쪽 번호가 같은 앞 악보의 그림이 잠깐 남아 보일 수 있었습니다. 이제 악보마다 따로 기억합니다. 같은 쪽의 띠 여러 개를 한 번만 그려 더 빨리 보이고, 뒤에서 미리 만들던 소리는 재생을 누르면 바로 멈춰 소리를 더 빨리 만듭니다.</p></details></li>
         <li><details><summary>휴대폰: 고른 율명·구음 단추 글자가 안 보이던 것</summary><p>휴대폰·태블릿에서 [율명]이나 [구음]을 누르면 그 단추가 연한 색에 흰 글자로 바뀌어 무엇이 골라졌는지 알아보기 어려웠습니다. 이제 진한 색으로 또렷하게 보입니다.</p></details></li>
         <li><details><summary>음표판에서 음표를 끌어올 때 멈추던 것</summary><p>음표판의 길이 단추를 악보로 끌기 시작할 때와 놓을 때 큰 총보에서 1초 넘게 멈췄습니다(끄는 동안 마우스 모양을 악보 전체에 바꾸느라). 이제 끄는 단추에만 바꿔 바로 따라옵니다(태블릿 기준 멈춤 1.3초 → 0.15초).</p></details></li>
@@ -10587,9 +10589,11 @@ function recLyricFit(root) {
   }
 }
 function recAfterDraw(only) {
-  REC.rgen++;   // 296번: 담아 둔 마디 칸(recRectOf)·재생 선 자리를 다시 재게(율명 맞추기 등으로 그림이 바뀜)
   REC.curC = null;
   const cs = only && only.length && REC.idx ? only : REC.chunks;
+  // 296번: 담아 둔 마디 칸(recRectOf)·재생 선 자리를 다시 재게(율명 맞추기 등으로 그림이 바뀜). 298번: 고친 조각만 다시 그렸으면 그 조각만
+  // (마디 칸은 조각 상자 안 좌표라 다른 조각은 그대로 — 예전에는 음 하나 고칠 때마다 모든 마디를 다시 재 태블릿에서 약 1.1초)
+  if (cs === REC.chunks) REC.rgen++; else for (const c of cs) c.rg = (c.rg || 0) + 1;
   for (const c of cs) { recLyricFit(c.el); recXTies(c); }
   if (cs === REC.chunks) REC.idx = new Map();
   else for (const k of [...REC.idx.keys()]) { const bi = +k.split('_')[2]; if (cs.some(c => bi >= c.from && bi < c.to)) REC.idx.delete(k); }
@@ -10752,12 +10756,12 @@ function recRect(k) { const m = recMeasEl(k); return m && m.el ? recRectOf(m.c, 
 // 스크롤 한 번에 모든 마디를 재서(19줄이면 마디마다 오선 20개 getBoundingClientRect) 한 번 PC 약 5ms(태블릿 4배)였음
 const RECR = new WeakMap();
 function recRectOf(c, el) {
-  const hit = RECR.get(el); if (hit && hit.g === REC.rgen) return { c, x: hit.x, y: hit.y, w: hit.w, h: hit.h };
+  const hit = RECR.get(el); if (hit && hit.g === REC.rgen && hit.cg === (c.rg || 0)) return { c, x: hit.x, y: hit.y, w: hit.w, h: hit.h };
   const cb = c.el.getBoundingClientRect(), r = el.getBoundingClientRect();
   // 마디 칸: 그 마디의 오선들(위아래 끝) — g.measure 테두리에는 위·아래 글자도 들어 있어 오선 테두리로 좁힌다
   const st = [...el.querySelectorAll(':scope > g.staff')].map(s => s.getBoundingClientRect()).filter(b => b.height > 0);
   const y0 = st.length ? Math.min(...st.map(b => b.top)) : r.top, y1 = st.length ? Math.max(...st.map(b => b.bottom)) : r.bottom;
-  const v = { g: REC.rgen, x: r.left - cb.left, y: y0 - cb.top - 6, w: r.width, h: y1 - y0 + 12 };
+  const v = { g: REC.rgen, cg: c.rg || 0, x: r.left - cb.left, y: y0 - cb.top - 6, w: r.width, h: y1 - y0 + 12 };
   if (cb.width > 0) RECR.set(el, v);   // 숨은 칸(재면 0)은 담아 두지 않음
   return { c, x: v.x, y: v.y, w: v.w, h: v.h };
 }
@@ -11311,6 +11315,7 @@ function edDragEnd(ev, cancel) {
     if (d.move) { const c = edCtx(); if (c && d.P && !(d.P.k === c.k && d.P.t.eq(c.ce.t) && !d.ms)) { if (state.playing) pause(); ok = !!edMoveNote(c, d.P, d.ms ? edDragTo(d.ms, d) : d.midis); } }
     else { const nm = edDragTo(d.steps, d); if (JSON.stringify(nm) !== JSON.stringify(d.midis)) { edPatch({ m: nm }); ok = true; } }
     if (!ok) ED.anchor = null;
+    ED.dragEnd = Date.now();   // 298번: 고치기를 마친 뒤 다시 — 느린 기기에서 위 처리가 0.4초를 넘으면 놓을 때 오는 click을 막지 못해 마디 음 목록 창(✎)이 열렸음
   }
   edHoldEnd();
   const gh = ok && (OVL.items.ed || []).filter(q => q && q.k === 'note');
@@ -11578,6 +11583,7 @@ function palDragEnd(ev, cancel) {
   if (state.playing) pause();
   const at = opInsert(P.key, P.bi, PAL.voice, P.t, q.dur, P.pitch, PAL.chord);
   if (at) { const id = edIdAt(P.key, P.k, at.v, at.t); if (id) edSelect(id); kbAfterClick(P, at, q.dur); }
+  PAL.dragDone = Date.now();   // 298번: 넣기를 마친 뒤 다시 — 느린 기기에서 넣기가 0.4초를 넘으면 놓을 때 끄던 단추로 오는 click(포인터 잡기)을 막지 못했음
 }
 // 눌러·끌어 넣은 뒤 자판으로 이어 치게 커서를 그 음 뒤로(265번)
 function kbAfterClick(P, at, d) { if (P.perc) return; const e = state.lineRes[P.key].bars[P.bi].events.find(x => x.voice === at.v && !x.tie && x.t.eq(at.t)); ED.kbLast = { key: P.key, k: P.k, v: at.v, t: at.t }; ED.cur = kbNorm({ key: P.key, k: P.k, v: at.v, t: at.t.add(e ? e.dur : d) }); kbCurShow(); }
@@ -14909,7 +14915,7 @@ function buildMusicXml(xo) {
     return [st, al, Math.round((midi - al - NAT[st]) / 12) - 1];
   };
   // 조 추정 (조표를 못 읽은 줄): 장음계에 드는 음이 가장 많은 조, 같으면 조표가 적은 쪽
-  const guessKey = ms => { if (!ms.length) return 0; let best = 0, bs = -1; for (const k of [0, -1, 1, -2, 2, -3, 3, -4, 4, -5, 5, -6]) { const tonic = ((7 * k) % 12 + 12) % 12, sc = new Set(NAT.map(x => (x + tonic) % 12)); const c = ms.filter(m => sc.has(((m % 12) + 12) % 12)).length; if (c > bs) { bs = c; best = k; } } return best; };
+  const guessKey = ms => { if (!ms.length) return 0; const h = new Array(12).fill(0); for (const m of ms) h[((m % 12) + 12) % 12]++; let best = 0, bs = -1; for (const k of [0, -1, 1, -2, 2, -3, 3, -4, 4, -5, 5, -6]) { const tonic = ((7 * k) % 12 + 12) % 12; let c = 0; for (const x of NAT) c += h[(x + tonic) % 12]; if (c > bs) { bs = c; best = k; } } return best; };   // 298번: 음마다 12조 거르기 대신 음이름별 개수로(같은 결과)
   // 음자리표: 해석기의 기준(맨 아랫줄의 온음 번호, 가온다 C4 = 28) → MusicXML
   const CLEFS = [[30, 'G', 2], [18, 'F', 4], [24, 'C', 3], [22, 'C', 4]];
   const clefXml = (base, num) => {
@@ -14922,6 +14928,10 @@ function buildMusicXml(xo) {
   const DYN_OK = new Set(['pppp', 'ppp', 'pp', 'p', 'mp', 'mf', 'f', 'ff', 'fff', 'ffff', 'sf', 'sfz', 'sffz', 'fz', 'fp', 'sfp', 'rfz', 'rf']);
   const UNIT_XML = { q: ['quarter', 0], dq: ['quarter', 1], e: ['eighth', 0], h: ['half', 0] };
   const nb = state.bars.length;
+  // 298번(속도): 마디마다 줄별 음 목록을 한 번만 — 예전에는 줄마다 곡 전체 음을 다시 걸러(19줄이면 19번) 화면용 MusicXML이 음 하나 고칠 때마다 느렸음
+  // 줄 표시가 없는 음(예시 장단)은 'p' 줄 것(예전 mine과 같음), 순서는 b.events 그대로
+  const EVL = state.bars.map(b => { const m = new Map(); for (const e of b.events) { const k = e.line == null ? 'p' : e.line; let a = m.get(k); if (!a) m.set(k, a = []); a.push(e); } return m; });
+  const evOf = (bi, key) => EVL[bi].get(key) || [];
   // 반복 회차별 붙임줄(time-only)용: 마디마다 n번째로 연주될 때 바로 앞에 오는 마디 (악보의 반복 구조 그대로, 반복 켬)
   const ttPrev = state.bars.some(b => b.events.some(e => e.tieTimes)) ? (() => { const r = {}, cnt = {}; playbackOrder(state.bars, { repeats: true }).forEach((bi, k, a) => { const n = cnt[bi] = (cnt[bi] || 0) + 1; if (k > 0) (r[bi] = r[bi] || {})[n] = a[k - 1]; }); return r; })() : {};
   // 마디 위치(p: 마디 번호 축, 0부터) → [마디 index, 마디 안 위치(divisions)]
@@ -15049,7 +15059,7 @@ function buildMusicXml(xo) {
       // 파트의 모든 줄이 같은 옥타브면 적힌 음은 PDF 그대로 두고 <transpose><octave-change>로 소리만 옮김(202번). 줄마다 다르면 예전처럼 옮겨 적음
       const gOct = g.lines.every(l => (l.c.oct || 0) === (g.lines[0].c.oct || 0)) ? (g.lines[0].c.oct || 0) : null;
       const perc = ln.c.role === 'perc', oct = gOct != null ? 0 : 12 * (ln.c.oct || 0), mine = e => e.line === ln.key || (e.line == null && ln.key === 'p');   // 257번: 예시 장단은 음에 줄 표시가 없음(한 줄뿐) — 빠져 인식 악보·정간보가 비었음
-      const allM = state.bars.flatMap(b => b.events.filter(e => mine(e) && e.midis).flatMap(e => e.midis.map(m => m + oct + shift)));
+      const allM = []; for (let bi = 0; bi < nb; bi++) for (const e of evOf(bi, ln.key)) if (e.midis) for (const m of e.midis) allM.push(m + oct + shift);
       const avg = allM.length ? allM.reduce((a, b) => a + b, 0) / allM.length : 72;
       const res = resOf(ln.key), item = state.lineList.find(l => cfgKey(l.id) === ln.key);
       // 타악 줄의 음자리표: 낮은음자리표에 적은 북처럼 악보의 음자리표가 있으면 그대로(음표 자리도 그 음자리표 기준), 없으면 타악 음자리표
@@ -15065,10 +15075,10 @@ function buildMusicXml(xo) {
       })() : null;
       // 마디별 음자리표: 그 마디 음들이 읽힌 음자리표(다수) → 앞 마디. 옥타브를 옮겨 내보내면 음 높이에 맞춰 높은음·낮은음
       const cls = []; let cc = null;
-      const firstCl = (() => { for (const b of state.bars) for (const e of b.events) if (mine(e) && e.cl != null) return e.cl; return null; })();
-      state.bars.forEach(b => {
+      const firstCl = (() => { for (let bi = 0; bi < nb; bi++) for (const e of evOf(bi, ln.key)) if (e.cl != null) return e.cl; return null; })();
+      state.bars.forEach((b, bi) => {
         if (oct || firstCl == null) { cls.push(avg < 55 ? 18 : 30); return; }
-        const c = {}; for (const e of b.events) if (mine(e) && e.cl != null && e.midis) c[e.cl] = (c[e.cl] || 0) + 1;
+        const c = {}; for (const e of evOf(bi, ln.key)) if (e.cl != null && e.midis) c[e.cl] = (c[e.cl] || 0) + 1;
         let k = null; for (const x in c) if (k == null || c[x] > c[k]) k = x;
         if (k != null) cc = +k; cls.push(cc != null ? cc : firstCl);
       });
@@ -15092,7 +15102,7 @@ function buildMusicXml(xo) {
       // 연주 지시 글자(pizz.·arco·div.·Solo·빠르게 등): 악보에서 읽은 자리에 그대로
       // pizz.·arco에는 <sound pizzicato>를 붙여 피날레·뮤즈스코어도 뜯는 소리로 재생(208번). 음 수정으로 아쟁 주법을 고친 줄은
       // 악보 글자 대신 고친 결과(음마다 e.pz)가 바뀌는 자리에 pizz.·arco를 새로 적는다
-      const pzEdited = !perc && state.bars.some(b => b.events.some(e => mine(e) && e.pzEd));
+      const pzEdited = !perc && state.bars.some((b, bi) => evOf(bi, ln.key).some(e => e.pzEd));
       const pzSound = on => on == null ? '' : `<sound pizzicato="${on ? 'yes' : 'no'}"/>`;
       for (const w of (res && res.marks && res.marks.words) || []) {
         if (!(w.p0 >= 0) || !w.text) continue;
@@ -15107,7 +15117,7 @@ function buildMusicXml(xo) {
       if (pzEdited) {
         let on = false;
         const evs = [];
-        state.bars.forEach((b, k) => b.events.forEach(e => { if (mine(e) && e.midis && e.midis.length && !e.tie) evs.push([k + e.t.v / (b.barLen.v || 1), !!e.pz]); }));
+        state.bars.forEach((b, k) => evOf(k, ln.key).forEach(e => { if (e.midis && e.midis.length && !e.tie) evs.push([k + e.t.v / (b.barLen.v || 1), !!e.pz]); }));
         evs.sort((a, b) => a[0] - b[0]);
         for (const [p, pz] of evs) {
           if (pz === on) continue;
@@ -15136,15 +15146,15 @@ function buildMusicXml(xo) {
     if (oneGroup && SS[0].lb) { const lb = SS[0].lb; for (let i = 0; i < nb; i++) { if (lb[i].kind !== 'rest' || (i > 0 && lb[i - 1].kind === 'rest' && lb[i - 1].src === lb[i].src)) continue; let j = i; while (j + 1 < nb && lb[j + 1].kind === 'rest' && lb[j + 1].src === lb[i].src) j++; if (j > i) mrest[i] = j - i + 1; } }
     // 줄 하나(오선 하나)의 한 마디 → 음·쉼표 객체 (vb: 성부 번호 시작, 둘째 오선은 5부터)
     const staffObjs = (S, b, L, beat, K, vb, bi, bounds, regular, grpAt, halfBar, snap) => {
-      const { perc, oct, mine, lastNote } = S, mid = S.pcb != null ? S.pcb + 4 : 34;   // 가운데 줄의 온음 번호 (타악 음자리표 B4)
+      const { perc, oct, lastNote } = S, mid = S.pcb != null ? S.pcb + 4 : 34, myEv = evOf(bi, S.ln.key);   // 가운데 줄의 온음 번호 (타악 음자리표 B4)
       // 성부 나누기
       // 악보에 붙임줄로 적힌 음은 적힌 조각으로 나눠 둔다 (뒤 조각은 '이어 온 음'). 그래야 붙임줄이 이어지는 사이에 같은 성부에서 새로 치는 음과
       // 한 화음으로 묶여 원래 악보처럼 적힌다 (예: 솔을 이어 가는 동안 미♭을 새로 침)
       const evs = [];
       const G = Q / 8, S16 = Q / 4;
       // 화면용 id: 수정 기록과 같은 순번(noteList·tieList) — '성부순번'(R0) / 붙임줄로 이어 온 음은 'RT0'
-      const SID = SCREEN ? (() => { const m = new Map(), ob = { events: b.events.filter(mine) }; for (const v of ['R', 'L']) { noteList(ob, v).forEach((e, i) => m.set(e, v + i)); tieList(ob, v).forEach((e, i) => m.set(e, v + 'T' + i)); } if (xo.evIds) for (const [e, s] of m) xo.evIds.set(e, 'n' + li + '_' + (vb / 4) + '_' + bi + '_' + s); return m; })() : null;   // 합친 마디(state.bars)에서 이 줄의 음만
-      for (const e of b.events.filter(mine)) {
+      const SID = SCREEN ? (() => { const m = new Map(), ob = { events: myEv }; for (const v of ['R', 'L']) { noteList(ob, v).forEach((e, i) => m.set(e, v + i)); tieList(ob, v).forEach((e, i) => m.set(e, v + 'T' + i)); } if (xo.evIds) for (const [e, s] of m) xo.evIds.set(e, 'n' + li + '_' + (vb / 4) + '_' + bi + '_' + s); return m; })() : null;   // 합친 마디(state.bars)에서 이 줄의 음만
+      for (const e of myEv) {
         let st = Math.round(e.t.v * W), nat = Math.round((e.sus || e.dur).v * W);
         // snap: 잇단음표가 반쯤만 읽힌 마디(셋잇단과 보통 음이 한 박에 섞임) — 그런 음만 16분음표 칸에 맞춘다 (뮤즈스코어가 '깨진 파일'로 여기지 않게)
         if (snap && (st % G || (st + nat) % G)) { const s2 = Math.min(L - S16, Math.round(st / S16) * S16), e2 = Math.max(s2 + S16, Math.min(L, Math.round((st + nat) / S16) * S16)); st = s2; nat = e2 - s2; }
@@ -16786,7 +16796,7 @@ $('histBtn').addEventListener('click', openHistory); $('histBtn2').addEventListe
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-08 19:27';
+const APP_VERSION = '2026-12-08 20:29';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();

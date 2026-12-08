@@ -86,6 +86,14 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
     await p.mouse.up(); await p.waitForTimeout(900);
     const c3 = await p.evaluate(() => window.__ed.ctx());
     ok('③ 위아래로 끌면 높이만 바뀜', c3 && c3.rec && c3.rec.m && c3.rec.m[0] > 68 && (await evs()).length === e0.length, JSON.stringify(c3 && c3.rec));
+    // ④ 298번: 느린 기기(CPU 25배 — 놓는 처리가 0.4초를 넘게)에서 음이 없는 곳까지 끌어 놓아도, 놓을 때 오는 click이 마디 음 목록 창(✎)을 열지 않음
+    await p.keyboard.press('Control+z'); await p.waitForTimeout(900); await drawn(); await p.waitForTimeout(600);
+    await p.evaluate(() => window.__ed.select('n0_0_114_R0')); await p.waitForTimeout(800);
+    const h4 = await p.evaluate(() => { const e = document.querySelector('#recWrap g.note.ed-sel'); const hd = e.querySelector('.notehead') || e, r = hd.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+    await p.mouse.move(h4.x, h4.y); await p.mouse.down(); for (let i = 1; i <= 10; i++) await p.mouse.move(h4.x, h4.y - i * 3);
+    const cdp4 = await ctx.newCDPSession(p); await cdp4.send('Emulation.setCPUThrottlingRate', { rate: 25 });
+    await p.mouse.up(); await p.waitForTimeout(4000); await cdp4.send('Emulation.setCPUThrottlingRate', { rate: 1 }); await p.waitForTimeout(800);
+    ok('④ 느린 기기에서 끌어 놓아도 음 목록 창이 안 열림', await p.evaluate(() => { const e = document.querySelector('.edit-back'); return !e || e.hidden || getComputedStyle(e).display === 'none'; }));
   }
   ok('페이지 오류 없음', !errs.length, errs.slice(0, 3).join(' | '));
   await b.close(); console.log(fail ? 'FAIL ' + fail : 'ALL OK'); process.exit(fail ? 1 : 0);

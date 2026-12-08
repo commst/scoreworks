@@ -1,5 +1,5 @@
 // 253번 속도 측정: NODE_PATH=… node test/pwperf.cjs <접두어> [pc|phone] [load|loadscroll|edit|scroll|drag|pal|hover|all]
-// 환경변수: ALL=1(모든 줄 켜기), PARENT=함수(부른 쪽별 시간), CPU=4(CPU 4배 느리게 — 휴대폰 흉내), NOPRE=1(소리 미리 만들기 끄기), INCL=1(포함 시간), TOP=n(위 n개), SETTLE=ms(끌기 전 기다림)
+// 환경변수: ALL=1(모든 줄 켜기), PARENT=함수(부른 쪽별 시간 — DEPTH=n이면 앱 함수 n단계까지), CPU=4(CPU 4배 느리게 — 휴대폰 흉내), NOPRE=1(소리 미리 만들기 끄기), INCL=1(포함 시간), TOP=n(위 n개), SETTLE=ms(끌기 전 기다림)
 // 결과: 단계마다 걸린 시간, 화면 멈춤(long task) 수·합·최대, CPU 프로파일 위 함수들
 // 앱은 http://sw.test/ 가짜 주소로(Playwright가 저장소 파일을 돌려줌) — file://와 달리 Verovio 일꾼(Web Worker)을 씀
 const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리 — 맥 등은 SW_ROOT로 바꿈
@@ -35,7 +35,7 @@ const APP = process.env.APP || 'index.html', REPO = process.env.REPO || require(
     }
     if (process.env.PARENT) {   // PARENT=함수이름: 그 함수 시간을 부른 쪽(바로 위 앱 함수)별로
       const par = new Map(); for (const n of profile.nodes) for (const c of n.children || []) par.set(c, n.id);
-      const by = new Map(); profile.samples.forEach((id, i) => { const n = byId.get(id); if (n.callFrame.functionName !== process.env.PARENT) return; let q = par.get(id), k = '?'; while (q != null) { const m = byId.get(q); if (/index\.html/.test(m.callFrame.url)) { k = m.callFrame.functionName + ':' + m.callFrame.lineNumber; break; } q = par.get(q); } by.set(k, (by.get(k) || 0) + (profile.timeDeltas[i] || 0) / 1000); });
+      const by = new Map(); profile.samples.forEach((id, i) => { const n = byId.get(id); if (n.callFrame.functionName !== process.env.PARENT) return; let q = par.get(id), k = '?', ks = []; while (q != null) { const m = byId.get(q); if (/index\.html/.test(m.callFrame.url)) { ks.push(m.callFrame.functionName + ':' + m.callFrame.lineNumber); if (ks.length >= +(process.env.DEPTH || 1)) break; } q = par.get(q); } if (ks.length) k = ks.join(' < '); by.set(k, (by.get(k) || 0) + (profile.timeDeltas[i] || 0) / 1000); });
       console.log('  부른 쪽', [...by].sort((x, y) => y[1] - x[1]).slice(0, 8).map(([k, v]) => k + ' ' + v.toFixed(0)).join(' · '));
     }
     const top = [...self].sort((a, b) => b[1] - a[1]).slice(0, +(process.env.TOP || 18));

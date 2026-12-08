@@ -1965,6 +1965,16 @@
 - 남은 것: 꺾쇠(< >)는 아직 경계에서 끊김
 - 시험: 새 test/pwxtie.cjs(월광 총보 모든 줄 — 시작·끝 붙임줄 41·이음줄 20, 제자리·누르기 안 받음·크기 바꿔도 한 겹, 휴대폰), pwrec·pwside·pwed·pwed2·pwpal·pwdnd·pwyul·pwnomap·pwboot ALL OK
 
+## 2026-12-08 (298) · 음 고친 뒤 속도: 화면용 MusicXML 20~30%, 다시 그린 조각만 마디 자리 다시 재기, 느린 기기에서 놓으면 음 목록 창이 열리던 것
+- 사용자(12-08): 남은 일 중 '속도 더 줄이기' 실행. 프론티어 총보 19줄 모두 켜기·CPU 4배 느리게(태블릿 정도)로 음 끌어 놓기를 재고(test/pwperf.cjs drag), 성능 기록(Tracing·무효화 추적)으로 원인을 봄
+- 버그(느린 기기): 음을 끌어 놓을 때 `ED.dragEnd`를 고치기 **전에** 적어, 고치기(edPatch·reapplyEdits·applySelection — 태블릿에서 0.5초 남짓)가 0.4초를 넘으면 놓을 때 오는 click을 recClick이 막지 못함 → 음이 없는 자리에서 놓으면 svBarAction → openEditor로 **마디 음 목록 창(✎)이 열림**(화면 전체 다시 배치까지 더해 1초 가까이 더 멈춤). 고침: 고치기를 마친 뒤 `ED.dragEnd`를 다시 적음. 음표판에서 끌어 넣기(`PAL.dragDone`)도 넣기를 마친 뒤 다시 적음(끄던 길이 단추로 click이 가 PAL.dot·tri가 풀릴 수 있었음)
+- 속도 ①(buildMusicXml): 줄마다 곡 전체 음을 다시 거르던 것(`mine` — allM·음자리표·pizz.·staffObjs의 `b.events.filter(mine)` 두 번)을 마디마다 줄별 목록 `EVL`·`evOf(bi, key)`로 한 번만(줄 표시 없는 음은 'p' — 예전 mine과 같음, 순서 그대로). `guessKey`는 음이름별 개수로. PC 화면용 MusicXML 한 번 약 90 → 60~76ms. **결과는 글자 하나까지 같음**(프론티어·연변목가·장고 파트보·미락흘 총보·예시 장단의 화면용·파일용 MusicXML을 예전 판과 견줌)
+- 속도 ②(recAfterDraw): 고친 조각만 다시 그렸을 때도 `REC.rgen++`로 모든 마디 칸 기억(recRectOf)을 버리던 것 → 그 조각만(`c.rg`). 마디 칸은 조각 상자 안 좌표라 다른 조각은 그대로
+- 잰 것(놓은 뒤 2.5초 동안 화면 멈춤 합, 두 번씩): 예전 3.5·4.2초 → 3.2·3.5초. 가장 큰 남은 몫은 다시 그린 조각 하나의 스타일·배치(114마디 조각 요소 약 9,400개·글꼴 `<use>` 1,780개 — 태블릿 속도 약 1.1~1.3초, 조각 크기에 비례 — 같은 글을 다시 넣어도 같음)와 고치기 반영(약 0.35초)
+- 하지 않은 것(까닭): 재생 중 인식 악보 음 색(rec-on)을 겹친 캔버스로 — 296번 뒤 태블릿에서도 한 화면 가운데 16.7ms(60fps)이고, 음 모양을 캔버스에 다시 그려야 해 모양이 달라질 위험. 편집 때 마우스를 올린 음 파랑(288)·마디 테두리(283) — 마우스(PC)에서만 생기고 PC 속도에서는 몇 ms
+- 도구: test/pwperf.cjs에 `DEPTH=n`(PARENT로 고른 함수를 부른 앱 함수 n단계까지)
+- 시험: pwdnd에 ④ 느린 기기(CPU 25배)에서 음이 없는 곳까지 끌어 놓아도 음 목록 창이 안 열림 — 고치기 전 코드에서 FAIL, 고친 뒤 통과. pwdnd(+tablet)·pwpal·pwundo·pwed·pwclip·pwrec·pwehl 통과, pwboot·tdzcheck(예전과 같은 후보만)
+
 ## 2026-12-08 (297) · 편집 시험 다시 돌림, 사용설명서 그림·PDF 지금 화면으로
 - 사용자(12-08): 남은 일 중 '샘플 악보가 있는 곳에서 할 것' 실행. 새 작업 공간에 비공개 샘플 저장소를 붙이고 `tools/setup-workspace.sh`로 준비(샘플 539개, pdf.js·Verovio·Playwright)
 - 편집 시험(291번 뒤 못 돌린 것): pwed·pwdnd·pwdnd tablet·pwundo·pwtouch 모두 통과(앱 고칠 곳 없음), pwboot 통과

@@ -1,6 +1,6 @@
 # ScoreWorks(옛 이름 합주연습기) 인수인계 메모
 
-새 대화에서 이어 작업할 때 먼저 읽는 문서입니다. 무엇을 왜 고쳤는지는 CHANGELOG.md, 사용법·구성·빌드는 README.md에 있습니다. 이 문서는 **작업 규칙, 작업 환경, 샘플 목록, 검사 순서, 남은 과제**만 모았습니다. (마지막 갱신: 2026-12-08, CHANGELOG 297번까지)
+새 대화에서 이어 작업할 때 먼저 읽는 문서입니다. 무엇을 왜 고쳤는지는 CHANGELOG.md, 사용법·구성·빌드는 README.md에 있습니다. 이 문서는 **작업 규칙, 작업 환경, 샘플 목록, 검사 순서, 남은 과제**만 모았습니다. (마지막 갱신: 2026-12-08, CHANGELOG 298번까지)
 
 
 ## ★ Studio 기능 접목 (11-25~) — 기획·롤백
@@ -64,8 +64,9 @@
 - **272**: 인식 악보 처음 그릴 때 recAfterDraw를 새 조각만(전에는 400ms마다 모든 조각 — 19줄 1.1 → 0.25초). 남은 것: 전체 9초는 대부분 Verovio 일꾼 시간 + 조각 자르기 자리를 재는 레이아웃(recRender getBoundingClientRect 1.5초 — 화면에 그릴 때 어차피 드는 비용). '보이는 곳 둘레만 그리기'는 하지 않음(12-08 할 일에서 뺌). pwperf에 ALL=1(모든 줄)·PARENT=함수(부른 쪽별 시간)
 - **280**(사용자 제보 12-08): 음 끌기 중 미리 보기 — 원래 음은 흐리게(.ed-src), 놓일 자리에 파란 음표 `edGhost`(.ed-ghost, 화면 고정 좌표). 예전 CSS transform(px)은 Verovio SVG 단위라 손을 못 따라왔음. 옆으로 옮길 때 높이는 놓을 단 기준(`edDragAnchor`·d.ms). 시험 pwdnd(SHOT=경로)·pwtouch
 - **UI 개선 제안(사용자 12-08 '추천 순서대로')**: ①·② 악보 칸 넓히기(290 끝) → ③ 편집 때 음표판이 악보를 가림·편집 안내 늘 펼침(291 끝) → ④ 재생 칸 `◀◀ [4] ▶▶` 숫자 뜻 → ⑤ '빠르기 입력 필요' 빨강(④⑤ 292 끝) → ⑥ 흐린 보기 탭 이유 알리기(293 끝) → ⑦ 위 상태 글 초록·잘림(294 끝) → ⑧ 휴대폰 탭 글자(290에서 함께 끝) → ⑨ 휴대폰 로고(294 끝) → ⑩ 첫 화면 [총보 추가]가 아래로 밀림(295 끝) — **열 가지 모두 끝남(12-08)**. 사용설명서 그림·PDF는 297번에서 다시 만듦
+- **298**(같은 요청 — 속도): 놓은 뒤 `ED.dragEnd`·`PAL.dragDone`을 고치기를 마친 뒤 다시 적음(느린 기기에서 놓으면 음 목록 창이 열리던 것 — pwdnd ④), buildMusicXml 줄별 음 목록 `EVL`·`evOf`(결과 글자 하나까지 같음 — 바꾸면 예전 판과 화면용·파일용 MusicXML을 견줄 것: 작업 공간 scratchpad의 xmlprof 방식 `window.__swScreenXml()`·`__swFileXml()`), recAfterDraw(only)는 그 조각만 마디 칸 다시 재기(`c.rg`). 남은 것: 다시 그린 조각 하나의 스타일·배치(태블릿 약 1.2초 — 조각 요소 수에 비례, 편집 때 조각을 작게 하면 줄지만 처음 그리기가 느려짐), 재생 음 색 캔버스·마우스 올림 파랑·마디 테두리는 하지 않음(CHANGELOG 298 까닭). 성능 재기: `ALL=1 CPU=4 NOPRE=1 INCL=1 node test/pwperf.cjs 9203ad49 pc drag`, 부른 쪽 `PARENT=getBoundingClientRect DEPTH=4`, 예전 판과 견주기 `APP=<옛 index.html>`(저장소 맨 위에 두고)
 - **297**(사용자 12-08 '남은 두 가지 모두'): 클라우드 작업 공간 준비 — add_repo commst/scoreplay_sample → /home/user/scoreplay_sample에 받고 `/home/claude/scoreplay_sample`로 링크, `SW_ROOT=/home/claude NPM_TOOLS=/opt/npm-tools bash tools/setup-workspace.sh`. 사용설명서 글꼴: /home/claude/work/fonts(npm i pretendard@1.3.9 @fontsource-variable/outfit), /home/claude/work/manual/fonts에 woff2 둘, ~/.fonts에 Pretendard OTF, `pip install pikepdf`. 편집 시험 5개 통과, 설명서 글(288~295 화면)·그림 43장·PDF 54쪽
-- **296**(사용자 12-08 '버그·문제점, 특히 성능'): 재생 중 빨간 선은 멈춘 WAAPI 애니메이션 currentTime(`curMove` — left·transform은 매 화면 Layout·Layerize), 선 자리는 `REC.curC`·`svPlaceW`에 두고 ResizeObserver·`REC.rgen`으로만 버림. tick은 읽기(선·음) 먼저 쓰기(글자·막대) 나중. svShow 재기→굴리기→쓰기(`*Measure`·`*Apply`). 음 표시 차이만(`svNoteOn`·`REC.on`). `recRectOf` WeakMap. 쪽 그림 기억 열쇠에 악보(`svDocIds`) — 다른 총보 뒤 앞 그림 섞임. runBg 재생이 넘어가면 abort. 남은 것: 인식 악보 음 색(rec-on) 바뀜마다 SVG 배치+Layerize(PC 약 8ms) — 색을 겹친 그림으로 따로 그리면 줄일 수 있음. 성능 재기는 CDP Profiler/Tracing(Emulation.setCPUThrottlingRate 4 = 태블릿)
+- **296**(사용자 12-08 '버그·문제점, 특히 성능'): 재생 중 빨간 선은 멈춘 WAAPI 애니메이션 currentTime(`curMove` — left·transform은 매 화면 Layout·Layerize), 선 자리는 `REC.curC`·`svPlaceW`에 두고 ResizeObserver·`REC.rgen`으로만 버림. tick은 읽기(선·음) 먼저 쓰기(글자·막대) 나중. svShow 재기→굴리기→쓰기(`*Measure`·`*Apply`). 음 표시 차이만(`svNoteOn`·`REC.on`). `recRectOf` WeakMap. 쪽 그림 기억 열쇠에 악보(`svDocIds`) — 다른 총보 뒤 앞 그림 섞임. runBg 재생이 넘어가면 abort. 남은 것: 인식 악보 음 색(rec-on) 바뀜마다 SVG 배치+Layerize(PC 약 8ms) — 298번에서 하지 않기로(60fps 나옴, 모양 바뀔 위험). 성능 재기는 CDP Profiler/Tracing(Emulation.setCPUThrottlingRate 4 = 태블릿)
 - **295**(사용자 12-08): 첫 화면 소개 아래 `.hero-cta`([총보 올리기]·[파트보 올리기] — label for=pdfInput·partsInput)
 - **294**(사용자 12-08): 위 막대 상태 글 tbStateSync(짧게·회색/초록/빨강·title에 긴 글), 560px 이하 악보 연 뒤 로고 그림만
 - **293**(사용자 12-08): 흐린 [원본]·[나란히] 누르면 nearTip(…, preferBelow) 탭 아래 말풍선, title에 까닭(data-t0에 원래 title)
