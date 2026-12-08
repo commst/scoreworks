@@ -1591,7 +1591,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
   <div class="msg openext" id="updateBar" role="status" hidden><span id="updateText">새 판이 나왔습니다. 새로 고치면 최신 판으로 바뀝니다(저장한 설정은 그대로 남습니다).</span>
     <span class="openext-btns"><button class="btn primary" id="updateGo" type="button">새로 고침</button><button class="btn" id="updateLater" type="button">나중에</button></span></div>
   <div class="msg openext" id="ghOffer" role="alertdialog" aria-labelledby="ghOfferText" hidden><span id="ghOfferText"></span>
-    <span class="openext-btns"><button class="btn primary" id="ghOfferOk" type="button">확인 (불러와 적용)</button><button class="btn" id="ghOfferNo" type="button">나중에</button></span></div>
+    <span class="openext-btns"><button class="btn primary" id="ghOfferOk" type="button">예</button><button class="btn" id="ghOfferNo" type="button">아니오</button></span></div>
   <div class="msg openext" id="inappBar" hidden><span id="inappText">카카오톡 안의 브라우저에서는 악보 올리기·저장 같은 기능이 제대로 동작하지 않을 수 있습니다.</span>
     <span class="openext-btns"><button class="btn primary" id="inappOpen" type="button">브라우저에서 실행</button><button class="btn" id="inappCopy" type="button">주소 복사</button></span></div>
   <header class="topbar" id="topbar">
@@ -1728,7 +1728,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
       <dt>곡 제목 · 악보 파일</dt>
       <dd>위 막대의 곡 이름(또는 [악보])을 누르면 악보 파일 창이 열립니다. 올린 파일을 보고 ✕로 빼거나 더 올리고, 맨 위 <b>곡 제목</b> 칸에서 제목을 고칩니다(위 막대·음원·MusicXML·MIDI 파일 이름에 쓰임, 비우면 악보에서 읽은 제목). 휴대폰이 메모리 때문에 페이지를 다시 열어 악보가 사라지면 저절로 다시 불러오고, 새로 연 화면에서는 첫 화면의 <b>지난번 악보 다시 열기</b>를 누르세요.</dd>
       <dt>설정 저장 · 불러오기</dt>
-      <dd>템포 표, 연습 속도, 줄마다 켜기·끄기·악기 소리·음량·옥타브, 재생·음원 저장 옵션은 바꿀 때마다 그 악보에 묶여 이 브라우저에 자동 저장되고, 같은 악보를 다시 열면 자동으로 불러옵니다(파일 이름이 달라도 내용이 같으면 같은 악보). <b>이 악보의 설정</b> 칸에서 자동 저장·자동 불러오기를 끄거나, 직접 저장·불러오기, 파일로 내보내 다른 기기로 옮길 수 있습니다. 그 아래 <b>공유 설정</b>은 관리자가 저장소에 올려 둔 그 악보의 설정(악기 이름·소리·음량, 빠르기 표, 음 수정)을 받는 기능입니다. 같은 악보를 열면 자동으로 찾아 물어보고, [확인]을 누르면 적용합니다. [음색] 탭의 값은 곡 설정이 아니라 이 기기 설정이라 파일·공유 설정에 들어가지 않습니다.</dd>
+      <dd>템포 표, 연습 속도, 줄마다 켜기·끄기·악기 소리·음량·옥타브, 재생·음원 저장 옵션은 바꿀 때마다 그 악보에 묶여 이 브라우저에 자동 저장되고, 같은 악보를 다시 열면 자동으로 불러옵니다(파일 이름이 달라도 내용이 같으면 같은 악보). <b>이 악보의 설정</b> 칸에서 자동 저장·자동 불러오기를 끄거나, 직접 저장·불러오기, 파일로 내보내 다른 기기로 옮길 수 있습니다. 그 아래 <b>공유 설정</b>은 관리자가 저장소에 올려 둔 그 악보의 설정(악기 이름·소리·음량, 빠르기 표, 음 수정)을 받는 기능입니다. 같은 악보를 열면 자동으로 찾아, 이 기기에 저장한 설정이 없거나 저장소 것이 더 최신이면 "불러와 적용할까요?"라고 물어보고, [예]를 누르면 적용합니다([아니오]는 그대로 둠). [음색] 탭의 값은 곡 설정이 아니라 이 기기 설정이라 파일·공유 설정에 들어가지 않습니다.</dd>
       <dt>MusicXML로 내보내 악보 프로그램에서 고치기</dt>
       <dd>[저장] 칸의 [MusicXML 저장]으로 켠 줄을 피날레·뮤즈스코어에서 여는 악보 파일로 내보냅니다. 저장하면 내보낸 음을 원래 PDF의 음표 머리와 자동으로 대조해, 맞지 않는 마디를 굵은 빨간 번호로 보여 줍니다. 번호를 누르면 악보 위에 동그라미(파랑 = 맞음, 빨강 = 다름, 빨간 네모 = 빠짐 — ♯·♭ 반음 차이는 동그라미로 나타나지 않음)로 겹쳐 보여 주니, 음 높이·길이 문제는 ✎로 고친 뒤 다시 저장하고, 빠진 음·남는 음은 악보 프로그램에서 고치세요. 자세한 것은 [저장] 칸의 'MusicXML 대조 결과 보는 법과 고치는 법'.</dd>
       <dt>알아 둘 점</dt>
@@ -2274,6 +2274,9 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 9일</h3>
+      <h4>기능 업데이트 <small>1</small></h4><ul class="hlist">
+        <li><details><summary>저장소에 더 최신 공유 설정이 있으면 [예]·[아니오]로 물어봄</summary><p>이 기기에 저장한 설정이 있는 곡을 열 때 저장소의 공유 설정이 더 나중에 올린 것이면, 전에는 알려만 주고 [저장] 칸의 [공유 설정 불러오기]를 눌러야 했습니다. 이제 위쪽에 "더 최신 공유 설정이 있습니다… 최근 설정을 불러와 적용할까요?"가 뜨고, <b>[예]</b>를 누르면 바로 불러와 적용합니다. <b>[아니오]</b>는 지금 설정을 그대로 둡니다. 처음 여는 곡에 공유 설정이 있을 때 묻는 알림도 단추를 [예]·[아니오]로 맞췄습니다.</p></details></li>
+      </ul>
       <details class="hbug"><summary>버그 수정 <small>9건</small></summary><ul class="hlist bug">
         <li><details><summary>소나기: 소금·대금 244마디 등 대금 높은 음이 소금 음으로 읽히던 것</summary><p>대금의 덧줄 높은 음(G6·A♭6 등)이 바로 위 소금 오선 맨 아랫줄 둘레에 겹쳐 그려진 곳에서, 그 음을 소금의 낮은 음(F4·G4)으로 읽어 소금은 음이 하나 더 생기고 대금은 빠졌습니다(244·238·240·208·209·234·236·268~270·353~355마디). 이제 덧줄로 받쳐진 음은 대금 음으로 읽고, 옆의 점·임시표도 함께 옮깁니다.</p></details></li>
         <li><details><summary>소나기: 대금·대아쟁·소아쟁 228마디, 소아쟁 145마디가 마디를 넘던 것</summary><p>두 오선의 같은 자리 음 기둥이 한 줄로 이어 그려진 곳에서 위 오선 음이 아래 오선 음의 기둥(꼬리)까지 가져가 음 길이가 틀렸습니다. 이제 기둥 끝에 다른 오선 음이 붙어 있으면 거기서 끊어 읽습니다. 피리·태평소 218·223마디의 좁은 겹 꼬리(16분음표)도 이제 읽습니다.</p></details></li>
@@ -7713,8 +7716,8 @@ async function ghSave() {
   } catch (e) { ghSetState(e && e.message ? e.message : '저장소에 올리지 못했습니다. 인터넷 연결을 확인해 주세요.'); }
   finally { ghBusy = false; }
 }
-// 악보를 연 뒤: 공유 설정이 있는지 확인. 이 기기에 저장한 설정이 없으면 위에 알림을 띄워 [확인]으로 불러와 적용(136번), 있으면 알려만 준다(덮어쓰지 않음)
-// 이 기기에 저장한 설정이 없는 악보를 열었을 때 공유 설정이 있으면 물어보고, [확인]을 누르면 불러와 적용한다
+// 악보를 연 뒤: 공유 설정이 있는지 확인. 이 기기에 저장한 설정이 없으면 위에 알림을 띄워 [예]로 불러와 적용(136번).
+// 이 기기 설정이 있어도 저장소 것이 더 최신이면 같은 알림으로 물어본다(303번 — 전에는 알려만 줌). [아니오]면 그대로 둔다
 var ghOfferKey = '';   // var: 다른 곳(resetEmpty)에서 먼저 불려도 멈추지 않게
 function ghOfferHide() { ghOfferKey = ''; const b = $('ghOffer'); if (b) b.hidden = true; }
 function ghOfferShow(key, text) {
@@ -7722,7 +7725,7 @@ function ghOfferShow(key, text) {
   try { $('ghOfferOk').focus({ preventScroll: true }); } catch (e) {}
 }
 $('ghOfferOk').addEventListener('click', () => { const k = ghOfferKey; ghOfferHide(); if (k && k === settingsKey()) ghLoad().then(() => { if (/불러왔습니다/.test($('ghState').textContent)) showMsg('공유 설정을 불러와 적용했습니다. ' + $('ghState').textContent); }); });
-$('ghOfferNo').addEventListener('click', () => { ghOfferHide(); showMsg('공유 설정은 나중에 [저장] 칸의 [공유 설정 불러오기]로 받을 수 있습니다.'); });
+$('ghOfferNo').addEventListener('click', () => { ghOfferHide(); showMsg('지금 설정을 그대로 둡니다. 공유 설정은 나중에 [저장] 칸의 [공유 설정 불러오기]로 받을 수 있습니다.'); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('ghOffer').hidden) ghOfferHide(); });
 async function ghCheck(hadLocal, localSaved) {
   ghOfferHide(); ghAlt = null;
@@ -7750,7 +7753,7 @@ async function ghCheck(hadLocal, localSaved) {
       const loc = localSaved || ((readSettings(key) || {}).saved) || '';   // 연 때의 저장 시각(불러오며 자동 저장되면 지금 시각으로 바뀌므로)
       if (when && when > loc) {
         ghSetState(`저장소에 더 최신 공유 설정이 있습니다 · 올린 때 ${fmtTime(when)} (이 기기 설정 ${loc ? fmtTime(loc) : '—'}). [공유 설정 불러오기]로 받을 수 있습니다.`);
-        showMsg(`저장소에 이 악보의 더 최신 공유 설정이 있습니다 — 올린 때 ${fmtTime(when)}, 이 기기 설정 ${loc ? fmtTime(loc) : '—'}. [저장] 칸의 [공유 설정 불러오기]를 누르면 받습니다. (지금 설정은 그대로 둡니다)`);
+        ghOfferShow(key, `저장소에 이 곡('${ghWho()}')의 더 최신 공유 설정이 있습니다 — 올린 때 ${fmtTime(when)}, 이 기기 설정 ${loc ? fmtTime(loc) : '—'}. 최근 설정을 불러와 적용할까요? (지금 이 기기 설정은 바뀝니다)`);
       } else ghSetState(`이 기기 설정(${fmtTime(loc)} 저장)이 저장소 공유 설정(${fmtTime(when)}에 올림)보다 최신입니다.`, true);
     }
   } catch (e) { ghSetState('저장소에 연결하지 못해 공유 설정이 있는지 확인하지 못했습니다.'); }

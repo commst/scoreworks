@@ -1,6 +1,6 @@
 # ScoreWorks(옛 이름 합주연습기) 인수인계 메모
 
-새 대화에서 이어 작업할 때 먼저 읽는 문서입니다. 무엇을 왜 고쳤는지는 CHANGELOG.md, 사용법·구성·빌드는 README.md에 있습니다. 이 문서는 **작업 규칙, 작업 환경, 샘플 목록, 검사 순서, 남은 과제**만 모았습니다. (마지막 갱신: 2026-12-09, CHANGELOG 302번까지)
+새 대화에서 이어 작업할 때 먼저 읽는 문서입니다. 무엇을 왜 고쳤는지는 CHANGELOG.md, 사용법·구성·빌드는 README.md에 있습니다. 이 문서는 **작업 규칙, 작업 환경, 샘플 목록, 검사 순서, 남은 과제**만 모았습니다. (마지막 갱신: 2026-12-09, CHANGELOG 303번까지)
 
 
 ## ★ Studio 기능 접목 (11-25~) — 기획·롤백
@@ -390,7 +390,7 @@
 
 **137번(11-11)**: 저장소 이름 scoreworks로 — 앱 안 주소(GH_REPO, APP_URL, 사용설명서 링크, 브라우저에서 실행), README·설명서·시험 도구(라우팅 주소)를 새 주소로
 
-**136번(11-11)**: 이 기기에 설정이 없는 곡에 공유 설정이 있으면 #ghOffer 알림으로 물어 [확인]으로 적용(전에는 바로 적용)
+**136번(11-11)**: 이 기기에 설정이 없는 곡에 공유 설정이 있으면 #ghOffer 알림으로 물어 [확인]으로 적용(전에는 바로 적용). **303번(12-09)**: 이 기기 설정이 있어도 저장소 것이 더 최신이면 같은 #ghOffer로 물음(전에는 #msg로 알리기만), 단추 이름 [예]·[아니오]
 
 **135번(11-11)**: 이름 ScoreWorks, 글꼴·아이콘·위 막대(가운데 이름, 3칸 grid: .tb-left/.tb-logo/.tb-right, 단추 .ll/.ls 긴·짧은 이름)·첫 화면 가운데 배치. 사용설명서 그림 전부 다시 찍음(tools/manual/mancap*.cjs — 글꼴은 /home/claude/work/fonts에 `npm i pretendard@1.3.9 @fontsource-variable/outfit`, PDF 만들 때 /home/claude/work/manual/fonts/에 PretendardVariable.woff2·outfit-latin-wght-normal.woff2 복사, mancap6은 `shot 79 가야금`, 새 mancap8 = 04b·15). 화면 그림 비교는 test/pwshot.cjs
 

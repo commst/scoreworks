@@ -117,10 +117,24 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
   ok(NOED || (await edKeys()) > 0 && (await p.evaluate(() => window.__st.bars.filter(b => b.events.some(e => e.edited)).length)) > 0, name + ' 새 기기: 음 수정도 받아 적용(✎ 마디)');
   ok(/불러왔습니다/.test(await p.textContent('#ghState')) && !(await p.$eval('#ghLoad', e => e.disabled)), name + ' 새 기기 상태: ' + await p.textContent('#ghState'));
   ok(calls.some(c => c.startsWith('RAW ')), name + ' 토큰 없이 raw 주소로 받음');
-  // 이 기기에서 설정을 바꾼 뒤(로컬 있음) 저장소가 새로 바뀌면: 알리기만
+  // 이 기기에서 설정을 바꾼 뒤(로컬 있음) 저장소가 새로 바뀌면: 덮지 않고 물음(303번 — 전에는 알리기만)
   await p.waitForTimeout(1200); const S2 = { ...S, saved: new Date().toISOString(), tempoRows: S.tempoRows.filter(r => r.start !== 37) }; store[path] = Buffer.from(JSON.stringify(S2)).toString('base64');
   await open(); await p.waitForTimeout(1500);
   ok((await p.$$eval('#tempoBody tr', trs => trs.map(tr => tr.querySelector('input').value))).includes('37') && /더 최신 공유 설정/.test(await p.textContent('#ghState')), name + ' 저장소가 더 최신: 덮지 않고 알림 · ' + await p.textContent('#ghState'));
+  // 303번: 더 최신이면 예·아니오로 물음 — [아니오]는 그대로, 다시 열면 또 물음, [예]는 불러와 적용
+  { const o = await p.evaluate(() => ({ shown: !document.getElementById('ghOffer').hidden, t: document.getElementById('ghOfferText').textContent, ok: document.getElementById('ghOfferOk').textContent, no: document.getElementById('ghOfferNo').textContent }));
+    ok(o.shown && /더 최신 공유 설정/.test(o.t) && /최근 설정을 불러와 적용할까요/.test(o.t) && o.ok === '예' && o.no === '아니오', name + ' 저장소가 더 최신: 예·아니오로 물음 · ' + o.t.slice(0, 80)); }
+  await p.screenshot({ path: '/tmp/ghnewer-' + name + '.png' });
+  await p.click('#ghOfferNo'); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => document.getElementById('ghOffer').hidden && [...document.querySelectorAll('#tempoBody tr')].some(tr => tr.querySelector('input').value === '37')), name + ' 더 최신 [아니오]: 그대로 둠');
+  await open(); await p.waitForTimeout(1500);
+  ok(await p.evaluate(() => !document.getElementById('ghOffer').hidden && /더 최신/.test(document.getElementById('ghOfferText').textContent)), name + ' 더 최신: 다시 열면 다시 물음');
+  await p.click('#ghOfferOk'); await p.waitForTimeout(1500);
+  { const rws = await p.$$eval('#tempoBody tr', trs => trs.map(tr => tr.querySelector('input').value)); ok(!rws.includes('37') && /불러왔습니다/.test(await p.textContent('#ghState')) && await p.evaluate(() => document.getElementById('ghOffer').hidden), name + ' 더 최신 [예]: 불러와 적용 ' + rws.join(',') + ' / ' + await p.textContent('#ghState')); }
+  await open(); await p.waitForTimeout(1500);
+  ok(await p.evaluate(() => document.getElementById('ghOffer').hidden) && /이미 받았습니다/.test(await p.textContent('#ghState')), name + ' 받은 뒤 다시 열면 묻지 않음 · ' + await p.textContent('#ghState'));
+  // 아래 시험을 위해 이 기기 설정을 37이 있는 것으로 되돌림(저장소 것보다 나중에 저장)
+  await tab('tempo'); await p.click('#tempoPick'); await p.waitForTimeout(200); await p.evaluate(() => window.__barClick(37)); await p.waitForTimeout(500); await p.$eval('#setSaveNow', e => e.click()); await p.waitForTimeout(500);
   // 저장 시각 비교: 저장소 것이 이 기기 설정보다 예전이면(받지 않은 것이어도) 알리지 않고 칸에만 '이 기기 설정이 더 최신'
   { const S3 = { ...S2, saved: new Date(Date.now() - 3600000).toISOString() }; const keep = store[path]; store[path] = Buffer.from(JSON.stringify(S3)).toString('base64');
     await open(); await p.waitForTimeout(1500);
