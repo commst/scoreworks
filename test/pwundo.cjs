@@ -5,6 +5,8 @@ const { chromium, devices } = require('playwright'); const fs = require('fs'), p
 const pre = process.argv[2] || '9203ad49', phone = process.argv[3] === 'phone', SM = __SWR + '/samples/', t = '/tmp/pick-' + pre + '.pdf';
 fs.copyFileSync(SM + fs.readdirSync(SM).find(f => f.startsWith(pre)), t);
 const VRV = __SWR + '/work/vrv/node_modules/verovio/dist/', HTML = 'file://' + path.resolve(process.env.HTML || __dirname + '/../dist/index.html');
+// 289번: 알림은 [↶ 되돌리기] 위 말풍선(#nearTip)으로 — 단추가 안 보이면 맨 위 #msg
+const note = p => p.evaluate(() => { const t = document.getElementById('nearTip'); return t && t.classList.contains('show') ? t.textContent : document.getElementById('msg').textContent; });
 let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'ok   ' : 'FAIL ') + (phone ? 'phone ' : 'pc ') + n + (x ? ' ' + x : '')); };
 (async () => {
   const b = await chromium.launch(), ctx = await b.newContext(phone ? { ...devices['iPhone 13'] } : { viewport: { width: 1440, height: 900 } });
@@ -26,7 +28,7 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   let st = await btnState();
   ok('처음: [↶ 되돌리기]·[마디 모두] 흐림', st.undo === false && st.all === false, JSON.stringify(st));
   await p.click('#edPal .pal-undo-b', { force: true }); await p.waitForTimeout(300);
-  ok('287 흐린 [↶ 되돌리기]를 누르면 \'더 되돌릴 편집이 없습니다\'', /더 되돌릴 편집이 없습니다/.test(await p.evaluate(() => document.getElementById('msg').textContent)));
+  ok('287 흐린 [↶ 되돌리기]를 누르면 \'더 되돌릴 편집이 없습니다\'', /더 되돌릴 편집이 없습니다/.test(await note(p)));
   await p.evaluate(() => { const m = document.getElementById('msg'); if (m && !m.hidden) m.click(); });
   // 편집 ① 지우기
   await p.evaluate(id => window.__ed.select(id), ID); await p.waitForTimeout(500);
@@ -44,9 +46,9 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   ok('↶ 한 번 → ① 뒤 상태', (await evs()) === e1);
   await p.click('#edPal .pal-undo-b'); await p.waitForTimeout(800);
   ok('↶ 두 번 → 처음 상태', (await evs()) === e0);
-  ok('287 마지막 하나를 되돌리면 그것도 알림', /되돌렸습니다\. 더 되돌릴 편집이 없습니다/.test(await p.evaluate(() => document.getElementById('msg').textContent)), await p.evaluate(() => document.getElementById('msg').textContent));
+  ok('287 마지막 하나를 되돌리면 그것도 알림', /되돌렸습니다 · 더 되돌릴 편집이 없습니다/.test(await note(p)), await note(p));
   await p.keyboard.press('Control+z'); await p.waitForTimeout(300);
-  ok('287 Ctrl+Z도 더 없으면 알림', /^더 되돌릴 편집이 없습니다/.test(await p.evaluate(() => document.getElementById('msg').textContent)), await p.evaluate(() => document.getElementById('msg').textContent));
+  ok('287 Ctrl+Z도 더 없으면 알림', /^더 되돌릴 편집이 없습니다/.test(await note(p)), await note(p));
   st = await btnState();
   ok('다 되돌리면 [↶ 되돌리기] 흐림', st.undo === false, JSON.stringify(st));
   // 다시 두 편집 → 마디 모두 되돌리기

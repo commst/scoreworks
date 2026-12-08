@@ -351,6 +351,11 @@ body.picking .b, body.picking .sv-page, body.picking #svPages > * { cursor: cros
 @media (min-width: 901px) { .ed-pal .pal-grp { position: relative; padding-top: 15px; } .ed-pal .pal-grp::before { content: attr(data-l); position: absolute; top: 0; left: 2px; font-size: 10.5px; line-height: 13px; color: var(--muted); white-space: nowrap; letter-spacing: .02em; } }
 .ed-pal button { min-height: 32px; min-width: 32px; padding: 2px 8px; border-radius: 9px; border: 1px solid var(--line); background: var(--btn-bg); color: var(--ink); font: inherit; font-size: 13.5px; cursor: pointer; }
 .ed-pal button:disabled, .ed-pal button[aria-disabled="true"] { opacity: .4; cursor: default; }
+.near-tip { position: fixed; z-index: 400; padding: 6px 12px; border-radius: 8px; background: #1f2a44; color: #fff; font-size: 14px; font-weight: 600; white-space: nowrap; pointer-events: none; box-shadow: 0 6px 18px rgba(20, 26, 40, .28); opacity: 0; transform: translateY(4px); transition: opacity .15s, transform .15s; }
+.near-tip.warn { background: #b3261e; }
+.near-tip.show { opacity: 1; transform: none; }
+.ed-pal button.shake { animation: btnShake .4s; }
+@keyframes btnShake { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
 .ed-pal .sym { font: 700 16px/1 Georgia, 'Times New Roman', serif; } .ed-pal i.sym { font-weight: 700; font-size: 14px; }
 .ed-pal select.pal-dyn { min-height: 32px; border-radius: 9px; border: 1px solid var(--line); background: var(--btn-bg); color: var(--ink); font: inherit; font-size: 13px; padding: 2px 4px; }   /* 267번 셈여림 */
 .ed-pal select.pal-dyn:disabled { opacity: .4; }
@@ -2246,9 +2251,10 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 8일</h3>
-      <h4>기능 업데이트 <small>12</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>13</small></h4><ul class="hlist">
+        <li><details><summary>되돌리기 알림을 단추 바로 위에</summary><p>더 되돌릴 편집이 없다는 알림이 화면 맨 위에 떠서 놓치기 쉬웠습니다. 이제 <b>[↶ 되돌리기]</b>(또는 Ctrl+Z)를 누르면 알림이 단추 바로 위 말풍선으로 잠깐 뜨고, 더 되돌릴 것이 없으면 말풍선이 빨갛고 단추가 살짝 흔들립니다.</p></details></li>
         <li><details><summary>편집: 음 위에서 손 모양, 올린 음은 파랗게</summary><p>편집 모드에서 인식 악보의 음 머리 위에 마우스를 올리면 마우스가 ↕ 대신 <b>손 모양</b>이 되고(끄는 동안은 쥔 손) 그 음이 <b>파랗게</b> 바뀝니다. 위아래로 끌면 높이, 옆으로 끌면 옮기기입니다.</p></details></li>
-        <li><details><summary>되돌릴 것이 없으면 알려 줌</summary><p>음표판 <b>[↶ 되돌리기]</b>나 Ctrl+Z를 거듭 눌러 처음 상태까지 되돌리면 '되돌렸습니다. 더 되돌릴 편집이 없습니다.'라고 알려 주고, 그 뒤에 또 누르면 '더 되돌릴 편집이 없습니다.'라고 알려 줍니다(예전에는 흐린 단추가 아무 반응이 없었음).</p></details></li>
+        <li><details><summary>되돌릴 것이 없으면 알려 줌</summary><p>음표판 <b>[↶ 되돌리기]</b>나 Ctrl+Z를 거듭 눌러 처음 상태까지 되돌리면 '되돌렸습니다 · 더 되돌릴 편집이 없습니다'라고 알려 주고, 그 뒤에 또 누르면 [↶ 되돌리기] 단추가 살짝 흔들리며 단추 바로 위에 빨간 말풍선 '더 되돌릴 편집이 없습니다'가 잠깐 뜹니다(예전에는 흐린 단추가 아무 반응이 없었음).</p></details></li>
         <li><details><summary>편집이 훨씬 가벼워짐(큰 총보·태블릿)</summary><p>편집 기능을 모두 돌며 느린 곳을 찾아 고쳤습니다. 큰 총보에서 편집 켜기·끄기, 처음 음 고르기, 넣기 모드(N)·Esc를 누를 때 1~3초씩 화면이 멈추던 것이 0.1~0.6초로 줄었고, 음을 고친 뒤 뒤에서 소리를 미리 만드느라 다음 고치기가 버벅이던 것과 악보 위에서 마우스를 움직일 때의 랙도 줄였습니다. 소리 미리 만들기는 편집 중에는 6초쯤 쉬면 시작합니다.</p></details></li>
         <li><details><summary>음을 끌어 놓은 뒤 더 빠르고, 고친 마디가 그대로 보임</summary><p>편집 모드에서 음을 끌어 놓으면 잠깐 화면이 멈추고, 새 그림이 올 때까지 원래 음이 그대로 보여 안 된 것처럼 보였습니다. 이제 놓자마자 놓은 자리에 파란 음표가 남아 있다가 새 그림으로 바뀌고, 놓는 순간 멈춤도 줄였습니다(큰 총보·태블릿 기준 약 0.6초 → 0.35초). 다시 그린 뒤에도 고친 마디가 놓기 전과 같은 자리에 보입니다.</p></details></li>
         <li><details><summary>나란히 보기: 가리킨 마디를 양쪽에 표시</summary><p>편집 모드의 나란히 보기에서 한쪽 악보의 마디 위에 마우스를 올리면, 다른 쪽 악보의 같은 마디에도 파란 점선 칸이 함께 보입니다. 원본 PDF와 인식 악보에서 같은 마디를 바로 찾을 수 있습니다.</p></details></li>
@@ -12445,9 +12451,24 @@ function setEdit(key, bi, v, ord, rawEv, patch) {
   saveEdits(sc); if (!ED.batch) reapplyEdits();   // 267번: 여러 음 꾸밈표는 rngBatch 끝에 한 번
 }
 // 287번: [↶ 되돌리기]·Ctrl+Z — 되돌릴 것이 없으면 알림, 마지막 하나를 되돌리면 그것도 알림
+// 289번: 맨 위 알림은 놓치기 쉬워 — [↶ 되돌리기] 단추가 보이면 단추 바로 위에 말풍선(되돌릴 것이 없으면 단추를 살짝 흔듦)
 function undoTap() {
-  if (!undoEdit()) { showMsg('더 되돌릴 편집이 없습니다.'); return false; }
-  showMsg(undoCount() ? '되돌렸습니다.' : '되돌렸습니다. 더 되돌릴 편집이 없습니다.'); return true;
+  const ok = undoEdit(), t = !ok ? '더 되돌릴 편집이 없습니다' : undoCount() ? '되돌렸습니다' : '되돌렸습니다 · 더 되돌릴 편집이 없습니다';
+  if (!nearTip(document.querySelector('.pal-undo-b'), t, !ok)) showMsg(t + '.');
+  return ok;
+}
+function nearTip(el, text, shake) {
+  if (!el || !el.isConnected) return false;
+  const r = el.getBoundingClientRect(); if (!r.width || r.bottom < 0 || r.top > innerHeight) return false;
+  let tip = document.getElementById('nearTip'); if (!tip) { tip = document.createElement('div'); tip.id = 'nearTip'; tip.className = 'near-tip'; tip.setAttribute('role', 'status'); document.body.appendChild(tip); }
+  tip.textContent = text; tip.classList.toggle('warn', !!shake); tip.classList.remove('show'); tip.style.left = '0px'; tip.style.top = '0px';
+  const w = tip.offsetWidth, h = tip.offsetHeight, below = r.top < h + 12;
+  tip.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width / 2 - w / 2)) + 'px';
+  tip.style.top = (below ? r.bottom + 8 : r.top - h - 8) + 'px'; tip.classList.toggle('below', below);
+  void tip.offsetWidth; tip.classList.add('show');
+  clearTimeout(nearTip.t); nearTip.t = setTimeout(() => tip.classList.remove('show'), 1800);
+  if (shake) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); setTimeout(() => el.classList.remove('shake'), 450); }
+  return true;
 }
 function undoEdit() {
   // 지금 올려 둔 악보의 수정만 되돌린다 (악보를 빼거나 바꾼 뒤 Ctrl+Z를 누르면 없는 악보를 다시 읽으려다 멈추던 문제)
@@ -16619,7 +16640,7 @@ $('histBtn').addEventListener('click', openHistory); $('histBtn2').addEventListe
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-08 13:34';
+const APP_VERSION = '2026-12-08 14:11';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();
