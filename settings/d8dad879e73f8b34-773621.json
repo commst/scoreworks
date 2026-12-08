@@ -1,14 +1,16 @@
 {
  "format": "hapju-settings",
  "v": 1,
- "title": "美!樂!扢!_miracle",
+ "title": "美!樂!扢! miracle",
  "titleRead": "美!樂!扢!_miracle",
- "file": "00_미락흘 - Full Score.pdf",
- "saved": "2026-11-11T10:31:20.310Z",
+ "songTitle": "美!樂!扢! miracle",
+ "file": "00_미락흘 - Full Score.pdf",
+ "saved": "2026-12-08T13:03:24.968Z",
  "lastBar": 264,
  "lines": {
   "main:0": {
    "name": "소금",
+   "pitched": true,
    "role": "melody",
    "inst": "sogeum",
    "oct": 0,
@@ -19,6 +21,7 @@
   },
   "main:1": {
    "name": "대금",
+   "pitched": true,
    "role": "melody",
    "inst": "daegeum",
    "oct": 0,
@@ -29,6 +32,7 @@
   },
   "main:2": {
    "name": "피리",
+   "pitched": true,
    "role": "melody",
    "inst": "piri",
    "oct": 0,
@@ -39,6 +43,7 @@
   },
   "main:3": {
    "name": "태평소",
+   "pitched": true,
    "role": "melody",
    "inst": "taepyeongso",
    "oct": 1,
@@ -49,6 +54,7 @@
   },
   "main:4": {
    "name": "생황",
+   "pitched": true,
    "role": "melody",
    "inst": "saenghwang",
    "oct": 0,
@@ -59,6 +65,7 @@
   },
   "main:5": {
    "name": "저피리",
+   "pitched": true,
    "role": "melody",
    "inst": "daepiri",
    "oct": 0,
@@ -69,46 +76,51 @@
   },
   "main:6": {
    "name": "장구 / windbell.",
+   "pitched": false,
    "role": "perc",
    "inst": null,
    "oct": 0,
-   "vol": 1,
+   "vol": 1.9610165113881397,
    "R": "따",
    "L": "궁",
    "nong": false
   },
   "main:7": {
    "name": "꽹과리 / 젬베 / triangle",
+   "pitched": false,
    "role": "perc",
    "inst": null,
    "oct": 0,
-   "vol": 1.25,
+   "vol": 1.4486519236402728,
    "R": "꽹과리",
    "L": "꽹과리",
    "nong": false
   },
   "main:8": {
    "name": "Cymbals / windbell / 징 / 대북",
+   "pitched": false,
    "role": "perc",
    "inst": null,
    "oct": 0,
-   "vol": 1,
+   "vol": 1.9610165113881397,
    "R": "심벌",
    "L": "심벌",
    "nong": false
   },
   "main:9": {
    "name": "모듬북",
+   "pitched": false,
    "role": "perc",
    "inst": null,
    "oct": 0,
-   "vol": 1,
+   "vol": 1.9610165113881397,
    "R": "북짧게",
    "L": "북녹음",
    "nong": false
   },
   "main:10": {
    "name": "syn. (윗줄)",
+   "pitched": true,
    "role": "melody",
    "inst": "piano",
    "oct": 0,
@@ -119,6 +131,7 @@
   },
   "main:11": {
    "name": "syn. (아랫줄)",
+   "pitched": true,
    "role": "melody",
    "inst": "piano",
    "oct": 0,
@@ -129,6 +142,7 @@
   },
   "main:12": {
    "name": "가야금 (윗줄)",
+   "pitched": true,
    "role": "melody",
    "inst": "gayageum",
    "oct": 0,
@@ -139,6 +153,7 @@
   },
   "main:13": {
    "name": "가야금 (아랫줄)",
+   "pitched": true,
    "role": "melody",
    "inst": "gayageum",
    "oct": 0,
@@ -149,6 +164,7 @@
   },
   "main:14": {
    "name": "가야금2 (윗줄)",
+   "pitched": true,
    "role": "melody",
    "inst": "gayageum",
    "oct": 0,
@@ -159,6 +175,7 @@
   },
   "main:15": {
    "name": "가야금2 (아랫줄)",
+   "pitched": true,
    "role": "melody",
    "inst": "gayageum",
    "oct": 0,
@@ -169,6 +186,7 @@
   },
   "main:16": {
    "name": "거문고",
+   "pitched": true,
    "role": "melody",
    "inst": "geomungo",
    "oct": 0,
@@ -179,6 +197,7 @@
   },
   "main:17": {
    "name": "해금",
+   "pitched": true,
    "role": "melody",
    "inst": "haegeum",
    "oct": 0,
@@ -189,6 +208,7 @@
   },
   "main:18": {
    "name": "소아쟁",
+   "pitched": true,
    "role": "melody",
    "inst": "ajaeng",
    "oct": 0,
@@ -199,6 +219,7 @@
   },
   "main:19": {
    "name": "대아쟁",
+   "pitched": true,
    "role": "melody",
    "inst": "ajaeng",
    "oct": 0,
@@ -209,6 +230,7 @@
   },
   "main:20": {
    "name": "Contrabass",
+   "pitched": true,
    "role": "melody",
    "inst": "ajaeng",
    "oct": 0,
@@ -256,6 +278,7 @@
   "countIn": true,
   "metronome": false,
   "metroVol": 1,
+  "metroDiv": "beat",
   "restCount": "sub",
   "dyn": true,
   "speed": 100,
