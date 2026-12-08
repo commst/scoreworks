@@ -1497,6 +1497,9 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 .load-view .hero h1.wm .wm-a { color: var(--wm-a, var(--hero-ink)); }
 .hero-tag { position: relative; margin: 10px 0 0; font: 600 15px/1.45 var(--font-body); letter-spacing: .08em; color: var(--hero-sub); }
 .load-view .hero .lede { margin: 18px auto 0; max-width: 60ch; text-wrap: pretty; }
+.load-view .hero .hero-cta { position: relative; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 10px; margin: 20px auto 0; }
+.load-view .hero .hero-cta .btn { min-height: 46px; padding: 10px 24px; font-size: 16px; font-weight: 700; border-radius: 12px; }
+.load-view .hero .hero-cta-n { flex: 1 1 100%; font-size: 12.5px; color: var(--muted); }
 .load-view .hero .caution { margin: 14px auto 0; max-width: 62ch; border-left: 0; border-top: 0; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(226, 177, 58, .45); text-align: center; }
 .load-view .hero .hero-steps { margin: 28px auto 0; max-width: 1040px; text-align: left; }
 .load-view .hero .hero-steps li { flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 16px 14px 14px; }
@@ -1626,9 +1629,10 @@ body, button, input, select, textarea { font-family: var(--font-body); }
     <h1 class="wm"><span class="wm-a">Score</span><span class="wm-b">Works</span><span class="wm-studio">Studio</span></h1>
     <p class="hero-tag">국악관현악 악보 분석 및 재생 도구</p>
     <p class="lede">국악 악보 PDF를 올리면 가야금·대금·해금 같은 선율과 장구·꽹과리 장단을 직접 녹음한 국악기 소리로 함께 들려줍니다. 내 가락을 장단에 맞춰 들어 보거나, 내 줄만 빼고 반주로 틀어 놓고 연습하세요. 악보 파일은 이 브라우저 안에서만 처리됩니다.</p>
+    <div class="hero-cta"><label class="btn primary hero-up" for="pdfInput">총보 올리기</label><label class="btn hero-up2" for="partsInput">파트보 올리기</label><span class="hero-cta-n">PDF·MusicXML · 아래 상자에 끌어 놓아도 됩니다</span></div>   <!-- 295번: 첫 화면 첫 눈에 올리기 단추 -->
     <p class="caution">악보를 자동으로 읽기 때문에 템포·악기 이름·음표가 실제와 다르게 인식될 수 있습니다. 재생하기 전에 줄 이름과 빠르기 표를 악보와 한 번 맞춰 보세요.</p>
     <ol class="hero-steps">
-      <li><span class="hs-n" aria-hidden="true">1</span><span><b>악보 올리기</b>총보나 파트보 PDF(또는 MusicXML)를 아래 상자에 끌어 놓거나 [총보 추가].</span></li>
+      <li><span class="hs-n" aria-hidden="true">1</span><span><b>악보 올리기</b>위 [총보 올리기]를 누르거나 총보·파트보 PDF(또는 MusicXML)를 아래 상자에 끌어 놓습니다.</span></li>
       <li><span class="hs-n" aria-hidden="true">2</span><span><b>듣고 맞춰 보기</b>[악기]에서 들을 줄을 켜고 ▶ 재생. 노란 칸에 빠르기 숫자를 넣고, [나란히 보기]로 원본 악보와 읽어 낸 악보를 견줘 봅니다.</span></li>
       <li><span class="hs-n" aria-hidden="true">3</span><span><b>고치고 내보내기</b>틀린 음은 [✎ 편집]을 켜고 음을 눌러 아래 음표판으로 고칩니다. 다 되면 [저장]에서 MusicXML·MP3로.</span></li>
     </ol>
@@ -2274,7 +2278,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 8일</h3>
-      <h4>기능 업데이트 <small>20</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>21</small></h4><ul class="hlist">
+        <li><details><summary>첫 화면에 [총보 올리기] 단추</summary><p>첫 화면에서 악보를 올리는 단추가 소개 글 아래로 밀려 화면 끝에 겨우 보였습니다. 이제 소개 바로 아래에 <b>[총보 올리기]</b>·<b>[파트보 올리기]</b>가 있어 바로 누를 수 있습니다.</p></details></li>
         <li><details><summary>휴대폰: 맨 위 줄에 곡 이름이 더 보임</summary><p>악보를 연 휴대폰에서는 맨 위 로고를 그림만 남겨, 잘리던 곡 이름(timeo…)이 더 길게 보입니다.</p></details></li>
         <li><details><summary>맨 위 저장 상태 글을 짧게</summary><p>맨 위 줄의 '아직 저장한 설정이 없습니다. 설정을 …'이 잘리고 초록색이라 잘 된 것처럼 보였습니다. 이제 '설정 저장 전'처럼 짧게 회색으로 쓰고, 저장이 되면 초록, 안 되면 빨강입니다. 마우스를 올리면 긴 설명이 나옵니다.</p></details></li>
         <li><details><summary>흐린 보기 단추는 왜 안 되는지 바로 알려 줌</summary><p>MusicXML 악보를 열면 [원본 악보]·[나란히 보기]가 흐려지는데, 눌렀을 때 알림이 화면 맨 위에 떠서 놓치기 쉬웠습니다. 이제 누른 단추 바로 아래에 'PDF 악보를 올렸을 때만 됩니다' 말풍선이 뜨고, 마우스를 올려도 까닭이 보입니다.</p></details></li>
@@ -16685,7 +16690,7 @@ $('histBtn').addEventListener('click', openHistory); $('histBtn2').addEventListe
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-08 15:25';
+const APP_VERSION = '2026-12-08 15:28';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();
