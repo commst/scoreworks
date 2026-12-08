@@ -1971,7 +1971,7 @@
 - 고친 것: ① edIdAt은 줄 자리(REC.partKeys)만 있으면 id를 셈(MusicXML을 만들지 않음) ② recBuild가 같은 글(recXmlOpts)로 만든 뒤 `ED.dirty = false` — 검사기가 또 만들지 않음 ③ 놓은 뒤 새 그림이 올 때까지 놓은 자리의 파란 미리 보기 음표를 그대로 두고 원래 음은 흐린 채로(`ED.hold`·`edHoldEnd` — 새 그림(edAfterDraw)·화면 굴림·3초 뒤 지움) ④ 놓기 전 고친 마디의 화면 높이를 적어 두고(`ED.anchor`, `recBarY`) 다시 그린 뒤 같은 높이로 맞춤(`edAnchorFix`, `recScroller`·`recScrollBy`) — 다시 그린 조각 안에서 단 나눔이 바뀌거나 그 사이 화면이 굴러가도 보던 마디가 그대로
 - 결과(같은 조건): 놓는 순간 멈춤 0.62 → 0.36초, 놓은 뒤 MusicXML 만들기 0.70 → 0.42초, 놓자마자 놓은 자리에 음이 보임
 - 남은 것: 다시 그릴 때 곡 전체 MusicXML 만들기(19줄 약 0.4초 — 줄마다 캐시하려면 줄 사이 조표·붙임줄 계산이 얽혀 큰 작업), 음 고친 뒤 applySelection(약 0.25초), 소리 미리 만들기
-- 시험: pwdnd(놓은 뒤 미리 보기 음표 남음·다시 그린 뒤 고친 마디가 놓기 전 화면 자리 — 놓는 순간 화면을 120px 굴려도 돌아옴), pwtouch·pwed2·pwpal·pwundo·pwkbd·pwboot. pwclip '빈 마디 위: 붙일 자리 안내'는 고치기 전에도 실패(이번 변경과 무관 — 다음에 볼 것)
+- 시험: pwdnd(놓은 뒤 미리 보기 음표 남음·다시 그린 뒤 고친 마디가 놓기 전 화면 자리 — 놓는 순간 화면을 120px 굴려도 돌아옴), pwtouch·pwed2·pwpal·pwundo·pwkbd·pwboot. pwclip '빈 마디 위: 붙일 자리 안내'는 고치기 전에도 실패 — 앱 문제가 아니라 시험이 284번(나란히면 원본 PDF 쪽에도 같은 마디 칸 `.sv-ehl.mirror`)을 몰라 첫 `.sv-ehl`(PDF 쪽 '5마디')을 읽던 것 → `#recWrap .sv-ehl:not(.mirror)`로 고쳐 통과
 
 ## 2026-12-08 (284) · 나란히 보기: 가리킨 마디를 양쪽 악보에 표시 + 283번 mouseleave 버그
 - 사용자 요청(12-08): 편집 모드에서 악보 위에 마우스를 올리면 편집할 마디가 파란 점선으로 보이는데, 다른 쪽 악보의 같은 마디에도 같이 보여 달라

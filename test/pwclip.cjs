@@ -72,7 +72,8 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
     await p.evaluate(k => { const r = window.__ed.stPt('0', k); const w = document.getElementById('recWrap'); let sc = w; while (sc && sc.scrollHeight <= sc.clientHeight + 2) sc = sc.parentElement; if (r && sc) sc.scrollTop += r[1] - innerHeight / 2; }, E);
     await p.waitForTimeout(500); const pt = await p.evaluate(k => window.__ed.stPt('0', k), E);
     await p.mouse.move(pt[0], pt[1]); await p.waitForTimeout(200);
-    const hov = await p.evaluate(() => { const e = document.querySelector('.sv-ehl'); return e && !e.hidden ? e.textContent : ''; });
+    const hov = await p.evaluate(() => { const e = document.querySelector('#recWrap .sv-ehl:not(.mirror)');   // 284번: 나란히면 원본 PDF 쪽에도 같은 마디 칸(.mirror)이 먼저 있음
+     return e && !e.hidden ? e.textContent : ''; });
     ok('  빈 마디 위: 붙일 자리 안내', /붙일 자리/.test(hov), hov);
     await p.mouse.click(pt[0], pt[1]); await p.waitForTimeout(400);
     const tg = await p.evaluate(() => window.__ed.ptgt());
