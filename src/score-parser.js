@@ -1211,7 +1211,9 @@ export function parseScore(pages, opts = {}) {
       lineState.pitched = pitchedStaff;
       const heads = sg.filter(g => g.code === HEAD_FILLED || g.code === HEAD_WHOLE || g.code === HEAD_HALF);
       const rests = sg.filter(g => [REST_Q, REST_8, REST_16, REST_32, REST_HALF, REST_WHOLE].includes(g.code) && g.size > smallSize);
-      const dots = sg.filter(g => g.code === DOT).filter((g, i, a) => !a.slice(0, i).some(o => Math.abs(o.ox - g.ox) < 0.3 && Math.abs(o.oy - g.oy) < 0.3));   // 같은 자리에 두 번 찍은 점은 하나
+      const dots0 = sg.filter(g => g.code === DOT), dots = dots0.filter((g, i, a) => !a.slice(0, i).some(o => Math.abs(o.ox - g.ox) < 0.3 && Math.abs(o.oy - g.oy) < 0.3));   // 같은 자리에 두 번 찍은 점은 하나
+      // 301번: 두 번 찍은 점은 옆에 붙여 적은 두 성부의 같은 음이 하나씩 가짐(아래 makeNote)
+      const dupDot = new Set(dots.map((g, i) => dots0.filter(o => Math.abs(o.ox - g.ox) < 0.3 && Math.abs(o.oy - g.oy) < 0.3).length > 1 ? i : -1).filter(i => i >= 0));
       // 도돌이표 점: 같은 x에 위아래 대칭인 점 두 개 + 바로 옆이 겹세로줄(굵은 줄 포함)
       const reserved = new Set();
       dots.forEach((a, i) => dots.forEach((b, j) => {
@@ -1219,7 +1221,7 @@ export function parseScore(pages, opts = {}) {
         const near = groups.some(gr => gr.length >= 2 && gr.some(v => Math.abs(v[0] - a.ox) < 10));
         if (near) { reserved.add(i); reserved.add(j); }
       }));
-      const usedDots = new Set();
+      const usedDots = new Map(), sharedDots = new Set();   // 점 번호 → 가져간 머리
       const staffSp = st.lines && st.lines.length === 5 ? (st.bottom - st.top) / 4 : 5;   // 줄 간격 (작은 오선이면 점 높이 차 허용도 줄인다)
       // 부점 높이: 칸에 있는 음은 머리와 같은 높이, 줄 위의 음은 반 칸 위. 그보다 멀면 스타카토 점
       const dotTol = g => {
@@ -1237,6 +1239,7 @@ export function parseScore(pages, opts = {}) {
         if (isRest) {
           n.dur = { [REST_Q]: F(1, 4), [REST_8]: F(1, 8), [REST_16]: F(1, 16), [REST_32]: F(1, 32), [REST_HALF]: F(1, 2), [REST_WHOLE]: F(1) }[g.code];
           if (g.code === REST_WHOLE) n.wholeRest = true;
+          n._w = g.x1 - g.x0;   // 301번: 겹쳐 그린 쉼표 찾기(fixOverlapRests)
           if (Math.abs(g.oy - st.mid) < 4 || g.code === REST_WHOLE) n.centered = true;
         }
         else if (g.code === HEAD_WHOLE) n.dur = F(1);
@@ -1320,7 +1323,15 @@ export function parseScore(pages, opts = {}) {
         let gx1 = g.x1;
         if (!isRest && pitchedStaff) for (let k = 0; k < 3; k++) for (const h of heads) if (h !== g && h.x0 > g.x0 + 1 && h.x0 < gx1 + 0.5 && h.x1 > gx1 && Math.abs(h.oy - g.oy) < staffSp * 1.6 && Math.abs(h.size - g.size) < 1) gx1 = h.x1;
         if (forceDots == null) dots.forEach((dg, i) => {
-          if (usedDots.has(i) || reserved.has(i)) return;
+          if (reserved.has(i)) return;
+          // 301번: 같은 자리에 두 번 찍은 점을 바로 옆 같은 높이 머리(다른 성부 — 같은 음을 옆에 붙여 적은 것)가 이미 가져갔으면 이 머리도 하나 가짐
+          // (프론티어 대금 42·74·134마디 ♩.+𝅗𝅥.: 점 하나로 합쳐 한 성부만 점음표가 되어 다른 성부가 짧아짐)
+          let share = false;
+          if (usedDots.has(i)) {
+            const u = usedDots.get(i);
+            if (!(dupDot.has(i) && !sharedDots.has(i) && u !== g && !isRest && u.size === g.size && Math.abs(u.oy - g.oy) < 0.5 && Math.abs(u.ox - g.ox) > 1.5 && Math.abs(u.ox - g.ox) < (g.x1 - g.x0) * 1.3)) return;
+            share = true;
+          }
           if (firstDot && Math.abs(dg.oy - firstDot.oy) > 1) return;   // 겹점은 같은 높이에
           // 300번: 겹점의 다음 점은 앞 점 바로 옆(1.5칸 안)이고 사이에 다른 머리가 없어야 함 — 촘촘한 ♪.♪.에서 첫 음이 다음 음의 점까지 가져가
           // 겹점(♪..)이 되고 마디가 모자라 '숨은 쉼표'로 시각을 추정하던 것(미락흘 232마디 거의 모든 줄 — 231마디는 음 간격이 0.5pt 넓어 괜찮았음)
@@ -1332,7 +1343,7 @@ export function parseScore(pages, opts = {}) {
             && ((!isRest && !pitchedStaff && st.bottom - st.top < staffSp * 3) || !heads.some(h => h !== g && (pitchedStaff && !isRest || h.size > g.size * 0.8) && h.x0 > g.x1 - 0.5 && Math.abs((dg.x0 + dg.x1) / 2 - (h.x0 + h.x1) / 2) < (h.x1 - h.x0) * 0.2 && Math.abs(dg.oy - h.oy) > staffSp * 0.6 && Math.abs(dg.oy - h.oy) < staffSp * 1.8))   // 다른 머리 한가운데 위·아래 점 = 스타카토
             && !bars.some(b => b[0] > g.x1 - 0.5 && b[0] < dg.x0 + 0.5)
             // 점과 이 머리 사이에(같은 높이) 다른 오선 머리가 있으면 그 머리의 점(196번 — 소나기 신디 𝅗𝅥.의 점을 아래 오선 16분음표가 가져가던 것)
-            && (isRest || !pg.glyphs.some(h => (h.code === HEAD_HALF || h.code === HEAD_FILLED) && h !== g && !heads.includes(h) && Math.abs(h.oy - dg.oy) < dotTol(g) && h.x1 > gx1 + 0.5 && h.x1 <= dg.x0 + 0.3))) { usedDots.add(i); nd++; firstDot = firstDot || dg; lastDot = dg; }
+            && (isRest || !pg.glyphs.some(h => (h.code === HEAD_HALF || h.code === HEAD_FILLED) && h !== g && !heads.includes(h) && Math.abs(h.oy - dg.oy) < dotTol(g) && h.x1 > gx1 + 0.5 && h.x1 <= dg.x0 + 0.3))) { if (share) sharedDots.add(i); else usedDots.set(i, g); nd++; firstDot = firstDot || dg; lastDot = dg; }
         });
         if (nd === 1) n.dur = n.dur.mul(F(3, 2)); else if (nd >= 2) n.dur = n.dur.mul(F(7, 4));
         n._dots = nd;
@@ -1345,6 +1356,12 @@ export function parseScore(pages, opts = {}) {
         const cand = stemsOf(g);
         const upS = cand.filter(c => c[1] < g.oy - 4 && c[2] <= g.oy + 3), dnS = cand.filter(c => c[2] > g.oy + 4 && c[1] >= g.oy - 3);
         if (twins.length < 2 && upS.length && dnS.length) {
+          // 301번: 두 성부의 같은 음·2도를 옆에 붙여 적은 것(왼쪽 머리는 위 기둥이 오른쪽 끝에, 오른쪽 머리는 아래 기둥이 왼쪽 끝에 — 두 기둥이 맞닿음):
+          // 두 기둥이 두 머리에 모두 걸려 머리마다 두 성부로 나뉘어 같은 음을 차례로 두 번 쳤다(프론티어 대금 42·74·134, 피리 132마디). 왼쪽 머리는 위 기둥, 오른쪽 머리는 아래 기둥
+          const hw = g.x1 - g.x0, adj = (l, r) => r !== l && r.size === l.size && Math.abs(r.oy - l.oy) < staffSp * 0.75 && r.x0 - l.x0 > hw * 0.6 && r.x0 - l.x0 < hw * 1.4;
+          const tol = staffSp * 0.5, uL = upS.find(c => Math.abs(c[0] - g.x1) < tol), dR = dnS.find(c => Math.abs(c[0] - g.x0) < tol);
+          if (uL && heads.some(h => adj(g, h) && dnS.some(c => Math.abs(c[0] - h.x0) < tol && Math.abs(c[0] - uL[0]) < tol * 1.2))) return [makeNote(g, false, uL)];
+          if (dR && heads.some(h => adj(h, g) && upS.some(c => Math.abs(c[0] - h.x1) < tol && Math.abs(c[0] - dR[0]) < tol * 1.2))) return [makeNote(g, false, dR)];
           // 기둥의 반대쪽 끝이 다른 오선의 음표 머리에 닿아 있으면 그 기둥은 다른 오선 음의 것 — 빽빽한 총보에서 아래 오선 화음의 위 기둥이
           // 이 오선 덧줄 음 머리까지 올라와 '두 성부가 함께 치는 음'으로 나뉘던 것(소나기 태평소 242마디 C4 ♪⌒𝅗𝅥.: 다시 치고 마디가 넘침)
           // 반대쪽 끝이 다른 오선 안(줄 사이)의 빔에 닿고 머리에서 3.5칸 넘게 떨어졌으면 그것도 남의 기둥(196번) — 소나기 신디 221~223마디:
@@ -1353,7 +1370,12 @@ export function parseScore(pages, opts = {}) {
           const foreign = (c, up) => { const yE = up ? c[1] : c[2]; return pg.glyphs.some(h => (h.code === HEAD_FILLED || h.code === HEAD_HALF) && h !== g && !heads.includes(h)
             && Math.abs(h.oy - yE) < staffSp * 1.2 && h.x0 - 2 <= c[0] && c[0] <= h.x1 + 2)
             || (Math.abs(yE - g.oy) > staffSp * 3.5 && staves.some((o, oi) => oi !== si && !o.oneLine && yE >= o.top - 0.5 && yE <= o.bottom + 0.5) && beamEnd(c[0], yE)); };
-          const up2 = upS.filter(c => !foreign(c, true)), dn2 = dnS.filter(c => !foreign(c, false));
+          // 301번: 기둥이 이 머리까지 오지 않고 다른 머리에서 끝나면(위 기둥의 아래 끝·아래 기둥의 위 끝에 다른 머리, 이 머리는 그 너머 0.7칸 밖) 그 머리의 기둥 —
+          // 위·아래 성부 머리를 한 칸 사이로 거의 같은 자리에 적은 장고(소나기 186~192마디 ♩.과 ♪): 아랫머리가 윗머리의 위 기둥까지 가져가 두 성부로 나뉘어
+          // 윗성부에 4분음표가 하나 더 생겨 마디가 넘쳤다
+          const endsAtOther = (c, up) => { const yE = up ? c[2] : c[1]; return (up ? g.oy - yE : yE - g.oy) > staffSp * 0.7
+            && heads.some(h => h !== g && h.size === g.size && Math.abs(h.oy - yE) < staffSp * 0.35 && h.x0 - 1.2 <= c[0] && c[0] <= h.x1 + 1.2); };
+          const up2 = upS.filter(c => !foreign(c, true) && !endsAtOther(c, true)), dn2 = dnS.filter(c => !foreign(c, false) && !endsAtOther(c, false));
           if (up2.length && !dn2.length) return [makeNote(g, false, up2[0])];
           if (dn2.length && !up2.length) return [makeNote(g, false, dn2[0])];
           const a = makeNote(g, false, upS[0]);
@@ -2492,7 +2514,13 @@ function fixCenteredRests(m) {
   for (const n of m.notes) {
     if (!n.rest || !heads.length) continue;
     if (voices.size === 1) { if (n.centered) n.voice = [...voices][0]; continue; }
-    if (yR != null && yL != null && yL - yR > 2) n.voice = n.y < (yR + yL) / 2 ? 'R' : 'L';
+    if (yR != null && yL != null && yL - yR > 2) {
+      n.voice = n.y < (yR + yL) / 2 ? 'R' : 'L';
+      // 301번: 두 성부 머리 높이 사이의 쉼표가 고른 성부의 머리와 같은 가로 자리에 있으면(한 성부가 같은 때 음과 쉼표를 함께 가질 수 없음) 다른 성부의 쉼표
+      // — 월광 모듬북 82·83마디: 위 성부 ♪𝄾♪ 묶음의 8분쉼표가 아래 성부 머리와 같은 자리 가운데에 있어 아랫성부로 가 아래 음이 1/8 늦게 쳐졌다
+      const o = n.voice === 'R' ? 'L' : 'R';
+      if (n.y > yR && n.y < yL && heads.some(h => h.voice === n.voice && Math.abs(h.x - n.x) < 1) && !heads.some(h => h.voice === o && Math.abs(h.x - n.x) < 1)) n.voice = o;
+    }
     else if (n.centered) n.voice = heads.reduce((b, h) => Math.abs(h.x - n.x) < Math.abs(b.x - n.x) ? h : b).voice;
   }
 }
@@ -2519,6 +2547,35 @@ function fixAmbigBeams(m, barLen) {
       if (!tot.gt(barLen)) break;
       const nd = n.dur.mul(F(1, 2)); tot = tot.sub(n.dur.sub(nd)); n.dur = nd; n._ambigDone = true;
     }
+  }
+}
+
+// 301번: 같은 성부에서 가로로 겹쳐 그린 쉼표 둘(월광 소금 31마디 첫머리 8분쉼표·16분쉼표): 둘 다 세면 마디가 넘쳐 늘려 읽고 모든 음이 1/8 늦었다.
+// 하나를 빼면 그 성부가 박자와 꼭 같을 때만 그 쉼표를 뺀다
+function fixOverlapRests(m, barLen) {
+  fixCenteredRests(m);
+  for (const v of ['R', 'L']) {
+    const vn = m.notes.filter(n => n.voice === v && !n.grace && !n.chordOf);
+    if (vn.some(n => n.tuplet || n.wholeRest)) continue;
+    const rs = vn.filter(n => n.rest && n._w); if (rs.length < 2) continue;
+    const tot = frSum(vn.map(n => n.dur)); if (!tot.gt(barLen)) continue;
+    const a = rs.find(a => tot.sub(a.dur).eq(barLen) && rs.some(b => b !== a && Math.abs(a.x - b.x) < (a._w + b._w) / 2 - 0.3 && Math.abs(a.y - b.y) < Math.max(a._w, b._w)));
+    if (a) m.notes.splice(m.notes.indexOf(a), 1);
+  }
+}
+
+// 301번: 한 성부의 맨 끝 음 하나만 기둥을 반대로 적은 것(소나기 장고 189마디 끝 ♩ — 윗자리 음인데 아래 기둥): 그 음을 빼면 이 성부가, 더하면 다른 성부가
+// 박자와 꼭 같고 다른 성부의 음이 모두 그 앞에 있으면 다른 성부의 끝 음으로 본다(예전에는 아랫성부가 넘쳐 마디를 늘려 읽고 윗성부 끝이 비었음)
+function fixLastFlip(m, barLen) {
+  const main = m.notes.filter(n => !n.grace && !n.chordOf);
+  if (main.some(n => n.tuplet || n.wholeRest)) return;
+  for (const v of ['R', 'L']) {
+    const V = main.filter(n => n.voice === v), O = main.filter(n => n.voice !== v);
+    if (!V.length || !O.length) continue;
+    const n = V.reduce((b, q) => q.x > b.x ? q : b);
+    if (n.rest || !frSum(V.map(q => q.dur)).sub(n.dur).eq(barLen) || !frSum(O.map(q => q.dur)).add(n.dur).eq(barLen) || O.some(q => q.x > n.x - 2)) continue;
+    n.voice = O[0].voice; for (const c of m.notes) if (c.chordOf === n) c.voice = n.voice;
+    return;
   }
 }
 
@@ -2643,6 +2700,8 @@ export function resolveBars(measures, systemNumbers = []) {
     // 박자표를 못 읽었거나 다른 경우: 두 성부 길이가 같으면 그 길이를 박자로 본다
     if (m.kind === 'normal' && m.notes.length) {
       fixAmbigBeams(m, tsLen);
+      fixOverlapRests(m, tsLen);
+      fixLastFlip(m, tsLen);
       const vs = voiceSums(m, tsLen);
       const vals = Object.values(vs);
       // 기둥 방향만 바뀐 한 성부(두 성부 음이 같은 때 없음): 모두 이어 붙인 길이가 박자와 같으면 맞는 마디 (timing의 mergeFlippedStems와 같은 판단)
