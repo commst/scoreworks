@@ -2240,7 +2240,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
         <li><details><summary>나란히 보기: 빽빽한 단도 글자를 크게</summary><p>나란히 보기는 원본 PDF 한 단을 인식 악보 한 단에 맞춰 그리느라, 16분음표가 많은 단은 글자가 아주 작았습니다. 이제 음 사이를 조금 좁혀 그려 같은 단이 약 1.5배 크게 보입니다. 아주 빽빽한 단은 너무 작아지지 않게 옆으로 넓혀 그리므로 옆으로 밀어 보세요.</p></details></li>
         <li><details><summary>정간보에 장구 말고 다른 타악도 적음</summary><p>정간보에서 꽹과리·징·북 같은 타악 줄을 고르면 빈 칸만 나왔습니다. 이제 치는 자리마다 <b>갱</b>(꽹과리)·<b>징</b>·<b>궁</b>(북·모듬북·좌고)·<b>박</b>·<b>챙</b>(자바라·심벌)을 적습니다. 한 줄에 여러 악기가 섞여 있거나 모르는 악기는 <b>●</b>, 굴림은 뒤에 <b>~</b>를 붙입니다.</p></details></li>
       </ul>
-      <details class="hbug"><summary>버그 수정 <small>2건</small></summary><ul class="hlist bug">
+      <details class="hbug"><summary>버그 수정 <small>3건</small></summary><ul class="hlist bug">
+        <li><details><summary>편집 화면에서 'OO마디 고치기' 글자가 잘리던 것</summary><p>편집 모드에서 마디 위에 마우스를 올리면 뜨는 'OO마디 고치기' 글자가, 악보 묶음의 맨 윗줄 마디에서는 윗부분이 잘렸습니다. 이제 위에 자리가 없으면 글자를 칸 안쪽 위에 보여 줍니다.</p></details></li>
         <li><details><summary>음을 끌 때 안내 글자가 음표 기둥과 겹치던 것</summary><p>음을 끄는 동안 뜨는 '마디·박·음 이름' 글자가 미리 보기 음표의 기둥을 가렸습니다. 이제 글자가 음표 위로 떠서 겹치지 않습니다.</p></details></li>
         <li><details><summary>인식 악보에서 꺾쇠(&lt; &gt;)가 중간에 끊기던 것</summary><p>인식 악보를 몇 마디씩 나눠 그리는 자리를 넘어가는 크레셴도·디크레셴도 꺾쇠가 사라졌습니다. 이제 앞쪽에서는 벌어지며 오른쪽 끝까지, 다음 단에서는 이어 벌어진 채로 끝나는 꺾쇠가 보입니다. 소리와 MusicXML 파일은 예전부터 그대로였습니다.</p></details></li>
       </ul></details>
@@ -16466,7 +16467,7 @@ $('histBtn').addEventListener('click', openHistory); $('histBtn2').addEventListe
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-08 09:14';
+const APP_VERSION = '2026-12-08 09:15';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();
