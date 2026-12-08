@@ -2,14 +2,14 @@
  "format": "hapju-settings",
  "v": 1,
  "title": "달빛항해",
- "titleRead": "달해",
- "songTitle": "달빛항해",
- "file": "달빛항해(Score).pdf",
- "saved": "2026-11-17T08:04:15.179Z",
+ "titleRead": "달빛항해",
+ "file": "달빛항해(Score).pdf",
+ "saved": "2026-12-08T23:51:40.141Z",
  "lastBar": 152,
  "lines": {
   "main:0": {
    "name": "소금",
+   "pitched": true,
    "role": "melody",
    "inst": "sogeum",
    "oct": 0,
@@ -20,6 +20,7 @@
   },
   "main:1": {
    "name": "대금",
+   "pitched": true,
    "role": "melody",
    "inst": "daegeum",
    "oct": 0,
@@ -30,6 +31,7 @@
   },
   "main:2": {
    "name": "피리",
+   "pitched": true,
    "role": "melody",
    "inst": "piri",
    "oct": 0,
@@ -40,16 +42,18 @@
   },
   "main:3": {
    "name": "태평소",
+   "pitched": true,
    "role": "melody",
    "inst": "taepyeongso",
    "oct": 1,
-   "vol": 1,
+   "vol": 3.1622776601683795,
    "R": "따",
    "L": "궁",
    "nong": false
   },
   "main:4": {
    "name": "해금",
+   "pitched": true,
    "role": "melody",
    "inst": "haegeum",
    "oct": 0,
@@ -60,6 +64,7 @@
   },
   "main:5": {
    "name": "대아쟁",
+   "pitched": true,
    "role": "melody",
    "inst": "ajaeng",
    "oct": 0,
@@ -70,6 +75,7 @@
   },
   "main:6": {
    "name": "가야금 (윗줄)",
+   "pitched": true,
    "role": "melody",
    "inst": "gayageum",
    "oct": 0,
@@ -80,6 +86,7 @@
   },
   "main:7": {
    "name": "가야금 (아랫줄)",
+   "pitched": true,
    "role": "melody",
    "inst": "gayageum",
    "oct": 0,
@@ -90,6 +97,7 @@
   },
   "main:8": {
    "name": "거문고",
+   "pitched": true,
    "role": "melody",
    "inst": "geomungo",
    "oct": 0,
@@ -100,6 +108,7 @@
   },
   "main:9": {
    "name": "양금",
+   "pitched": true,
    "role": "melody",
    "inst": "yanggeum",
    "oct": 0,
@@ -110,6 +119,7 @@
   },
   "main:10": {
    "name": "장구",
+   "pitched": false,
    "role": "perc",
    "inst": null,
    "oct": 0,
@@ -120,6 +130,7 @@
   },
   "main:11": {
    "name": "바라 / opencymbal / 꽹과리 / 공",
+   "pitched": false,
    "role": "perc",
    "inst": null,
    "oct": 0,
@@ -130,6 +141,7 @@
   },
   "main:12": {
    "name": "Tambourine / Bell",
+   "pitched": false,
    "role": "perc",
    "inst": null,
    "oct": 0,
@@ -140,6 +152,7 @@
   },
   "main:13": {
    "name": "Triangle / 북",
+   "pitched": false,
    "role": "perc",
    "inst": null,
    "oct": 0,
@@ -150,6 +163,7 @@
   },
   "main:14": {
    "name": "징",
+   "pitched": false,
    "role": "perc",
    "inst": null,
    "oct": 0,
@@ -160,6 +174,7 @@
   },
   "main:15": {
    "name": "대고",
+   "pitched": false,
    "role": "perc",
    "inst": null,
    "oct": 0,
@@ -223,6 +238,7 @@
   "countIn": true,
   "metronome": false,
   "metroVol": 1,
+  "metroDiv": "beat",
   "restCount": "sub",
   "dyn": true,
   "speed": 100,
@@ -253,7 +269,8 @@
   "reverb": 0.22,
   "artic": true,
   "stereo": true,
-  "human": true
+  "human": true,
+  "expr": false
  },
  "extras": [],
  "edits": [],
