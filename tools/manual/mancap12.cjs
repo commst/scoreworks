@@ -168,7 +168,7 @@ const stop = p => p.evaluate(() => { const s = window.__st; if (s && s.playing) 
         const spot = await p.evaluate(() => { const wr = document.getElementById('recWrap').getBoundingClientRect(); const ms = [...document.querySelectorAll('#recWrap g.measure')].filter(q => { const r = q.getBoundingClientRect(); return r.top > wr.top + 10 && r.top < innerHeight - 260 && r.left > wr.left && r.right < wr.right && r.width > 60; }); const m = ms[Math.floor(ms.length / 2)]; if (!m) return null; const st = m.querySelector(':scope > g.staff'), ys = [...st.querySelectorAll(':scope > path')].slice(0, 5).map(p => { const r = p.getBoundingClientRect(); return r.top + r.height / 2; }); const mb = m.getBoundingClientRect(); return { x: mb.left + mb.width * 0.6, y: (Math.min(...ys) + Math.max(...ys)) / 2 - 3 }; });
         console.log('  넣을 자리', JSON.stringify(spot));
         if (spot) { await p.mouse.move(spot.x, spot.y); await p.waitForTimeout(150); await p.mouse.move(spot.x + 1, spot.y); await p.waitForTimeout(700);
-          const g = await p.evaluate(() => { const e = document.querySelector('.pal-ghost'); if (!e || e.hidden) return null; const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
+          const g = await p.evaluate(() => { const d = ((window.__ovl || {}).pal || []).find(q => q && q.k === 'dot'); return d ? { x: d.x, y: d.y, w: d.w, h: d.h } : null; });   // 283번: 넣을 자리는 캔버스에 그림
           console.log('  넣기 미리 보기', JSON.stringify(g));
           if (g) await shot(p, '43_insert', { clip: { x: Math.max(0, g.x - 230), y: Math.max(0, g.y - 110), width: 520, height: 230 } }); }
         await p.keyboard.press('Escape'); await p.waitForTimeout(300);

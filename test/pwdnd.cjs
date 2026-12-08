@@ -34,6 +34,8 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
     await p.mouse.move(bt.x, bt.y); await p.mouse.down(); await p.mouse.move(tx, ty, { steps: 12 });
     const gs = await p.evaluate(() => [...document.querySelectorAll('.pal-ghost')].map(g => [g.hidden, g.dataset.label, g.style.display]));
     ok('  끄는 동안 미리 보기', gs.some(x => !x[0] && /마디/.test(x[1])), JSON.stringify(gs));
+    await p.mouse.move(tx + 2, ty, { steps: 2 }); await p.waitForTimeout(150);
+    ok('  끄는 길이 단추 그림(캔버스)', await p.evaluate(() => !!((window.__ovl || {}).pdrag || [])[0]));   // 283번
     await p.mouse.up();
   }
   await p.waitForTimeout(1200);
@@ -52,13 +54,14 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
     await p.mouse.move(h.x, h.y); await p.mouse.down(); await p.mouse.move(h.x + 30, h.y, { steps: 4 }); await p.mouse.move(m.l + m.w * 0.47, h.y, { steps: 8 });
     const tip = await p.evaluate(() => (document.querySelector('.ed-dragtip') || {}).textContent);
     // 280번: 끄는 동안 놓일 자리에 음표 미리 보기(파란 머리가 오선 줄 높이에, 원래 음은 흐리게)
-    const gh = await p.evaluate(() => { const g = document.querySelector('.ed-ghost'), e = g && g.querySelector('ellipse'); if (!g || g.hidden || !e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, src: document.querySelectorAll('#recWrap g.note.ed-src').length }; });
+    await p.waitForTimeout(100);   // 283번: 미리 보기는 캔버스(다음 화면 그리기 때) — 그린 자리는 window.__ovl
+    const gh = await p.evaluate(() => { const o = (window.__ovl || {}).ed || [], n = o.find(q => q && q.k === 'note'), lb = o.find(q => q && q.k === 'label'); if (!n) return null; return { x: n.x, y: n.ys[0], src: document.querySelectorAll('#recWrap g.note.ed-src').length, canvas: !!document.querySelector('.ovl-cv:not([hidden])') }; });
     if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '-move.png', clip: { x: Math.max(0, h.x - 260), y: Math.max(0, h.y - 120), width: 600, height: 240 } });
-    const ov = await p.evaluate(() => { const t = document.querySelector('.ed-dragtip').getBoundingClientRect(), gt = Math.min(...[...document.querySelectorAll('.ed-ghost svg > *')].map(e => e.getBoundingClientRect().top)); return t.bottom <= gt + 1 ? 0 : [t.bottom, gt]; });   // 281번: 글자가 음표(기둥) 위
+    const ov = await p.evaluate(() => { const o = (window.__ovl || {}).ed || [], n = o.find(q => q && q.k === 'note'), lb = o.find(q => q && q.k === 'label'); if (!n) return null; return lb && lb.y + lb.h <= n.top + 1 ? 0 : [lb, n.top]; });   // 281번: 글자가 음표(기둥) 위
     ok('  안내 글자가 미리 보기 음표와 겹치지 않음', ov === 0, JSON.stringify(ov));
-    ok('  끄는 동안 놓일 자리 음표 보임', gh && Math.abs(gh.y - h.y) < 3 && gh.x > h.x + 10 && Math.abs(gh.x - (m.l + m.w * 0.47)) < m.w * 0.12 && gh.src >= 1, JSON.stringify({ gh, h, tx: m.l + m.w * 0.47 }));
+    ok('  끄는 동안 놓일 자리 음표 보임', gh && gh.canvas && Math.abs(gh.y - h.y) < 3 && gh.x > h.x + 10 && Math.abs(gh.x - (m.l + m.w * 0.47)) < m.w * 0.12 && gh.src >= 1, JSON.stringify({ gh, h, tx: m.l + m.w * 0.47 }));
     await p.mouse.up(); await p.waitForTimeout(1200);
-    ok('  놓으면 미리 보기 사라짐', await p.evaluate(() => { const g = document.querySelector('.ed-ghost'); return (!g || g.hidden) && !document.querySelector('g.note.ed-src'); }));
+    ok('  놓으면 미리 보기 사라짐', await p.evaluate(() => { const c = document.querySelector('.ovl-cv'); return (!c || c.hidden) && !document.querySelector('g.note.ed-src'); }));
     const e2 = await evs(), moved = e2.filter(e => e[5] && e[2] === 'R' && e[3] && e[3][0] === 68 && e[0] !== '0' && e[1] === '1/4');   // 옮긴 음(덮어쓰기로 줄어든 이웃 음은 빼고)
     ok('② 옆으로 끌어 다른 박으로 옮김(높이·길이 그대로)', !e2.some(e => e[0] === '0' && e[2] === 'R') && moved.length >= 1 && moved[0][1] === '1/4', `${tip} → ${JSON.stringify(e2)}`);
     const s2 = await p.evaluate(() => window.__ed.sel());
@@ -70,7 +73,8 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
     await p.evaluate(() => window.__ed.select('n0_0_114_R0')); await p.waitForTimeout(800);
     const h3 = await p.evaluate(() => { const e = document.querySelector('#recWrap g.note.ed-sel'); const hd = e.querySelector('.notehead') || e, r = hd.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, hh: r.height }; });
     await p.mouse.move(h3.x, h3.y); await p.mouse.down(); await p.mouse.move(h3.x + 3, h3.y - h3.hh, { steps: 6 });
-    const g3 = await p.evaluate(() => { const g = document.querySelector('.ed-ghost'), e = g && g.querySelector('ellipse'); if (!g || g.hidden || !e) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+    await p.waitForTimeout(100);
+    const g3 = await p.evaluate(() => { const o = (window.__ovl || {}).ed || [], n = o.find(q => q && q.k === 'note'), lb = o.find(q => q && q.k === 'label'); if (!n) return null; return { x: n.x, y: n.ys[0] }; });
     if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '-up.png', clip: { x: Math.max(0, h3.x - 200), y: Math.max(0, h3.y - 120), width: 400, height: 240 } });
     ok('  위로 끄는 동안 한 칸 위에 음표 보임', g3 && Math.abs(g3.x - h3.x) < 2 && h3.y - g3.y > h3.hh * 0.6 && h3.y - g3.y < h3.hh * 1.4, JSON.stringify({ g3, h3 }));
     await p.mouse.up(); await p.waitForTimeout(900);

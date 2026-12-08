@@ -301,9 +301,11 @@ body.picking .b, body.picking .sv-page, body.picking #svPages > * { cursor: cros
 .rec-wrap g.note.ed-mod, .rec-wrap g.note.ed-mod * { fill: #7a4fd0; stroke: #7a4fd0; }
 .rec-wrap g.note.ed-sel, .rec-wrap g.note.ed-sel * { fill: #1f6feb; stroke: #1f6feb; }
 .rec-wrap g.note.ed-src { opacity: .28; }   /* 280번 끄는 동안 원래 자리 음은 흐리게 */
-.ed-ghost { position: fixed; z-index: 60; pointer-events: none; color: #1f6feb; }
-.ed-ghost[hidden] { display: none; }
-.ed-ghost svg { position: absolute; left: 0; top: 0; overflow: visible; }
+/* 283번: 끌기 미리 보기(음표·안내 글자·끄는 길이 단추·넣을 자리)는 화면 위 투명 캔버스 한 장(.ovl-cv)에 그림.
+   악보 위에서 HTML 요소를 움직이면 브라우저가 악보 SVG 전체의 칠하기 조각을 매번 다시 나눠(Layerize) 태블릿에서 한 번에 수십 ms — 캔버스는 1ms 남짓.
+   .ed-dragtip·.pal-ghost 요소는 글자·보임 상태를 담는 그릇으로만 남김(보이지 않음, 시험이 읽음) */
+.ovl-cv { position: fixed; left: 0; top: 0; z-index: 1700; pointer-events: none; }
+.ovl-cv[hidden] { display: none; }
 .rec-wrap g.note.ed-lift { filter: drop-shadow(0 0 3px rgba(31, 111, 235, .9)); }   /* 269번 손가락으로 든 음 */
 body.ed-mode .rec-wrap { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }   /* 길게 누르기에 글자 고르기·메뉴가 뜨지 않게 */
 .rec-wrap g.note.ed-rng, .rec-wrap g.note.ed-rng * { fill: #0a9396; stroke: #0a9396; }   /* 266번 범위 */
@@ -352,6 +354,7 @@ body.ed-mode .rec-wrap { -webkit-touch-callout: none; -webkit-user-select: none;
 body.pal-ins .sv-editing .rec-chunk { cursor: copy; }
 body.pal-del .sv-editing .rec-chunk { cursor: not-allowed; }
 @media (max-width: 600px) { body.pal-open .ed-insp { max-height: 25vh; max-height: 25dvh; } }   /* 휴대폰: 음표판과 함께면 검사기를 낮게(악보가 보이게) */
+.pal-ghost, .ed-dragtip, .pal-drag { display: none !important; }
 .pal-ghost { position: absolute; width: calc(var(--sp, 8px) * 1.35); height: var(--sp, 8px); transform: translate(-50%, -50%); border-radius: 50%; background: rgba(31, 111, 235, .45); border: 1.5px solid #1f6feb; pointer-events: none; z-index: 5; }
 .pal-ghost[hidden] { display: none; }
 .kb-cur { position: absolute; pointer-events: none; z-index: 5; border-radius: 4px; background: rgba(31, 111, 235, .16); border-left: 3px solid #1f6feb; }   /* 265번 자판 넣기 커서 */
@@ -362,13 +365,13 @@ body.pal-del .sv-editing .rec-chunk { cursor: not-allowed; }
 .pal-drag svg { width: 30px; height: 38px; }
 body.pal-dragging, body.pal-dragging * { cursor: grabbing !important; user-select: none; }
 .pal-ghost::after { content: attr(data-label); position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); white-space: nowrap; font: 600 12px/1.3 system-ui, sans-serif; color: #fff; background: #1f6feb; padding: 2px 7px; border-radius: 6px; }
-body.sv-lock .ed-pal, body.sv-lock .ed-insp, body.sv-lock .ed-dragtip, body.sv-lock .ed-ghost { z-index: 1600; }
+body.sv-lock .ed-pal, body.sv-lock .ed-insp, body.sv-lock .ed-dragtip { z-index: 1600; }
 @media (min-width: 1101px) { body.ed-open .score-view.sv-full { padding-right: 340px; } }
 @media (max-width: 900px) { .ed-pal { gap: 4px 6px; padding: 4px 6px; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; } .ed-pal .pal-grp { flex: none; } .ed-pal .pal-grp { padding-right: 6px; } .ed-pal button { min-height: 40px; min-width: 40px; padding: 2px 6px; font-size: 13px; } .ed-pal .pal-hint { display: none; } }
 /* 252번: 휴대폰 한 줄 음표판은 되돌리기 묶음을 맨 앞에(옆으로 밀지 않아도 보이게) */
 @media (max-width: 900px) { .ed-pal .pal-grp[data-l="되돌리기"] { order: -1; border-right: 1px solid var(--line); padding-right: 6px; } .ed-pal .pal-grp[data-l="잇기·성부"] { border-right: 0; } }
 .ed-insp .ei-ok[aria-pressed="true"] { background: #1e9e5a; border-color: #1e9e5a; color: #fff; }
-.ed-dragtip { position: fixed; z-index: 60; pointer-events: none; padding: 3px 9px; border-radius: 8px; background: #1f6feb; color: #fff; font: 700 14px/1.3 var(--font, system-ui); box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+.ed-dragtip { position: fixed; left: 0; top: 0; will-change: transform; z-index: 60; pointer-events: none; padding: 3px 9px; border-radius: 8px; background: #1f6feb; color: #fff; font: 700 14px/1.3 var(--font, system-ui); box-shadow: 0 2px 8px rgba(0,0,0,.2); }
 @media (pointer: fine) { .sv-editing .rec-chunk g.note[data-id] .notehead { cursor: ns-resize; } }
 .sv-diff { color: #9a4a0c; }
 @media (min-width: 1101px) { body.ed-open .stage { margin-right: 332px; } }
@@ -2232,7 +2235,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 8일</h3>
-      <h4>기능 업데이트 <small>6</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>7</small></h4><ul class="hlist">
+        <li><details><summary>음을 끌 때 더 부드럽게</summary><p>편집 모드에서 음을 끌거나 음표판의 길이 단추를 악보로 끌 때 화면이 버벅이던 것을 줄였습니다. 끄는 동안 보이는 미리 보기 음표와 안내 글자를 악보와 따로 그려, 태블릿 기준으로 끌기에 드는 시간이 약 절반이 되었습니다.</p></details></li>
         <li><details><summary>음을 끄는 동안 놓일 자리를 보여 줌</summary><p>편집 모드에서 음을 끌면 음이 손을 제대로 따라오지 않아 어디에 놓일지 알기 어려웠습니다. 이제 끄는 동안 원래 음은 흐려지고, 놓일 박과 높이에 파란 음표(필요하면 덧줄까지)가 바로 보입니다. 옆에 마디·박·음 이름도 함께 나옵니다. 다른 단으로 옮길 때도 그 단에서 가리킨 높이로 놓입니다.</p></details></li>
         <li><details><summary>사용법·사용설명서 보강</summary><p>사용법 창과 [사용설명서 받기] PDF에 정간보 보기(율명·장구 구음·다른 타악), 나란히 보기의 빽빽한 단, 악기 녹음을 따로 받는 것과 합성음으로 들릴 때 할 일을 더했습니다.</p></details></li>
         <li><details><summary>큰 총보를 더 빨리 읽음</summary><p>악보를 읽을 때 같은 계산을 악기 줄마다 되풀이하던 곳을 한 번만 하게 고쳐, 소나기 같은 큰 총보를 읽는 시간이 약 4분의 1 줄었습니다(컴퓨터 기준 9.3초 → 6.9초). 읽은 결과는 예전과 똑같습니다.</p></details></li>
@@ -9678,6 +9682,7 @@ let fixIdx = null, fixTimer = 0, fixScanState = null, diffIdx = [], fixSig = '';
 let svOverData = null;   // MusicXML 겹쳐 보기 자료 — 시작할 때 악보로 보기를 펼치며(svKey 바꿀 때) 쓰므로 여기서 선언(113번)
 // 인식 악보 상태(213번) — 시작할 때 setView가 쓰므로 여기서 선언(113번: 선언 전 접근 = 앱 전체 멈춤)
 const PAL = { mode: 'sel', dur: '1/4', dot: false, tri: false, voice: 'R', chord: false, el: null, ghost: null };   // 음표판(222번)
+const OVL = { c: null, items: {}, raf: 0 };   // 283번 끌기 미리 보기 캔버스 — 앞에 둠(113번 규칙)
 const ED = { sel: null, el: null, verdict: null, vTimer: 0, playOne: null, prevSrc: null, dirty: true, rings: [], keep: false, drag: null, dragEnd: 0, ptgt: null, ptEl: null };   // 편집 모드 검사기(219번) — 시작할 때 부르는 함수들이 쓰므로 앞에 둠
 const REC = { qt: 0, again: false, full: false, key: '', xml: '', doc: null, parts: [], partKeys: [], evIds: null, idx: new Map(), chunks: [], tok: 0, width: 0, hl: null, cur: null, ehl: null, on: [], noteKey: '', status: '', sync: 0, phoneDef: '' };
 const SV_TOUCH = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);   // 손가락 기기: 마디 미리보기를 길게 눌러 염(217번)
@@ -10333,7 +10338,7 @@ async function recBuild() {
   let pre = null, done = 0;   // 271번: done = 그린 뒤 처리(recAfterDraw)를 마친 조각 수 — 새 조각만 처리(예전에는 매번 모든 조각을 다시 — 19줄 곡에서 1.1초)
   for (let a = 0, i = 0; a < N; i++) {
     const el = document.createElement('div'); el.className = 'rec-chunk'; sheet.appendChild(el);
-    el.addEventListener('click', ev => recClick(ev)); el.addEventListener('mousemove', ev => { recHover(ev); svTipHover(recHit(ev), 'rec'); }); el.addEventListener('mouseleave', () => { if (REC.ehl) REC.ehl.hidden = true; svTipLeave(); });
+    el.addEventListener('click', ev => recClick(ev)); el.addEventListener('mousemove', ev => { if (ED.drag || (PAL.drag && PAL.drag.on)) return; recHover(ev); svTipHover(recHit(ev), 'rec'); });   // 282번: 끄는 동안은 마디 테두리·미리보기 말풍선을 움직이지 않음(다시 칠하기 줄임) el.addEventListener('mouseleave', () => { if (REC.ehl) REC.ehl.hidden = true; svTipLeave(); });
     el.addEventListener('pointerdown', ev => { if (edDragDown(ev)) return; svLongDown(ev, e => recHit(e), 'rec'); }); el.addEventListener('pointermove', svLongMove); el.addEventListener('pointerup', svLongEnd); el.addEventListener('pointercancel', svLongEnd);
     const c = pre ? pre.c : { from: a, to: encAll ? recEncEnd(a, N, staves) : recChunkEnd(a, N, staves), src: '' }; c.el = el; REC.chunks.push(c);
     const mine = pre; pre = null;
@@ -10982,7 +10987,7 @@ function edTouchDown(ev) {
     ED.downAt = Date.now();
     for (const e of els) e.classList.add('ed-lift');
     try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
-    const tp = ED.drag.tip = tipNode('div', 'ed-dragtip', '위아래로 끌면 높이 · 옆으로 끌면 옮기기'); document.body.append(tp); tp.style.left = (x + 14) + 'px'; tp.style.top = (y - 44) + 'px';
+    const tp = ED.drag.tip = tipNode('div', 'ed-dragtip', '위아래로 끌면 높이 · 옆으로 끌면 옮기기'); document.body.append(tp); ovlSet('ed', [{ k: 'label', text: tp.textContent, x: x + 14, y: y - 44 }]);
   }, 350) };
   return false;   // 아직은 스크롤·누르기(click)를 막지 않음
 }
@@ -11002,21 +11007,65 @@ function edDragAnchor(d, hb) {
   // 잡은 머리의 온음 번호(화음이면 누른 자리에 가장 가까운 음) — 다른 단으로 옮길 때 높이를 그 단의 오선에서 다시 셈
   d.dia0 = null; if (d.P0) { let bd = 99; for (const m of d.midis) { const dd = midiToDia(m, d.kf), q = Math.abs(dd - d.P0.pitch.dia); if (q < bd) { bd = q; d.dia0 = dd; } } }
 }
-function edGhost(G) {
-  const g = ED.ghost || (ED.ghost = tipNode('div', 'ed-ghost', ''));
-  if (!g.parentNode) document.body.append(g);
-  if (!G) { g.hidden = true; return null; }
-  const sp = G.sp, kf = G.kf, dias = G.nm.map(m => midiToDia(m, kf)), y = di => G.bot - (di - G.cl) * sp / 2;
+// 283번: 화면 위 캔버스 한 장에 미리 보기를 그림. ovlSet(이름, 그릴 것 목록 | null) → 다음 화면 그리기 때 한 번에(pointermove가 여러 번 와도 한 번)
+function ovlSet(name, it) { if (!it && !OVL.items[name]) return; OVL.items[name] = it; if (!OVL.raf) OVL.raf = requestAnimationFrame(ovlPaint); }
+function ovlPaint() {
+  OVL.raf = 0; const names = Object.keys(OVL.items).filter(n => OVL.items[n]);
+  let c = OVL.c;
+  if (!c) { if (!names.length) return; c = OVL.c = document.createElement('canvas'); c.className = 'ovl-cv'; c.setAttribute('aria-hidden', 'true'); document.body.append(c); }
+  if (!names.length) { c.hidden = true; window.__ovl = {}; return; }
+  const dpr = window.devicePixelRatio || 1, W = window.innerWidth, H = window.innerHeight;
+  if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); c.style.width = W + 'px'; c.style.height = H + 'px'; }
+  c.hidden = false;
+  const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const st = {}; for (const n of names) st[n] = OVL.items[n].map(it => ovlItem(x, it));
+  window.__ovl = st;   // 시험·사용설명서 그림용: 그린 자리
+}
+function ovlItem(x, it) {
+  const blue = '#1f6feb';
+  x.save();
+  try {
+    if (it.k === 'note') {   // 미리 보기 음표: 머리(길이에 따라 빈 머리)·기둥·덧줄
+      x.strokeStyle = blue; x.fillStyle = blue; x.shadowColor = 'rgba(255,255,255,.9)'; x.shadowBlur = 3;
+      x.lineWidth = 1.3; for (const ly of it.ledger) { x.beginPath(); x.moveTo(it.x - it.hw * 1.6, ly); x.lineTo(it.x + it.hw * 1.6, ly); x.stroke(); }
+      for (const hy of it.ys) { x.beginPath(); x.ellipse(it.x, hy, it.hw, it.hh, -20 * Math.PI / 180, 0, Math.PI * 2); if (it.open) { x.fillStyle = 'rgba(255,255,255,.85)'; x.fill(); x.lineWidth = Math.max(1.2, it.sp * 0.16); x.stroke(); x.fillStyle = blue; } else x.fill(); }
+      if (it.stem) { x.lineWidth = Math.max(1.2, it.sp * 0.13); x.beginPath(); x.moveTo(it.stem[0], it.stem[1]); x.lineTo(it.stem[0], it.stem[2]); x.stroke(); }
+      return { k: 'note', x: it.x, ys: it.ys, top: it.top };
+    }
+    if (it.k === 'dot') {   // 넣을 자리(음표판): 반투명 둥근 머리
+      x.beginPath(); x.ellipse(it.x, it.y, it.sp * 0.675, it.sp / 2, 0, 0, Math.PI * 2); x.fillStyle = 'rgba(31, 111, 235, .45)'; x.fill(); x.lineWidth = 1.5; x.strokeStyle = blue; x.stroke();
+      return { k: 'dot', x: it.x - it.sp * 0.675, y: it.y - it.sp / 2, w: it.sp * 1.35, h: it.sp };
+    }
+    if (it.k === 'label') {   // 파란 바탕 흰 글자. at: 'tl'(왼쪽 위 = x,y, 기본) | 'bc'(아래 가운데 = x,y)
+      const fs = it.size || 14, px = fs >= 14 ? 9 : 7, py = fs >= 14 ? 3 : 2, r = fs >= 14 ? 8 : 6;
+      x.font = `${fs >= 14 ? 700 : 600} ${fs}px system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif`; x.textBaseline = 'middle';
+      const w = Math.ceil(x.measureText(it.text).width) + px * 2, h = edLabelH(fs);
+      let L = it.at === 'bc' ? it.x - w / 2 : it.x, T = it.at === 'bc' ? it.y - h : it.y;
+      L = Math.max(2, Math.min(window.innerWidth - w - 2, L)); T = Math.max(2, T);
+      x.shadowColor = 'rgba(0,0,0,.2)'; x.shadowBlur = 8; x.shadowOffsetY = 2; x.fillStyle = blue;
+      x.beginPath(); if (x.roundRect) x.roundRect(L, T, w, h, r); else x.rect(L, T, w, h); x.fill();
+      x.shadowColor = 'transparent'; x.fillStyle = '#fff'; x.fillText(it.text, L + px, T + h / 2 + 0.5);
+      return { k: 'label', text: it.text, x: L, y: T, w, h };
+    }
+    if (it.k === 'img' && it.img && it.img.complete && it.img.naturalWidth) {   // 끄는 길이 단추 그림
+      x.shadowColor = 'rgba(0,0,0,.25)'; x.shadowBlur = 3; x.shadowOffsetY = 2;
+      x.drawImage(it.img, it.x - it.w / 2, it.y - it.h * 0.8, it.w, it.h);
+      return { k: 'img', x: it.x, y: it.y };
+    }
+  } finally { x.restore(); }
+  return null;
+}
+function edLabelH(size) { const fs = size || 14; return Math.round(fs * 1.3) + (fs >= 14 ? 6 : 4); }
+// 미리 보기 음표의 그릴 것 — G: {x, bot(오선 아래 줄 y), cl(아래 줄 온음 번호), sp(칸), kf, nm(음들), dur}
+function edGhostItem(G) {
+  const sp = G.sp, dias = G.nm.map(m => midiToDia(m, G.kf)), y = di => G.bot - (di - G.cl) * sp / 2;
   const hw = sp * 0.66, hh = sp * 0.5, v = G.dur ? G.dur.v : 0.25, open = v >= 0.5, stem = v < 1;
-  const lo = Math.min(...dias), hi = Math.max(...dias), up = (lo + hi) / 2 < G.cl + 4;
-  let h = '';
-  for (let di = G.cl - 2; di >= lo; di -= 2) h += `<line x1="${-hw * 1.6}" x2="${hw * 1.6}" y1="${y(di)}" y2="${y(di)}" stroke="currentColor" stroke-width="1.3"/>`;   // 아래 덧줄
-  for (let di = G.cl + 10; di <= hi; di += 2) h += `<line x1="${-hw * 1.6}" x2="${hw * 1.6}" y1="${y(di)}" y2="${y(di)}" stroke="currentColor" stroke-width="1.3"/>`;   // 위 덧줄
-  for (const di of dias) h += `<ellipse cx="0" cy="${y(di)}" rx="${hw}" ry="${hh}" transform="rotate(-20 0 ${y(di)})" ${open ? 'fill="rgba(255,255,255,.85)" stroke="currentColor" stroke-width="' + Math.max(1.2, sp * 0.16) + '"' : 'fill="currentColor"'}/>`;
-  if (stem) { const sx = up ? hw * 0.92 : -hw * 0.92, y1 = up ? y(lo) : y(hi), y2 = up ? y(hi) - sp * 3.3 : y(lo) + sp * 3.3; h += `<line x1="${sx}" x2="${sx}" y1="${y1}" y2="${y2}" stroke="currentColor" stroke-width="${Math.max(1.2, sp * 0.13)}"/>`; }
-  g.innerHTML = `<svg width="1" height="1" style="filter: drop-shadow(0 0 2px rgba(255,255,255,.9))">${h}</svg>`;
-  g.style.left = G.x + 'px'; g.style.top = '0px'; g.hidden = false;
-  return Math.min(y(hi) - hh, stem && up ? y(hi) - sp * 3.3 : Infinity);   // 미리 보기 음표의 맨 위(기둥 끝) — 안내 글자를 이보다 위에(281번)
+  const lo = Math.min(...dias), hi = Math.max(...dias), up = (lo + hi) / 2 < G.cl + 4, ledger = [];
+  for (let di = G.cl - 2; di >= lo; di -= 2) ledger.push(y(di));   // 아래 덧줄
+  for (let di = G.cl + 10; di <= hi; di += 2) ledger.push(y(di));   // 위 덧줄
+  const st = stem ? [up ? G.x + hw * 0.92 : G.x - hw * 0.92, up ? y(lo) : y(hi), up ? y(hi) - sp * 3.3 : y(lo) + sp * 3.3] : null;
+  const top = Math.min(y(hi) - hh, st && up ? st[2] : Infinity);   // 맨 위(기둥 끝) — 안내 글자를 이보다 위에(281번)
+  return { k: 'note', x: G.x, ys: dias.map(y), ledger, stem: st, open, hw, hh, sp, top };
 }
 document.addEventListener('pointermove', ev => {
   const d = ED.drag; if (!d || ev.pointerId !== d.pid) return;
@@ -11025,7 +11074,6 @@ document.addEventListener('pointermove', ev => {
   if (steps === d.steps && !d.move) return;
   d.steps = steps; d.dx = dx;
   if (!d.tip) { d.tip = tipNode('div', 'ed-dragtip', ''); document.body.append(d.tip); }
-  for (const el of d.els) el.classList.add('ed-src');
   let G = null, nm;
   if (d.move) {
     d.P = recPosAtPoint(ev.clientX, ev.clientY, d.dur);   // 마디·박은 가리킨 자리로
@@ -11039,14 +11087,16 @@ document.addEventListener('pointermove', ev => {
     if (d.P0 && steps) G = { x: d.hx, bot: d.P0.bot, cl: d.P0.cl, sp: d.P0.sp };
     d.tip.textContent = nm.map(pitchName).join('·');
   }
-  const gTop = edGhost(G && { ...G, kf: d.kf, nm, dur: d.dur });
-  if (!G) for (const el of d.els) el.classList.remove('ed-src');   // 미리 볼 자리가 없으면(제자리·오선 밖) 원래 음을 그대로
+  // 원래 음은 미리 볼 자리가 있을 때만 흐리게 — 바뀔 때만(매번 붙였다 떼면 악보를 다시 칠함, 283번)
+  if (!!G !== !!d.src) { d.src = !!G; for (const el of d.els) el.classList.toggle('ed-src', d.src); }
+  const gi = G && edGhostItem({ ...G, kf: d.kf, nm, dur: d.dur });
   // 281번: 글자는 미리 보기 음표(기둥 끝) 위로 띄워 겹치지 않게
-  d.tip.style.left = (ev.clientX + 14) + 'px'; d.tip.style.top = Math.max(4, Math.min(ev.clientY - 28, gTop != null ? gTop - (d.tip.offsetHeight || 24) - 8 : Infinity)) + 'px';
+  const ty = Math.max(4, Math.min(ev.clientY - 28, gi ? gi.top - edLabelH() - 8 : Infinity));
+  ovlSet('ed', (gi ? [gi] : []).concat({ k: 'label', text: d.tip.textContent, x: ev.clientX + 14, y: ty }));
 }, true);
 function edDragEnd(ev, cancel) {
   const d = ED.drag; if (!d || (ev && ev.pointerId !== d.pid)) return;
-  ED.drag = null; for (const el of d.els) { el.style.transform = ''; el.classList.remove('ed-lift', 'ed-src'); } if (d.tip) d.tip.remove(); if (PAL.ghost) PAL.ghost.hidden = true; if (ED.ghost) ED.ghost.hidden = true;
+  ED.drag = null; for (const el of d.els) { el.style.transform = ''; el.classList.remove('ed-lift', 'ed-src'); } if (d.tip) d.tip.remove(); palGhostAt(null); ovlSet('ed', null);
   try { d.el.releasePointerCapture(d.pid); } catch (e) {}
   if (cancel || (!d.steps && !d.move)) return;
   ED.dragEnd = Date.now();
@@ -11231,7 +11281,7 @@ function recPosAt(ev, dur) {
   return { k, bi, key, li, st, t, L, pitch, perc, x: tToX(t.v), y: best.bot - steps * sp / 2, sp, bot: best.bot, cl, chunk: c };
 }
 function palDur() { let d = parseFr(PAL.dur); if (PAL.dot) d = d.mul(F(3, 2)); if (PAL.tri) d = d.mul(F(2, 3)); return d; }
-function palSetMode(m) { if (m === 'note' && PAL.mode !== 'note') { ED.cur = kbCurFromSel() || ED.cur; ED.kbLast = null; } PAL.mode = m; palRender(); kbCurShow(); document.body.classList.toggle('pal-ins', m === 'note'); document.body.classList.toggle('pal-del', m === 'rest'); if (m !== 'note' && PAL.ghost) PAL.ghost.hidden = true; }
+function palSetMode(m) { if (m === 'note' && PAL.mode !== 'note') { ED.cur = kbCurFromSel() || ED.cur; ED.kbLast = null; } PAL.mode = m; palRender(); kbCurShow(); document.body.classList.toggle('pal-ins', m === 'note'); document.body.classList.toggle('pal-del', m === 'rest'); if (m !== 'note') palGhostAt(null); }
 // 넣기 모드에서 인식 악보를 누름 → 그 자리에 음(또는 지우기 모드면 누른 음 지우기)
 function palClick(ev) {
   if (PAL.mode === 'rest') { const id = edNoteAt(ev); if (id) { edSelect(id); palDelete(); } return true; }
@@ -11244,13 +11294,8 @@ function palClick(ev) {
 }
 function palHover(ev) {
   if ((PAL.drag && PAL.drag.on) || (ED.drag && ED.drag.move)) return;   // 끌어 넣기·옮기기 중에는 그쪽이 미리 보기를 그림(228번)
-  if (PAL.mode !== 'note') { if (PAL.ghost) PAL.ghost.hidden = true; return; }
-  const P = recPosAt(ev, palDur()), g = PAL.ghost || (PAL.ghost = tipNode('div', 'pal-ghost', ''));
-  if (!P) { g.hidden = true; return; }
-  if (g.parentNode !== P.chunk.el) P.chunk.el.appendChild(g);
-  const cb = P.chunk.el.getBoundingClientRect();
-  g.hidden = false; g.style.left = (P.x - cb.left) + 'px'; g.style.top = (P.y - cb.top) + 'px'; g.style.setProperty('--sp', P.sp + 'px');
-  g.dataset.label = `${state.bars[P.k].number}마디 ${+(P.t.v / P.L.v * meterBeats(state.lineRes[P.key].bars[P.bi]).main + 1).toFixed(2)}박 · ${P.perc ? '타악' : pitchName(P.pitch.m)}${PAL.chord ? ' (화음)' : ''}`;
+  if (PAL.mode !== 'note') { palGhostAt(null); return; }
+  palGhostAt(recPosAt(ev, palDur()));
 }
 // 끌어 옮기기(228번): 고른 음을 다른 박·마디로(같은 줄 안). 높이는 위아래로 끈 만큼(edDragTo), 길이·성부·구음은 그대로
 function edMoveNote(c, P, ms) {
@@ -11263,19 +11308,26 @@ function edMoveNote(c, P, ms) {
   return ok;
 }
 // 음표판 끌어 넣기(228번): 길이 단추를 눌러 악보 위로 끌어다 놓으면 그 자리에 그 길이의 음(손가락·마우스·펜). 그냥 누르면 예전처럼 길이 고르기
-function palGhostAt(P) {
+function palGhostAt(P) {   // 넣을 자리 미리 보기 — 그림은 캔버스(283번), .pal-ghost는 글자·보임 그릇
   const g = PAL.ghost || (PAL.ghost = tipNode('div', 'pal-ghost', ''));
-  if (!P) { g.hidden = true; return; }
-  if (g.parentNode !== P.chunk.el) P.chunk.el.appendChild(g);
-  const cb = P.chunk.el.getBoundingClientRect();
-  g.hidden = false; g.style.left = (P.x - cb.left) + 'px'; g.style.top = (P.y - cb.top) + 'px'; g.style.setProperty('--sp', P.sp + 'px');
+  if (!g.parentNode) document.body.append(g);
+  if (!P) { g.hidden = true; ovlSet('pal', null); return; }
+  g.hidden = false;
   g.dataset.label = `${state.bars[P.k].number}마디 ${+(P.t.v / P.L.v * meterBeats(state.lineRes[P.key].bars[P.bi]).main + 1).toFixed(2)}박 · ${P.perc ? '타악' : P.pitch.m ? pitchName(P.pitch.m) : ''}${PAL.chord ? ' (화음)' : ''}`;
+  ovlSet('pal', [{ k: 'dot', x: P.x, y: P.y, sp: P.sp }, { k: 'label', text: g.dataset.label, x: P.x, y: P.y - P.sp / 2 - 6, at: 'bc', size: 12 }]);
 }
 function recPosAtPoint(x, y, dur) {
   const hide = [PAL.drag && PAL.drag.fl].filter(Boolean); for (const e of hide) e.style.display = 'none';
   const el = document.elementFromPoint(x, y); for (const e of hide) e.style.display = '';
   const ch = el && el.closest && el.closest('.rec-chunk'); if (!ch) return null;
   return recPosAt({ currentTarget: ch, clientX: x, clientY: y }, dur);
+}
+// 길이 단추의 음표 아이콘(SVG)을 캔버스에 그릴 그림으로(283번). 다 읽히면 다시 그림
+function palDragImg(btn) {
+  const sv = btn && btn.querySelector('svg'); if (!sv) return null;
+  let src = sv.outerHTML.replace(/currentColor/g, '#1f6feb'); if (!/xmlns=/.test(src)) src = src.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+  src = src.replace(/(<svg[^>]*?)\s(width|height)="[^"]*"/g, '$1').replace(/(<svg[^>]*?)\s(width|height)="[^"]*"/g, '$1').replace('<svg', '<svg width="30" height="38"');   // 크기는 한 번만(겹치면 그림이 깨짐)
+  const im = new Image(); im.onload = () => { if (!OVL.raf) OVL.raf = requestAnimationFrame(ovlPaint); }; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(src); return im;
 }
 function palDragDown(ev, v) {
   if (!svEditing || !state.score || ev.button > 0) return;
@@ -11284,8 +11336,8 @@ function palDragDown(ev, v) {
 }
 document.addEventListener('pointermove', ev => {
   const q = PAL.drag; if (!q || ev.pointerId !== q.pid) return;
-  if (!q.on) { if (Math.hypot(ev.clientX - q.x0, ev.clientY - q.y0) < 8) return; q.on = true; q.fl = tipNode('div', 'pal-drag', ''); q.fl.innerHTML = q.btn.querySelector('svg') ? q.btn.querySelector('svg').outerHTML : '♩'; document.body.append(q.fl); document.body.classList.add('pal-dragging'); }
-  q.fl.style.left = ev.clientX + 'px'; q.fl.style.top = ev.clientY + 'px';
+  if (!q.on) { if (Math.hypot(ev.clientX - q.x0, ev.clientY - q.y0) < 8) return; q.on = true; q.img = palDragImg(q.btn); document.body.classList.add('pal-dragging'); }
+  ovlSet('pdrag', [{ k: 'img', img: q.img, x: ev.clientX, y: ev.clientY, w: 30, h: 38 }]);   // 끄는 길이 단추 그림(283번 — 캔버스)
   q.P = recPosAtPoint(ev.clientX, ev.clientY, q.dur); palGhostAt(q.P);
   if (ev.cancelable) ev.preventDefault();
 }, { capture: true, passive: false });
@@ -11293,7 +11345,7 @@ function palDragEnd(ev, cancel) {
   const q = PAL.drag; if (!q || (ev && ev.pointerId !== q.pid)) return;
   PAL.drag = null; document.body.classList.remove('pal-dragging');
   if (!q.on) return;
-  if (q.fl) q.fl.remove(); if (PAL.ghost) PAL.ghost.hidden = true; PAL.dragDone = Date.now();
+  ovlSet('pdrag', null); palGhostAt(null); PAL.dragDone = Date.now();
   if (cancel) return;
   const P = q.P || recPosAtPoint(ev.clientX, ev.clientY, q.dur);
   if (!P) { showMsg('인식 악보의 오선 위에 놓아 주세요.'); return; }
@@ -16467,7 +16519,7 @@ $('histBtn').addEventListener('click', openHistory); $('histBtn2').addEventListe
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-08 09:15';
+const APP_VERSION = '2026-12-08 09:21';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();
