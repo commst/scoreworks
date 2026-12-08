@@ -342,7 +342,7 @@ body.picking .b, body.picking .sv-page, body.picking #svPages > * { cursor: cros
 .ed-pal .pal-grp:last-of-type { border-right: 0; padding-right: 0; }
 @media (min-width: 901px) { .ed-pal .pal-grp { position: relative; padding-top: 15px; } .ed-pal .pal-grp::before { content: attr(data-l); position: absolute; top: 0; left: 2px; font-size: 10.5px; line-height: 13px; color: var(--muted); white-space: nowrap; letter-spacing: .02em; } }
 .ed-pal button { min-height: 32px; min-width: 32px; padding: 2px 8px; border-radius: 9px; border: 1px solid var(--line); background: var(--btn-bg); color: var(--ink); font: inherit; font-size: 13.5px; cursor: pointer; }
-.ed-pal button:disabled { opacity: .4; cursor: default; }
+.ed-pal button:disabled, .ed-pal button[aria-disabled="true"] { opacity: .4; cursor: default; }
 .ed-pal .sym { font: 700 16px/1 Georgia, 'Times New Roman', serif; } .ed-pal i.sym { font-weight: 700; font-size: 14px; }
 .ed-pal select.pal-dyn { min-height: 32px; border-radius: 9px; border: 1px solid var(--line); background: var(--btn-bg); color: var(--ink); font: inherit; font-size: 13px; padding: 2px 4px; }   /* 267번 셈여림 */
 .ed-pal select.pal-dyn:disabled { opacity: .4; }
@@ -360,10 +360,13 @@ body.pal-del .sv-editing .rec-chunk { cursor: not-allowed; }
 .kb-cur { position: absolute; pointer-events: none; z-index: 5; border-radius: 4px; background: rgba(31, 111, 235, .16); border-left: 3px solid #1f6feb; }   /* 265번 자판 넣기 커서 */
 .kb-cur[hidden] { display: none; }
 .kb-cur::after { content: attr(data-label); position: absolute; left: 0; bottom: calc(100% + 3px); white-space: nowrap; font: 600 11px/1.3 system-ui, sans-serif; color: #fff; background: #1f6feb; padding: 1px 6px; border-radius: 5px; }
-.ed-pal .pal-dur { touch-action: pan-x; cursor: grab; }   /* 228번: 끌어 넣기(위로 끌기) — 옆으로 밀면 음표판 굴리기 */
+.ed-pal .pal-dur { touch-action: none; cursor: grab; }   /* 228번: 끌어 넣기 — 287번: 음표판이 화면에 다 들어가면 어느 쪽으로 끌어도 끌기(예전 pan-x는 태블릿에서 비스듬히 끌면 굴리기로 알아 끌기가 취소됨) */
+.ed-pal.pal-scroll .pal-dur { touch-action: pan-x; }   /* 옆으로 굴러가는 좁은 음표판: 옆으로 밀면 굴리기, 위로 끌면 넣기 */
 .pal-drag { position: fixed; z-index: 1700; pointer-events: none; transform: translate(-50%, -80%); color: #1f6feb; filter: drop-shadow(0 2px 3px rgba(0,0,0,.25)); }
 .pal-drag svg { width: 30px; height: 38px; }
-body.pal-dragging, body.pal-dragging * { cursor: grabbing !important; user-select: none; }
+/* 287번: 끄는 동안 손 모양은 끄는 단추에만(포인터를 잡아 두면 마우스 모양은 단추를 따름) — body·*에 두면 끌기 시작·놓기마다 악보 전체 스타일을 다시 셈(태블릿 1.2~1.4초) */
+.ed-pal .pal-dur { user-select: none; -webkit-user-select: none; }
+.ed-pal .pal-dur.pal-dragging { cursor: grabbing; }
 .pal-ghost::after { content: attr(data-label); position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); white-space: nowrap; font: 600 12px/1.3 system-ui, sans-serif; color: #fff; background: #1f6feb; padding: 2px 7px; border-radius: 6px; }
 body.sv-lock .ed-pal, body.sv-lock .ed-insp, body.sv-lock .ed-dragtip { z-index: 1600; }
 @media (min-width: 1101px) { body.ed-open .score-view.sv-full { padding-right: 340px; } }
@@ -2149,7 +2152,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
           <dt>내 파트만 보기</dt>
           <dd>위쪽의 <b>보기</b> 단추를 누르면 켠 줄 목록이 열립니다. 하나를 체크하면 그 악기만('대금만'), 여러 개를 체크하면 고른 악기들만 함께('대금·해금') 보여 줍니다(원본 PDF는 그 오선만 단마다 잘라 이어서, 인식 악보는 그 파트만 다시 그려서). [총보 전체]로 돌아옵니다. 크기를 키우면 내 파트를 크게 볼 수 있습니다.</dd>
           <dt>음 수정 (✎)</dt>
-          <dd>악보 칸 위 <b>[연습 | ✎ 편집]</b>에서 <b>편집</b>을 켜면(컴퓨터는 나란히 보기로) 마디를 눌러도 재생하지 않고 고칩니다. <b>인식 악보에서 음을 누르면</b> 그 음이 파랗게 골라지고 원본 PDF의 같은 머리에 파란 동그라미, 오른쪽(휴대폰은 아래)에 <b>검사기</b>가 열립니다 — 높이(♭·♯·↓8·↑8), 길이(온~32분·점·잇단), 붙임줄, ◀ 앞 음·뒤 음 ▶, <b>[▶ 이 마디]</b>(고친 대로 그 마디만 듣기), ↺ 되돌리기. 고친 음은 보라색이고, 원본 PDF 음표와 견줘 <b>'악보대로'</b> 또는 <b>'악보와 다르게'</b>(메모 칸)가 저절로 붙습니다(♯·♭은 견주지 않음). 컴퓨터 자판: ← → 음 이동, ↑ ↓ 반음, Ctrl+↑↓ 옥타브, 1~6 길이, . 점, Space 이 마디 듣기, Esc 닫기. 원본 PDF의 <b>음표 머리를 눌러도</b> 그 음을 고르고, 마우스·펜으로는 인식 악보의 <b>음 머리를 위아래로 끌어</b> 높이를 바꿉니다(반 칸마다 한 음). 일부러 PDF와 다르게 고친 음은 겹쳐 보기에서 <b>주황 점선 ✎</b>로 보이고 확인할 곳에서 빠집니다 — 도구줄 <b>[✎ 악보와 다르게 n]</b>에서 모아 봅니다. 검사기의 <b>[✓ 이 마디 맞음]</b>은 그 악기 그 마디를 확인했다고 표시합니다(겹쳐 보기에 초록 ✓, 확인할 곳에서 빠짐). 편집 중에는 아래에 <b>음표판</b>이 나옵니다 — [✚ 음표 넣기]를 누르고 길이·성부를 고른 뒤 인식 악보 오선 위를 누르면 그 박·높이에 음이 들어가고(미리 보기, 같은 성부의 겹친 음은 덮어씀, [화음]이면 같은 박 음에 더함), [⌫ 지우기]는 누르는 음을 지웁니다. 음표판은 <b>도구 · 길이 · 높이(↓8 ♭ ♮ ♯ ↑8) · 잇기·성부(⌒ 성부 ⇅ 윗/아랫성부 화음) · 되돌리기(🗑 ↶ 되돌리기 · 마디 모두 되돌리기)</b> 다섯 묶음이고([↶ 되돌리기]는 방금 한 편집을 하나씩, [마디 모두 되돌리기]는 고른 음이 있는 악기의 그 마디 수정을 한 번에 — 다시 살리려면 ↶), 고른 음의 높이·길이·붙임줄은 음표판으로 바꿉니다(검사기는 음 정보·판정·메모·구음, 화음의 음마다 높이와 잇단음표 같은 다른 길이만). 자판 N·R·H·Delete·Esc. 전체화면에서도 음표판·검사기를 씁니다. 원본 PDF에서 음표가 없는 곳을 누르거나 마디 미리보기의 <b>[✎ 수정]</b>을 누르면 그 마디의 모든 음을 한 창에서 고칩니다(아쟁 주법·타악 소리도). 선율 음은 ♭·♯(반음), ↓8·↑8(옥타브)로 높이를, 목록에서 음 길이를 고르고, 타악은 길이만 고릅니다. 길이를 바꾸면 같은 성부의 뒤 음들이 따라 밀립니다. 인식 악보는 고친 마디가 바로 다시 그려집니다.
+          <dd>악보 칸 위 <b>[연습 | ✎ 편집]</b>에서 <b>편집</b>을 켜면(컴퓨터는 나란히 보기로) 마디를 눌러도 재생하지 않고 고칩니다. <b>인식 악보에서 음을 누르면</b> 그 음이 파랗게 골라지고 원본 PDF의 같은 머리에 파란 동그라미, 오른쪽(휴대폰은 아래)에 <b>검사기</b>가 열립니다 — 높이(♭·♯·↓8·↑8), 길이(온~32분·점·잇단), 붙임줄, ◀ 앞 음·뒤 음 ▶, <b>[▶ 이 마디]</b>(고친 대로 그 마디만 듣기), ↺ 되돌리기. 고친 음은 보라색이고, 원본 PDF 음표와 견줘 <b>'악보대로'</b> 또는 <b>'악보와 다르게'</b>(메모 칸)가 저절로 붙습니다(♯·♭은 견주지 않음). 컴퓨터 자판: ← → 음 이동, ↑ ↓ 반음, Ctrl+↑↓ 옥타브, 1~6 길이, . 점, Space 이 마디 듣기, Esc 닫기. 원본 PDF의 <b>음표 머리를 눌러도</b> 그 음을 고르고, 마우스·펜으로는 인식 악보의 <b>음 머리를 위아래로 끌어</b> 높이를 바꿉니다(반 칸마다 한 음). 일부러 PDF와 다르게 고친 음은 겹쳐 보기에서 <b>주황 점선 ✎</b>로 보이고 확인할 곳에서 빠집니다 — 도구줄 <b>[✎ 악보와 다르게 n]</b>에서 모아 봅니다. 검사기의 <b>[✓ 이 마디 맞음]</b>은 그 악기 그 마디를 확인했다고 표시합니다(겹쳐 보기에 초록 ✓, 확인할 곳에서 빠짐). 편집 중에는 아래에 <b>음표판</b>이 나옵니다 — [✚ 음표 넣기]를 누르고 길이·성부를 고른 뒤 인식 악보 오선 위를 누르면 그 박·높이에 음이 들어가고(미리 보기, 같은 성부의 겹친 음은 덮어씀, [화음]이면 같은 박 음에 더함), [⌫ 지우기]는 누르는 음을 지웁니다. 음표판은 <b>도구 · 길이 · 높이(↓8 ♭ ♮ ♯ ↑8) · 잇기·성부(⌒ 성부 ⇅ 윗/아랫성부 화음) · 되돌리기(🗑 ↶ 되돌리기 · 마디 모두 되돌리기)</b> 다섯 묶음이고([↶ 되돌리기]는 방금 한 편집을 하나씩 — 더 되돌릴 것이 없으면 알려 줌, [마디 모두 되돌리기]는 고른 음이 있는 악기의 그 마디 수정을 한 번에 — 다시 살리려면 ↶), 고른 음의 높이·길이·붙임줄은 음표판으로 바꿉니다(검사기는 음 정보·판정·메모·구음, 화음의 음마다 높이와 잇단음표 같은 다른 길이만). 자판 N·R·H·Delete·Esc. 전체화면에서도 음표판·검사기를 씁니다. 원본 PDF에서 음표가 없는 곳을 누르거나 마디 미리보기의 <b>[✎ 수정]</b>을 누르면 그 마디의 모든 음을 한 창에서 고칩니다(아쟁 주법·타악 소리도). 선율 음은 ♭·♯(반음), ↓8·↑8(옥타브)로 높이를, 목록에서 음 길이를 고르고, 타악은 길이만 고릅니다. 길이를 바꾸면 같은 성부의 뒤 음들이 따라 밀립니다. 인식 악보는 고친 마디가 바로 다시 그려집니다.
             고친 내용은 이 기기에 바로 저장되어 같은 악보 PDF를 다시 올리면 자동으로 적용됩니다. 음마다 [↺ 되돌리기], 마디마다 [이 마디 모두 되돌리기], 악보 전체는 [수정 모두 되돌리기]로 되돌리고, 방금 한 수정은 Ctrl+Z로 취소합니다.
             [수정 내보내기]로 파일을 받아 두었다가 다른 기기에서 같은 악보를 올린 뒤 [수정 가져오기]로 불러올 수 있습니다. 휴대폰 브라우저는 오래 쓰지 않으면 저장 내용을 지우기도 하니 많이 고쳤다면 내보내 두세요.</dd>
           <dt>확인 필요 마디</dt>
@@ -2233,7 +2236,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 8일</h3>
-      <h4>기능 업데이트 <small>10</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>11</small></h4><ul class="hlist">
+        <li><details><summary>되돌릴 것이 없으면 알려 줌</summary><p>음표판 <b>[↶ 되돌리기]</b>나 Ctrl+Z를 거듭 눌러 처음 상태까지 되돌리면 '되돌렸습니다. 더 되돌릴 편집이 없습니다.'라고 알려 주고, 그 뒤에 또 누르면 '더 되돌릴 편집이 없습니다.'라고 알려 줍니다(예전에는 흐린 단추가 아무 반응이 없었음).</p></details></li>
         <li><details><summary>편집이 훨씬 가벼워짐(큰 총보·태블릿)</summary><p>편집 기능을 모두 돌며 느린 곳을 찾아 고쳤습니다. 큰 총보에서 편집 켜기·끄기, 처음 음 고르기, 넣기 모드(N)·Esc를 누를 때 1~3초씩 화면이 멈추던 것이 0.1~0.6초로 줄었고, 음을 고친 뒤 뒤에서 소리를 미리 만드느라 다음 고치기가 버벅이던 것과 악보 위에서 마우스를 움직일 때의 랙도 줄였습니다. 소리 미리 만들기는 편집 중에는 6초쯤 쉬면 시작합니다.</p></details></li>
         <li><details><summary>음을 끌어 놓은 뒤 더 빠르고, 고친 마디가 그대로 보임</summary><p>편집 모드에서 음을 끌어 놓으면 잠깐 화면이 멈추고, 새 그림이 올 때까지 원래 음이 그대로 보여 안 된 것처럼 보였습니다. 이제 놓자마자 놓은 자리에 파란 음표가 남아 있다가 새 그림으로 바뀌고, 놓는 순간 멈춤도 줄였습니다(큰 총보·태블릿 기준 약 0.6초 → 0.35초). 다시 그린 뒤에도 고친 마디가 놓기 전과 같은 자리에 보입니다.</p></details></li>
         <li><details><summary>나란히 보기: 가리킨 마디를 양쪽에 표시</summary><p>편집 모드의 나란히 보기에서 한쪽 악보의 마디 위에 마우스를 올리면, 다른 쪽 악보의 같은 마디에도 파란 점선 칸이 함께 보입니다. 원본 PDF와 인식 악보에서 같은 마디를 바로 찾을 수 있습니다.</p></details></li>
@@ -2245,7 +2249,9 @@ body, button, input, select, textarea { font-family: var(--font-body); }
         <li><details><summary>나란히 보기: 빽빽한 단도 글자를 크게</summary><p>나란히 보기는 원본 PDF 한 단을 인식 악보 한 단에 맞춰 그리느라, 16분음표가 많은 단은 글자가 아주 작았습니다. 이제 음 사이를 조금 좁혀 그려 같은 단이 약 1.5배 크게 보입니다. 아주 빽빽한 단은 너무 작아지지 않게 옆으로 넓혀 그리므로 옆으로 밀어 보세요.</p></details></li>
         <li><details><summary>정간보에 장구 말고 다른 타악도 적음</summary><p>정간보에서 꽹과리·징·북 같은 타악 줄을 고르면 빈 칸만 나왔습니다. 이제 치는 자리마다 <b>갱</b>(꽹과리)·<b>징</b>·<b>궁</b>(북·모듬북·좌고)·<b>박</b>·<b>챙</b>(자바라·심벌)을 적습니다. 한 줄에 여러 악기가 섞여 있거나 모르는 악기는 <b>●</b>, 굴림은 뒤에 <b>~</b>를 붙입니다.</p></details></li>
       </ul>
-      <details class="hbug"><summary>버그 수정 <small>4건</small></summary><ul class="hlist bug">
+      <details class="hbug"><summary>버그 수정 <small>6건</small></summary><ul class="hlist bug">
+        <li><details><summary>음표판에서 음표를 끌어올 때 멈추던 것</summary><p>음표판의 길이 단추를 악보로 끌기 시작할 때와 놓을 때 큰 총보에서 1초 넘게 멈췄습니다(끄는 동안 마우스 모양을 악보 전체에 바꾸느라). 이제 끄는 단추에만 바꿔 바로 따라옵니다(태블릿 기준 멈춤 1.3초 → 0.15초).</p></details></li>
+        <li><details><summary>태블릿에서 음표판 음표를 비스듬히 끌면 취소되던 것</summary><p>태블릿에서 손가락으로 길이 단추를 옆으로 조금 더 기울여 끌면 음표판을 옆으로 미는 것으로 알아 끌기가 취소됐습니다. 이제 음표판이 화면에 다 들어가면 어느 쪽으로 끌어도 됩니다(음표판이 옆으로 굴러가는 좁은 화면은 위로 끌면 넣기, 옆으로 밀면 굴리기).</p></details></li>
         <li><details><summary>인식 악보에서 마우스를 빼도 점선 칸이 남던 것</summary><p>바로 앞 업데이트 뒤로, 편집 모드에서 인식 악보 밖으로 마우스를 빼도 'OO마디 고치기' 점선 칸이 사라지지 않았습니다. 이제 다시 사라집니다.</p></details></li>
         <li><details><summary>편집 화면에서 'OO마디 고치기' 글자가 잘리던 것</summary><p>편집 모드에서 마디 위에 마우스를 올리면 뜨는 'OO마디 고치기' 글자가, 악보 묶음의 맨 윗줄 마디에서는 윗부분이 잘렸습니다. 이제 위에 자리가 없으면 글자를 칸 안쪽 위에 보여 줍니다.</p></details></li>
         <li><details><summary>음을 끌 때 안내 글자가 음표 기둥과 겹치던 것</summary><p>음을 끄는 동안 뜨는 '마디·박·음 이름' 글자가 미리 보기 음표의 기둥을 가렸습니다. 이제 글자가 음표 위로 떠서 겹치지 않습니다.</p></details></li>
@@ -5079,14 +5085,14 @@ function palDragDown(ev, v) {
 }
 document.addEventListener('pointermove', ev => {
   const q = PAL.drag; if (!q || ev.pointerId !== q.pid) return;
-  if (!q.on) { if (Math.hypot(ev.clientX - q.x0, ev.clientY - q.y0) < 8) return; q.on = true; q.img = palDragImg(q.btn); document.body.classList.add('pal-dragging'); }
+  if (!q.on) { if (Math.hypot(ev.clientX - q.x0, ev.clientY - q.y0) < 8) return; q.on = true; q.img = palDragImg(q.btn); q.btn.classList.add('pal-dragging'); try { q.btn.setPointerCapture(q.pid); } catch (e) {} }
   ovlSet('pdrag', [{ k: 'img', img: q.img, x: ev.clientX, y: ev.clientY, w: 30, h: 38 }]);   // 끄는 길이 단추 그림(283번 — 캔버스)
   q.P = recPosAtPoint(ev.clientX, ev.clientY, q.dur); palGhostAt(q.P);
   if (ev.cancelable) ev.preventDefault();
 }, { capture: true, passive: false });
 function palDragEnd(ev, cancel) {
   const q = PAL.drag; if (!q || (ev && ev.pointerId !== q.pid)) return;
-  PAL.drag = null; document.body.classList.remove('pal-dragging');
+  PAL.drag = null; if (q.btn) q.btn.classList.remove('pal-dragging');
   if (!q.on) return;
   ovlSet('pdrag', null); palGhostAt(null); PAL.dragDone = Date.now();
   if (cancel) return;
@@ -5142,7 +5148,7 @@ function palRender() {
       btn('빠르기', () => { const bb = state.bars[c.k]; if (bb) insertTempoAt(bb.number); }, { disabled: !c, cls: 'pal-tempo-b', title: '고른 마디부터 빠르기 바꾸기(빠르기 표에 줄을 더함)' })); }
   grp('복사', btn('범위', () => { PAL.rng = !PAL.rng; palRender(); if (PAL.rng) showMsg('범위: 첫 음을 고른 뒤 끝 음을 누르세요(컴퓨터는 Shift+누르기).'); }, { pressed: !!PAL.rng, cls: 'pal-rng-b', title: '켜고 음을 누르면 고른 음부터 그 음까지 범위 (Shift+누르기)' }), btn('복사', () => clipCopy(false), { disabled: !c && !ED.rng, cls: 'pal-copy-b', title: '고른 음·범위 복사 (Ctrl+C)' }), btn('붙여넣기', clipPaste, { disabled: !ED.clip || (!c && !ED.ptgt && !(PAL.mode === 'note' && ED.cur)), cls: 'pal-paste-b', title: ED.clip ? `복사한 음 ${ED.clip.cnt}개를 고른 음 자리부터 붙이기 (Ctrl+V)` : '먼저 복사하세요' }));
   grp('되돌리기', btn('🗑', () => ED.rng ? rngClear() : palDelete(), { disabled: no && !ED.rng, cls: 'pal-del-b', title: '고른 음(범위) 지우기 (Delete)' }),
-    btn('↶ 되돌리기', () => { if (undoEdit()) showMsg('되돌렸습니다.'); }, { disabled: !canUndo, cls: 'pal-undo-b', title: canUndo ? '방금 한 편집을 하나씩 되돌리기 (Ctrl+Z)' : '되돌릴 편집이 없습니다' }),
+    (b => { if (!canUndo) b.setAttribute('aria-disabled', 'true'); return b; })(btn('↶ 되돌리기', undoTap, { cls: 'pal-undo-b', title: canUndo ? '방금 한 편집을 하나씩 되돌리기 (Ctrl+Z)' : '되돌릴 편집이 없습니다' })),   // 287번: 흐려도 누를 수 있게(누르면 '더 되돌릴 편집이 없습니다')
     btn('마디 모두 되돌리기', () => { const n = state.bars[c.k] ? state.bars[c.k].number : c.bi + 1; if (clearLineBar(c.key, c.bi)) showMsg(`${n}마디 ${c.name} 수정을 모두 되돌렸습니다. 다시 살리려면 ↶ 되돌리기.`); }, { disabled: !barEd, cls: 'pal-undoall-b', title: barEd ? '고른 음이 있는 마디(이 악기)의 수정을 모두 원래대로' : '음을 고르면 그 마디의 수정을 모두 되돌립니다(고친 것이 있을 때)' }));
   const hint = PAL.mode === 'note' ? `넣기: 오선 위를 누르면 ${durName(String(palDur()))} · ${PAL.voice === 'R' ? '윗' : '아랫'}성부${PAL.chord ? ' · 화음' : ''}${SV_TOUCH ? '' : ' · 자판 C~B 음 · 0 쉼표 · Shift+글자 화음 · T 붙임줄'}` : PAL.mode === 'rest' ? '지우기: 누르는 음을 지웁니다' : '';
   if (hint) el.append(tipNode('span', 'pal-hint', hint));
@@ -5159,6 +5165,7 @@ function palPlace() {
     el.style.bottom = (dockH + 8) + 'px';
     el.style.left = Math.max(6, sv.left + 6) + 'px'; el.style.right = Math.max(6, innerWidth - sv.right + 6) + 'px';
     palH = el.offsetHeight + 8;
+    el.classList.toggle('pal-scroll', el.scrollWidth > el.clientWidth + 2);   // 287번: 음표판이 옆으로 굴러갈 때만 길이 단추에서 옆 밀기를 굴리기로
   }
   if (ins) { if (innerWidth <= 900) { ins.style.bottom = (dockH + 6 + palH) + 'px'; ins.style.top = ''; } else { ins.style.bottom = ''; ins.style.top = full ? '12px' : ''; ins.style.maxHeight = full ? `calc(100dvh - ${dockH + palH + 24}px)` : ''; } }
   { const on = svEditing && palH > 0, rw = $('recWrap'), sw = $('svWrap'), pb = on ? (6 + palH) + 'px' : '', sp = on ? palH + 'px' : '';   // 286번
@@ -6095,6 +6102,11 @@ function setEdit(key, bi, v, ord, rawEv, patch) {
   if (!Object.keys(L).length) delete E.lines[srcKey];
   saveEdits(sc); if (!ED.batch) reapplyEdits();   // 267번: 여러 음 꾸밈표는 rngBatch 끝에 한 번
 }
+// 287번: [↶ 되돌리기]·Ctrl+Z — 되돌릴 것이 없으면 알림, 마지막 하나를 되돌리면 그것도 알림
+function undoTap() {
+  if (!undoEdit()) { showMsg('더 되돌릴 편집이 없습니다.'); return false; }
+  showMsg(undoCount() ? '되돌렸습니다.' : '되돌렸습니다. 더 되돌릴 편집이 없습니다.'); return true;
+}
 function undoEdit() {
   // 지금 올려 둔 악보의 수정만 되돌린다 (악보를 빼거나 바꾼 뒤 Ctrl+Z를 누르면 없는 악보를 다시 읽으려다 멈추던 문제)
   let u, sc;
@@ -6301,6 +6313,7 @@ document.addEventListener('keydown', ev => {
   if ((ev.ctrlKey || ev.metaKey) && !ev.shiftKey && (ev.key === 'z' || ev.key === 'Z')) {
     const t = ev.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA)$/.test(t.tagName))) return;
     if (ED.sel) ED.keep = true;
+    if (svEditing && state.score) { ev.preventDefault(); undoTap(); return; }   // 287번: 편집 중에는 단추와 같이 알림
     if (undoEdit()) ev.preventDefault();
   }
 });

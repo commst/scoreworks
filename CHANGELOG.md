@@ -1965,6 +1965,15 @@
 - 남은 것: 꺾쇠(< >)는 아직 경계에서 끊김
 - 시험: 새 test/pwxtie.cjs(월광 총보 모든 줄 — 시작·끝 붙임줄 41·이음줄 20, 제자리·누르기 안 받음·크기 바꿔도 한 겹, 휴대폰), pwrec·pwside·pwed·pwed2·pwpal·pwdnd·pwyul·pwnomap·pwboot ALL OK
 
+## 2026-12-08 (287) · 음표판 끌어 넣기 멈춤·태블릿에서 끌기 취소, 되돌릴 것이 없을 때 알림
+- 사용자(12-08): ① 팔레트에서 음표를 끌어올 때 매우 느림 ② 되돌리기를 거듭 눌러 더 되돌릴 것이 없을 때 알려 주기
+- 원인 ①: 끄는 동안 `body.pal-dragging, body.pal-dragging * { cursor: grabbing; user-select: none }` — 끌기 시작·놓기 때 body 클래스가 바뀌어 인식 악보 SVG(약 10만 요소) 전체 스타일을 다시 셈(286번과 같은 원인). 프론티어 총보 19줄·CPU 4배(태블릿 흉내): 끌기 시작 첫 elementFromPoint에서 1.2초, 놓은 뒤 setBarVars(offsetHeight)에서 1.4초
+- 고친 것 ①: body 클래스를 없애고 끄는 길이 단추에만 `.pal-dragging`(cursor: grabbing)·`setPointerCapture`(잡아 두면 마우스 모양은 단추를 따름), 단추는 늘 `user-select: none`
+- 결과(같은 조건, test/pwperf.cjs 새 `pal` 갈래): 끄는 동안 멈춤 합 1346 → 147ms(최대 1232 → 85ms), 놓은 뒤 4427 → 2456ms(최대 2234 → 948ms — 남은 것은 음 넣기·다시 그리기, 다른 음 고치기와 같음)
+- 함께 찾은 것: **태블릿에서 손가락으로 길이 단추를 비스듬히 끌면 끌기가 취소됨** — 단추의 `touch-action: pan-x` 때문에 옆으로 조금 더 움직이면 브라우저가 음표판 굴리기로 알아 pointercancel. 고침: 단추는 `touch-action: none`, 음표판이 옆으로 굴러갈 때만(palPlace가 `.pal-scroll`) pan-x
+- 고친 것 ②: [↶ 되돌리기]를 흐리게만 하고(aria-disabled) 누를 수 있게 — 되돌릴 것이 없으면 '더 되돌릴 편집이 없습니다', 마지막 하나를 되돌리면 '되돌렸습니다. 더 되돌릴 편집이 없습니다.'(undoTap). 편집 중 Ctrl+Z도 같은 알림
+- 시험: pwundo(알림 3가지 더함 — 흐린 단추는 aria-disabled로 봄), pwdnd(PC·새 `tablet` 갈래 — 휴대폰은 264번으로 편집을 막아 phone 갈래 대신), pwpal·pwtouch·pwboot 통과
+
 ## 2026-12-08 (286) · 편집 기능 전체 점검 — 버그·멈춤 찾아 고침
 - 사용자 요청(12-08): 편집 기능 전부를 돌며 버그와 느린 곳·랙을 모두 찾아 고치기
 - 점검 1(기능): 편집 시험 20개(pwed·pwed2·pwpal·pwdnd·pwkbd·pwclip·pworn·pwmeta·pwtouch·pwundo·pwehl·pwehlside·pwnoedit·pwfixlist·pwovfix2·pwedit·pwshare·pwyul·pwside) — 앱 기능 고장은 없음. 시험 쪽 문제만: pwshare 휴대폰 갈래 4개 실패는 264번(휴대폰 편집 막음) 뒤로 맞지 않던 것 → 휴대폰은 음 수정 공유 확인을 건너뜀

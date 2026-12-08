@@ -1,5 +1,5 @@
 const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리(샘플·pdf.js·Verovio·저장소) — 맥 등은 SW_ROOT로 바꿈
-// 252번 시험: 음표판 [↶ 되돌리기](편집을 하나씩)·[마디 모두 되돌리기](고른 음 줄의 그 마디 수정 모두) — 단추 켜기·흐리기, ↶로 다시 살리기
+// 252번 시험(287번: 되돌릴 것이 없을 때 알림): 음표판 [↶ 되돌리기](편집을 하나씩)·[마디 모두 되돌리기](고른 음 줄의 그 마디 수정 모두) — 단추 켜기·흐리기, ↶로 다시 살리기
 // NODE_PATH=/opt/npm-tools/node_modules node test/pwundo.cjs [접두어] [phone]
 const { chromium, devices } = require('playwright'); const fs = require('fs'), path = require('path');
 const pre = process.argv[2] || '9203ad49', phone = process.argv[3] === 'phone', SM = __SWR + '/samples/', t = '/tmp/pick-' + pre + '.pdf';
@@ -21,10 +21,13 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   await p.waitForTimeout(600);
   const K = 114, ID = 'n0_0_114_R0';
   const evs = () => p.evaluate(K => JSON.stringify(window.__ed.evs('0', K)), K);
-  const btnState = () => p.evaluate(() => { const u = document.querySelector('#edPal .pal-undo-b'), a = document.querySelector('#edPal .pal-undoall-b'); return { undo: u ? !u.disabled : null, all: a ? !a.disabled : null }; });
+  const btnState = () => p.evaluate(() => { const u = document.querySelector('#edPal .pal-undo-b'), a = document.querySelector('#edPal .pal-undoall-b'); return { undo: u ? u.getAttribute('aria-disabled') !== 'true' : null, all: a ? !a.disabled : null }; });
   const e0 = await evs();
   let st = await btnState();
   ok('처음: [↶ 되돌리기]·[마디 모두] 흐림', st.undo === false && st.all === false, JSON.stringify(st));
+  await p.click('#edPal .pal-undo-b', { force: true }); await p.waitForTimeout(300);
+  ok('287 흐린 [↶ 되돌리기]를 누르면 \'더 되돌릴 편집이 없습니다\'', /더 되돌릴 편집이 없습니다/.test(await p.evaluate(() => document.getElementById('msg').textContent)));
+  await p.evaluate(() => { const m = document.getElementById('msg'); if (m && !m.hidden) m.click(); });
   // 편집 ① 지우기
   await p.evaluate(id => window.__ed.select(id), ID); await p.waitForTimeout(500);
   await p.click('#edPal .pal-del-b'); await p.waitForTimeout(800);
@@ -41,6 +44,9 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   ok('↶ 한 번 → ① 뒤 상태', (await evs()) === e1);
   await p.click('#edPal .pal-undo-b'); await p.waitForTimeout(800);
   ok('↶ 두 번 → 처음 상태', (await evs()) === e0);
+  ok('287 마지막 하나를 되돌리면 그것도 알림', /되돌렸습니다\. 더 되돌릴 편집이 없습니다/.test(await p.evaluate(() => document.getElementById('msg').textContent)), await p.evaluate(() => document.getElementById('msg').textContent));
+  await p.keyboard.press('Control+z'); await p.waitForTimeout(300);
+  ok('287 Ctrl+Z도 더 없으면 알림', /^더 되돌릴 편집이 없습니다/.test(await p.evaluate(() => document.getElementById('msg').textContent)), await p.evaluate(() => document.getElementById('msg').textContent));
   st = await btnState();
   ok('다 되돌리면 [↶ 되돌리기] 흐림', st.undo === false, JSON.stringify(st));
   // 다시 두 편집 → 마디 모두 되돌리기

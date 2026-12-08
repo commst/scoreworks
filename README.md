@@ -502,19 +502,19 @@ python3 tools/gen_outline_templates.py <fonts 폴더> src/outline-templates.js
 | `node test/pwui257.cjs` | 257번(외부 UI 점검 반영): 예시 장단 인식 악보·정간보, 라벨 키보드, 창 안 Tab, 예시 장단 단추 흐림, 마디 범위, 단추 이름 |
 | `node test/pwprefresh.cjs [접두어]` | 256번: 불러온 직후 재생·저장한 설정 불러온 뒤·미리 만들다 그만둔 뒤 소리를 새로 만드는지 |
 | `node test/pwresize.cjs` · `node test/pwdlgdrag.cjs` · `node test/pwui254.cjs [phone]` | 254번: 창을 줄여도 화면 밖으로 잘리는 메뉴 없음 · 창 안에서 끌어 바깥에 놓아도 창이 안 닫힘 · 숫자 칸 누르면 고르기, 따라가기 자리 |
-| `node test/pwperf.cjs <접두어> [pc\|phone] [load\|loadscroll\|edit\|scroll\|drag\|all]` | 속도 측정(253번): 단계별 시간·화면 멈춤(long task)·CPU 프로파일. `CPU=4`(휴대폰 흉내)·`NOPRE=1`·`INCL=1`. 앱은 가짜 주소 http://sw.test/로(Verovio 일꾼 사용) |
+| `node test/pwperf.cjs <접두어> [pc\|phone] [load\|loadscroll\|edit\|scroll\|drag\|pal\|all]` | 속도 측정(253번): 단계별 시간·화면 멈춤(long task)·CPU 프로파일. `CPU=4`(휴대폰 흉내)·`NOPRE=1`·`INCL=1`. 앱은 가짜 주소 http://sw.test/로(Verovio 일꾼 사용) |
 | `node test/asyncmix.mjs` | 소리 미리 만들기의 나눠 하기(mixAsync·fitLevelAsync·encodeWavAsync)가 한 번에 하기와 같은지(253번) |
 | `node test/pwtouch.cjs [접두어]` | 269번 iPad Pro 11 가로, CDP 진짜 터치: 그냥 밀면 스크롤(음 그대로), 길게 누르면 고름, 길게 눌러 위로 끌면 높이(화면 안 구름)·되돌리기, 옆으로 끌면 옮김 |
 | `node test/pwmeta.cjs [접두어]` | 268번 박자 4/4(그 마디·다음 마디·다른 줄·MusicXML·음 그대로·Ctrl+Z), 조표 ♯2(fifths·소리 그대로·칸 표시·다시 열어도·악보대로), [빠르기] → 빠르기 표 |
 | `node test/pworn.cjs [접두어]` | 267번 꾸밈표: Shift+S 스타카토 붙이기·떼기, 범위 + [악센트]·Ctrl+Z 한 번, 이음줄 넣기·지우기(짝까지), 셈여림 pp(MusicXML·인식 악보·재생 크기)·지우기, 꺾쇠 <, 음 넣기 뒤에도 남음, 다시 열어도 남음 |
 | `node test/pwclip.cjs [접두어]` | 266번 범위(Shift+누르기·[범위] 단추)·Ctrl+C/V 두 마디(되돌리기 한 번)·Delete 범위 비우기·Ctrl+X·단추 |
 | `node test/pwkbd.cjs [접두어]` | 265번 자판으로 음 넣기: N 커서, C D E 차례로·옥타브, Shift+G·Alt+3 화음, 0 쉼표·Ctrl+Z, 마디 넘김 붙임줄(되돌리기 한 번), T 붙임줄, →, Esc, MusicXML |
-| `node test/pwundo.cjs [접두어] [phone]` | 음표판 [↶ 되돌리기]·[마디 모두 되돌리기](252번): 켜기·흐리기, 하나씩 되돌리기, 마디 모두, ↶로 다시 살리기 |
+| `node test/pwundo.cjs [접두어]` | 음표판 [↶ 되돌리기]·[마디 모두 되돌리기](252번): 켜기·흐리기, 하나씩 되돌리기, 마디 모두, ↶로 다시 살리기, 더 없을 때 알림(287번) |
 | `node test/percword.mjs` | 타악(251번, 시험 전용 — 악보를 다 열지 않고 고친 곳만): 젬베 글자, 장구·꽹과리·북 줄의 특수 악기가 글자 없이 주인 악기로 돌아오기(앱 percWordMarks), 줄 아래 꽹과리 붙임줄, 장고 옆 소금 붙임줄을 장고 것으로 안 읽기, 마디 넘는 굴림(susX), 음⌒꾸밈음은 붙임줄 아님 |
 | `node test/pizzmark.mjs [악보.pdf…]`, `node test/pwpizz.cjs <html> [desktop\|mobile]` | 아쟁 주법(208번): 악보 pizz.·arco 구간, 음 수정의 '주법', 재생 계획의 뜯는 소리, MusicXML pizz.·arco(`/tmp/pwpizz-*.musicxml` → xsdcheck.py). 기본 샘플은 월광 소아쟁(5139dcdd)·바르도 소아쟁(01391308) |
 | `node test/glissplan.mjs`, `node test/metrodiv.mjs` | 글리산도 재생 계획(프론티어 가야금 20·52마디), 메트로놈 치는 단위(209번) |
 | `node test/pwreadwarn.cjs [html]`, `node test/pwcfgfix.cjs <214번 전 html> [html]` | 음표를 거의 못 읽은 악보 경고·원인, 옛 저장 설정(저절로 타악이 된 줄) 바로잡기(216번). 신아리랑(73929564) 필요 |
-| `node test/pwdnd.cjs [접두어] [phone]` | 228번: 음표판 8분음표를 악보로 끌어 넣기(미리 보기·고름·음표판 길이 그대로·Ctrl+Z, 휴대폰은 손가락), 음을 옆으로 끌어 옮기기·위아래 끌기는 높이만(PC) |
+| `node test/pwdnd.cjs [접두어] [tablet]` | 228번: 음표판 8분음표를 악보로 끌어 넣기(미리 보기·고름·음표판 길이 그대로·Ctrl+Z, 휴대폰은 손가락), 음을 옆으로 끌어 옮기기·위아래 끌기는 높이만(PC) |
 | `node test/pwxtie.cjs [접두어] [phone]` | 263번: 인식 악보 조각 경계를 넘는 붙임줄·이음줄 겉그림(svg.rec-xtie) — 기본 월광 총보 모든 줄, 시작·끝 모두 그림·제자리·누르기 안 받음·다시 그려도 한 겹 |
 | `node test/pwxwedge.cjs [접두어] [phone]` | 274번: 인식 악보 조각 경계를 넘는 꺾쇠(< >) 겉그림(path.wedge) — 기본 프론티어 총보 모든 줄, 시작·끝 모두·시작마다 다음 조각에 끝·제자리·누르기 안 받음·다시 그려도 한 겹 |
 | `node test/pwsplit.cjs [접두어]` | 277번: 웹 주소 판(가벼운 index.html)을 http로 열어 장구·타악 녹음(banks/perc.json)·고른 악기 녹음만 받아 재생하는지, perc.json을 못 받으면 합성음 + 알림 |
