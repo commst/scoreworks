@@ -1965,6 +1965,13 @@
 - 남은 것: 꺾쇠(< >)는 아직 경계에서 끊김
 - 시험: 새 test/pwxtie.cjs(월광 총보 모든 줄 — 시작·끝 붙임줄 41·이음줄 20, 제자리·누르기 안 받음·크기 바꿔도 한 겹, 휴대폰), pwrec·pwside·pwed·pwed2·pwpal·pwdnd·pwyul·pwnomap·pwboot ALL OK
 
+## 2026-12-08 (290) · 악보 칸 넓히기(PC 설명 글을 악보 아래로, 휴대폰 도구줄 한 줄), 휴대폰 고른 율명 단추 글자
+- 사용자(12-08): UI 개선 제안 1·2번 — 악보가 보이는 자리가 좁음(PC는 화면 아래 40%부터, 휴대폰은 화면의 약 1/5)
+- 고친 것 ①(PC): 악보 위에 늘 펼쳐진 `#barsHint`(.bar-actions)를 없애고 그 글을 [설명 보기](details.help) 첫 줄로, details.help는 악보 아래(#bars 앞)로 옮김. 빈 `#warnList`가 그리드 칸 사이(16px)를 하나 더 먹지 않게 `:empty`·`[hidden]`이면 display: none, 악보 보기 때 bars-panel row-gap 16 → 10px. 결과(1440×900): 악보 칸 시작 y 488 → 328
+- 고친 것 ②(휴대폰 600px 이하): 보기 탭 '원본·인식·나란히·정간보'(두 번째 낱말 `<span class="vs-w">`를 숨김 — 두 줄로 꺾이던 것), 악보 위 도구줄은 [보기▾]·[검토▾]·[보기 설정▾] 한 줄 — 음표만·율명·구음(.sv-labs)·황종·한자·크기(.zoom)·따라가기는 `.sv-tools.open`일 때만(원래 900px 이하에서 [보기 설정]은 도구줄 안에 펼쳐짐). 'sv-part-l'(보기) 글자 숨김. 결과(아이폰 13): 도구줄 144 → 약 60px
+- 함께 찾은 버그: 휴대폰에서 [율명]·[구음]을 누르면 그 단추가 연한 바탕에 흰 글자 — 손가락으로 누르면 :hover가 남고 `.btn:not(.primary):hover:not(:disabled)`(뒤에 있고 세기가 같음)가 `.sv-modes .btn[aria-pressed=true]:hover`를 덮음. `:hover:not(:disabled)`를 더해 세기를 올림
+- 시험: test/timeonly-tie.musicxml로 PC·휴대폰 화면 찍어 확인(설명 글 아래로·도구줄 한 줄·[보기 설정] 펼치면 율명 등 나옴·고른 율명 바탕 rgb(61,90,153)), pwboot 통과. 사용설명서 그림은 샘플 PDF가 있는 곳에서 다시 찍어야 함(mancap12)
+
 ## 2026-12-08 (289) · 되돌리기 알림을 단추 바로 위 말풍선으로
 - 사용자(12-08): '되돌릴 편집이 없습니다' 메시지가 화면 맨 위에 떠서 놓치기 쉬움
 - 고친 것: undoTap이 알림을 [↶ 되돌리기] 단추(`.pal-undo-b`) 바로 위 말풍선 `#nearTip`(새 nearTip(el, text, shake) — position: fixed, 1.8초 뒤 사라짐, 위에 자리가 없으면 아래)으로. 더 되돌릴 것이 없으면 빨간 말풍선(`.warn`) + 단추 흔들기(`.shake`). 단추가 안 보이면(음표판 닫힘 등) 예전처럼 맨 위 #msg. 편집 중 Ctrl+Z도 같은 길

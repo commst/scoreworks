@@ -294,7 +294,7 @@ body.picking .b, body.picking .sv-page, body.picking #svPages > * { cursor: cros
 .score-view.sv-editing .sv-panes { outline: 2px solid var(--edit-ink, #6d4fc2); outline-offset: 3px; border-radius: 10px; }
 .sv-modes { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--chip); }
 .sv-modes .btn { border: 0; border-radius: 999px; padding: 5px 14px; min-height: 34px; background: transparent; box-shadow: none; }
-.sv-modes .btn[aria-pressed="true"], .sv-modes .btn[aria-pressed="true"]:hover { background: var(--accent); color: var(--accent-ink, #fff); }   /* 누른 채 마우스·손가락이 위에 있어도 흐려지지 않게 */
+.sv-modes .btn[aria-pressed="true"], .sv-modes .btn[aria-pressed="true"]:hover, .sv-modes .btn[aria-pressed="true"]:hover:not(:disabled) { background: var(--accent); color: var(--accent-ink, #fff); }   /* 누른 채 마우스·손가락이 위에 있어도 흐려지지 않게 */
 .sv-labs .btn { padding: 5px 11px; }
 .sv-strip.sv-sys1:not(:first-child) { margin-top: 10px; border-top: 1px dashed var(--line); }   /* 230번: 켠 줄만 잘라 붙인 띠 — 단이 바뀌는 곳 */
 .sv-base { display: inline-flex; align-items: center; gap: 4px; font-size: 13.5px; } .sv-base[hidden], .sv-hanja[hidden] { display: none; } .sv-hanja { font-size: 13.5px; }
@@ -1101,6 +1101,15 @@ body.top-off:not(.welcome) .score-view:not(.sv-full) .sv-tools { display: none; 
 .export-row { display: flex; flex-wrap: wrap; gap: 8px; }
 .stage { min-width: 0; padding: 16px max(20px, env(safe-area-inset-right)) 20px 20px; }
 .stage .bars-panel { background: var(--card-2); }
+/* 290번: 빈 경고 목록이 칸 사이(16px)를 하나 더 차지하지 않게, 악보 보기 줄 사이를 좁혀 악보 칸이 위에서 시작하게 */
+.stage .warnlist:empty, .stage .warnlist[hidden] { display: none; }
+/* 290번: 휴대폰(600px 이하)은 보기 탭을 한 줄로(원본·인식·나란히·정간보), 악보 위 도구줄도 한 줄로 — 음표만·율명·구음, 크기, 따라가기는 [보기 설정 ▾]을 펼치면 나옴 */
+@media (max-width: 600px) {
+  .view-switch .vs-w { display: none; }
+  .score-view:not(.sv-full) .sv-tools:not(.open) > .sv-labs, .score-view:not(.sv-full) .sv-tools:not(.open) > .zoom, .score-view:not(.sv-full) .sv-tools:not(.open) > .sv-follow, .score-view:not(.sv-full) .sv-tools:not(.open) > .sv-base, .score-view:not(.sv-full) .sv-tools:not(.open) > .sv-hanja { display: none !important; }
+  .score-view:not(.sv-full) .sv-tools .sv-part-l { display: none; }
+}
+body.sv-mode .stage .bars-panel { row-gap: 10px; }
 .btn { background: var(--btn-bg); }
 .btn.primary { background: var(--accent); }
 
@@ -2133,39 +2142,14 @@ body, button, input, select, textarea { font-family: var(--font-body); }
         <h2 id="tBars">악보</h2>
       </div>
       <div class="vs-bar" id="vsBar"><div class="view-switch" role="group" aria-label="보기 방식">
-        <button type="button" id="viewScore" aria-pressed="false" title="올린 악보 PDF를 그대로 봅니다">원본 악보</button>
-        <button type="button" id="viewRec" aria-pressed="false" title="읽어 낸 내용(내보낼 MusicXML)을 오선보로 그려 봅니다">인식 악보</button>
-        <button type="button" id="viewSide" aria-pressed="false" title="원본 PDF와 인식 악보를 나란히 놓고 같은 마디를 함께 봅니다">나란히 보기</button>
-        <button type="button" id="viewJg" aria-pressed="false" title="읽어 낸 내용을 정간보로(한 악기씩 — 보기에서 악기를 고름). 율명, 장구는 구음, 다른 타악은 갱·징·궁 등">정간보 보기</button>
+        <button type="button" id="viewScore" aria-pressed="false" title="올린 악보 PDF를 그대로 봅니다">원본<span class="vs-w"> 악보</span></button>
+        <button type="button" id="viewRec" aria-pressed="false" title="읽어 낸 내용(내보낼 MusicXML)을 오선보로 그려 봅니다">인식<span class="vs-w"> 악보</span></button>
+        <button type="button" id="viewSide" aria-pressed="false" title="원본 PDF와 인식 악보를 나란히 놓고 같은 마디를 함께 봅니다">나란히<span class="vs-w"> 보기</span></button>
+        <button type="button" id="viewJg" aria-pressed="false" title="읽어 낸 내용을 정간보로(한 악기씩 — 보기에서 악기를 고름). 율명, 장구는 구음, 다른 타악은 갱·징·궁 등">정간보<span class="vs-w"> 보기</span></button>
       </div></div>
       <button type="button" class="drawer-h" id="sideTgl" aria-expanded="true" aria-label="설정 패널 열기·닫기" title="설정 패널(악기·빠르기·연주·저장·음색) 열기·닫기"><span>›</span></button><button type="button" class="drawer-h" id="topTgl" aria-expanded="true" aria-label="위 막대·보기 설정 줄 접기·펴기" title="위 막대(곡 이름·악보·이력·사용법)와 보기 설정 줄 접기·펴기"><span>▴</span></button>
       <div class="summary" id="summary"></div>
       <div class="warnlist" id="warnList"></div>
-      <div class="bar-actions">
-        <p class="hint" id="barsHint">마디를 누르면 그 마디부터 재생합니다. 스페이스바·재생 단추는 일시정지(다시 누르면 이어서), ⏹ 정지는 처음으로.</p>
-        
-      </div>
-      
-      <details class="help">
-        <summary>설명 보기</summary>
-        <dl>
-          <dt>원본 악보 · 인식 악보 · 나란히 보기 · 정간보 보기</dt>
-          <dd>위의 단추로 보기를 고릅니다(악보를 내려도 단추 줄은 위에 붙어 있음). <b>원본 악보</b>는 올린 악보 PDF를 그대로, <b>인식 악보</b>는 읽어 낸 내용(내보낼 MusicXML)을 오선보로 그려, <b>나란히 보기</b>는 둘을 함께(컴퓨터는 좌우, 세로로 긴 화면은 위아래 — 한쪽을 넘기면 다른 쪽도 같은 마디로) 보여 줍니다. 쪽 그림이 없는 악보(MusicXML로 올린 악보·예시 장단)는 인식 악보로 봅니다. 나란히 보기의 인식 악보는 원본 PDF와 같은 자리에서 줄을 바꿔 그리고, 아주 빽빽한 단은 너무 작아지지 않게 옆으로 넓혀 그리므로 옆으로 밀어 봅니다. <b>정간보 보기</b>는 읽어 낸 내용을 한 악기씩 정간보로 보여 줍니다(한 줄 = 한 마디, 오른쪽부터 읽음, 악기는 '보기'에서 'OO만'으로 고름). 선율은 율명, 장구는 구음(덩·쿵·덕), 다른 타악은 치는 자리마다 갱(꽹과리)·징·궁(북)·박·챙(자바라)이고, 여러 악기가 섞인 줄은 ●입니다.
-            연주하는 동안 지금 마디가 노란 칸, 지금 위치가 빨간 선으로 따라 움직이고, 다음 단·다음 쪽으로 넘어가면 악보 칸이 따라 내려갑니다(화면 전체는 움직이지 않음). [보기 설정 ▾] 왼쪽의 <b>연주 위치 따라가기</b>(휴대폰은 '따라가기')를 끄면 직접 넘겨 볼 수 있습니다.
-            마디를 누르면 그 마디부터 재생하고, [−]·[+]로 크기를 바꿉니다. <b>[전체화면 보기]</b>를 누르면 화면 전체에 악보만 보이고, 아래 연주 막대로 연주를 다룹니다(✕ 닫기나 Esc로 돌아옴). 고른 보기와 크기는 이 기기에 기억됩니다.</dd>
-          <dt>마디 미리보기</dt>
-          <dd>컴퓨터는 마디 위에 마우스를 잠깐 두면, 휴대폰·태블릿은 마디를 길게 누르면 그 마디의 미리보기가 뜹니다. 위에는 마디 번호·박자·빠르기·반복·✎ 고침·⚠ 확인 필요 표시가, 아래에는 켠 악기마다 음이 나옵니다.
-            <b>[타임라인]</b>은 박 눈금 위에 음을 막대로(선율은 높은 음일수록 위, 타악은 윗·아랫성부 점), <b>[상세]</b>는 음 이름과 '몇 박 · 몇분음표'를 글로 보여 줍니다. 아래 단추로 <b>[▶ 이 마디부터 재생]</b>, <b>[✎ 수정]</b>, <b>[빠르기 넣기]</b>, <b>[rit. 넣기]</b>를 합니다.</dd>
-          <dt>내 파트만 보기</dt>
-          <dd>위쪽의 <b>보기</b> 단추를 누르면 켠 줄 목록이 열립니다. 하나를 체크하면 그 악기만('대금만'), 여러 개를 체크하면 고른 악기들만 함께('대금·해금') 보여 줍니다(원본 PDF는 그 오선만 단마다 잘라 이어서, 인식 악보는 그 파트만 다시 그려서). [총보 전체]로 돌아옵니다. 크기를 키우면 내 파트를 크게 볼 수 있습니다.</dd>
-          <dt>음 수정 (✎)</dt>
-          <dd>악보 칸 위 <b>[연습 | ✎ 편집]</b>에서 <b>편집</b>을 켜면(컴퓨터는 나란히 보기로) 마디를 눌러도 재생하지 않고 고칩니다. <b>인식 악보에서 음을 누르면</b> 그 음이 파랗게 골라지고 원본 PDF의 같은 머리에 파란 동그라미, 오른쪽(휴대폰은 아래)에 <b>검사기</b>가 열립니다 — 높이(♭·♯·↓8·↑8), 길이(온~32분·점·잇단), 붙임줄, ◀ 앞 음·뒤 음 ▶, <b>[▶ 이 마디]</b>(고친 대로 그 마디만 듣기), ↺ 되돌리기. 고친 음은 보라색이고, 원본 PDF 음표와 견줘 <b>'악보대로'</b> 또는 <b>'악보와 다르게'</b>(메모 칸)가 저절로 붙습니다(♯·♭은 견주지 않음). 컴퓨터 자판: ← → 음 이동, ↑ ↓ 반음, Ctrl+↑↓ 옥타브, 1~6 길이, . 점, Space 이 마디 듣기, Esc 닫기. 원본 PDF의 <b>음표 머리를 눌러도</b> 그 음을 고르고, 마우스·펜으로는 인식 악보의 <b>음 머리를 위아래로 끌어</b> 높이를 바꿉니다(반 칸마다 한 음, 음 위에 마우스를 올리면 손 모양이 되고 그 음이 파랗게 바뀜). 일부러 PDF와 다르게 고친 음은 겹쳐 보기에서 <b>주황 점선 ✎</b>로 보이고 확인할 곳에서 빠집니다 — 도구줄 <b>[✎ 악보와 다르게 n]</b>에서 모아 봅니다. 검사기의 <b>[✓ 이 마디 맞음]</b>은 그 악기 그 마디를 확인했다고 표시합니다(겹쳐 보기에 초록 ✓, 확인할 곳에서 빠짐). 편집 중에는 아래에 <b>음표판</b>이 나옵니다 — [✚ 음표 넣기]를 누르고 길이·성부를 고른 뒤 인식 악보 오선 위를 누르면 그 박·높이에 음이 들어가고(미리 보기, 같은 성부의 겹친 음은 덮어씀, [화음]이면 같은 박 음에 더함), [⌫ 지우기]는 누르는 음을 지웁니다. 음표판은 <b>도구 · 길이 · 높이(↓8 ♭ ♮ ♯ ↑8) · 잇기·성부(⌒ 성부 ⇅ 윗/아랫성부 화음) · 되돌리기(🗑 ↶ 되돌리기 · 마디 모두 되돌리기)</b> 다섯 묶음이고([↶ 되돌리기]는 방금 한 편집을 하나씩 — 더 되돌릴 것이 없으면 알려 줌, [마디 모두 되돌리기]는 고른 음이 있는 악기의 그 마디 수정을 한 번에 — 다시 살리려면 ↶), 고른 음의 높이·길이·붙임줄은 음표판으로 바꿉니다(검사기는 음 정보·판정·메모·구음, 화음의 음마다 높이와 잇단음표 같은 다른 길이만). 자판 N·R·H·Delete·Esc. 전체화면에서도 음표판·검사기를 씁니다. 원본 PDF에서 음표가 없는 곳을 누르거나 마디 미리보기의 <b>[✎ 수정]</b>을 누르면 그 마디의 모든 음을 한 창에서 고칩니다(아쟁 주법·타악 소리도). 선율 음은 ♭·♯(반음), ↓8·↑8(옥타브)로 높이를, 목록에서 음 길이를 고르고, 타악은 길이만 고릅니다. 길이를 바꾸면 같은 성부의 뒤 음들이 따라 밀립니다. 인식 악보는 고친 마디가 바로 다시 그려집니다.
-            고친 내용은 이 기기에 바로 저장되어 같은 악보 PDF를 다시 올리면 자동으로 적용됩니다. 음마다 [↺ 되돌리기], 마디마다 [이 마디 모두 되돌리기], 악보 전체는 [수정 모두 되돌리기]로 되돌리고, 방금 한 수정은 Ctrl+Z로 취소합니다.
-            [수정 내보내기]로 파일을 받아 두었다가 다른 기기에서 같은 악보를 올린 뒤 [수정 가져오기]로 불러올 수 있습니다. 휴대폰 브라우저는 오래 쓰지 않으면 저장 내용을 지우기도 하니 많이 고쳤다면 내보내 두세요.</dd>
-          <dt>확인 필요 마디</dt>
-          <dd>음표 길이가 박자와 맞지 않는 등 인식이 불확실한 마디는 위의 요약 '확인 필요' 번호와 노란 안내 줄로 보여 줍니다. 줄마다 <b>[마디로]</b>(악보에서 그 마디로 가서 깜빡)·<b>[▶ 여기부터]</b>·<b>[✎ 고치기]</b> 단추가 있고, 처음 6줄 뒤는 [나머지 더 보기]·[접기]로 펼치고 접습니다. 도구줄의 <b>[검토 n ▾]</b> → [⚠ 경고]로도 같은 목록을 엽니다(휴대폰은 이 길로만). 같은 창에 ✎ 악보대로·✎ 악보와 다르게·MusicXML 겹쳐 보기가 있습니다. 악보와 다르게 들리면 그 마디 번호를 알려 주세요.</dd>
-        </dl>
-      </details>
       <div class="score-view" id="scoreView" hidden>
         <div class="sv-tools">
           <span class="sv-part"><span class="sv-part-l">보기</span> <select id="svPartSel" aria-label="악보 보기에서 볼 줄"><option value="">총보 전체</option></select><button type="button" class="btn sv-part-btn" id="svPartBtn" aria-haspopup="true" aria-expanded="false" title="화면에 볼 악기를 고릅니다(여러 개 고를 수 있음)">총보 전체 ▾</button><div class="sv-part-pop" id="svPartPop" role="group" aria-label="볼 악기 고르기" hidden></div></span>
@@ -2203,6 +2187,28 @@ body, button, input, select, textarea { font-family: var(--font-body); }
           <div class="dock-speed" role="group" aria-label="연습 속도"><span class="dock-lab">속도</span><button class="dock-btn sq" id="svfSpdDown" type="button" aria-label="느리게">−</button><b class="num" id="svfSpd">100%</b><button class="dock-btn sq" id="svfSpdUp" type="button" aria-label="빠르게">+</button></div>
         </div>
       </div>
+      <!-- 290번: 설명 글(barsHint)과 [설명 보기]는 악보 아래로 — 악보 칸이 위에서 바로 시작하게 -->
+      <details class="help">
+        <summary>설명 보기</summary>
+        <p class="hint" id="barsHint">마디를 누르면 그 마디부터 재생합니다. 스페이스바·재생 단추는 일시정지(다시 누르면 이어서), ⏹ 정지는 처음으로.</p>
+        <dl>
+          <dt>원본 악보 · 인식 악보 · 나란히 보기 · 정간보 보기</dt>
+          <dd>위의 단추로 보기를 고릅니다(악보를 내려도 단추 줄은 위에 붙어 있음). <b>원본 악보</b>는 올린 악보 PDF를 그대로, <b>인식 악보</b>는 읽어 낸 내용(내보낼 MusicXML)을 오선보로 그려, <b>나란히 보기</b>는 둘을 함께(컴퓨터는 좌우, 세로로 긴 화면은 위아래 — 한쪽을 넘기면 다른 쪽도 같은 마디로) 보여 줍니다. 쪽 그림이 없는 악보(MusicXML로 올린 악보·예시 장단)는 인식 악보로 봅니다. 나란히 보기의 인식 악보는 원본 PDF와 같은 자리에서 줄을 바꿔 그리고, 아주 빽빽한 단은 너무 작아지지 않게 옆으로 넓혀 그리므로 옆으로 밀어 봅니다. <b>정간보 보기</b>는 읽어 낸 내용을 한 악기씩 정간보로 보여 줍니다(한 줄 = 한 마디, 오른쪽부터 읽음, 악기는 '보기'에서 'OO만'으로 고름). 선율은 율명, 장구는 구음(덩·쿵·덕), 다른 타악은 치는 자리마다 갱(꽹과리)·징·궁(북)·박·챙(자바라)이고, 여러 악기가 섞인 줄은 ●입니다.
+            연주하는 동안 지금 마디가 노란 칸, 지금 위치가 빨간 선으로 따라 움직이고, 다음 단·다음 쪽으로 넘어가면 악보 칸이 따라 내려갑니다(화면 전체는 움직이지 않음). [보기 설정 ▾] 왼쪽의 <b>연주 위치 따라가기</b>를 끄면 직접 넘겨 볼 수 있습니다. 휴대폰은 악보 칸을 넓히려고 음표만·율명·구음, 크기 [−]·[+], 따라가기가 <b>[보기 설정 ▾]</b> 안에 있고, 보기 단추도 '원본·인식·나란히·정간보'로 짧게 적습니다.
+            마디를 누르면 그 마디부터 재생하고, [−]·[+]로 크기를 바꿉니다. <b>[전체화면 보기]</b>를 누르면 화면 전체에 악보만 보이고, 아래 연주 막대로 연주를 다룹니다(✕ 닫기나 Esc로 돌아옴). 고른 보기와 크기는 이 기기에 기억됩니다.</dd>
+          <dt>마디 미리보기</dt>
+          <dd>컴퓨터는 마디 위에 마우스를 잠깐 두면, 휴대폰·태블릿은 마디를 길게 누르면 그 마디의 미리보기가 뜹니다. 위에는 마디 번호·박자·빠르기·반복·✎ 고침·⚠ 확인 필요 표시가, 아래에는 켠 악기마다 음이 나옵니다.
+            <b>[타임라인]</b>은 박 눈금 위에 음을 막대로(선율은 높은 음일수록 위, 타악은 윗·아랫성부 점), <b>[상세]</b>는 음 이름과 '몇 박 · 몇분음표'를 글로 보여 줍니다. 아래 단추로 <b>[▶ 이 마디부터 재생]</b>, <b>[✎ 수정]</b>, <b>[빠르기 넣기]</b>, <b>[rit. 넣기]</b>를 합니다.</dd>
+          <dt>내 파트만 보기</dt>
+          <dd>위쪽의 <b>보기</b> 단추를 누르면 켠 줄 목록이 열립니다. 하나를 체크하면 그 악기만('대금만'), 여러 개를 체크하면 고른 악기들만 함께('대금·해금') 보여 줍니다(원본 PDF는 그 오선만 단마다 잘라 이어서, 인식 악보는 그 파트만 다시 그려서). [총보 전체]로 돌아옵니다. 크기를 키우면 내 파트를 크게 볼 수 있습니다.</dd>
+          <dt>음 수정 (✎)</dt>
+          <dd>악보 칸 위 <b>[연습 | ✎ 편집]</b>에서 <b>편집</b>을 켜면(컴퓨터는 나란히 보기로) 마디를 눌러도 재생하지 않고 고칩니다. <b>인식 악보에서 음을 누르면</b> 그 음이 파랗게 골라지고 원본 PDF의 같은 머리에 파란 동그라미, 오른쪽(휴대폰은 아래)에 <b>검사기</b>가 열립니다 — 높이(♭·♯·↓8·↑8), 길이(온~32분·점·잇단), 붙임줄, ◀ 앞 음·뒤 음 ▶, <b>[▶ 이 마디]</b>(고친 대로 그 마디만 듣기), ↺ 되돌리기. 고친 음은 보라색이고, 원본 PDF 음표와 견줘 <b>'악보대로'</b> 또는 <b>'악보와 다르게'</b>(메모 칸)가 저절로 붙습니다(♯·♭은 견주지 않음). 컴퓨터 자판: ← → 음 이동, ↑ ↓ 반음, Ctrl+↑↓ 옥타브, 1~6 길이, . 점, Space 이 마디 듣기, Esc 닫기. 원본 PDF의 <b>음표 머리를 눌러도</b> 그 음을 고르고, 마우스·펜으로는 인식 악보의 <b>음 머리를 위아래로 끌어</b> 높이를 바꿉니다(반 칸마다 한 음, 음 위에 마우스를 올리면 손 모양이 되고 그 음이 파랗게 바뀜). 일부러 PDF와 다르게 고친 음은 겹쳐 보기에서 <b>주황 점선 ✎</b>로 보이고 확인할 곳에서 빠집니다 — 도구줄 <b>[✎ 악보와 다르게 n]</b>에서 모아 봅니다. 검사기의 <b>[✓ 이 마디 맞음]</b>은 그 악기 그 마디를 확인했다고 표시합니다(겹쳐 보기에 초록 ✓, 확인할 곳에서 빠짐). 편집 중에는 아래에 <b>음표판</b>이 나옵니다 — [✚ 음표 넣기]를 누르고 길이·성부를 고른 뒤 인식 악보 오선 위를 누르면 그 박·높이에 음이 들어가고(미리 보기, 같은 성부의 겹친 음은 덮어씀, [화음]이면 같은 박 음에 더함), [⌫ 지우기]는 누르는 음을 지웁니다. 음표판은 <b>도구 · 길이 · 높이(↓8 ♭ ♮ ♯ ↑8) · 잇기·성부(⌒ 성부 ⇅ 윗/아랫성부 화음) · 되돌리기(🗑 ↶ 되돌리기 · 마디 모두 되돌리기)</b> 다섯 묶음이고([↶ 되돌리기]는 방금 한 편집을 하나씩 — 더 되돌릴 것이 없으면 알려 줌, [마디 모두 되돌리기]는 고른 음이 있는 악기의 그 마디 수정을 한 번에 — 다시 살리려면 ↶), 고른 음의 높이·길이·붙임줄은 음표판으로 바꿉니다(검사기는 음 정보·판정·메모·구음, 화음의 음마다 높이와 잇단음표 같은 다른 길이만). 자판 N·R·H·Delete·Esc. 전체화면에서도 음표판·검사기를 씁니다. 원본 PDF에서 음표가 없는 곳을 누르거나 마디 미리보기의 <b>[✎ 수정]</b>을 누르면 그 마디의 모든 음을 한 창에서 고칩니다(아쟁 주법·타악 소리도). 선율 음은 ♭·♯(반음), ↓8·↑8(옥타브)로 높이를, 목록에서 음 길이를 고르고, 타악은 길이만 고릅니다. 길이를 바꾸면 같은 성부의 뒤 음들이 따라 밀립니다. 인식 악보는 고친 마디가 바로 다시 그려집니다.
+            고친 내용은 이 기기에 바로 저장되어 같은 악보 PDF를 다시 올리면 자동으로 적용됩니다. 음마다 [↺ 되돌리기], 마디마다 [이 마디 모두 되돌리기], 악보 전체는 [수정 모두 되돌리기]로 되돌리고, 방금 한 수정은 Ctrl+Z로 취소합니다.
+            [수정 내보내기]로 파일을 받아 두었다가 다른 기기에서 같은 악보를 올린 뒤 [수정 가져오기]로 불러올 수 있습니다. 휴대폰 브라우저는 오래 쓰지 않으면 저장 내용을 지우기도 하니 많이 고쳤다면 내보내 두세요.</dd>
+          <dt>확인 필요 마디</dt>
+          <dd>음표 길이가 박자와 맞지 않는 등 인식이 불확실한 마디는 위의 요약 '확인 필요' 번호와 노란 안내 줄로 보여 줍니다. 줄마다 <b>[마디로]</b>(악보에서 그 마디로 가서 깜빡)·<b>[▶ 여기부터]</b>·<b>[✎ 고치기]</b> 단추가 있고, 처음 6줄 뒤는 [나머지 더 보기]·[접기]로 펼치고 접습니다. 도구줄의 <b>[검토 n ▾]</b> → [⚠ 경고]로도 같은 목록을 엽니다(휴대폰은 이 길로만). 같은 창에 ✎ 악보대로·✎ 악보와 다르게·MusicXML 겹쳐 보기가 있습니다. 악보와 다르게 들리면 그 마디 번호를 알려 주세요.</dd>
+        </dl>
+      </details>
       <div class="bars" id="bars" hidden></div>
     </section>
     </main>
@@ -2243,7 +2249,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 8일</h3>
-      <h4>기능 업데이트 <small>13</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>14</small></h4><ul class="hlist">
+        <li><details><summary>악보 칸을 더 넓게</summary><p>악보 위에 늘 펼쳐져 있던 설명 글과 [설명 보기]를 악보 아래로 옮겨, 컴퓨터에서 악보가 화면 위쪽부터 보입니다(약 160px 위로). 휴대폰은 악보 위 도구줄을 세 줄에서 한 줄로 줄였습니다 — 음표만·율명·구음, 크기, 따라가기는 <b>[보기 설정 ▾]</b>을 펼치면 나오고, 보기 단추는 '원본·인식·나란히·정간보'로 짧게 적어 한 줄에 들어갑니다.</p></details></li>
         <li><details><summary>되돌리기 알림을 단추 바로 위에</summary><p>더 되돌릴 편집이 없다는 알림이 화면 맨 위에 떠서 놓치기 쉬웠습니다. 이제 <b>[↶ 되돌리기]</b>(또는 Ctrl+Z)를 누르면 알림이 단추 바로 위 말풍선으로 잠깐 뜨고, 더 되돌릴 것이 없으면 말풍선이 빨갛고 단추가 살짝 흔들립니다.</p></details></li>
         <li><details><summary>편집: 음 위에서 손 모양, 올린 음은 파랗게</summary><p>편집 모드에서 인식 악보의 음 머리 위에 마우스를 올리면 마우스가 ↕ 대신 <b>손 모양</b>이 되고(끄는 동안은 쥔 손) 그 음이 <b>파랗게</b> 바뀝니다. 위아래로 끌면 높이, 옆으로 끌면 옮기기입니다.</p></details></li>
         <li><details><summary>되돌릴 것이 없으면 알려 줌</summary><p>음표판 <b>[↶ 되돌리기]</b>나 Ctrl+Z를 거듭 눌러 처음 상태까지 되돌리면 '되돌렸습니다 · 더 되돌릴 편집이 없습니다'라고 알려 주고, 그 뒤에 또 누르면 [↶ 되돌리기] 단추가 살짝 흔들리며 단추 바로 위에 빨간 말풍선 '더 되돌릴 편집이 없습니다'가 잠깐 뜹니다(예전에는 흐린 단추가 아무 반응이 없었음).</p></details></li>
@@ -2258,7 +2265,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
         <li><details><summary>나란히 보기: 빽빽한 단도 글자를 크게</summary><p>나란히 보기는 원본 PDF 한 단을 인식 악보 한 단에 맞춰 그리느라, 16분음표가 많은 단은 글자가 아주 작았습니다. 이제 음 사이를 조금 좁혀 그려 같은 단이 약 1.5배 크게 보입니다. 아주 빽빽한 단은 너무 작아지지 않게 옆으로 넓혀 그리므로 옆으로 밀어 보세요.</p></details></li>
         <li><details><summary>정간보에 장구 말고 다른 타악도 적음</summary><p>정간보에서 꽹과리·징·북 같은 타악 줄을 고르면 빈 칸만 나왔습니다. 이제 치는 자리마다 <b>갱</b>(꽹과리)·<b>징</b>·<b>궁</b>(북·모듬북·좌고)·<b>박</b>·<b>챙</b>(자바라·심벌)을 적습니다. 한 줄에 여러 악기가 섞여 있거나 모르는 악기는 <b>●</b>, 굴림은 뒤에 <b>~</b>를 붙입니다.</p></details></li>
       </ul>
-      <details class="hbug"><summary>버그 수정 <small>6건</small></summary><ul class="hlist bug">
+      <details class="hbug"><summary>버그 수정 <small>7건</small></summary><ul class="hlist bug">
+        <li><details><summary>휴대폰: 고른 율명·구음 단추 글자가 안 보이던 것</summary><p>휴대폰·태블릿에서 [율명]이나 [구음]을 누르면 그 단추가 연한 색에 흰 글자로 바뀌어 무엇이 골라졌는지 알아보기 어려웠습니다. 이제 진한 색으로 또렷하게 보입니다.</p></details></li>
         <li><details><summary>음표판에서 음표를 끌어올 때 멈추던 것</summary><p>음표판의 길이 단추를 악보로 끌기 시작할 때와 놓을 때 큰 총보에서 1초 넘게 멈췄습니다(끄는 동안 마우스 모양을 악보 전체에 바꾸느라). 이제 끄는 단추에만 바꿔 바로 따라옵니다(태블릿 기준 멈춤 1.3초 → 0.15초).</p></details></li>
         <li><details><summary>태블릿에서 음표판 음표를 비스듬히 끌면 취소되던 것</summary><p>태블릿에서 손가락으로 길이 단추를 옆으로 조금 더 기울여 끌면 음표판을 옆으로 미는 것으로 알아 끌기가 취소됐습니다. 이제 음표판이 화면에 다 들어가면 어느 쪽으로 끌어도 됩니다(음표판이 옆으로 굴러가는 좁은 화면은 위로 끌면 넣기, 옆으로 밀면 굴리기).</p></details></li>
         <li><details><summary>인식 악보에서 마우스를 빼도 점선 칸이 남던 것</summary><p>바로 앞 업데이트 뒤로, 편집 모드에서 인식 악보 밖으로 마우스를 빼도 'OO마디 고치기' 점선 칸이 사라지지 않았습니다. 이제 다시 사라집니다.</p></details></li>
