@@ -466,6 +466,12 @@ body.no-edit #svModes { display: none !important; }
 .sv-fdock .svf-track::before { content: ''; position: absolute; left: 0; right: 0; top: -10px; bottom: -10px; }
 .sv-fdock .svf-track i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 3px; background: var(--hi); }
 .sv-fdock .dock-jump input { width: 46px; height: 36px; padding: 0 4px; text-align: center; border: 1px solid var(--dock-line); border-radius: 8px; background: var(--dock-2); color: #ffffff; font-size: 15px; }
+/* 292번: 가운데 숫자가 '지금 마디'로 보이지 않게 칸 안에 '마디' 단위(◀◀·▶▶로 건너뛸 마디 수) */
+.dock-jump .jump-n { position: relative; display: inline-flex; }
+.dock-jump .jump-n input { width: 62px; padding: 0 26px 0 6px; text-align: right; -moz-appearance: textfield; appearance: textfield; }
+.dock-jump .jump-n input::-webkit-inner-spin-button, .dock-jump .jump-n input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.dock-jump .jump-u { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); font-size: 11px; color: rgba(255, 255, 255, .72); pointer-events: none; }
+@media (max-width: 600px) { .dock-jump .jump-n input { width: 52px; padding: 0 21px 0 3px; } .dock-jump .jump-u { right: 4px; font-size: 10px; } }   /* 휴대폰: 구간·반복과 한 줄에 들어가게 */
 @media (max-width: 600px) { .sv-fdock { gap: 8px 10px; } .sv-fdock .play { width: 46px; height: 46px; } .sv-fdock .svf-pos { flex-basis: calc(100% - 120px); } .sv-fdock .dock-speed { margin-left: auto; } .sv-fdock .dock-lab { display: none; } }
 body.sv-lock { overflow: hidden; }
 body.sv-lock #mini { display: none; }
@@ -609,6 +615,7 @@ body.sv-lock #mini { display: none; }
 .sv-info .si-num { font-size: 14px; margin-right: 2px; }
 .sv-info .si-chip { padding: 1px 8px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); }
 .sv-info .si-chip.mark { color: var(--accent); } .sv-info .si-chip.edit { color: #7a4fd0; } .sv-info .si-chip.warn { color: #a32020; background: #fdecec; border-color: #f3c4c4; }
+.sv-info .si-chip.todo { color: #7a5200; background: #fff4d6; border: 1px solid #f0d58a; font: inherit; cursor: pointer; } .sv-info .si-chip.todo:hover { background: #ffeab0; }
 .sv-info .si-w { overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1 1 auto; max-width: 48ch; }
 .sv-info .si-more { margin-left: auto; flex: none; min-height: 28px; padding: 2px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--btn-bg); color: var(--ink); font: inherit; cursor: pointer; }   /* 전체화면: 편집 안내 글은 숨겨 악보를 넓게(222번) */
 @media (max-width: 900px) { .score-view.sv-full .sv-tools .sv-more { display: inline-flex; } .score-view.sv-full .sv-tools:not(.open) > .chk:not(.sv-follow) { display: none; } }
@@ -1345,7 +1352,7 @@ body.sv-mode.svfit .score-view:not(.sv-full) .sv-panes.side.rows > .sv-wrap { he
   .dock .transport { flex: 1 1 auto; min-width: 120px; }
   .dock .play { width: 44px; height: 44px; }
   .dock-stop { width: 34px; height: 34px; }
-  .dock-range { order: 2; } #dockLoop { order: 3; } .dock-speed { order: 4; margin-left: 0; } .dock-jump { order: 2; } .dock-jump input { width: 38px; }
+  .dock-range { order: 2; } #dockLoop { order: 3; } .dock-speed { order: 4; margin-left: 0; } .dock-jump { order: 2; } .dock-jump input { width: 38px; } .dock-jump .jump-n input { width: 54px; padding: 0 24px 0 4px; }
   .dock-range .range > label, .dock-range .range > span:last-of-type, .dock-lab { display: none; }
   .dock-range .range > span:first-of-type { font-size: 0; } .dock-range .range > span:first-of-type::after { content: '~'; font-size: 13px; }
   .dock-range .range input { width: 52px; }
@@ -2199,7 +2206,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
           <button class="dock-stop" id="svfStop" type="button" aria-label="재생 정지(처음으로)" title="정지(처음으로)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg></button>
           <button class="play" id="svPlay" type="button" aria-label="재생" title="재생 · 일시정지 (스페이스바)"><svg viewBox="0 0 24 24" id="svfIcon" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button>
           <div class="svf-pos"><div class="svf-now" id="svfNow"><b>정지</b></div><div class="svf-track" id="svfTrack" title="누르면 그 자리로"><i id="svfFill"></i></div></div>
-          <div class="dock-jump" role="group" aria-label="마디 이동"><button class="dock-btn sq" id="svfBack" type="button" aria-label="이전 마디로" title="적은 마디 수만큼 이전 마디로(연주 순서대로)">◀◀</button><input type="number" id="svfN" class="num" min="1" max="999" value="4" aria-label="이동할 마디 수" title="이동할 마디 수"><button class="dock-btn sq" id="svfFwd" type="button" aria-label="다음 마디로" title="적은 마디 수만큼 다음 마디로(연주 순서대로)">▶▶</button></div>
+          <div class="dock-jump" role="group" aria-label="마디 이동"><button class="dock-btn sq" id="svfBack" type="button" aria-label="이전 마디로" title="적은 마디 수만큼 이전 마디로(연주 순서대로)">◀◀</button><span class="jump-n" title="◀◀·▶▶를 한 번 누르면 건너뛸 마디 수"><input type="number" id="svfN" class="num" min="1" max="999" value="4" aria-label="◀◀·▶▶로 건너뛸 마디 수"><span class="jump-u" aria-hidden="true">마디</span></span><button class="dock-btn sq" id="svfFwd" type="button" aria-label="다음 마디로" title="적은 마디 수만큼 다음 마디로(연주 순서대로)">▶▶</button></div>
           <div class="dock-speed" role="group" aria-label="연습 속도"><span class="dock-lab">속도</span><button class="dock-btn sq" id="svfSpdDown" type="button" aria-label="느리게">−</button><b class="num" id="svfSpd">100%</b><button class="dock-btn sq" id="svfSpdUp" type="button" aria-label="빠르게">+</button></div>
         </div>
       </div>
@@ -2249,7 +2256,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
             <div class="bar-track" id="track" role="slider" tabindex="0" aria-label="재생 위치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="처음"><i id="trackFill"></i><b class="track-knob" id="trackKnob" aria-hidden="true"></b><span class="track-tip" id="trackTip" hidden></span></div>
           </div>
         </div>
-      <div class="dock-jump" role="group" aria-label="마디 이동"><button class="dock-btn sq" id="jumpBack" type="button" aria-label="이전 마디로" title="적은 마디 수만큼 이전 마디로(연주 순서대로)">◀◀</button><input type="number" id="jumpN" class="num" min="1" max="999" value="4" aria-label="이동할 마디 수" title="이동할 마디 수"><button class="dock-btn sq" id="jumpFwd" type="button" aria-label="다음 마디로" title="적은 마디 수만큼 다음 마디로(연주 순서대로)">▶▶</button></div>
+      <div class="dock-jump" role="group" aria-label="마디 이동"><button class="dock-btn sq" id="jumpBack" type="button" aria-label="이전 마디로" title="적은 마디 수만큼 이전 마디로(연주 순서대로)">◀◀</button><span class="jump-n" title="◀◀·▶▶를 한 번 누르면 건너뛸 마디 수"><input type="number" id="jumpN" class="num" min="1" max="999" value="4" aria-label="◀◀·▶▶로 건너뛸 마디 수"><span class="jump-u" aria-hidden="true">마디</span></span><button class="dock-btn sq" id="jumpFwd" type="button" aria-label="다음 마디로" title="적은 마디 수만큼 다음 마디로(연주 순서대로)">▶▶</button></div>
       <div class="dock-range"><div class="range">
           <label for="from">마디</label><input type="number" id="from" min="1" value="1" class="num" aria-label="시작 마디">
           <span>부터</span><input type="number" id="to" min="1" value="8" class="num" aria-label="끝 마디"><span>까지</span>
@@ -2265,7 +2272,9 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 8일</h3>
-      <h4>기능 업데이트 <small>15</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>17</small></h4><ul class="hlist">
+        <li><details><summary>빠르기가 없는 마디: 노란 [빠르기 넣기 ▸]</summary><p>악보 위 마디 정보 줄의 '빠르기 입력 필요'가 오류처럼 빨갛게 보였습니다. 이제 노란 <b>[빠르기 넣기 ▸]</b> 단추가 되고, 누르면 빠르기 표가 열립니다(컴퓨터는 빈 BPM 칸에 바로 커서).</p></details></li>
+        <li><details><summary>재생 칸 ◀◀ [4마디] ▶▶</summary><p>재생 칸 가운데 숫자가 지금 마디처럼 보였습니다. 이 숫자는 ◀◀·▶▶를 한 번 누를 때 건너뛸 마디 수라서, 칸 안에 '마디'를 붙여 <b>[4마디]</b>로 보입니다.</p></details></li>
         <li><details><summary>편집: 음표판이 악보를 덜 가림, 안내는 한 줄로</summary><p>편집을 켜면 화면 아래 음표판이 악보 칸 아래쪽을 덮었습니다. 이제 악보 칸이 음표판 위에서 끝나 마지막 줄까지 보입니다. 늘 세 줄로 펼쳐져 있던 편집 안내도 한 줄로 접고, <b>[자세히 ▸]</b>를 누르면 펼칩니다.</p></details></li>
         <li><details><summary>악보 칸을 더 넓게</summary><p>악보 위에 늘 펼쳐져 있던 설명 글과 [설명 보기]를 악보 아래로 옮겨, 컴퓨터에서 악보가 화면 위쪽부터 보입니다(약 160px 위로). 휴대폰은 악보 위 도구줄을 세 줄에서 한 줄로 줄였습니다 — 음표만·율명·구음, 크기, 따라가기는 <b>[보기 설정 ▾]</b>을 펼치면 나오고, 보기 단추는 '원본·인식·나란히·정간보'로 짧게 적어 한 줄에 들어갑니다.</p></details></li>
         <li><details><summary>되돌리기 알림을 단추 바로 위에</summary><p>더 되돌릴 편집이 없다는 알림이 화면 맨 위에 떠서 놓치기 쉬웠습니다. 이제 <b>[↶ 되돌리기]</b>(또는 Ctrl+Z)를 누르면 알림이 단추 바로 위 말풍선으로 잠깐 뜨고, 더 되돌릴 것이 없으면 말풍선이 빨갛고 단추가 살짝 흔들립니다.</p></details></li>
@@ -12156,7 +12165,9 @@ function svInfoShow(k) {
   el.append(tipNode('b', 'si-num', `${b.number}마디`));
   chip((b.timesig || []).join('/') || '?/?');
   const row = [...state.tempoRows].filter(r => r.start <= b.number).sort((a, c) => c.start - a.start)[0];
-  chip(row && row.bpm > 0 ? `${(UNIT_LABEL[row.unit] || '♩').split(' ')[0]}=${row.bpm}` : '빠르기 입력 필요', row && row.bpm > 0 ? '' : 'warn');
+  if (row && row.bpm > 0) chip(`${(UNIT_LABEL[row.unit] || '♩').split(' ')[0]}=${row.bpm}`);
+  else { const t = tipNode('button', 'si-chip todo', '빠르기 넣기 ▸'); t.type = 'button'; t.title = '이 마디의 빠르기(♩=)가 아직 없습니다 — 누르면 빠르기 표를 엽니다';   // 292번: 오류가 아니라 할 일 — 빨강 대신 노랑, 누르면 빠르기 칸
+    t.addEventListener('click', ev => { ev.stopPropagation(); showTab('tempo', true); if (!SV_TOUCH) setTimeout(() => { const i = [...document.querySelectorAll('#pane-tempo input')].find(x => x.placeholder === '?' && !x.value); if (i) i.focus(); }, 350); }); el.append(t); }
   if (b.repeatStart) chip('‖:', 'mark'); if (b.repeatEnd) chip(':‖', 'mark');
   for (const l of new Set(b.labels || [])) chip(l, 'mark');
   if (b.events.some(e => e.edited)) chip('✎ 고침', 'edit');
@@ -16661,7 +16672,7 @@ $('histBtn').addEventListener('click', openHistory); $('histBtn2').addEventListe
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-08 15:14';
+const APP_VERSION = '2026-12-08 15:19';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();
