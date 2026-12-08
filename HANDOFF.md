@@ -1,6 +1,6 @@
 # ScoreWorks(옛 이름 합주연습기) 인수인계 메모
 
-새 대화에서 이어 작업할 때 먼저 읽는 문서입니다. 무엇을 왜 고쳤는지는 CHANGELOG.md, 사용법·구성·빌드는 README.md에 있습니다. 이 문서는 **작업 규칙, 작업 환경, 샘플 목록, 검사 순서, 남은 과제**만 모았습니다. (마지막 갱신: 2026-12-08, CHANGELOG 285번까지)
+새 대화에서 이어 작업할 때 먼저 읽는 문서입니다. 무엇을 왜 고쳤는지는 CHANGELOG.md, 사용법·구성·빌드는 README.md에 있습니다. 이 문서는 **작업 규칙, 작업 환경, 샘플 목록, 검사 순서, 남은 과제**만 모았습니다. (마지막 갱신: 2026-12-08, CHANGELOG 286번까지)
 
 
 ## ★ Studio 기능 접목 (11-25~) — 기획·롤백
@@ -63,6 +63,7 @@
 - **271(12-07, 사용자: 남은 일 중 '바로 할 만한 것' 실행)**: 큰 총보 불러오기 멈춤 — 맞춰 읽을 줄이면 다른 줄 해석을 lineRawWarm에서 한 줄씩 쉬며(alignWants), 연습 번호 네모 칸은 쪽마다 한 번(REH_BOX). 소나기 PC 최대 멈춤 5.4 → 0.7초, 전체 시간은 그대로(약 12초 — 줄이려면 extractPages를 일꾼으로, 큰 작업). 다음: 인식 악보 그리기 속도 → 사용설명서 PDF·그림
 - **272**: 인식 악보 처음 그릴 때 recAfterDraw를 새 조각만(전에는 400ms마다 모든 조각 — 19줄 1.1 → 0.25초). 남은 것: 전체 9초는 대부분 Verovio 일꾼 시간 + 조각 자르기 자리를 재는 레이아웃(recRender getBoundingClientRect 1.5초 — 화면에 그릴 때 어차피 드는 비용). '보이는 곳 둘레만 그리기'는 하지 않음(12-08 할 일에서 뺌). pwperf에 ALL=1(모든 줄)·PARENT=함수(부른 쪽별 시간)
 - **280**(사용자 제보 12-08): 음 끌기 중 미리 보기 — 원래 음은 흐리게(.ed-src), 놓일 자리에 파란 음표 `edGhost`(.ed-ghost, 화면 고정 좌표). 예전 CSS transform(px)은 Verovio SVG 단위라 손을 못 따라왔음. 옆으로 옮길 때 높이는 놓을 단 기준(`edDragAnchor`·d.ms). 시험 pwdnd(SHOT=경로)·pwtouch
+- **286**(사용자 12-08: 편집 전체 점검): 기능 고장 없음(시험 20개). 속도 — **인식 악보 SVG(19줄 약 10만 요소)가 바깥에서 물려받는 값이 바뀌면 전체 스타일 재계산(태블릿 1.2초)**: 새 CSS 변수·물려받는 속성(cursor·pointer-events·touch-callout 등)을 악보 위쪽(body·#scoreView·.rec-sheet·.rec-chunk)에서 바꾸지 말 것. 레이아웃 변수는 `.rec-chunk`에서 고정(새 변수를 루트에 쓰면 여기 목록에 더할 것), SVG 안 도형은 누르기 안 받음(음 찾기는 edNoteAt), ↕ 모양은 `recOnNote`. 편집 중 소리 미리 만들기는 6초 쉰 뒤·입력에 그만둠. 남은 것: 고칠 때마다 MusicXML 0.3~0.5초(태블릿)
 - **285**(사용자 12-08: 놓은 뒤 느림·포커스): 놓을 때 MusicXML 두 번 만들던 것 한 번으로(edIdAt은 partKeys만, recBuild 뒤 ED.dirty=false), 새 그림 올 때까지 미리 보기 유지(`ED.hold`), 고친 마디 화면 높이 고정(`ED.anchor`·`edAnchorFix`). 남은 것: 곡 전체 MusicXML 0.4초(태블릿, 19줄)·applySelection. pwclip 실패는 시험이 284번 mirror 칸을 먼저 읽던 것(시험 고침). **새 시험에서 `.sv-ehl`을 찾을 때는 `#recWrap .sv-ehl:not(.mirror)`처럼 쪽을 정할 것**
 - **284**(사용자 12-08): 나란히 + 편집에서 가리킨 마디를 다른 쪽 악보에도(`svEhlMirror`·`recEhlMirror`, `.sv-ehl.mirror`), 시험 pwehlside. 283번 줄 끝 `//` 설명이 같은 줄 mouseleave를 가렸던 것 고침 — **한 줄에 여러 문장을 쓰는 곳에 설명을 붙일 때는 줄 맨 끝인지 확인**
 - **283**(사용자 12-08: 편집·끌기 속도): 악보 위에서 HTML 요소를 움직이면 Verovio SVG 전체를 Layerize(태블릿 한 번 수십 ms) → 끌기 미리 보기는 캔버스 한 장(`ovlSet`·`window.__ovl`). 새 미리 보기를 더할 때도 DOM 대신 ovlSet을 쓸 것. 남은 것: 놓은 뒤 다시 그리기(4배 느리게 1.4초), 편집 모드 마우스 올림 테두리(.sv-ehl)도 마디가 바뀔 때마다 Layerize

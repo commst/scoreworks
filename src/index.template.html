@@ -256,6 +256,12 @@ body.picking .b, body.picking .sv-page, body.picking #svPages > * { cursor: cros
 .rec-sheet { position: relative; }
 .rec-chunk { position: relative; overflow: hidden; cursor: pointer; }
 .rec-chunk svg { display: block; width: 100%; height: auto; color: #111; }
+/* 286번(속도): 인식 악보 SVG(19줄 총보면 요소 약 10만 개)가 바깥 상태를 물려받지 않게 — 위에서 CSS 변수(--vsh 등)·cursor·pointer-events가
+   바뀌면 브라우저가 SVG 요소 모두의 스타일을 다시 셈(태블릿 한 번 1~1.4초: 편집 켜기·끄기, N 넣기 모드, 처음 음 고르기, Esc에서 멈춤).
+   변수는 SVG 뿌리에서 고정하고, 안쪽 도형은 누르기를 받지 않음(누르기·마우스 모양은 SVG 뿌리 상자가 받음 — 음 찾기는 원래 자리 계산 edNoteAt) */
+.rec-chunk { --vsh: 0px; --tbh: 0px; --dockh: 0px; --svwh: 0px; --sidew: 0px; --palh: 0px; }   /* SVG 뿌리에 두면 막히지 않음(잼) — 조각 상자에서 */
+.rec-chunk > svg * { pointer-events: none; cursor: default; }
+.sv-editing .rec-chunk.ed-on-note { cursor: ns-resize; }   /* 음 머리 위(편집·고르기) — 예전 .notehead cursor 규칙 대신 recHover가 붙임 */
 .rec-chunk svg.rec-xtie { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; fill: currentColor; }   /* 263번 조각 경계 붙임줄·이음줄 */
 .rec-chunk svg.rec-xtie path.wedge { fill: none; stroke: currentColor; stroke-linecap: round; }   /* 274번 조각 경계 꺾쇠 */
 .sv-editing .rec-chunk { cursor: cell; }
@@ -301,7 +307,8 @@ body.picking .b, body.picking .sv-page, body.picking #svPages > * { cursor: cros
 .ovl-cv { position: fixed; left: 0; top: 0; z-index: 1700; pointer-events: none; }
 .ovl-cv[hidden] { display: none; }
 .rec-wrap g.note.ed-lift { filter: drop-shadow(0 0 3px rgba(31, 111, 235, .9)); }   /* 269번 손가락으로 든 음 */
-body.ed-mode .rec-wrap { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }   /* 길게 누르기에 글자 고르기·메뉴가 뜨지 않게 */
+.rec-wrap { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }   /* 길게 누르기에 글자 고르기·메뉴가 뜨지 않게 — 286번: 편집 때만 켜면(물려받는 값) 켜고 끌 때 악보 전체 스타일을 다시 셈 */
+
 .rec-wrap g.note.ed-rng, .rec-wrap g.note.ed-rng * { fill: #0a9396; stroke: #0a9396; }   /* 266번 범위 */
 .sv-sel { position: absolute; border: 2.5px solid #1f6feb; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; z-index: 4; box-shadow: 0 0 0 3px rgba(31, 111, 235, .22); }
 .ed-insp { position: fixed; z-index: 40; right: 14px; top: calc(var(--tbh) + 12px); width: 318px; max-height: calc(100vh - var(--tbh) - var(--dockh) - 24px); max-height: calc(100dvh - var(--tbh) - var(--dockh) - 24px); overflow: auto; overscroll-behavior: contain;
@@ -343,8 +350,7 @@ body.ed-mode .rec-wrap { -webkit-touch-callout: none; -webkit-user-select: none;
 .ed-pal .nico, .ed-insp .nico { display: block; flex: none; }
 .ed-pal button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink, #fff); border-color: var(--accent); }
 .ed-pal .pal-hint { font-size: 12px; color: var(--muted); }
-.score-view.sv-editing .rec-wrap, .score-view.sv-editing .sv-wrap { scroll-padding-bottom: var(--palh, 0px); }
-.score-view.sv-editing .rec-sheet { padding-bottom: var(--palh, 0px); }
+/* 음표판 높이만큼 아래 여백·굴림 여백(222번) — 286번: CSS 변수(--palh) 대신 palPlace가 #recWrap·#svWrap에 바로 씀(변수로 쓰면 바뀔 때마다 악보 전체 스타일을 다시 셈, 태블릿 1.2초) */
 body.pal-ins .sv-editing .rec-chunk { cursor: copy; }
 body.pal-del .sv-editing .rec-chunk { cursor: not-allowed; }
 @media (max-width: 600px) { body.pal-open .ed-insp { max-height: 25vh; max-height: 25dvh; } }   /* 휴대폰: 음표판과 함께면 검사기를 낮게(악보가 보이게) */
@@ -366,7 +372,7 @@ body.sv-lock .ed-pal, body.sv-lock .ed-insp, body.sv-lock .ed-dragtip { z-index:
 @media (max-width: 900px) { .ed-pal .pal-grp[data-l="되돌리기"] { order: -1; border-right: 1px solid var(--line); padding-right: 6px; } .ed-pal .pal-grp[data-l="잇기·성부"] { border-right: 0; } }
 .ed-insp .ei-ok[aria-pressed="true"] { background: #1e9e5a; border-color: #1e9e5a; color: #fff; }
 .ed-dragtip { position: fixed; left: 0; top: 0; will-change: transform; z-index: 60; pointer-events: none; padding: 3px 9px; border-radius: 8px; background: #1f6feb; color: #fff; font: 700 14px/1.3 var(--font, system-ui); box-shadow: 0 2px 8px rgba(0,0,0,.2); }
-@media (pointer: fine) { .sv-editing .rec-chunk g.note[data-id] .notehead { cursor: ns-resize; } }
+
 .sv-diff { color: #9a4a0c; }
 @media (min-width: 1101px) { body.ed-open .stage { margin-right: 332px; } }
 @media (max-width: 900px) { .ed-insp { left: 6px; right: 6px; width: auto; top: auto; bottom: calc(var(--dockh) + 6px); max-height: 34vh; max-height: 34dvh; padding: 6px 10px 8px; font-size: 13px; } .ed-insp h3 { font-size: 15px; } .ed-insp .ei-x { min-height: 36px; } .ei-sub { display: none; } .ei-val br { display: none; } .ei-val s { margin-left: 6px; } .ei-chip { font-size: 12px; padding: 2px 8px; margin: 2px 0; } .ei-memo { min-height: 34px; padding: 4px 8px; } .ed-insp .ei-keys, .ei-row > .lab { display: none; } .ei-row { margin: 6px 0; } .ei-val, .ei-sub { font-size: 12.5px; margin: 1px 0; } .ed-insp button, .ed-insp select { min-height: 44px; min-width: 44px; padding: 4px 8px; } .ei-name { min-width: 50px; font-size: 15px; } }
@@ -2227,7 +2233,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 8일</h3>
-      <h4>기능 업데이트 <small>9</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>10</small></h4><ul class="hlist">
+        <li><details><summary>편집이 훨씬 가벼워짐(큰 총보·태블릿)</summary><p>편집 기능을 모두 돌며 느린 곳을 찾아 고쳤습니다. 큰 총보에서 편집 켜기·끄기, 처음 음 고르기, 넣기 모드(N)·Esc를 누를 때 1~3초씩 화면이 멈추던 것이 0.1~0.6초로 줄었고, 음을 고친 뒤 뒤에서 소리를 미리 만드느라 다음 고치기가 버벅이던 것과 악보 위에서 마우스를 움직일 때의 랙도 줄였습니다. 소리 미리 만들기는 편집 중에는 6초쯤 쉬면 시작합니다.</p></details></li>
         <li><details><summary>음을 끌어 놓은 뒤 더 빠르고, 고친 마디가 그대로 보임</summary><p>편집 모드에서 음을 끌어 놓으면 잠깐 화면이 멈추고, 새 그림이 올 때까지 원래 음이 그대로 보여 안 된 것처럼 보였습니다. 이제 놓자마자 놓은 자리에 파란 음표가 남아 있다가 새 그림으로 바뀌고, 놓는 순간 멈춤도 줄였습니다(큰 총보·태블릿 기준 약 0.6초 → 0.35초). 다시 그린 뒤에도 고친 마디가 놓기 전과 같은 자리에 보입니다.</p></details></li>
         <li><details><summary>나란히 보기: 가리킨 마디를 양쪽에 표시</summary><p>편집 모드의 나란히 보기에서 한쪽 악보의 마디 위에 마우스를 올리면, 다른 쪽 악보의 같은 마디에도 파란 점선 칸이 함께 보입니다. 원본 PDF와 인식 악보에서 같은 마디를 바로 찾을 수 있습니다.</p></details></li>
         <li><details><summary>음을 끌 때 더 부드럽게</summary><p>편집 모드에서 음을 끌거나 음표판의 길이 단추를 악보로 끌 때 화면이 버벅이던 것을 줄였습니다. 끄는 동안 보이는 미리 보기 음표와 안내 글자를 악보와 따로 그려, 태블릿 기준으로 끌기에 드는 시간이 약 절반이 되었습니다.</p></details></li>
@@ -2873,7 +2880,7 @@ const PRE = { t: 0, p: null, tok: 0 };
 // 253번(속도): 마지막 스크롤·끌기·누르기 시각 — 미리 만들기는 손을 뗀 지 PRE_IDLE ms 뒤에 시작하고, 스크롤·끌기가 시작되면 멈춘다(느린 기기에서 화면이 걸리던 것)
 const PRE_IDLE = 1500, INPUT = { t: 0, move: 0 };
 for (const ty of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchstart', 'touchmove', 'scroll']) addEventListener(ty, ev => {
-  if (ty === 'pointermove' && !ev.buttons) return;   // 마우스를 그냥 움직이는 것은 빼고
+  if (ty === 'pointermove' && !ev.buttons && !document.body.classList.contains('ed-mode')) return;   // 마우스를 그냥 움직이는 것은 빼고(286번: 편집 중에는 셈 — 음을 찾아 마우스를 움직이는 동안 미리 만들기가 화면을 막지 않게)
   const now = performance.now(); INPUT.t = now; if (ty !== 'pointerdown' && ty !== 'keydown' && ty !== 'touchstart') INPUT.move = now;
 }, { capture: true, passive: true });
 function preSoon() { clearTimeout(PRE.t); if (window.__noPre) return; PRE.t = setTimeout(() => { try { runPre(); } catch (e) {} }, window.matchMedia && matchMedia('(max-width: 600px)').matches ? 2500 : 1200); }   // 236번: SV_PHONE은 더 뒤에 선언 — 시작 중(지난 악보 다시 열기) 여기서 읽으면 선언 전 접근으로 앱 전체가 멈췄음(113번 규칙)
@@ -3412,8 +3419,12 @@ function svSyncView() {
     if (!B.contains('svfit')) B.add('svfit');
   };
   const fitSoon = () => { if (!fitRaf) fitRaf = requestAnimationFrame(svFit); };
-  const setVsh = () => { document.documentElement.style.setProperty('--vsh', (vb && vb.offsetParent && getComputedStyle(vb).position === 'sticky' ? vb.offsetHeight : 0) + 'px'); fitSoon(); };
-  setVsh(); window.__svFit = svFit;
+  // 286번: 화면 그리기 때 한 번만, 값이 바뀔 때만 — 예전에는 body 클래스가 바뀔 때마다(편집 켜기·N·Esc…) 그 자리에서 높이를 재고(강제 배치) 같은 값도 다시 써서
+  // 문서 전체(인식 악보 SVG 수천 개) 스타일을 다시 계산함(19줄 총보 태블릿 1.1~1.5초 멈춤)
+  let vshRaf = 0, lastV = '';
+  const setVshNow = () => { vshRaf = 0; const v = (vb && vb.offsetParent && getComputedStyle(vb).position === 'sticky' ? vb.offsetHeight : 0) + 'px'; if (v !== lastV) { lastV = v; document.documentElement.style.setProperty('--vsh', v); } svFit(); };
+  const setVsh = () => { if (!vshRaf) vshRaf = requestAnimationFrame(setVshNow); };
+  setVshNow(); window.__svFit = svFit;
   if ('ResizeObserver' in window) { const ro = new ResizeObserver(setVsh); if (vb) ro.observe(vb); for (const el of [document.querySelector('#scoreView .sv-tools'), $('svInfo'), $('topbar'), $('dock'), document.body]) if (el) ro.observe(el); }
   window.addEventListener('resize', setVsh); new MutationObserver(setVsh).observe(document.body, { attributes: true, attributeFilter: ['class'] }); }
 // 239번: [연습 | 편집]은 화면 전체의 성격을 바꾸므로 보기 단추 줄 오른쪽 끝에(전체화면에서는 그 안 도구줄로 옮김)
@@ -4035,7 +4046,7 @@ async function recBuild() {
   let pre = null, done = 0;   // 271번: done = 그린 뒤 처리(recAfterDraw)를 마친 조각 수 — 새 조각만 처리(예전에는 매번 모든 조각을 다시 — 19줄 곡에서 1.1초)
   for (let a = 0, i = 0; a < N; i++) {
     const el = document.createElement('div'); el.className = 'rec-chunk'; sheet.appendChild(el);
-    el.addEventListener('click', ev => recClick(ev)); el.addEventListener('mousemove', ev => { if (ED.drag || (PAL.drag && PAL.drag.on)) return; recHover(ev); svTipHover(recHit(ev), 'rec'); }); el.addEventListener('mouseleave', () => { if (REC.ehl) REC.ehl.hidden = true; svEhlMirror(-1); svTipLeave(); });
+    el.addEventListener('click', ev => recClick(ev)); el.addEventListener('mousemove', ev => { if (ED.drag || (PAL.drag && PAL.drag.on)) return; recHover(ev); svTipHover(recHit(ev), 'rec'); }); el.addEventListener('mouseleave', () => { recOnNote(null); if (REC.ehl) REC.ehl.hidden = true; svEhlMirror(-1); svTipLeave(); });
     // 283번: 끄는 동안은 마디 테두리·미리보기 말풍선을 움직이지 않음(다시 칠하기 줄임). 284번: 이 설명이 같은 줄 뒤 mouseleave를 주석으로 가렸던 것 고침
     el.addEventListener('pointerdown', ev => { if (edDragDown(ev)) return; svLongDown(ev, e => recHit(e), 'rec'); }); el.addEventListener('pointermove', svLongMove); el.addEventListener('pointerup', svLongEnd); el.addEventListener('pointercancel', svLongEnd);
     const c = pre ? pre.c : { from: a, to: encAll ? recEncEnd(a, N, staves) : recChunkEnd(a, N, staves), src: '' }; c.el = el; REC.chunks.push(c);
@@ -4358,18 +4369,23 @@ function recClick(ev) {
   svBarAction(recHit(ev));
 }
 function recHover(ev) {
-  if (!svEditing) return;
-  palHover(ev); if (PAL.mode !== 'sel') { if (REC.ehl) REC.ehl.hidden = true; svEhlMirror(-1); return; }
+  if (!svEditing) { recOnNote(null); return; }
+  palHover(ev); if (PAL.mode !== 'sel') { recOnNote(null); if (REC.ehl) REC.ehl.hidden = true; svEhlMirror(-1); return; }
+  if (ev.pointerType !== 'touch' && (!REC.onNoteT || performance.now() - REC.onNoteT > 60)) { REC.onNoteT = performance.now(); recOnNote(edNoteAt(ev) ? ev.currentTarget : null); }   // 286번: 음 머리 위면 ↕ 모양(예전 .notehead cursor 규칙 — SVG 안 도형은 이제 누르기를 받지 않음)
   const k = recHit(ev), r = k >= 0 && recRect(k);
   svEhlMirror(r ? k : -1);   // 284번: 나란히면 원본 PDF 쪽 같은 마디에도
   if (!r) { if (REC.ehl) REC.ehl.hidden = true; return; }
   if (!REC.ehl) { REC.ehl = document.createElement('div'); REC.ehl.className = 'sv-ehl'; REC.ehl.appendChild(document.createElement('b')); }
-  if (REC.ehl.parentNode !== r.c.el) r.c.el.appendChild(REC.ehl);
-  REC.ehl.hidden = false; Object.assign(REC.ehl.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' });
-  REC.ehl.classList.toggle('in', r.y < 20);   // 282번: 위에 글자 놓을 자리(약 18px)가 조각 안에 없으면 칸 안쪽으로
   const pe = ED.clip && pasteEmptyAt(ev);   // 270번
-  REC.ehl.firstChild.textContent = pe ? `📋 ${state.bars[k].number}마디에 붙일 자리로` : `✎ ${state.bars[k].number}마디 고치기`;
+  const sig = [k, r.x, r.y, r.w, r.h, !!pe].join(), E = REC.ehl;
+  if (E._sig === sig && !E.hidden && E.parentNode === r.c.el) return;   // 286번: 같은 마디 안에서 움직이면 그대로(예전에는 움직일 때마다 글자·자리를 다시 써서 배치·칠하기 — 태블릿 한 번 60~130ms)
+  E._sig = sig;
+  if (E.parentNode !== r.c.el) r.c.el.appendChild(E);
+  E.hidden = false; Object.assign(E.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' });
+  E.classList.toggle('in', r.y < 20);   // 282번: 위에 글자 놓을 자리(약 18px)가 조각 안에 없으면 칸 안쪽으로
+  E.firstChild.textContent = pe ? `📋 ${state.bars[k].number}마디에 붙일 자리로` : `✎ ${state.bars[k].number}마디 고치기`;
 }
+function recOnNote(el) { const o = REC.onNote; if (o === el) return; if (o) o.classList.remove('ed-on-note'); REC.onNote = el; if (el) el.classList.add('ed-on-note'); }
 // 나란히: PC(가로가 넓은 화면)는 좌우, 세로로 긴 화면은 위아래
 function recSideLayout() {
   const p = $('svPanes'); p.classList.toggle('rows', p.classList.contains('side') && (window.innerWidth < 760 || window.innerHeight > window.innerWidth * 1.05));
@@ -5145,7 +5161,8 @@ function palPlace() {
     palH = el.offsetHeight + 8;
   }
   if (ins) { if (innerWidth <= 900) { ins.style.bottom = (dockH + 6 + palH) + 'px'; ins.style.top = ''; } else { ins.style.bottom = ''; ins.style.top = full ? '12px' : ''; ins.style.maxHeight = full ? `calc(100dvh - ${dockH + palH + 24}px)` : ''; } }
-  $('scoreView').style.setProperty('--palh', palH + 'px');
+  { const on = svEditing && palH > 0, rw = $('recWrap'), sw = $('svWrap'), pb = on ? (6 + palH) + 'px' : '', sp = on ? palH + 'px' : '';   // 286번
+    if (rw.style.paddingBottom !== pb) rw.style.paddingBottom = pb; for (const w of [rw, sw]) if (w.style.scrollPaddingBottom !== sp) w.style.scrollPaddingBottom = sp; }
 }
 addEventListener('resize', () => { if (svEditing) palPlace(); });
 // ---------- 265번: 자판으로 음 넣기(뮤즈스코어 방식) ----------
@@ -6518,9 +6535,10 @@ async function runPre() {
   if (building || bgRunning || state.playing || PRE.p || fresh() || (state.rendered && state.spdOnly)) { if (!fresh() && !state.playing && !building) preSoon(); return; }
   if (!state.bars.length || document.body.classList.contains('welcome') || document.hidden || tempoMissing()) return;
   if (loadingNew) { preSoon(); return; }   // 256번: 악보를 불러오는 중(줄 해석 사이에 쉬는 틈 — 253번)에는 예전 마디로 만들지 않게
-  if (performance.now() - INPUT.t < PRE_IDLE) { preSoon(); return; }   // 253번: 아직 손을 쓰는 중이면 나중에
+  const edIdle = svEditing;   // 286번: 편집 중에는 6초 쉰 뒤에, 자판·누르기에도 그만둠(고칠 때마다 버려지는 소리를 만들며 다음 고치기를 0.3~0.6초씩 막았음)
+  if (performance.now() - INPUT.t < (edIdle ? 6000 : PRE_IDLE)) { preSoon(); return; }   // 253번: 아직 손을 쓰는 중이면 나중에
   const tok = ++PRE.tok, myBg = ++bgTok, t0 = performance.now(); bgRunning = true;
-  const abort = () => tok !== PRE.tok || myBg !== bgTok || state.dirty || INPUT.move > t0;   // 스크롤·끌기가 시작되면 그만두고 다시 쉴 때 처음부터
+  const abort = () => tok !== PRE.tok || myBg !== bgTok || state.dirty || INPUT.move > t0 || (edIdle && INPUT.t > t0);   // 스크롤·끌기가 시작되면 그만두고 다시 쉴 때 처음부터
   PRE.p = (async () => {
     let r = null;
     try { r = await buildAudio(p => { const el = $('pct'); if (el) el.textContent = Math.round(p * 100) + '%'; }, null, true, abort); }
@@ -6579,10 +6597,10 @@ async function buildAudio(onProgress, o = null, bg = false, abort = null) {
   // 화면에 양보하는 것은 약 40ms마다 한 번 (예전에는 120음마다 → 쉬는 시간만 쌓였다)
   const yieldNow = () => new Promise(r => setTimeout(r, 0));
   let lastY = performance.now();
-  const CH = 40;
+  const CH = bg ? 4 : 40, YT = bg ? 12 : 40;   // 286번: 미리 만들기(뒤에서)는 4음씩·12ms마다 쉼 — 40음 덩어리가 태블릿에서 0.3~0.7초씩 편집 화면을 막았음
   for (let k = 0; k < notes.length; k += CH) {
     mixNotes(raw, notes.slice(k, k + CH), null, rawR);
-    if (performance.now() - lastY > 40) {
+    if (performance.now() - lastY > YT) {
       if (onProgress) onProgress(Math.min(snd.reverb ? 0.75 : 0.95, (k + CH) / notes.length * (snd.reverb ? 0.75 : 0.95)));
       await yieldNow(); lastY = performance.now(); chk();
     }
@@ -6590,7 +6608,7 @@ async function buildAudio(onProgress, o = null, bg = false, abort = null) {
   clearNoteCache(); pt('melody ' + notes.length);
   if (snd.reverb > 0) {   // 잔향: 조금씩 나눠 처리(화면 멈춤 없게)
     const rv = makeReverb(snd.reverb, stereo), N = raw.length, STEP = bg ? 12000 : 32000 * 2;   // 253번: 미리 만들기(뒤에서)는 잘게 — 휴대폰에서 덩어리 하나가 0.15초씩 화면을 막았음
-    for (let i = 0; i < N; i += STEP) { rv.process(raw, rawR, i, Math.min(N, i + STEP)); if (performance.now() - lastY > 40) { if (onProgress) onProgress(0.75 + 0.2 * Math.min(1, (i + STEP) / N)); await yieldNow(); lastY = performance.now(); chk(); } }
+    for (let i = 0; i < N; i += STEP) { rv.process(raw, rawR, i, Math.min(N, i + STEP)); if (performance.now() - lastY > YT) { if (onProgress) onProgress(0.75 + 0.2 * Math.min(1, (i + STEP) / N)); await yieldNow(); lastY = performance.now(); chk(); } }
   }
   pt('reverb'); { const m = toneMaster(); if (m) for (const x of rawR ? [raw, rawR] : [raw]) { applyTone(x, m); if (performance.now() - lastY > 40) { await yieldNow(); lastY = performance.now(); } } }   // 전체 음색(음색 탭): 크기 맞추기 전에
   if (window.__rawLevel) { const g = +window.__rawLevel; for (const x of rawR ? [raw, rawR] : [raw]) for (let i = 0; i < x.length; i++) x[i] *= g; }   // 시험용(test/stems.mjs): 줄마다 크기를 그대로 비교하려고 크기 맞추기를 건너뜀
@@ -9094,9 +9112,9 @@ function goPane(t, el) {
 
 // 위 막대·연주 막대 높이를 CSS 변수로 (서랍·옆 칸 높이 계산)
 const setBarVars = () => {
-  const r = document.documentElement.style;
-  r.setProperty('--tbh', (document.body.classList.contains('top-off') && !document.body.classList.contains('welcome') ? 0 : ($('topbar').offsetHeight || 57)) + 'px');
-  r.setProperty('--dockh', (document.body.classList.contains('welcome') ? 0 : ($('dock').offsetHeight || 112)) + 'px');
+  const r = document.documentElement.style, set = (k, v) => { if (r.getPropertyValue(k) !== v) r.setProperty(k, v); };   // 286번: 바뀔 때만(같은 값도 쓰면 문서 전체 스타일을 다시 셈)
+  set('--tbh', (document.body.classList.contains('top-off') && !document.body.classList.contains('welcome') ? 0 : ($('topbar').offsetHeight || 57)) + 'px');
+  set('--dockh', (document.body.classList.contains('welcome') ? 0 : ($('dock').offsetHeight || 112)) + 'px');
 };
 if ('ResizeObserver' in window) { const ro = new ResizeObserver(setBarVars); ro.observe($('topbar')); ro.observe($('dock')); }
 window.addEventListener('resize', setBarVars);

@@ -5,6 +5,7 @@ const pre = '9203ad49', SM = __SWR + '/samples/'; const t = '/tmp/pick-' + pre +
 let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
 (async () => { const b = await chromium.launch();
  for (const [name, vp] of [['desktop', { width: 1280, height: 860 }], ['phone', { width: 390, height: 844 }]]) {
+  const NOED = name === 'phone';   // 264번: 휴대폰은 음 편집을 막음 — 음 수정 공유 확인은 PC에서만
   const ctx = await b.newContext({ viewport: vp, hasTouch: name === 'phone' }); await ctx.addInitScript(() => { try { if (!localStorage.getItem('hapju-layout')) localStorage.setItem('hapju-layout', JSON.stringify({ mode: 'push', side: true, top: true })); } catch (e) {} });  const p = await ctx.newPage();
   const errs = []; p.on('pageerror', e => errs.push(e.message)); const dlg = []; p.on('dialog', d => { dlg.push(d.message()); d.accept(); });
   const store = {}; const calls = [];
@@ -90,7 +91,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
     const did = await p.$$eval('.edit-dlg .ed-pitch button', bs => { const b = bs.find(x => x.title === '반음 올림'); if (b) b.click(); return !!b; }); await p.waitForTimeout(400);
     await p.keyboard.press('Escape'); await p.waitForTimeout(300); if (did) break; }
   const edKeys = () => p.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('hapju-edits:')).map(k => Object.keys(JSON.parse(localStorage.getItem(k)).lines).length).reduce((a, c) => a + c, 0));
-  ok((await edKeys()) > 0, name + ' 음 수정이 이 기기에 저장됨');
+  ok(NOED || (await edKeys()) > 0, name + ' 음 수정이 이 기기에 저장됨');
   await tab('save');
   await p.fill('#ghToken', 'TESTTOKEN'); await p.click('#ghTokenSave'); await p.click('#ghSave'); await p.waitForTimeout(1200);
   ok(/저장했습니다/.test(await p.textContent('#ghState')), name + ' 저장: ' + await p.textContent('#ghState'));
@@ -99,7 +100,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
   ok(dlg.some(m => /이미 있습니다/.test(m) && /업데이트/.test(m)) && /저장했습니다/.test(await p.textContent('#ghState')), name + ' 이미 있으면 업데이트할지 물음: ' + (dlg[0] || '').slice(0, 60));
   const path = Object.keys(store)[0]; ok(path && /^settings\/[0-9a-z-]+\.json$/i.test(path), name + ' 파일 경로 ' + path);
   const S = JSON.parse(Buffer.from(store[path], 'base64').toString('utf8'));
-  ok(Array.isArray(S.edits) && S.edits.length === 1 && Object.keys(S.edits[0].lines).length > 0 && /음정·길이 수정 포함/.test(await p.textContent('#ghState')), name + ' 음 수정도 함께 올림 ' + JSON.stringify(S.edits).slice(0, 120));
+  ok(NOED || Array.isArray(S.edits) && S.edits.length === 1 && Object.keys(S.edits[0].lines).length > 0 && /음정·길이 수정 포함/.test(await p.textContent('#ghState')), name + ' 음 수정도 함께 올림 ' + JSON.stringify(S.edits).slice(0, 120));
   ok(S.format === 'hapju-settings' && S.tempoRows.some(r => r.start === 37) && (S.tempoChanges || []).some(c => c.bar === 54) && !!S.key, name + ' 올린 내용(빠르기 37·rit 50·제목 ' + S.title + ')');
   // 다른 기기(저장된 것 없음, 토큰 없음): 열면 공유 설정이 있다고 묻고, [확인]을 누르면 받아 적용 (먼저 [나중에]는 적용하지 않음)
   await p.evaluate(() => localStorage.clear()); await open(); await p.waitForTimeout(1500);
@@ -113,7 +114,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
   await p.click('#ghOfferOk'); await p.waitForTimeout(1500);
   const rows2 = await p.$$eval('#tempoBody tr', trs => trs.map(tr => tr.querySelector('input').value));
   ok(rows2.includes('37') && await p.evaluate(() => document.getElementById('ghOffer').hidden), name + ' [확인]: 공유 설정 적용 ' + rows2.join(','));
-  ok((await edKeys()) > 0 && (await p.evaluate(() => window.__st.bars.filter(b => b.events.some(e => e.edited)).length)) > 0, name + ' 새 기기: 음 수정도 받아 적용(✎ 마디)');
+  ok(NOED || (await edKeys()) > 0 && (await p.evaluate(() => window.__st.bars.filter(b => b.events.some(e => e.edited)).length)) > 0, name + ' 새 기기: 음 수정도 받아 적용(✎ 마디)');
   ok(/불러왔습니다/.test(await p.textContent('#ghState')) && !(await p.$eval('#ghLoad', e => e.disabled)), name + ' 새 기기 상태: ' + await p.textContent('#ghState'));
   ok(calls.some(c => c.startsWith('RAW ')), name + ' 토큰 없이 raw 주소로 받음');
   // 이 기기에서 설정을 바꾼 뒤(로컬 있음) 저장소가 새로 바뀌면: 알리기만
@@ -139,7 +140,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
     await p.click('#ghOfferNo'); await p.waitForTimeout(300);
     await tab('save'); await p.click('#ghLoad'); await p.waitForTimeout(1500);
     ok(/불러왔습니다/.test(await p.textContent('#ghState')), name + ' 다른 파일의 설정 불러오기: ' + (await p.textContent('#ghState')).slice(0, 60));
-    ok(/원래 음이 같은 곳만/.test(await p.textContent('#ghState')) && (await edKeys()) > 0 && (await p.evaluate(() => window.__st.bars.filter(b => b.events.some(e => e.edited)).length)) > 0, name + ' 다른 파일의 음 수정도 원래 음이 같은 곳에 적용'); }
+    ok(NOED || /원래 음이 같은 곳만/.test(await p.textContent('#ghState')) && (await edKeys()) > 0 && (await p.evaluate(() => window.__st.bars.filter(b => b.events.some(e => e.edited)).length)) > 0, name + ' 다른 파일의 음 수정도 원래 음이 같은 곳에 적용'); }
   // --- 토큰 지우기: 물어보고 지움
   await p.evaluate(() => { localStorage.setItem('hapju-gh-token', 'X'); document.getElementById('ghTokenBox').open = true; }); dlg.length = 0;
   await p.$eval('#ghTokenClear', e => e.click()); await p.waitForTimeout(300);

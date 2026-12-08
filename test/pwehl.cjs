@@ -27,6 +27,13 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
     ok(`  ${sp.top ? '맨 윗단' : '아랫단'} 마디(조각 ${sp.ci}) 글자 안 잘림`, r && r.bt >= r.ct - 0.5 && /마디 고치기/.test(r.text), JSON.stringify(r));
     if (sp.top && process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '-' + sp.ci + '.png', clip: { x: Math.max(0, r.bl - 40), y: Math.max(0, r.ct - 30), width: 420, height: 150 } });
   }
+  // 286번: 음 머리 위면 ↕ 모양(조각에 ed-on-note), 빈 곳이면 없음. SVG 안 도형은 누르기를 받지 않음(마우스가 가리키는 것은 SVG 뿌리)
+  { const h = await p.evaluate(() => { const n = document.querySelector('#recWrap g.note[data-id^="n"] .notehead'); n.scrollIntoView({ block: 'center' }); const r = n.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+    await p.waitForTimeout(300); await p.mouse.move(h.x + 1, h.y); await p.waitForTimeout(100); await p.mouse.move(h.x, h.y); await p.waitForTimeout(150);
+    const on = await p.evaluate(h => { const c = document.querySelector('#recWrap .rec-chunk.ed-on-note'), el = document.elementFromPoint(h.x, h.y); return { on: !!c, cur: c ? getComputedStyle(c).cursor : '', hit: el && el.tagName }; }, h);
+    ok('음 머리 위: ↕ 마우스 모양', on.on && on.cur === 'ns-resize' && on.hit === 'svg', JSON.stringify(on));
+    await p.mouse.move(h.x, h.y - 400); await p.waitForTimeout(150); await p.mouse.move(h.x + 2, h.y - 400); await p.waitForTimeout(150);
+  }
   ok('페이지 오류 없음', !errs.length, errs.slice(0, 3).join(' | '));
   await b.close(); console.log(fail ? 'FAIL ' + fail : 'ALL OK'); process.exit(fail ? 1 : 0);
 })();
