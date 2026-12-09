@@ -328,6 +328,8 @@ export async function extractPages(doc, OPS, onPage) {
         g.code = g.raw >= 0xF020 && g.raw <= 0xF0FF ? g.raw - 0xF000 : mac != null ? mac : (g.raw < 128 ? g.raw : g.code);
         g.font = f + ' (MusicFont)';
       }
+      // 308번: 이름을 감춘 Maestro(Ghostscript 'TT2F7t00' 등 — 홀로아리랑 Drum Set)의 'x'(120)·'X'(88, 동그라미 X = 2분음표 머리)는 MaestroPercussion처럼 X 음표 머리 — 하이햇이 통째로 빠져 '쉼표 일부 숨김'이 났음
+      for (const g of glyphs) if (g.font === f + ' (MusicFont)' && (g.raw === 120 || g.raw === 88)) { g.code = g.raw === 88 ? 250 : 207; g.xh = true; }
     }
     // 이름이 감춰진 Encore 글꼴(Anastasia를 Microsoft Print to PDF로 'CIDFont+F1'처럼 넣은 것: 소나기 2026-11 판):
     // 오선 토막(=)·기둥 토막(199·200)·마디선(l)을 글자로 찍는 것으로 알아본다 → 아래 convertEncore가 선으로 바꾼다
@@ -645,6 +647,7 @@ export function pageLayout(pg) {
   // 줄 왼쪽 글자 = 악기 이름, 첫 악보 기호 = 음자리표
   // 왼쪽 글자는 세로로 가장 가까운 오선에 붙인다 (괄호로 묶은 악기 이름은 오선 사이에 있기도 함)
   // 쪽 맨 위의 큰 파트 이름(예: "타악")은 빼고, 줄 옆 작은 악기 이름만
+  const clefBase0 = st => { const g = pg.glyphs.filter(g => isMusicFont(g.font) && g.ox >= st.x0 - 2 && g.ox < st.x0 + 18 && g.oy > st.top - 10 && g.oy < st.bottom + 10).sort((a, b) => a.ox - b.ox)[0]; return g ? ({ 38: 30, 63: 18, 66: 24 })[g.code] : null; };
   const clefsTmp = st => { const g = pg.glyphs.filter(g => isMusicFont(g.font) && g.ox >= st.x0 - 2 && g.ox < st.x0 + 18 && g.oy > st.top - 10 && g.oy < st.bottom + 10).sort((a, b) => a.ox - b.ox)[0]; return g && (g.code === 38 || g.code === 63 || g.code === 66) ? 'p' : 'x'; };
   const leftAll = pg.glyphs.filter(g => !isMusicFont(g.font) && g.x1 <= Math.min(...staves.map(s => s.x0)) + 1 && g.code > 32 && g.size < 14);
   // 숫자는 마디 번호일 수 있어 빼되, 글자 바로 뒤에 붙은 숫자('가야금2', '해금 1')는 이름의 일부로 남긴다
@@ -665,8 +668,8 @@ export function pageLayout(pg) {
     }
   }
   const KNOWN_INST = /^(소금|대금|중금|피리|대피리|세피리|향피리|태평소|생황|단소|해금|저해금|아쟁|소아쟁|대아쟁|가야금|거문고|양금|장구|장고|꽹과리|쇠|징|북|대고|모듬북|바라|공|편종|편경|박|피아노|신디|타악기?)$/;
-  const BROKEN_BY = { 2: { '소': '소금', '피': '피리', '해': '해금', '양': '양금', '장': '장구', '북': '북', '징': '징', '쇠': '쇠', '생': '생황', '바': '바라', '단': '단소', '아': '아쟁' },
-    3: { '태': '태평소', '소': '소아쟁', '대': '대아쟁', '가': '가야금', '거': '거문고', '꽹': '꽹과리', '모': '모듬북', '저': '저해금', '피': '피아노', '타': '타악기', '대피': '대피리' } };
+  const BROKEN_BY = { 2: { '소': '소금', '피': '피리', '해': '해금', '양': '양금', '장': '장구', '북': '북', '징': '징', '쇠': '쇠', '생': '생황', '바': '바라', '단': '단소', '아': '아쟁', '노': '노래', '건': '건반' },   // 노래·건반: 308번
+    3: { '베': '베이스', '태': '태평소', '소': '소아쟁', '대': '대아쟁', '가': '가야금', '거': '거문고', '꽹': '꽹과리', '모': '모듬북', '저': '저해금', '피': '피아노', '타': '타악기', '대피': '대피리' } };
   const fixBroken = (w, perc) => {
     if (KNOWN_INST.test(w) || !/^[가-힣]+$/.test(w)) return w;
     const n = [...w].length, c0 = [...w][0];
@@ -678,8 +681,13 @@ export function pageLayout(pg) {
     const rows = []; for (const g of leftGlyphs) { if (g.code < 0xAC00 || g.code > 0xD7A3 || nearestStaff(g.oy) < 0) continue; const r = rows.find(r => Math.abs(r.y - g.oy) < 1); if (r) { r.x = Math.min(r.x, g.ox); r.xs.push(g.ox); } else rows.push({ y: g.oy, x: g.ox, xs: [g.ox], sz: g.size }); }
     const st = rows.filter(r => Math.max(...r.xs) - r.x < r.sz * 0.4); if (st.length < 3) return null;
     const szs = st.map(r => r.sz).sort((a, b) => a - b), sz = szs[szs.length >> 1], xs = st.filter(r => Math.abs(r.sz - sz) < 0.3).map(r => r.x), lo = Math.min(...xs), hi = Math.max(...xs);   // 같은 크기 글자만(쪽 아래 다른 글 빼기)
+    // 308번: 겹쳐 찍었어도 글자마다 글리프가 하나씩 있으면(0.6pt씩 비껴 찍힌 Finale+Ghostscript 판 — 홀로아리랑) 시작 자리 + 글리프 수 × 글자 폭이 줄마다 같은 오른쪽 끝
+    //  (가장 짧은 이름이 한 글자라고 보는 아래 방법은 가장 짧은 이름이 두 글자('노래'·'소금')인 악보에서 한 글자 모자랐음)
+    const ends = st.map(r => r.x + r.xs.length * r.sz).sort((a, b) => a - b), me = ends[ends.length >> 1];
+    if (st.length >= 4 && st.every(r => r.xs.length >= 2) && ends.filter(e => Math.abs(e - me) < sz * 0.5).length >= st.length * 0.75) return me;
     return hi - lo >= sz * 1.8 ? hi + sz : null;
   })();
+  // 308번: 겹쳐 찍힌 깨진 글꼴 이름 — 첫 글자 + 글자 수로 고르되, 둘째 글리프가 첫 글자·'소'가 아니면 둘째 글자도 맞는 이름을 먼저('저피리' — '저해금' 아님)
   const labels = staves.map((st, i) => {
     const gs = leftGlyphs.filter(g => nearestStaff(g.oy) === i).sort((a, b) => a.ox - b.ox);
     // 일부 PDF의 한글 폰트는 글리프의 유니코드 매핑이 실제 인쇄 문자와 다르다.
@@ -723,6 +731,21 @@ export function pageLayout(pg) {
     const MISLABEL = { '소소': '소금', '대소': '대금', '태소': '태평소', '태태소': '태평소', '해소': '해금', '양소': '양금', '가소': '가야금', '가가소': '가야금' };
     // Finale+Ghostscript의 Type3 한글 글꼴: 글자가 모두 같은 자리에 찍히고 둘째 글자부터 엉뚱한 글자로 나온다.
     // 이름 끝(오른쪽 맞춤된 공백)까지의 폭으로 글자 수를 세어, 첫 글자 + 글자 수로 악기 이름을 정한다
+    // 308번: 오른쪽 끝에 공백 글자가 없는 겹쳐 찍힌 한 줄 이름(홀로아리랑 '노노'→노래, '소소소'→소아쟁, '25현현소'→25현가야금) — 이름들의 맞춘 오른쪽 끝(stackRight)으로 글자 수
+    if (parts.length === 1) {
+      const hg = gs.filter(g => g.code >= 0xAC00 && g.code <= 0xD7A3), pre = gs.filter(g => !(g.code >= 0xAC00 && g.code <= 0xD7A3));
+      const xs = hg.map(g => g.ox), sz = hg.length ? hg[0].size : 0;
+      if (hg.length >= 2 && hg.length <= 4 && Math.max(...xs) - Math.min(...xs) < sz * 0.4 && pre.every(g => g.ox < Math.min(...xs)) && !pg.glyphs.some(g => g.code === 32 && Math.abs(g.oy - hg[0].oy) < 1 && g.ox > Math.max(...xs) && g.ox - Math.min(...xs) < sz * 5)) {
+        // 글자 수: 0.4~1.2pt씩 고르게 비껴 찍혔으면 글리프 수(글자마다 하나), 아니면 이름들의 맞춘 오른쪽 끝으로(들여 쓴 첫 단은 오른쪽 끝이 달라 글리프 수가 먼저)
+        const sx = [...xs].sort((a, b) => a - b), even = sx.every((x, k) => !k || (x - sx[k - 1] > 0.4 && x - sx[k - 1] < 1.2));
+        const nR = stackRight != null ? Math.round((stackRight - Math.min(...xs)) / sz) : 0, n = even ? hg.length : nR, cs = [...hg].sort((a, b) => a.ox - b.ox).map(g => String.fromCodePoint(g.code)), c0 = cs[0], c1 = cs[1];
+        let head = pre.map(g => String.fromCodePoint(g.code)).join('').replace(/\s+/g, '');
+        if (!head) { let x = Math.min(...xs); const ds = []; for (;;) { const d = pg.glyphs.find(g => isDigit(g.code) && !isMusicFont(g.font) && Math.abs(g.oy - hg[0].oy) < 1 && Math.abs(g.x1 - x) < 1); if (!d || ds.length > 2) break; ds.unshift(d); x = d.x0; } head = ds.map(g => String.fromCodePoint(g.code)).join(''); }   // '25현가야금'의 25(숫자는 마디 번호로 보고 이름 글자에서 빠짐)
+        if (n === 2 && c0 === '대' && isPercSt) return head + '대고';
+        const bass = clefsTmp(st) === 'p' && clefBase0(st) === 18, pick = (n && stackName(c0, c1, n, bass)) || (nR && nR !== n && stackName(c0, c1, nR, bass)) || null;
+        if (pick) return head + pick;
+      }
+    }
     if (gs.length && gs.length <= 4 && parts.length === 1) {
       const xs = gs.map(g => g.ox), sz = gs[0].size, span = Math.max(...xs) - Math.min(...xs);
       const sp = pg.glyphs.find(g => g.code === 32 && Math.abs(g.oy - gs[0].oy) < 1 && g.ox > Math.max(...xs) && g.ox - Math.min(...xs) < sz * 5);
@@ -764,11 +787,21 @@ export function pageLayout(pg) {
   return { staves, vls, systems, sysOf, posOf, labels, clefs, clefBase };
 }
 
+// 308번: 겹쳐 찍힌 깨진 한글 글꼴(Finale+Ghostscript) 이름 — 첫 글자 + 글자 수로 고르되, 둘째 글리프가 첫 글자·'소'가 아니면 둘째 글자도 맞는 이름을 먼저('저피리' — '저해금' 아님)
+const STACK_NAMES = ['노래', '소금', '대금', '중금', '피리', '대피리', '저피리', '세피리', '향피리', '태평소', '생황', '단소', '해금', '저해금', '소아쟁', '대아쟁', '가야금', '현가야금', '거문고', '양금', '장구', '꽹과리', '모듬북', '바라', '피아노', '타악기', '건반', '베이스'];
+function stackName(c0, c1, n, bass) {
+  const cands = STACK_NAMES.filter(w => [...w].length === n && w[0] === c0);
+  return (c1 !== c0 && c1 !== '소' && cands.find(w => w[1] === c1)) || (n === 3 && c0 === '대' ? (bass === false ? '대피리' : '대아쟁') : null) || (n === 3 && c0 === '저' ? '저피리' : null)
+    || (n === 2 && c0 === '대' ? '대금' : null) || (cands.length === 1 ? cands[0] : null);   // 둘째 글자를 모르는 '대○○'는 낮은음자리표면 대아쟁, 아니면 대피리
+}
+
 // 단마다 같은 줄(악기)을 찾아 번호를 붙인다
 export function assignLines(pages) {
   const layouts = pages.map(pageLayout);
   let tmpl = null;
-  for (const L of layouts) for (const g of L.systems) if (!tmpl || g.length > tmpl.g.length) tmpl = { L, g };
+  // 308번: 같은 크기면 단 가운데서 시작하는 오선(음자리표 없음)이 없는 단을 본보기로 — 파트보 큰보표 아래 오선이 '타악'으로 잡히던 것
+  const midStart = (L, g) => g.some(i => L.staves[i].x0 > Math.min(...g.map(j => L.staves[j].x0)) + 30);
+  for (const L of layouts) for (const g of L.systems) if (!tmpl || g.length > tmpl.g.length || (g.length === tmpl.g.length && tmpl.mid && !midStart(L, g))) tmpl = { L, g, mid: midStart(L, g) };
   if (!tmpl) return { layouts, lines: [] };
   const lines = tmpl.g.map((i, k) => ({ id: k, name: tmpl.L.labels[i] || '', clef: tmpl.L.clefs[i], clefBase: tmpl.L.clefBase ? tmpl.L.clefBase[i] : null, oneLine: !!tmpl.L.staves[i].oneLine, first: null, count: 0 }));
   // 총보 뒤에 파트보를 이어 붙인 PDF: 총보가 끝난 뒤 쪽마다 1~2단짜리 단만 여럿 있으면 파트보 → 읽지 않는다
@@ -1148,6 +1181,23 @@ export function parseScore(pages, opts = {}) {
   const marks = [];       // 셈여림·템포 변화 (마디 인덱스 + 마디 안 위치)
   const codaSigns = [];
   const lineState = { clef: 30, key: {}, pitched: false };   // 음높이용: 직전 단의 음자리표와 조표
+  let curTs = null; const sysState = new Map();
+  let sysBase = 0, lastSysG = null;   // 308번: 쪽을 넘어 센 단 번호, 이 줄이 마지막으로 있던 단
+  // 308번: 줄의 첫 오선이 단 가운데서 시작해 음자리표·조표·박자표가 없으면(파트보 큰보표의 아래 오선을 앞 마디에서 숨긴 것 — 홀로아리랑 25현가야금·건반)
+  // 음자리표는 그 줄의 다음 오선 것, 조표·박자는 같은 단 첫 오선의 줄을 먼저 읽어 그 단 것으로 시작. 전에는 4/4·조표 없음·타악으로 읽어 마디마다 경고
+  if (lineSel != null && LA && !opts._probe) {
+    const seen = [];
+    for (let pi = 0; pi < LA.length && seen.length < 2; pi++) { const L = LA[pi]; if (L.lineOf) L.lineOf.forEach((k, si) => { if (k === lineSel && seen.length < 2) seen.push([pi, L, si]); }); }
+    if (seen.length) { const [p0, L0, s0] = seen[0], sys0 = L0.systems[L0.sysOf[s0]], top = sys0[0];   // late: 앞 단들은 이 단보다 오선이 적음(이 줄을 숨김)
+      const mid = L0.clefs[s0] !== 'pitched' && L0.staves[s0].x0 > Math.min(...sys0.map(i => L0.staves[i].x0)) + 30;
+      // 첫 단에서 숨긴 줄(건반 파트보 아래 오선 1~9마디): 박자표는 첫 단에만 있어 4/4로 읽었음
+      const late = (p0 > 0 || L0.sysOf[s0] > 0) && !LA.slice(0, p0 + 1).some((L, pi) => L.systems.some((g, k) => (pi < p0 || k < L0.sysOf[s0]) && g.length === sys0.length));
+      if ((mid || late) && top !== s0 && L0.lineOf[top] != null) {
+        const s1 = seen[1]; if (mid && s1 && s1[1].clefs[s1[2]] === 'pitched' && s1[1].clefBase && s1[1].clefBase[s1[2]] != null) { lineState.clef = s1[1].clefBase[s1[2]]; lineState.pitched = true; }
+        const pr = parseScore(pages, { ...opts, line: L0.lineOf[top], layouts: LA, _probe: true }).sysState.get(p0 + ':' + L0.sysOf[s0]);
+        if (pr) { lineState.key = { ...pr.key }; if (pr.ts) pendingTimesig = pr.ts; }
+      } }
+  }
   let curPage = null;
 
   pages.forEach((pg, pi) => {
@@ -1211,6 +1261,17 @@ export function parseScore(pages, opts = {}) {
       // '♩ = 150' 같은 빠르기 숫자는 마디 번호가 아님
       if (nums.length) { const f0 = nums[0]; if (glyphs.some(g => g.code === 61 && !isMusicFont(g.font) && Math.abs(g.oy - f0.oy) < 2 && f0.x0 - g.x1 > -0.5 && f0.x0 - g.x1 < 14)) nums.length = 0; }
       if (nums.length) systemNumbers.push([measures.length, +nums.map(g => String.fromCharCode(g.code)).join('')]);
+      // 308번: 단 가운데서 시작하는 오선(파트보 큰보표의 아래 오선을 앞 마디에서 숨긴 것 — 홀로아리랑 25현가야금·건반 파트보 10마디):
+      // 단 첫 오선의 인쇄 번호 + 그 오선에서 이 오선 시작 앞까지의 마디선 수. 전에는 번호 없이 1마디부터 세어 뒤가 모두 밀렸음
+      else if (tst !== st && st.x0 > tst.x0 + 30) {
+        const c0 = sysNums.filter(g => tst.top - 25 < g.oy && g.oy < tst.top && g.ox < tst.x0 + 10 && g.ox > tst.x0 - 15).sort((a, b) => b.oy - a.oy || a.ox - b.ox);
+        const run = c0.length ? c0.filter(g => Math.abs(g.oy - c0[0].oy) < 1).sort((a, b) => a.ox - b.ox) : [];
+        if (run.length && run.length <= 4 && run.every((g, k) => !k || (g.x0 - run[k - 1].x1 < 3 && g.x0 - run[k - 1].x1 > -1))) {
+          const xs = [...new Set(vls.filter(v => !v[4] && Math.abs(v[1] - tst.top) < 1.5 && v[2] >= tst.bottom - 1.5 && v[0] > tst.x0 + 8 && v[0] < st.x0 + 2).map(v => v[0]))].sort((a, b) => a - b);
+          let n = 0, px = -1e9; for (const x of xs) { if (x - px > 6) n++; px = x; }
+          systemNumbers.push([measures.length, +run.map(g => String.fromCharCode(g.code)).join('') + n]);
+        }
+      }
 
       // 음표 머리에 붙은 세로선은 기둥 (작은 오선에서 기둥 길이가 오선 높이와 거의 같을 때)
       const stemHeads = sg.filter(g => g.code === HEAD_FILLED || g.code === HEAD_HALF);
@@ -1907,6 +1968,7 @@ export function parseScore(pages, opts = {}) {
       const trSyms = sg.filter(g => g.code === 217 && isMaestro(g) && !trills.some(w => w.x0 - g.x1 < 6 && w.x0 > g.x0));   // 물결선이 이어지는 tr는 위에서
 
       const staffStart = measures.length;
+      const sysG = sysBase + layout.sysOf[si], gapBefore = lineSel != null && lastSysG != null && sysG > lastSysG + 1; lastSysG = sysG;   // 앞 단(들)에서 이 줄 오선을 숨김
       for (let i = 0; i < regions.length; i++) {
         const [a, b] = regions[i];
         const isBeam = r => beamList.some(bm => bm.x0 - 2 <= r.x0 && r.x1 <= bm.x1 + 2 && Math.abs(bm.yAt((r.x0 + r.x1) / 2) - (r.y0 + r.y1) / 2) < 3) && (notes.filter(n => !n.rest && n.x >= r.x0 - 4 && n.x <= r.x1 + 4).length >= 2
@@ -2144,6 +2206,7 @@ export function parseScore(pages, opts = {}) {
           delete pendingTie[v];
         }
         if (pendingTimesig) { m.timesig = pendingTimesig; pendingTimesig = null; }
+        if (m.timesig) curTs = m.timesig;
         for (const sp0 of rollSpans) m.notes.forEach(n => { if (!n.rest && sp0.x0 - n.x > 0 && sp0.x0 - n.x < 20) { if (sp0.tr || !pitchedStaff) n.roll = true; else n.vib = true; } });
         for (const gl of glissLines) {   // 글리산도: 선이 시작하는 곳 바로 왼쪽(26pt 안)·비슷한 높이의 음
           if (gl.done) continue;
@@ -2156,6 +2219,7 @@ export function parseScore(pages, opts = {}) {
         // 물결선 없이 'tr' 글자만 음표 위·아래에 적은 트릴(판놀음II 마지막 마디 온음표 tr + 늘임표)
         if (trSyms.length) m.notes.forEach(n => { if (!n.rest && !n.grace && !n.roll && trSyms.some(g => Math.abs(cx(g) - n.x) < 6 && Math.abs(g.oy - n.y) < staffSp * 6)) n.roll = true; });
         if (inRoll && !m.notes.length) m.rollExt = true;
+        if (gapBefore && measures.length === staffStart) m.gapBefore = true;
         measures.push(m);
         prevRightDouble = rightIsDouble;
         pendingTwoBar = m.kind === 'repeat2a' ? pendingTwoBarNext : false;
@@ -2167,7 +2231,9 @@ export function parseScore(pages, opts = {}) {
         if (tgt) { tgt.tempoMarks.push(mk); mk.used = true; }
       }
       readMarks(st, si, measures.slice(staffStart), staffStart);
+      sysState.set(pi + ':' + layout.sysOf[si], { key: { ...lineState.key }, ts: curTs });   // 308번: 단마다 끝 조표·박자(단 가운데서 시작하는 다른 줄이 빌려 씀)
     });
+    sysBase += layout.systems.length;
   });
 
   // 코다: To Coda 글자가 없으면 코다 기호 두 개 중 앞은 To Coda, 뒤는 코다 시작
@@ -2177,7 +2243,7 @@ export function parseScore(pages, opts = {}) {
   }
   for (const c of codaSigns) if (!measures[c.mi].toCoda && !measures[c.mi].codaStart) { measures[c.mi].codaStart = true; addLabel(measures[c.mi], 'Coda'); }
 
-  return { measures, systemNumbers, scanned, maestroCount, marks };
+  return { measures, systemNumbers, scanned, maestroCount, marks, sysState };
 
   // ---- 한 단의 악상기호 읽기 ----
   function readMarks(st, si, sm, base) {
@@ -2757,8 +2823,13 @@ export function resolveBars(measures, systemNumbers = []) {
         num = printed;
       }
     }
-    if (printed && printed > num && printed - num < 40 && out.length && splitHiddenBars(printed - num)) num = printed;
-    if (printed && printed > num && printed - num < 40 && out.length && !out[out.length - 1].events.length && out[out.length - 1].kind === 'rest') {
+    if (printed && printed > num && printed - num < 40 && out.length && !m.gapBefore && splitHiddenBars(printed - num)) num = printed;
+    if (printed && printed > num && printed - num < 40 && out.length && m.gapBefore) {
+      // 308번: 앞 단(들)에서 이 줄 오선을 숨겼다(파트보 큰보표 아래 오선 — 홀로아리랑 25현가야금 42~49마디): 빠진 수만큼 쉬는 마디. 전에는 앞 마디 하나로 합쳐 뒤가 밀렸음
+      const tpl = out[out.length - 1], diff = printed - num;
+      for (let k = 0; k < diff; k++) out.push({ ...tpl, number: num + k, kind: 'rest', note: '', repeatStart: false, repeatEnd: false, sectionStart: false, warnings: [], tempoMarks: [], timesigChange: false, events: [] });
+      num = printed;
+    } else if (printed && printed > num && printed - num < 40 && out.length && !out[out.length - 1].events.length && out[out.length - 1].kind === 'rest') {
       // 비어 있는 마디 뒤에서 번호가 건너뛰면(파트보의 숨긴 마디선·모양이 다른 여러 마디 쉼표): 한 마디로 합치지 않고 빠진 수만큼 쉬는 마디로
       // (합치면 연주 길이가 그만큼 짧아져 다른 줄과 어긋남)
       const done = splitHiddenBars(printed - num, true); if (done) num += done;   // 늘려 읽은 마디를 먼저 나눌 수 있는 만큼 나누고
@@ -3114,6 +3185,11 @@ export async function loadScore(pdfjs, data, onPage) {
     const g = pg.glyphs.filter(g => near(g) && g.oy < lim).sort((a, b) => a.oy - b.oy || a.ox - b.ox);
     if (!g.length) return '';
     const y = g[0].oy; let s = ''; for (const x of g.filter(x => Math.abs(x.oy - y) < 2).sort((a, b) => a.ox - b.ox)) if (!s.endsWith(x.uni)) s += x.uni;
+    // 308번: 겹쳐 찍힌 깨진 글꼴(글자마다 글리프 하나, 0.6pt씩 비껴 — 홀로아리랑 파트보 '거거거' → 거문고). 앞 숫자('25현가야금')는 붙임
+    { const row = g.filter(x => Math.abs(x.oy - y) < 2).sort((a, b) => a.ox - b.ox), xs = row.map(x => x.ox);
+      if (row.length >= 2 && row.length <= 4 && (Math.max(...xs) - Math.min(...xs) < row[0].size * 0.4 || row.every(x => x.code === row[0].code))) {   // 겹쳐 찍었거나, 띄어 찍었어도 모두 같은 글자('거거거')
+        const pick = stackName(row[0].uni, row[1].uni, row.length);
+        if (pick) { const ds = pg.glyphs.filter(d => isDigit(d.code) && !isMusicFont(d.font) && Math.abs(d.oy - y) < 1 && d.x1 <= Math.min(...xs) + 1 && d.x1 > Math.min(...xs) - row[0].size * 1.5).sort((a, b) => a.ox - b.ox); return ds.map(d => String.fromCodePoint(d.code)).join('') + pick; } } }
     // 110점 아래에서 찾은 것이 빠르기 말(…게)이거나 너무 길면 이름이 아니다
     if (s.length > 6 || (y >= 110 && /게$|빠르|느리|보통|여유|조금|천천/.test(s))) return '';   // 긴 글(연주 안내 등)은 이름이 아니다
     return s;
