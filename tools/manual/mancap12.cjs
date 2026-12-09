@@ -4,7 +4,7 @@ const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리(�
 // ONLY=03_main,40_review node tools/manual/mancap12.cjs                          일부만
 //   글꼴: $SW_ROOT/work/fonts에서 npm i pretendard@1.3.9 @fontsource-variable/outfit · Verovio: $SW_ROOT/work/vrv에서 npm i verovio@6.4.1
 //   샘플: 연변목가 총보 52271c34, 장고·목탁꽹과리·북 파트보 b36addce·952d391a·70437fac, Flowers of K 3193c459(빠르기 못 읽음),
-//         프론티어 총보 9203ad49(겹쳐 보기 악보대로 고치기), 미락흘 총보 5b2e1f54(타악 구간별 소리)
+//         프론티어 총보 9203ad49(겹쳐 보기 악보대로 고치기), 미락흘 총보 5b2e1f54(타악 구간별 소리), 남도아리랑 총보 e8f58449(편집 화면 46~48)
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
 fs.mkdirSync('/tmp/manual-pick', { recursive: true });
 const SM = process.env.SAMPLES || __SWR + '/samples/', pick = (p, nice) => { const t = '/tmp/manual-pick/' + (nice || p) + '.pdf'; fs.copyFileSync(path.join(SM, fs.readdirSync(SM).find(f => f.startsWith(p))), t); return t; };
@@ -228,6 +228,22 @@ const stop = p => p.evaluate(() => { const s = window.__st; if (s && s.playing) 
     await p.click(card(ji) + ' .lfold'); await p.waitForTimeout(600);
     await p.evaluate(sel => { const c = document.querySelector(sel + ' .perc-segs'); if (c) c.scrollIntoView({ block: 'center' }); }, card(ji)); await p.waitForTimeout(400);
     await el(p, card(ji) + ' .perc-segs', '44_perc_segs', 8);
+    await p.context().close();
+  }
+  // ── 7-1. 편집 화면 한눈에(309번 — 남도아리랑 총보 e8f58449, 9/8): 음표판 전체·검사기·마디 음 목록 창 ──
+  if (want('46_pal_full', '47_insp', '48_barlist')) {
+    p = await setup(b, 1366, 1500); await load(p, 'e8f58449', 'Namdo-Arirang-score');
+    if (await p.evaluate(() => document.body.classList.contains('side-off'))) { await p.click('#sideTgl'); await p.waitForTimeout(500); }
+    await p.click('#allOff'); await p.waitForTimeout(1200);   // 음 목록 창이 짧게: 피리·대피리·해금·소아쟁만
+    for (const re of [/^피리/, /대피/, /^해/, /소아쟁/]) await lineOn(p, re);
+    await sideClose(p);
+    await p.click('#svEdit'); await recReady(p); await p.waitForTimeout(1200);
+    const id = await p.evaluate(() => { for (const id of window.__ed.ids()) { window.__ed.select(id); const c = window.__ed.ctx(), nm = (document.querySelector('#edInsp h3 small') || {}).textContent || ''; if (c && /대피/.test(nm) && c.number === 2 && c.now && c.now.length) return id; } window.__ed.select(null); return null; });
+    console.log('  고른 음', id);
+    await p.evaluate(id => { const e = document.querySelector(`#recWrap g.note[data-id^="${id}_"]`); if (e) e.scrollIntoView({ block: 'center' }); }, id); await p.waitForTimeout(2500);
+    await el(p, '#edPal', '46_pal_full', 6);
+    await el(p, '#edInsp', '47_insp', 4);
+    if (want('48_barlist')) { await p.evaluate(() => { for (const id of window.__ed.ids()) { window.__ed.select(id); const c = window.__ed.ctx(); if (c && c.number === 3) return; } }); await p.waitForTimeout(500); await p.locator('#edInsp button', { hasText: '마디 음 목록' }).click(); await p.waitForTimeout(1200); await p.evaluate(() => { const d = document.querySelector('.edit-dlg'); if (d) d.scrollTop = 0; }); await el(p, '.edit-dlg', '48_barlist', 6); await p.keyboard.press('Escape'); }
     await p.context().close();
   }
   // ── 8. 휴대폰 ──

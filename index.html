@@ -2294,7 +2294,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 9일</h3>
-      <h4>기능 업데이트 <small>5</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>6</small></h4><ul class="hlist">
+        <li><details><summary>사용설명서: 편집 화면 한눈에(음표판·검사기·음 목록 창)</summary><p>[사용설명서 받기]로 받는 설명서 9장에 편집 모드의 세 화면 그림과 단추·항목마다의 설명을 더했습니다. 음표판 여덟 묶음(도구·길이·높이·잇기·성부·꾸밈·마디·복사·되돌리기), 음을 고르면 나오는 검사기, [마디 음 목록]으로 여는 'n마디 음 수정' 창의 칸을 표로 하나씩 설명합니다.</p></details></li>
         <li><details><summary>악보를 불러오면 모든 악기를 켬</summary><p>전에는 총보를 불러오면 장구와 첫 선율 악기 하나만 켜져 있어 나머지를 하나씩 켜야 했습니다. 이제 처음부터 모든 악기가 켜집니다(선율 악기는 선율로, 타악은 타악으로). 듣지 않을 악기는 '악기 켜기·끄기'에서 끄거나 [모두 끄기]를 누르세요. 저장해 둔 설정이 있는 곡은 저장한 대로 열립니다.</p></details></li>
         <li><details><summary>파트보 여러 개: 원본 악보는 파트보 하나씩, 보이는 파트보 이름</summary><p>파트보를 여러 개 올리면 원본 악보에는 늘 맨 위 파트보 하나만 보이고, '보기'에서 다른 악기를 골라도 바뀌지 않았습니다. 이제 '총보 전체'일 때는 맨 위 파트보를 보여 주며 '보기' 옆에 <b>원본: 대금 파트보</b>처럼 이름을 적고, '보기'에서 파트보를 하나 고르면 그 파트보 PDF로 바뀝니다(재생 위치·노란 칸도 그 PDF를 따라감). 원본 악보·나란히 보기에서는 파트보를 하나씩만 고를 수 있고, 여러 악기를 함께 보려면 인식 악보에서 고르면 됩니다.</p></details></li>
         <li><details><summary>악보를 불러올 때 진행 막대</summary><p>큰 총보는 읽는 데 시간이 걸려 멈춘 것처럼 보였습니다. 이제 총보·파트보·추가한 악보를 읽는 동안 화면 위쪽 가운데에 진행 막대가 떠서 '악보를 읽는 중… 3/12쪽' → '악기 줄을 읽는 중…' → '화면에 악보를 그리는 중…'과 몇 %인지 보여 줍니다. 어느 창을 보고 있어도 보이고, 다 읽으면 저절로 사라집니다.</p></details></li>
@@ -17312,7 +17313,7 @@ $('histBtn').addEventListener('click', openHistory); $('histBtn2').addEventListe
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-09 22:02';
+const APP_VERSION = '2026-12-09 22:21';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();

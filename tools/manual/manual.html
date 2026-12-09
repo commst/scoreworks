@@ -90,7 +90,7 @@ th { background: var(--soft); font-weight: 700; }
   <div><span class="n">8</span>따라 하기 ⑥ 악보를 고쳐 MusicXML로 내보내기</div>
   <div class="s">불러오기 → 틀린 곳 찾기 → 경우별로 고치기 → 들어 보기 → 내보내기</div>
   <div><span class="n">9</span>악보 보기와 음 고치기</div>
-  <div class="s">원본 악보 · 인식 악보 · 나란히 보기 · 마디 미리보기 · 편집 모드와 검사기 · 음 목록 창</div>
+  <div class="s">원본 악보 · 인식 악보 · 나란히 보기 · 마디 미리보기 · 편집 모드와 검사기 · 편집 화면 한눈에(음표판·검사기·음 목록 창) · 음 목록 창</div>
   <div><span class="n">10</span>MusicXML로 내보내 악보 프로그램에서 고치기</div>
   <div class="s">저장 뒤 확인 · 겹쳐 보기 · 무엇을 어떻게 고치나</div>
   <div><span class="n">11</span>요약과 확인할 마디</div>
@@ -325,7 +325,7 @@ th { background: var(--soft); font-weight: 700; }
   <li>인식 악보의 음(또는 원본 PDF의 음표 머리)을 누르면 파랗게 골라지고, 오른쪽(휴대폰은 아래)에 <b>검사기</b>가 열립니다.</li>
   <li><span class="kbd">←</span> <span class="kbd">→</span>(검사기의 ◀ 앞 음·뒤 음 ▶)로 옆 음으로 옮겨 가며 고칩니다.</li>
 </ol>
-<figure><img src="img/42_pal.png"><figcaption>음표판: 도구 · 길이 · 높이 · 잇기·성부 · 되돌리기 다섯 묶음(휴대폰은 한 줄, 되돌리기가 맨 앞)</figcaption></figure>
+<figure><img src="img/42_pal.png"><figcaption>음표판: 도구 · 길이 · 높이 · 잇기·성부 · 꾸밈 · 마디 · 복사 · 되돌리기(휴대폰은 한 줄, 되돌리기가 맨 앞). 묶음마다 자세한 설명은 9장 '편집 화면 한눈에'</figcaption></figure>
 
 <h3>8-4. 경우별로 고치기</h3>
 <table>
@@ -428,12 +428,72 @@ th { background: var(--soft); font-weight: 700; }
 <p><b>악보와 다르게 고친 곳</b>은 겹쳐 보기에서 빨강(확인할 곳) 대신 <b>주황 점선 ✎</b>로 보이고, 원래 자리의 PDF 음표 머리도 주황 네모가 됩니다. MusicXML 확인 창의 확인할 곳에서도 빠지고, 도구줄의 <span class="btn">✎ 악보와 다르게 n</span>을 누르면 메모와 함께 모아 봅니다. 검사기의 <span class="btn">✓ 이 마디 맞음</span>은 그 악기의 그 마디를 PDF와 견줘 맞다고 표시합니다 — 겹쳐 보기에 초록 ✓가 붙고 확인할 곳에서 빠지며, 수정과 함께 저장·공유됩니다.</p>
 <p class="small">견주는 잣대는 '겹쳐 보기'(10장)와 같습니다. 음표의 자리(박 위치와 오선 위 높이)만 보므로 같은 자리의 ♯·♭(임시표) 차이는 가리지 못합니다 — ♯·♭은 눈으로 확인하세요.</p>
 <div class="box tip"><span class="t">컴퓨터 자판</span> <span class="kbd">←</span> <span class="kbd">→</span> 앞·뒤 음, <span class="kbd">↑</span> <span class="kbd">↓</span> 반음, <span class="kbd">Ctrl</span>+<span class="kbd">↑</span>/<span class="kbd">↓</span> 옥타브, <span class="kbd">1</span>~<span class="kbd">6</span> 길이(온~32분), <span class="kbd">.</span> 점, <span class="kbd">스페이스바</span> 이 마디 듣기, <span class="kbd">Esc</span> 고르기 풀기.</div>
+<h3>편집 화면 한눈에: 음표판 · 검사기 · 음 목록 창</h3>
+<p>편집 모드에서 쓰는 세 화면의 단추와 칸을 하나씩 설명합니다(예시: 남도아리랑 총보, 9/8박자). 단추 위에 마우스를 올리면 이름과 자판이 나옵니다.</p>
+<h4>① 음표판 (악보 아래쪽)</h4>
+<figure><img src="img/46_pal_full.png"><figcaption>음표판 전체: 도구 · 길이 · 높이 · 잇기·성부 · 꾸밈 · 마디 · 복사 · 되돌리기 여덟 묶음. 창이 좁으면 여러 줄로 나뉩니다(휴대폰은 한 줄로 옆으로 밀어 봄).</figcaption></figure>
+<table>
+  <tr><th style="width:15%">묶음</th><th style="width:27%">단추</th><th>하는 일</th></tr>
+  <tr><td rowspan="3"><b>도구</b></td><td><span class="btn">↖ 고르기</span> <span class="kbd">Esc</span></td><td>음을 눌러 고릅니다(처음 상태). 고른 음을 아래 단추로 고칩니다.</td></tr>
+  <tr><td><span class="btn">♩+ 넣기</span> <span class="kbd">N</span></td><td>오선 위를 누르면 그 박·그 높이에 음표가 들어갑니다. 넣을 길이·성부는 아래 '길이'·'잇기·성부'에서 고르고, 자판 C~B로 이어 칠 수 있습니다.</td></tr>
+  <tr><td><span class="btn">𝄽 지우기</span> <span class="kbd">R</span></td><td>누르는 음을 지웁니다(그 자리는 쉼표가 됨).</td></tr>
+  <tr><td><b>길이</b></td><td>온 · 2분 · 4분 · 8분 · 16분 · 32분 · 점 · ³ 셋잇단 <span class="kbd">1</span>~<span class="kbd">6</span> <span class="kbd">.</span></td><td>고른 음이 있으면 그 음의 길이를 바꾸고(같은 성부의 뒤 음들이 따라 밀림), 넣기 중이면 넣을 길이를 고릅니다. 지금 길이가 파랗게 눌려 보입니다. 음표 단추를 악보 위로 끌어다 놓아도 그 자리에 들어갑니다.</td></tr>
+  <tr><td><b>높이</b></td><td>↓8 · ♭ · ♮ · ♯ · ↑8</td><td>한 옥타브 내림 · 반음 내림(<span class="kbd">↓</span>) · 조표대로 · 반음 올림(<span class="kbd">↑</span>) · 한 옥타브 올림(<span class="kbd">Ctrl</span>+<span class="kbd">↑</span>/<span class="kbd">↓</span>). 음을 골라야 켜집니다.</td></tr>
+  <tr><td rowspan="3"><b>잇기·성부</b></td><td>⌒</td><td>고른 음을 앞 음과 붙임줄로 잇기·풀기.</td></tr>
+  <tr><td><span class="btn">성부 ⇅</span></td><td>고른 음을 다른 성부(윗성부 ↔ 아랫성부)로 옮깁니다.</td></tr>
+  <tr><td><span class="btn">윗성부</span> <span class="btn">아랫성부</span> <span class="btn">화음</span> <span class="kbd">H</span></td><td>넣을 성부(윗성부 = 기둥이 위로, 아랫성부 = 기둥이 아래로). 화음을 켜면 같은 박에 있는 음에 높이를 더합니다.</td></tr>
+  <tr><td rowspan="4"><b>꾸밈</b></td><td>&gt; · • · −</td><td>악센트(<span class="kbd">Shift</span>+<span class="kbd">V</span>) · 스타카토(<span class="kbd">Shift</span>+<span class="kbd">S</span>) · 테누토(<span class="kbd">Shift</span>+<span class="kbd">N</span>) 붙이기·떼기. 범위를 골랐으면 모든 음에.</td></tr>
+  <tr><td>◠ 이음 <span class="kbd">S</span></td><td>범위의 첫 음~끝 음을 이음줄로. 이음줄 처음·끝 음을 고르고 누르면 지웁니다.</td></tr>
+  <tr><td>셈여림 ▾</td><td>ppp~fff를 고른 음(범위 처음)에 넣습니다.</td></tr>
+  <tr><td>&lt; · &gt; · mf✕</td><td>범위 처음~끝에 크레셴도·디크레셴도 꺾쇠(범위를 골라야 켜짐). mf✕는 고른 자리의 셈여림·꺾쇠 지우기.</td></tr>
+  <tr><td rowspan="2"><b>마디</b></td><td>박자 ▾ · 조표 ▾</td><td>지금 마디의 박자·조표가 보입니다(예: 박자 9/8, 조표 ♭3). 고르면 그 마디부터 다음 바뀌는 곳 전까지 <b>모든 악기</b>에 적용됩니다. 조표는 표기만 바뀌고 소리 높이는 그대로. '악보대로'로 되돌림.</td></tr>
+  <tr><td><span class="btn">빠르기</span></td><td>그 마디부터의 빠르기 줄을 빠르기 표에 더하고 BPM 칸으로 갑니다.</td></tr>
+  <tr><td rowspan="2"><b>복사</b></td><td><span class="btn">범위</span></td><td>켜고 끝 음을 누르면 고른 음부터 그 음까지 범위(청록)가 됩니다(컴퓨터는 <span class="kbd">Shift</span>+누르기). 태블릿용.</td></tr>
+  <tr><td><span class="btn">복사</span> <span class="btn">붙여넣기</span></td><td>고른 음·범위를 복사(<span class="kbd">Ctrl</span>+<span class="kbd">C</span>)하고, 붙일 자리의 음을 고른 뒤 붙여넣기(<span class="kbd">Ctrl</span>+<span class="kbd">V</span>). 복사한 것이 없으면 붙여넣기는 흐립니다.</td></tr>
+  <tr><td rowspan="3"><b>되돌리기</b></td><td>🗑 <span class="kbd">Delete</span></td><td>고른 음(범위)을 지웁니다.</td></tr>
+  <tr><td><span class="btn">↶ 되돌리기</span> <span class="kbd">Ctrl</span>+<span class="kbd">Z</span></td><td>방금 한 편집부터 하나씩 되돌립니다. 되돌릴 것이 없으면 흐립니다.</td></tr>
+  <tr><td><span class="btn">마디 모두 되돌리기</span></td><td>고른 음이 있는 악기의 그 마디 수정을 한 번에 원래대로(↶로 다시 살림). 고친 것이 있을 때만 켜집니다.</td></tr>
+</table>
+<h4>② 검사기 (오른쪽, 휴대폰은 아래)</h4>
+<figure><img src="img/47_insp.png" style="max-width:42%"><figcaption>대피리 2마디 첫 음을 고른 검사기</figcaption></figure>
+<table>
+  <tr><th style="width:30%">항목</th><th>뜻·하는 일</th></tr>
+  <tr><td><b>2마디</b> 대피 / 대피리 · ✕</td><td>고른 음의 마디와 악기 이름. ✕(<span class="kbd">Esc</span>)는 고르기를 풉니다.</td></tr>
+  <tr><td>아랫성부 1번째 음 · 1박</td><td>그 음의 성부, 성부 안 몇 번째 음인지, 마디 안 몇 박째인지.</td></tr>
+  <tr><td>지금 솔3 · 점4분음표</td><td>지금 음 높이와 길이. 고친 음이면 아래에 <s>원래 …</s>가 함께 보입니다.</td></tr>
+  <tr><td>✓ PDF 음표 자리와 맞음 (판정)</td><td>원본 PDF 음표와 견준 결과. 초록 ✓ 맞음, ⚠ 다르게 읽혔을 수 있음, 고친 음은 '✓ 악보대로' 또는 '✎ 악보와 다르게'(이때 <b>메모 칸</b>이 나옴). 위 표를 보세요.</td></tr>
+  <tr><td>다른 길이 ▾</td><td>음표판에 없는 길이(5잇단·겹점 등)를 고릅니다. 온~32분·점·셋잇단은 음표판으로.</td></tr>
+  <tr><td>구음 칸</td><td>이 음의 구음(동·당·흥 등). 악보 칸의 아래 글자를 '구음'으로 하면 인식 악보에 보이고, MusicXML에는 가사로 들어갑니다. 장구는 비우면 덩·쿵·덕이 저절로.</td></tr>
+  <tr><td>화음일 때: 음마다 ↓8 ♭ 이름 ♯ ↑8</td><td>화음의 음을 하나씩 높이를 고칩니다(한 음은 음표판으로).</td></tr>
+  <tr><td><span class="btn">◀ 앞 음</span> <span class="btn">뒤 음 ▶</span></td><td>같은 줄의 앞·뒤 음으로 옮겨 고릅니다(<span class="kbd">←</span> <span class="kbd">→</span>).</td></tr>
+  <tr><td><span class="btn pri">▶ 이 마디</span></td><td>고친 대로 이 마디만 들어 봅니다(<span class="kbd">Space</span>).</td></tr>
+  <tr><td><span class="btn">↺ 되돌리기</span></td><td>고친 음일 때만 나옴. 이 음을 원래대로.</td></tr>
+  <tr><td><span class="btn">마디 음 목록</span></td><td>이 마디의 켠 악기 음을 모두 한 창에서 고칩니다(아래 ③).</td></tr>
+  <tr><td><span class="btn">✓ 이 마디 맞음</span></td><td>이 악기의 이 마디를 PDF와 견줘 맞다고 표시합니다. 겹쳐 보기에 초록 ✓, 확인할 곳에서 빠짐. 다시 누르면 풉니다.</td></tr>
+  <tr><td>맨 아래 작은 글</td><td>컴퓨터 자판 줄임 안내(태블릿·휴대폰에서는 숨김).</td></tr>
+</table>
+<h4>③ 마디 음 목록 창 (n마디 음 수정)</h4>
+<figure><img src="img/48_barlist.png" style="max-width:78%"><figcaption>3마디 음 수정 창: 켠 악기(피리·대피리·해금·소아쟁)의 음이 성부별로 한 줄씩. 소아쟁에는 주법 칸이 더 있습니다.</figcaption></figure>
+<table>
+  <tr><th style="width:30%">항목</th><th>뜻·하는 일</th></tr>
+  <tr><td>3마디 음 수정 · 박자 9/8</td><td>마디 번호와 박자. 고치면 바로 저장되고 다음에 이 악보를 열 때도 적용됩니다.</td></tr>
+  <tr><td>피리 / 피리 Ⅰ / 피리 Ⅱ</td><td>악기(줄) 이름. <b>켠 악기만</b> 나오니, 고칠 악기를 [악기] 칸에서 켜 두세요.</td></tr>
+  <tr><td>윗성부 (기둥이 위로) · 아랫성부 (기둥이 아래로)</td><td>성부별로 음을 나눠 보여 줍니다.</td></tr>
+  <tr><td>1. 1박 · 2. 1.67박 …</td><td>음 순서와 마디 안 위치(박). 9/8이면 점4분음표가 한 박이라 8분음표 하나는 0.33박입니다.</td></tr>
+  <tr><td>↓8 · ♭ · <b>도4</b> · ♯ · ↑8</td><td>한 옥타브 내림 · 반음 내림 · 지금 음 이름(숫자는 옥타브, 4 = 가운데 도가 있는 옥타브) · 반음 올림 · 한 옥타브 올림. 타악은 높이 없이 길이만.</td></tr>
+  <tr><td>길이 ▾ (4분음표 등)</td><td>음 길이. 바꾸면 같은 성부의 뒤 음들이 따라 밀립니다.</td></tr>
+  <tr><td><span class="btn">⌒ 앞 음과 잇기</span></td><td>앞 음(같은 높이)과 붙임줄로 이어, 다시 치지 않고 길게 울립니다. 악보에서 붙임줄로 읽은 음은 '⌒ 이어 감'·'다시 침'으로 풉니다.</td></tr>
+  <tr><td>↺ 되돌리기</td><td>고친 음 줄에만 나옴. 그 음을 원래대로(<s>원래 …</s>도 함께 보임).</td></tr>
+  <tr><td>주법 (아쟁): 활 arco ▾</td><td>지금 주법 표시와 고르기 칸. '악보대로'는 악보의 pizz.·arco를 따르고, 표시가 빠졌으면 여기부터 뜯기·여기부터 활(다음 표시까지), 이 음만 뜯기·이 음만 활을 고릅니다.</td></tr>
+  <tr><td>소리 (타악)</td><td>타악 줄은 음마다 소리를 고릅니다 — '이 음만' 또는 '여기부터'(다음 표시까지).</td></tr>
+  <tr><td><span class="btn">▶ 이 마디부터 듣기</span> · <span class="btn pri">닫기</span></td><td>고친 대로 이 마디부터 들어 보고, 창을 닫습니다(<span class="kbd">Esc</span>). 고친 마디가 있으면 [이 마디 모두 되돌리기]도 나옵니다.</td></tr>
+</table>
 <h3>율명·구음·정간보</h3>
 <p>악보 칸 도구줄의 <span class="btn">음표만</span> <span class="btn">율명</span> <span class="btn">구음</span>에서 <b>율명</b>을 누르면 인식 악보의 음마다 아래에 율명(황·대·태·협·고·중·유·임·이·남·무·응, 낮은 옥타브는 배·하배, 높은 옥타브는 청·중청)이 적힙니다. 황종을 어느 음으로 볼지는 옆 <b>황종</b>에서 고릅니다(정악 E♭4). 옆 <b>한자</b>를 켜면 율명을 한자(黃·太·仲·林…, 倍·淸)로 적습니다. 장구는 덩·쿵·덕·기덕·더러러러가 저절로 적힙니다. <b>구음</b>을 누르면 장구 구음과 검사기에서 직접 적은 구음만 보입니다.</p>
 <p>검사기의 <b>구음</b> 칸에 음마다 구음(동·당·흥 등)을 적을 수 있습니다. 적은 구음은 MusicXML로 저장할 때 가사 칸으로 들어가 피날레·뮤즈스코어에서도 보입니다.</p>
 <p>보기 단추의 <span class="btn">정간보 보기</span>는 읽어 낸 내용을 한 악기씩 정간보로 보여 줍니다. 한 줄이 한 마디이고 오른쪽부터 읽으며, 정간 하나는 박자표 분모의 길이(4/4 → 4분음표)입니다. 정간 안에서 시작하는 음이 여럿이면 2·3·4칸으로 나누고 쉼표는 △입니다. 장구는 구음(덩·쿵·덕), 다른 타악은 치는 자리마다 갱(꽹과리)·징·궁(북)·박·챙(자바라)을 적고, 여러 악기가 섞인 줄은 ●입니다. 악기는 보기의 '○○만'으로 고르고, 줄을 누르면 그 마디부터 재생합니다.</p>
 <h3>음표판: 음 넣기·지우기</h3>
-<p>편집을 켜면 악보 아래쪽(전체화면에서도)에 <b>음표판</b>이 나옵니다. 단추는 다섯 묶음입니다: <b>도구</b>(고르기·넣기·지우기), <b>길이</b>(음표 모양 온음표~32분음표·점·셋잇단), <b>높이</b>(↓8 ♭ ♮ ♯ ↑8), <b>잇기·성부</b>(⌒ 붙임줄·성부 ⇅·넣을 성부·화음), <b>되돌리기</b>(🗑 지우기·<span class="btn">↶ 되돌리기</span>·<span class="btn">마디 모두 되돌리기</span>). 마우스를 올리면 이름이 나옵니다. ↶ 되돌리기는 방금 한 편집부터 하나씩(되돌릴 것이 없으면 흐리고, 누르면 단추 바로 위 빨간 말풍선 '더 되돌릴 편집이 없습니다'), 마디 모두 되돌리기는 고른 음이 있는 악기의 그 마디 수정을 한 번에 원래대로 돌립니다(↶로 다시 살림). 고른 음의 높이·길이·붙임줄도 음표판으로 바꾸고, 검사기는 음 정보와 판정·메모·구음을 보여 줍니다(화음은 음마다 높이, 잇단음표 같은 다른 길이는 검사기에서).</p>
+<p>편집을 켜면 악보 아래쪽(전체화면에서도)에 <b>음표판</b>이 나옵니다. 단추는 여덟 묶음입니다(묶음마다 자세한 설명은 위 '편집 화면 한눈에'): <b>도구</b>(고르기·넣기·지우기), <b>길이</b>(음표 모양 온음표~32분음표·점·셋잇단), <b>높이</b>(↓8 ♭ ♮ ♯ ↑8), <b>잇기·성부</b>(⌒ 붙임줄·성부 ⇅·넣을 성부·화음), <b>꾸밈</b>·<b>마디</b>·<b>복사</b>(아래 따로), <b>되돌리기</b>(🗑 지우기·<span class="btn">↶ 되돌리기</span>·<span class="btn">마디 모두 되돌리기</span>). 마우스를 올리면 이름이 나옵니다. ↶ 되돌리기는 방금 한 편집부터 하나씩(되돌릴 것이 없으면 흐리고, 누르면 단추 바로 위 빨간 말풍선 '더 되돌릴 편집이 없습니다'), 마디 모두 되돌리기는 고른 음이 있는 악기의 그 마디 수정을 한 번에 원래대로 돌립니다(↶로 다시 살림). 고른 음의 높이·길이·붙임줄도 음표판으로 바꾸고, 검사기는 음 정보와 판정·메모·구음을 보여 줍니다(화음은 음마다 높이, 잇단음표 같은 다른 길이는 검사기에서).</p>
 <ol class="steps">
   <li><span class="btn">✚ 음표 넣기</span>를 누르고(자판 <span class="kbd">N</span>) 길이(온~32분·점·³ 셋잇단)와 <span class="btn">윗성부</span>·<span class="btn">아랫성부</span>를 고릅니다.</li>
   <li>인식 악보의 오선 위를 가리키면 넣을 자리(파란 동그라미)와 '마디·박·음 이름'이 미리 보입니다. 누르면 그 박·그 높이에 음이 들어갑니다(조표를 따름). 같은 성부의 겹치는 음은 덮어씁니다.</li>
