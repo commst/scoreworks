@@ -278,6 +278,9 @@ body.picking .b, body.picking .sv-page, body.picking #svPages > * { cursor: cros
 .sv-hl { position: absolute; border-radius: 4px; background: rgba(255, 196, 0, .18); outline: 2px solid #e0a100; pointer-events: none; transition: left .12s, top .12s, width .12s, height .12s; z-index: 2; }
 .sv-part { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
 .sv-part select { max-width: 180px; }
+/* 306번: 파트보 여러 개 — 원본 악보에 보이는 파트보 이름 */
+.sv-compsrc { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 12em; }
+.sv-compsrc b { color: var(--ink); font-weight: 600; }
 /* 247번: '보기'는 여러 악기를 고르는 단추+작은 창(숨은 select #svPartSel은 한 줄 고르기·시험용으로 그대로) */
 .sv-part { position: relative; } .sv-part #svPartSel { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; overflow: hidden; }
 .sv-part-btn { max-width: 14em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1717,7 +1720,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
       <dt>MusicXML 올리기</dt>
       <dd>PDF 말고 <b>MusicXML</b>(.musicxml, .xml, 압축된 .mxl) 파일도 총보·파트보·악보 추가 칸에 그대로 올릴 수 있습니다. 뮤즈스코어·도리코·시벨리우스·피날레에서 '내보내기 → MusicXML'로 만든 파일입니다. 음 높이·길이·빠르기·셈여림·도돌이표·연습 번호가 파일에 그대로 들어 있어 PDF처럼 잘못 읽는 일이 없습니다. 파트(악기)마다 한 줄이고, 피아노처럼 오선이 둘인 파트는 윗줄·아랫줄로 나뉩니다. 쪽 그림이 없어 원본 PDF로는 볼 수 없고 인식 악보(오선보)로 봅니다. PDF와 섞어 올려도 됩니다.</dd>
       <dt>원본 악보 · 인식 악보 · 나란히 보기 · 정간보 보기</dt>
-      <dd>악보 칸 위의 [원본 악보 · 인식 악보 · 나란히 보기 · 정간보 보기]로 볼 것을 고릅니다(악보를 아래로 내려도 이 단추 줄은 위에 붙어 있습니다). <b>인식 악보</b>는 프로그램이 읽어 낸 내용(내보낼 MusicXML과 같은 것)을 깨끗한 오선보로 그려 보여 주고, <b>나란히 보기</b>는 원본 PDF와 인식 악보를 함께 놓아(컴퓨터는 좌우, 세로로 긴 화면은 위아래) 틀리게 읽은 곳을 눈으로 견줄 수 있게 합니다. 한쪽을 넘기면 다른 쪽도 같은 마디로 따라옵니다. 나란히 보기의 인식 악보는 원본 PDF와 같은 자리에서 줄을 바꿔 그리고, 아주 빽빽한 단은 너무 작아지지 않게 옆으로 넓혀 그리므로 옆으로 밀어 봅니다. <b>정간보 보기</b>는 읽어 낸 내용을 한 악기씩 정간보로 보여 줍니다(한 줄 = 한 마디, 오른쪽부터 읽음, 악기는 '보기'에서 'OO만'으로 고름). 선율은 율명, 장구는 구음(덩·쿵·덕), 다른 타악은 치는 자리마다 갱(꽹과리)·징·궁(북)·박·챙(자바라)이고, 여러 악기가 섞인 줄은 ●입니다.
+      <dd>악보 칸 위의 [원본 악보 · 인식 악보 · 나란히 보기 · 정간보 보기]로 볼 것을 고릅니다(악보를 아래로 내려도 이 단추 줄은 위에 붙어 있습니다). <b>파트보를 여러 개 올렸을 때</b> 원본 악보·나란히 보기는 파트보 PDF를 하나씩 봅니다 — '총보 전체'면 맨 위 파트보('보기' 옆에 '원본: 대금 파트보'처럼 이름), '보기'에서 파트보를 하나 고르면 그 PDF. 여러 악기를 함께 보려면 인식 악보를 쓰세요. <b>인식 악보</b>는 프로그램이 읽어 낸 내용(내보낼 MusicXML과 같은 것)을 깨끗한 오선보로 그려 보여 주고, <b>나란히 보기</b>는 원본 PDF와 인식 악보를 함께 놓아(컴퓨터는 좌우, 세로로 긴 화면은 위아래) 틀리게 읽은 곳을 눈으로 견줄 수 있게 합니다. 한쪽을 넘기면 다른 쪽도 같은 마디로 따라옵니다. 나란히 보기의 인식 악보는 원본 PDF와 같은 자리에서 줄을 바꿔 그리고, 아주 빽빽한 단은 너무 작아지지 않게 옆으로 넓혀 그리므로 옆으로 밀어 봅니다. <b>정간보 보기</b>는 읽어 낸 내용을 한 악기씩 정간보로 보여 줍니다(한 줄 = 한 마디, 오른쪽부터 읽음, 악기는 '보기'에서 'OO만'으로 고름). 선율은 율명, 장구는 구음(덩·쿵·덕), 다른 타악은 치는 자리마다 갱(꽹과리)·징·궁(북)·박·챙(자바라)이고, 여러 악기가 섞인 줄은 ●입니다.
         두 보기 모두 재생하면 지금 마디(노란 칸)·빨간 선·소리 나는 음표를 따라가고, 마디를 누르면 그 마디부터 재생합니다. [연습 | ✎ 편집]·'OO만' 보기·크기 −/+도 함께 씁니다. 원본 악보에서 '보기'로 악기를 고르면 그 오선만 잘라 이어 보여 주고, 띠마다 왼쪽에 악기 이름을 적습니다. 휴대폰은 처음에 첫 줄 하나만 보여 줍니다('보기'에서 '총보 전체'로 바꿀 수 있음).
         MusicXML로 올린 악보처럼 쪽 그림이 없는 악보도 인식 악보로 볼 수 있습니다. 인식 악보를 처음 열 때 악보 그리기 도구(약 2MB)를 한 번 받습니다.</dd>
       <dt>1. 올리기</dt>
@@ -2186,7 +2189,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
       <div class="warnlist" id="warnList"></div>
       <div class="score-view" id="scoreView" hidden>
         <div class="sv-tools">
-          <span class="sv-part"><span class="sv-part-l">보기</span> <select id="svPartSel" aria-label="악보 보기에서 볼 줄"><option value="">총보 전체</option></select><button type="button" class="btn sv-part-btn" id="svPartBtn" aria-haspopup="true" aria-expanded="false" title="화면에 볼 악기를 고릅니다(여러 개 고를 수 있음)">총보 전체 ▾</button><div class="sv-part-pop" id="svPartPop" role="group" aria-label="볼 악기 고르기" hidden></div></span>
+          <span class="sv-part"><span class="sv-part-l">보기</span> <select id="svPartSel" aria-label="악보 보기에서 볼 줄"><option value="">총보 전체</option></select><button type="button" class="btn sv-part-btn" id="svPartBtn" aria-haspopup="true" aria-expanded="false" title="화면에 볼 악기를 고릅니다(여러 개 고를 수 있음)">총보 전체 ▾</button><div class="sv-part-pop" id="svPartPop" role="group" aria-label="볼 악기 고르기" hidden></div><span class="sv-compsrc" id="svCompSrc" hidden></span></span>
           <button type="button" class="btn" id="svFull">전체화면 보기</button>
           <span class="sv-rev" id="svRevBox"><button type="button" class="btn sv-rev-btn" id="svRev" aria-haspopup="true" aria-expanded="false" title="검토: 확인 필요 마디·악보대로 고칠 곳·악보와 다르게 고친 곳·MusicXML 겹쳐 보기">검토 <b id="svRevN"></b><span class="sv-rev-bad" id="svRevBad"></span> ▾</button>
             <div class="sv-rev-pop" id="svRevPop" role="group" aria-label="검토" hidden>
@@ -2283,7 +2286,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 9일</h3>
-      <h4>기능 업데이트 <small>3</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>4</small></h4><ul class="hlist">
+        <li><details><summary>파트보 여러 개: 원본 악보는 파트보 하나씩, 보이는 파트보 이름</summary><p>파트보를 여러 개 올리면 원본 악보에는 늘 맨 위 파트보 하나만 보이고, '보기'에서 다른 악기를 골라도 바뀌지 않았습니다. 이제 '총보 전체'일 때는 맨 위 파트보를 보여 주며 '보기' 옆에 <b>원본: 대금 파트보</b>처럼 이름을 적고, '보기'에서 파트보를 하나 고르면 그 파트보 PDF로 바뀝니다(재생 위치·노란 칸도 그 PDF를 따라감). 원본 악보·나란히 보기에서는 파트보를 하나씩만 고를 수 있고, 여러 악기를 함께 보려면 인식 악보에서 고르면 됩니다.</p></details></li>
         <li><details><summary>악보를 불러올 때 진행 막대</summary><p>큰 총보는 읽는 데 시간이 걸려 멈춘 것처럼 보였습니다. 이제 총보·파트보·추가한 악보를 읽는 동안 화면 위쪽 가운데에 진행 막대가 떠서 '악보를 읽는 중… 3/12쪽' → '악기 줄을 읽는 중…' → '화면에 악보를 그리는 중…'과 몇 %인지 보여 줍니다. 어느 창을 보고 있어도 보이고, 다 읽으면 저절로 사라집니다.</p></details></li>
         <li><details><summary>악보 크기를 100%보다 작게(75%·50%)</summary><p>악보 칸 위 '크기'의 [−]로 이제 100%보다 작게 75%·50%까지 줄일 수 있습니다. 한 화면에 더 많은 쪽·마디를 볼 때 쓰세요. 원본 PDF·인식 악보·나란히 보기·'OO만' 보기 모두 되고, 줄여도 한꺼번에 그려 두는 쪽 수는 100%와 같게 맞춰 느려지지 않게 했습니다. 고른 크기는 이 기기에 기억됩니다.</p></details></li>
         <li><details><summary>저장소에 더 최신 공유 설정이 있으면 [예]·[아니오]로 물어봄</summary><p>이 기기에 저장한 설정이 있는 곡을 열 때 저장소의 공유 설정이 더 나중에 올린 것이면, 전에는 알려만 주고 [저장] 칸의 [공유 설정 불러오기]를 눌러야 했습니다. 이제 위쪽에 "더 최신 공유 설정이 있습니다… 최근 설정을 불러와 적용할까요?"가 뜨고, <b>[예]</b>를 누르면 바로 불러와 적용합니다. <b>[아니오]</b>는 지금 설정을 그대로 둡니다. 처음 여는 곡에 공유 설정이 있을 때 묻는 알림도 단추를 [예]·[아니오]로 맞췄습니다.</p></details></li>
@@ -3576,6 +3580,7 @@ $('svPractice').addEventListener('click', () => { if (svEditing) setSvEdit(false
 let svParts = [];
 function renderPartSel() {
   const sel = $('svPartSel'); if (!sel) return;
+  svCompSync();
   let opts = state.score && state.scoreGeo ? state.lineIds.map(id => cfgKey(id)).filter(k => { const r = state.lineRes[k]; return r && r.geo && r.bars.length === state.bars.length; }) : [];
   if (viewMode === 'score' && svSrcEff() !== 'pdf') { const on = exportLines().map(l => l.key); opts = on.length > 1 || svPart ? on : []; }   // 인식 악보: 켠 줄 모두(쪽 그림 없어도)
   if (svPart && !opts.includes(svPart)) svPart = null;
@@ -3595,18 +3600,22 @@ const svPartName = k => { const id = state.lineIds.find(i => cfgKey(i) === k); r
 function svPartBtnText() {
   const b = $('svPartBtn'); if (!b) return; const ks = svSelKeys();
   b.textContent = (!ks ? '총보 전체' : ks.length === 1 ? svPartName(ks[0]) + '만' : ks.length === 2 ? ks.map(svPartName).join('·') : `${svPartName(ks[0])} 외 ${ks.length - 1}`) + ' ▾';
-  b.title = ks ? '보는 악기: ' + ks.map(svPartName).join(', ') : '화면에 볼 악기를 고릅니다(여러 개 고를 수 있음)';
+  const one = svCompPdf();
+  b.title = ks ? '보는 악기: ' + ks.map(svPartName).join(', ') : one ? '원본 악보에 볼 파트보를 고릅니다(하나만)' : '화면에 볼 악기를 고릅니다(여러 개 고를 수 있음)';
+  const cs = $('svCompSrc');
+  if (cs) { cs.hidden = !one; cs.textContent = ''; if (one) { const nm = svPartName(svPart || state.compGeoDef.key); cs.append('원본: '); const e = document.createElement('b'); e.textContent = nm; cs.append(e, ' 파트보'); cs.title = `원본 악보에 보이는 것: ${nm} 파트보 PDF. 다른 파트보는 '보기'에서 하나 고르세요`; } }
 }
 function svPartPopFill() {
   const pop = $('svPartPop'), ks = svSelKeys() || []; pop.textContent = '';
   const all = document.createElement('button'); all.type = 'button'; all.className = 'btn pp-all' + (ks.length ? '' : ' primary'); all.textContent = '총보 전체'; all.addEventListener('click', () => svPartApply([]));
   pop.appendChild(all);
+  const one = svCompPdf();   // 306번: 파트보 여러 개 + 원본 악보 → 하나만(동그라미 단추)
   for (const k of svPartOpts) {
-    const lb = document.createElement('label'), cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = ks.includes(k); cb.dataset.key = k;
-    cb.addEventListener('change', () => svPartApply(svPartOpts.filter(x => x === k ? cb.checked : (svSelKeys() || []).includes(x))));
+    const lb = document.createElement('label'), cb = document.createElement('input'); cb.type = one ? 'radio' : 'checkbox'; if (one) cb.name = 'svPartOne'; cb.checked = ks.includes(k); cb.dataset.key = k;
+    cb.addEventListener('change', () => svPartApply(one ? (cb.checked ? [k] : []) : svPartOpts.filter(x => x === k ? cb.checked : (svSelKeys() || []).includes(x))));
     lb.appendChild(cb); lb.appendChild(document.createTextNode(svPartName(k))); pop.appendChild(lb);
   }
-  const h = document.createElement('div'); h.className = 'pp-hint'; h.textContent = '여러 개를 고르면 고른 악기 오선만 이어서 보여 줍니다'; pop.appendChild(h);
+  const h = document.createElement('div'); h.className = 'pp-hint'; h.textContent = one ? '원본 악보는 파트보를 하나씩 봅니다. 여러 악기를 함께 보려면 인식 악보에서 고르세요' : '여러 개를 고르면 고른 악기 오선만 이어서 보여 줍니다'; pop.appendChild(h);
 }
 // 고른 열쇠 목록으로 보기를 바꿈(0개 = 총보 전체, 1개 = 'OO만', 2개 이상 = 여러 줄 띠)
 function svPartApply(ks) {
@@ -3654,6 +3663,22 @@ $('svZoomVal').textContent = Math.round(svZoom * 100) + '%';
 // 마디 칸(쪽 좌표): 기준 줄이 있는 단 전체 높이 × 마디 가로
 // 내 파트만 보기: svPart = 고른 줄의 열쇠(cfgKey). 그 줄의 마디 위치로 그 오선만 잘라 이어 보여 준다
 let svPart = null;
+// 306번: 파트보 여러 개를 올린 경우(state.score.isComposite) 원본 악보·나란히 보기는 파트보 PDF 하나만 — 고른 파트보('OO만'), 고르지 않으면 맨 위 파트보(state.compGeoDef).
+// 쪽 그림 기준(state.scoreGeo)을 그 파트보로 바꿔 끼워 노란 칸·재생 선·음 표시가 모두 그 PDF를 따라가게 한다. 인식 악보·정간보는 예전처럼 여러 개를 고를 수 있음
+function svCompPdf() { return !!(state.score && state.score.isComposite && state.compGeoDef && viewMode === 'score' && (svSrc === 'pdf' || svSrc === 'side')); }
+function svCompSync() {
+  if (!state.score || !state.score.isComposite || !state.compGeoDef) return;
+  let g = state.compGeoDef;
+  if (svCompPdf()) {
+    if (svParts.length) { svPart = svParts[0]; svParts = []; }   // 인식 악보에서 여럿 고른 뒤 원본으로 오면 첫 악기만
+    if (svPart) {
+      const r = state.lineRes[svPart], it = state.lineList.find(l => cfgKey(l.id) === svPart), sc = it && it.sourceScore;
+      if (r && r.geo && r.bars.length === state.bars.length && sc && sc.doc) g = { sc, geo: r.geo, key: svPart };
+    }
+  }
+  const o = state.scoreGeo;
+  if (!o || o.sc !== g.sc || o.geo !== g.geo || o.key !== g.key) state.scoreGeo = g;
+}
 function svSelKeys() { return svPart ? [svPart] : svParts.length ? svParts : null; }
 function svSelHas(k) { const s = svSelKeys(); return !s || s.includes(k); }
 // 230번: 나란히 + 총보 전체 + 켠 줄이 그 악보 줄의 일부 → 왼쪽 원본 PDF도 켠 줄의 오선만 잘라 단마다 이어 붙임(오른쪽 인식 악보와 같은 악기·같은 마디가 함께 보이게)
@@ -3672,6 +3697,7 @@ function svCropKeys() {
   return keys.length && keys.length < total ? keys : null;
 }
 function svPartRes() {
+  if (state.score && state.score.isComposite) return null;   // 306번: 파트보는 PDF 하나에 악기 하나 — 오선을 잘라 띠로 잇지 않고 쪽 그대로
   if (!svPart) { const ks = svCropKeys(); if (!ks) return null; return { sc: state.scoreGeo.sc, geo: state.lineRes[ks[0]].geo, keys: ks }; }
   if (!svPart || !state.scoreGeo) return null;
   const r = state.lineRes[svPart], item = state.lineList.find(l => cfgKey(l.id) === svPart);
@@ -8162,9 +8188,12 @@ function applySelection(first = false) {
   // 악보 보기: 기준 줄의 마디 위치. 추가한 악보가 기준 줄이 되면 다른 PDF가 보이므로, 마디 수가 같으면 올린 총보의 줄을 쓰고, 앞서 쓰던 줄이 그대로 맞으면 그 줄을 계속 쓴다
   {
     const okGeo = x => x && x.r.geo && x.sc && x.sc.doc && x.r.bars.length === master.r.bars.length;
-    const prev = state.scoreGeo && results.find(x => x.key === state.scoreGeo.key && x.sc === state.scoreGeo.sc);
+    const isComp = !!(state.score && state.score.isComposite);   // 306번: 파트보 여러 개는 기본(맨 위 파트보)을 따로 두고 고른 파트보는 svCompSync가 바꿔 끼움
+    const prev = !isComp && state.scoreGeo && results.find(x => x.key === state.scoreGeo.key && x.sc === state.scoreGeo.sc);
     const pickG = okGeo(prev) ? prev : results.find(x => okGeo(x) && x.sc === sc && x.key === master.key) || results.find(x => okGeo(x) && x.sc === sc) || (okGeo(master) ? master : null);
     state.scoreGeo = pickG ? { sc: pickG.sc, geo: pickG.r.geo, key: pickG.key } : null;
+    state.compGeoDef = isComp ? state.scoreGeo : null;
+    if (isComp) svCompSync();
   }
   state.marks = { dyn: [], tempo: master.r.marks.tempo };
   // 연습 번호: 켠 줄들에서 찾은 것을 모은다(줄마다 빠지는 것이 있어서). 마디 수가 기준 줄과 같은 줄만
