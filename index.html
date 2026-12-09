@@ -667,6 +667,14 @@ body.sv-lock #mini { display: none; }
 .lcard .vol span { width: 44px; text-align: right; font-size: 13px; }
 .lcard label.small { font-size: 12px; color: var(--muted); display: block; margin-bottom: 3px; }
 .progress { font-size: 13px; color: var(--muted); }
+/* 305번: 악보 불러오기 진행 막대 — 화면 위쪽 가운데에 떠 있음(어느 창을 보고 있어도 보이게) */
+.loadprog { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 9000; width: min(420px, calc(100vw - 24px)); box-sizing: border-box; padding: 10px 14px 12px; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.18); pointer-events: none; }
+.loadprog[hidden] { display: none; }
+.loadprog .lp-row { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; line-height: 1.4; margin-bottom: 7px; }
+.loadprog .lp-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.loadprog .lp-pct { font-variant-numeric: tabular-nums; color: var(--muted); flex: none; }
+.loadprog .lp-track { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.loadprog .lp-fill { height: 100%; width: 0; border-radius: 999px; background: var(--accent); transition: width .2s ease-out; }
 @media (max-width: 520px) { .play { width: 60px; height: 60px; } .range input { width: 64px; } .bars { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); } }
 /* 설명 */
 .help { border-top: 1px dashed var(--line); padding-top: 10px; }
@@ -1621,6 +1629,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
     </div>
   </header>
   <div class="msg" id="msg" hidden></div>
+  <div class="loadprog" id="loadProg" role="progressbar" aria-label="악보 불러오기" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><div class="lp-row"><span class="lp-text" id="loadProgText">악보를 읽는 중…</span><span class="lp-pct" id="loadProgPct">0%</span></div><div class="lp-track"><div class="lp-fill" id="loadProgFill"></div></div></div>
 
   <div class="load-view" id="loadView" role="dialog" aria-modal="true" aria-labelledby="stepLoad">
     <div class="lv-inner">
@@ -1720,7 +1729,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
         두 보기 모두 재생하면 지금 마디(노란 칸)·빨간 선·소리 나는 음표를 따라가고, 마디를 누르면 그 마디부터 재생합니다. [연습 | ✎ 편집]·'OO만' 보기·크기 −/+도 함께 씁니다. 원본 악보에서 '보기'로 악기를 고르면 그 오선만 잘라 이어 보여 주고, 띠마다 왼쪽에 악기 이름을 적습니다. 휴대폰은 처음에 첫 줄 하나만 보여 줍니다('보기'에서 '총보 전체'로 바꿀 수 있음).
         MusicXML로 올린 악보처럼 쪽 그림이 없는 악보도 인식 악보로 볼 수 있습니다. 인식 악보를 처음 열 때 악보 그리기 도구(약 2MB)를 한 번 받습니다.</dd>
       <dt>1. 올리기</dt>
-      <dd>새 악보를 올리거나 같은 악보를 다시 올리면 앞 악보의 정보를 모두 지우고 새로 읽습니다(저장해 둔 이 악보의 설정·음 수정은 다시 불러옴). 읽을 수 없는 악보(스캔 PDF·손상된 파일)는 이유를 보여 주고 첫 화면으로 돌아갑니다.
+      <dd>새 악보를 올리거나 같은 악보를 다시 올리면 앞 악보의 정보를 모두 지우고 새로 읽습니다(저장해 둔 이 악보의 설정·음 수정은 다시 불러옴). 읽을 수 없는 악보(스캔 PDF·손상된 파일)는 이유를 보여 주고 첫 화면으로 돌아갑니다. 읽는 동안에는 화면 위쪽 가운데에 <b>진행 막대</b>가 떠서 지금 하는 일(쪽 읽기 → 악기 줄 읽기 → 화면에 그리기)과 몇 %인지 보여 주고, 다 읽으면 저절로 사라집니다.
         총보 PDF를 올리면 악보를 읽은 뒤 왼쪽 <b>[악기]</b> 탭(휴대폰·태블릿은 아래 [악기] 단추)에 악보 줄이 위에서부터 차례로 나옵니다. 줄마다 악보에 적힌 이름과 그 줄의 첫 단 그림이 보입니다. 이름이 잘리거나 없으면 그림으로 확인하세요. 같은 카드의 <b>악보 추가</b>로 총보에 없는 악기(피아노·건반 등)의 악보를 더 올려 함께 연주할 수 있습니다. 총보에 있는 악기를 파트보로 바꾸고 싶으면, [악기] 탭에서 그 줄을 <b>끄기</b>로 하고 그 악기의 파트보를 악보 추가로 올리면 됩니다(총보의 줄 대신 파트보 줄이 연주됨).</dd>
       <dt>2. 줄마다 역할 정하기</dt>
       <dd><b>선율</b>은 음높이까지 읽어 고른 악기 소리로 가락을 연주하고, <b>타악</b>은 리듬만 읽어 장구·북 같은 소리로 칩니다. <b>끄기</b>는 듣지 않습니다.
@@ -2282,7 +2291,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 9일</h3>
-      <h4>기능 업데이트 <small>2</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>3</small></h4><ul class="hlist">
+        <li><details><summary>악보를 불러올 때 진행 막대</summary><p>큰 총보는 읽는 데 시간이 걸려 멈춘 것처럼 보였습니다. 이제 총보·파트보·추가한 악보를 읽는 동안 화면 위쪽 가운데에 진행 막대가 떠서 '악보를 읽는 중… 3/12쪽' → '악기 줄을 읽는 중…' → '화면에 악보를 그리는 중…'과 몇 %인지 보여 줍니다. 어느 창을 보고 있어도 보이고, 다 읽으면 저절로 사라집니다.</p></details></li>
         <li><details><summary>악보 크기를 100%보다 작게(75%·50%)</summary><p>악보 칸 위 '크기'의 [−]로 이제 100%보다 작게 75%·50%까지 줄일 수 있습니다. 한 화면에 더 많은 쪽·마디를 볼 때 쓰세요. 원본 PDF·인식 악보·나란히 보기·'OO만' 보기 모두 되고, 줄여도 한꺼번에 그려 두는 쪽 수는 100%와 같게 맞춰 느려지지 않게 했습니다. 고른 크기는 이 기기에 기억됩니다.</p></details></li>
         <li><details><summary>저장소에 더 최신 공유 설정이 있으면 [예]·[아니오]로 물어봄</summary><p>이 기기에 저장한 설정이 있는 곡을 열 때 저장소의 공유 설정이 더 나중에 올린 것이면, 전에는 알려만 주고 [저장] 칸의 [공유 설정 불러오기]를 눌러야 했습니다. 이제 위쪽에 "더 최신 공유 설정이 있습니다… 최근 설정을 불러와 적용할까요?"가 뜨고, <b>[예]</b>를 누르면 바로 불러와 적용합니다. <b>[아니오]</b>는 지금 설정을 그대로 둡니다. 처음 여는 곡에 공유 설정이 있을 때 묻는 알림도 단추를 [예]·[아니오]로 맞췄습니다.</p></details></li>
       </ul>
@@ -14411,6 +14421,18 @@ function linesOfSource(x, prefix) {
     first: L0 ? { page: sc.layouts.indexOf(L0), top: L0.staves[0].top, bottom: L0.staves[0].bottom, x0: L0.staves[0].x0 } : null,
     sourceScore: sc, sourceLineId: null, sourceFileName: x.file.name }];
 }
+// 305번: 불러오기 진행 막대. f = 0~1(앞으로만 감), t = 지금 하는 일. loadProgEnd로 숨김
+let loadProgF = 0;
+function loadProg(f, t) {
+  const el = $('loadProg'); if (!el) return;
+  if (el.hidden) { loadProgF = 0; el.hidden = false; }
+  loadProgF = Math.max(loadProgF, Math.min(1, f || 0));
+  const pc = Math.round(loadProgF * 100);
+  $('loadProgFill').style.width = pc + '%'; $('loadProgPct').textContent = pc + '%'; el.setAttribute('aria-valuenow', pc);
+  if (t) $('loadProgText').textContent = t;
+}
+function loadProgEnd() { const el = $('loadProg'); if (el) el.hidden = true; loadProgF = 0; }
+const paintTick = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));   // 막대를 화면에 그린 뒤 무거운 일을 하게
 let loadSeq = 0;   // 악보를 읽는 중에 다른 악보를 또 올렸을 때 앞의 것을 버리기 위한 번호
 // 새 악보를 열거나 모두 뺄 때: 앞 악보의 화면 상태도 모두 지운다(190번 — 다른 악보·같은 악보를 다시 열면 '○○만' 보기·겹쳐 보기·음 고치기 상태·되돌리기·스크롤이 남았음)
 function clearScoreUi() {
@@ -14428,7 +14450,7 @@ function clearScoreUi() {
 }
 let loadingNew = false;   // 새 악보를 읽는 동안: 앞 악보를 지워도 첫 화면으로 돌아가지 않게
 function resetEmpty(text, quiet) {
-  stop(); if (!quiet) loadSeq++;   // 읽는 중이던 악보가 있으면 버린다
+  stop(); if (!quiet) { loadSeq++; loadProgEnd(); }   // 읽는 중이던 악보가 있으면 버린다(305번: 진행 막대도 숨김)
   clearScoreUi();
   // 모두 빼면 처음 화면처럼 예시 장단으로 돌아간다 (빈 상태에서 재생·저장을 눌러도 아무 일이 없던 문제)
   Object.assign(state, { score: null, sourceScores: [], parts: [], extras: [], lineRes: {}, lineRaw: {}, soundSel: {}, lineList: [], lineCfg: {}, lineIds: [null], bars: exampleBars(), title: '예시장단', fileName: '', manualOrder: null, rendered: null, dirty: true, marks: EXAMPLE_MARKS, tempoChanges: [], tempoChEdited: false, scoreGeo: null, solo: new Set(), mute: new Set(), rehearsal: [] });
@@ -14510,11 +14532,12 @@ async function loadFullPdf(files) {
   $('fileInfo').textContent = '악보를 읽는 중…';
   linesEmptyState('악보를 읽는 중입니다…');
   const my = ++loadSeq;
+  loadProgEnd(); loadProg(0, '악보를 여는 중…');
   try {
     const loaded = [];
     for (let i = 0; i < files.length; i++) {
       const file = files[i], pre = files.length > 1 ? `${i + 1}/${files.length} ${file.name} · ` : '';
-      const sc = await readPdf(file, (k, n) => { if (my === loadSeq) $('fileInfo').textContent = `${pre}악보를 읽는 중… ${k}/${n}쪽`; });
+      const sc = await readPdf(file, (k, n) => { if (my === loadSeq) { $('fileInfo').textContent = `${pre}악보를 읽는 중… ${k}/${n}쪽`; loadProg(0.75 * (i + (k - 1) / Math.max(1, n)) / files.length, `${pre}악보를 읽는 중… ${k}/${n}쪽`); } });
       if (my !== loadSeq) return;   // 읽는 사이에 다른 악보를 올렸으면 이 악보는 버린다 (두 악보가 섞이지 않게)
       loaded.push({ file, sc });
     }
@@ -14553,7 +14576,8 @@ async function loadFullPdf(files) {
       for (const l of state.lineList) { const c = state.lineCfg[cfgKey(l.id)]; if (l.clef === 'pitched' && !PERC_NAME.test(l.label || '')) { c.role = 'melody'; ensureInst(c); } }
     syncLineIds();
     renderFileLists(); renderLineList();
-    if (!(await lineRawWarm(my))) return;   // 253번: 켠 줄을 하나씩(줄마다 화면에 쉬는 틈) — 한꺼번에 해석하면 휴대폰에서 1초 넘게 멈췄음
+    if (!(await lineRawWarm(my, true))) return;   // 253번: 켠 줄을 하나씩(줄마다 화면에 쉬는 틈) — 한꺼번에 해석하면 휴대폰에서 1초 넘게 멈췄음
+    loadProg(0.96, '화면에 악보를 그리는 중…'); await paintTick(); if (my !== loadSeq) return;
     applySelection(true);
     loadingNew = false; state.dirty = true;   // 256번: 새 악보는 늘 소리를 새로 만듦
     if (!state.bars.length && state.lineIds.length) { failToStart(`'${file.name}': ` + ($('msg').textContent || '악보를 읽지 못했습니다.')); return; }
@@ -14562,7 +14586,7 @@ async function loadFullPdf(files) {
     console.error(e);
     if (my !== loadSeq) return;
     failToStart(e && /pdf\.js/.test(e.message || '') ? e.message : 'PDF를 여는 중에 문제가 생겼습니다. 암호가 걸렸거나 손상된 파일인지 확인해 주세요.' + (e && e.message ? ' (' + e.message + ')' : ''));
-  } finally { if (my === loadSeq) loadingNew = false; }
+  } finally { if (my === loadSeq) { loadingNew = false; loadProgEnd(); } }
 }
 // 총보에 피아노 악보 등을 더한다
 async function loadExtraPdfs(files) {
@@ -14570,10 +14594,11 @@ async function loadExtraPdfs(files) {
   if (!state.score || state.score.isComposite) { showMsg('총보를 먼저 올린 뒤 악보를 추가해 주세요. 파트보끼리 합칠 때는 파트보 칸에 올리면 됩니다.'); return; }
   stop(); showMsg('');
   const info = $('extraInfo'), my = loadSeq, base = state.score;
+  loadProgEnd(); loadProg(0, '추가한 악보를 여는 중…');
   try {
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
-      const sc = await readPdf(file, (k, n) => { info.textContent = `${file.name} 읽는 중… ${k}/${n}쪽`; });
+      const sc = await readPdf(file, (k, n) => { info.textContent = `${file.name} 읽는 중… ${k}/${n}쪽`; if (my === loadSeq) loadProg(0.9 * (i + (k - 1) / Math.max(1, n)) / files.length, `${file.name} 읽는 중… ${k}/${n}쪽`); });
       if (my !== loadSeq || state.score !== base) { renderFileLists(); return; }   // 그사이 총보가 바뀜
       if (!sc.maestroCount) showMsg(`${file.name}: 악보 기호를 찾지 못했습니다(스캔한 PDF일 수 있음). 목록에서 빼 주세요.`);
       state.extras.push({ file, sc, uid: ++uidSeq, label: (sc.partName || '').trim() || stemOf(file) });
@@ -14584,10 +14609,11 @@ async function loadExtraPdfs(files) {
     // 저장한 설정에 이 악보 줄의 설정이 있으면 새로 붙은 줄에만 입힌다
     if (prefs.autoLoad) applyLineSettings(readSettings(settingsKey()), new Set(state.lineList.filter(l => !before.has(cfgKey(l.id))).map(stableKey)));
     syncLineIds(); state.manualOrder = null;
+    loadProg(0.95, '화면에 악보를 그리는 중…'); await paintTick();
     renderFileLists(); renderLineList(); applySelection(); scheduleAutoSave();
   } catch (e) {
     console.error(e); renderFileLists(); if (my === loadSeq) showMsg(`${e && e.message ? e.message : '추가한 악보를 읽지 못했습니다.'}`);
-  }
+  } finally { if (my === loadSeq) loadProgEnd(); }
 }
 function removeExtra(uid) {
   stop();
@@ -14636,11 +14662,12 @@ function lineRawOf(id, sc = state.score, pre = null) {
   if (!state.lineRaw[k]) state.lineRaw[k] = sourceScore.xml ? analyzeXmlLine(sourceScore, sourceLineId) : alignRaw(sourceScore, sourceLineId, pre || analyzeLine(sourceScore, sourceLineId));
   return { k, sourceScore };
 }
-async function lineRawWarm(my) {
+async function lineRawWarm(my, prog) {
   const ids = state.lineIds.filter(id => !state.lineRaw[cfgKey(id)]);
   for (let i = 0; i < ids.length; i++) {
     if (my !== loadSeq) return false;
     if (ids.length > 1) $('fileInfo').textContent = `악기 줄을 읽는 중… ${i + 1}/${ids.length}`;
+    if (prog) loadProg(0.75 + 0.2 * i / ids.length, `악기 줄을 읽는 중… ${i + 1}/${ids.length}`);
     await new Promise(r => setTimeout(r, 0));
     if (my !== loadSeq) return false;
     try {
@@ -15908,18 +15935,20 @@ async function loadPartPdfs(files) {
   if (!existing.length) { loadingNew = true; resetEmpty('', true); state.solo = new Set(); state.mute = new Set(); state.score = null; state.extras = []; state.lineRes = {}; state.lineRaw = {}; state.soundSel = {}; state.lineCfg = {}; state.lineList = []; state.lineIds = []; renderFileLists(); }
   $('fileName').textContent = '총보를 아직 올리지 않았습니다.'; $('fileInfo').textContent = '파트보를 쓰는 중이라 총보는 비워 두었습니다.';
   $('partsFileName').textContent = `${existing.length + pdfs.length}개 파트보 준비 중`;
+  loadProgEnd(); loadProg(0, '파트보를 여는 중…');
   try {
     const loaded = [];
     for (let i = 0; i < pdfs.length; i++) {
       const file = pdfs[i];
       $('partsFileInfo').textContent = `파트보 분석 중… ${i + 1}/${pdfs.length}: ${file.name}`;
-      const sc = await readPdf(file);
+      const sc = await readPdf(file, (k, n) => { if (my === loadSeq) loadProg(0.9 * (i + (k - 1) / Math.max(1, n)) / pdfs.length, `파트보 읽는 중… ${i + 1}/${pdfs.length} ${file.name} · ${k}/${n}쪽`); });
       if (my !== loadSeq) return;
       const layout = sc.layouts.find(L => L.staves.length);
       loaded.push({ file, sc, layout, label: (sc.partName || '').trim(), uid: ++uidSeq });   // 곡 제목은 파트 이름이 아니므로 쓰지 않는다
     }
     const cur = state.score?.isComposite ? state.parts : [];   // 읽는 사이에 목록에서 뺀 파트보가 되살아나지 않게 지금 목록에 붙인다
     state.parts = [...cur, ...loaded];
+    loadProg(0.95, '화면에 악보를 그리는 중…'); await paintTick(); if (my !== loadSeq) return;
     loadingNew = false;
     rebuildParts(!cur.length);
     if (!cur.length && !state.bars.length && state.lineIds.length) failToStart(`'${pdfs.map(f => f.name).join(', ')}': ` + ($('msg').textContent || '파트보를 읽지 못했습니다.'));
@@ -15927,7 +15956,7 @@ async function loadPartPdfs(files) {
     console.error(e); if (my !== loadSeq) return;
     const m = e && e.message ? e.message : '파트보 PDF를 여는 중 문제가 생겼습니다.';
     if (!existing.length) failToStart(m); else { $('partsFileInfo').textContent = '파트보를 읽지 못했습니다.'; showMsg(m); }
-  } finally { if (my === loadSeq) loadingNew = false; }
+  } finally { if (my === loadSeq) { loadingNew = false; loadProgEnd(); } }
 }
 function removePart(uid) {
   stop();
@@ -17174,7 +17203,7 @@ $('histBtn').addEventListener('click', openHistory); $('histBtn2').addEventListe
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-09 08:58';
+const APP_VERSION = '2026-12-09 17:26';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();

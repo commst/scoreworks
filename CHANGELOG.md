@@ -1965,6 +1965,13 @@
 - 남은 것: 꺾쇠(< >)는 아직 경계에서 끊김
 - 시험: 새 test/pwxtie.cjs(월광 총보 모든 줄 — 시작·끝 붙임줄 41·이음줄 20, 제자리·누르기 안 받음·크기 바꿔도 한 겹, 휴대폰), pwrec·pwside·pwed·pwed2·pwpal·pwdnd·pwyul·pwnomap·pwboot ALL OK
 
+## 2026-12-09 (305) · 악보를 불러올 때 진행 막대
+- 사용자(12-09): "악보를 불러올 때 시간이 오래 걸리니까 프로그레스바를 띄워 불러오기 진행 상황을 보여 줄 수 있어?"
+- 원인: 읽는 동안 '악보 파일' 창의 작은 글(`#fileInfo` '… 3/12쪽')만 바뀌어, 그 창을 닫았거나 휴대폰에서는 멈춘 것처럼 보였음
+- 고친 것: 화면 위쪽 가운데에 떠 있는 진행 막대 `#loadProg`(role=progressbar, 글 + % + 막대, pointer-events 없음 — 아래 화면을 가리지 않게 누름은 통과). `loadProg(f, 글)`은 앞으로만 감, `loadProgEnd()`로 숨김. 총보(`loadFullPdf`): 쪽 읽기 0~75%(파일 여러 개면 나눔, onPage는 그 쪽을 읽기 시작할 때라 (k−1)/n) → 켠 악기 줄 해석 `lineRawWarm(my, true)` 75~95% → '화면에 악보를 그리는 중…' 96%(`paintTick` = rAF+setTimeout으로 막대를 먼저 그린 뒤 applySelection) → 끝나면 숨김. 파트보(`loadPartPdfs` — 예전에는 쪽 진행을 안 받았음)·추가한 악보(`loadExtraPdfs`)도 0~90% 쪽 읽기 → 95% 그리기. 읽는 중 다른 악보를 올리거나 모두 빼면(`resetEmpty`) 숨김, 실패(`failToStart`)도 숨김
+- 문서: 앱 사용법 '1. 올리기', 업데이트 이력, 사용설명서 1장 팁 상자(manual.html → manual.pdf 54쪽, 그림은 그대로)
+- 시험: 새 test/pwloadprog.cjs(PC·휴대폰: 소나기 총보 — 막대가 보이고 앞으로만 가며 90% 넘게, 다 읽으면 숨김 / 파트보 둘 같음 / 페이지 오류 0, 읽는 중 그림 /tmp/loadprog-desktop.png), pwboot
+
 ## 2026-12-09 (304) · 악보 크기를 100%보다 작게(75%·50%)
 - 사용자(12-09): "악보 크기는 100%부터 시작인데 100%에서 축소도 가능하도록 할 수 있나? 성능에 영향을 미치면 그냥 둬"
 - 고친 것: `SV_ZOOMS`에 0.5·0.75를 더함(보기 설정 `hapju-view.zoom` 읽기도 0.5부터). 원본 PDF·'OO만' 띠는 쪽 폭 = svZoom × 100%(가운데), 인식 악보는 Verovio zoom, 나란히는 CSS 폭 — 원래 길 그대로
