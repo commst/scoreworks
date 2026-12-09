@@ -1,0 +1,272 @@
+{
+ "format": "hapju-settings",
+ "v": 1,
+ "title": "남도아리랑",
+ "titleRead": "남도아리랑",
+ "file": "남도아리랑_완성6.5.pdf",
+ "saved": "2026-12-09T12:59:54.338Z",
+ "lastBar": 194,
+ "lines": {
+  "main:0": {
+   "name": "소금 / 소금",
+   "pitched": true,
+   "role": "melody",
+   "inst": "sogeum",
+   "oct": 0,
+   "vol": 1,
+   "R": "따",
+   "L": "궁",
+   "nong": false
+  },
+  "main:1": {
+   "name": "대금 / 대금",
+   "pitched": true,
+   "role": "melody",
+   "inst": "daegeum",
+   "oct": 0,
+   "vol": 1,
+   "R": "따",
+   "L": "궁",
+   "nong": false
+  },
+  "main:2": {
+   "name": "피리 / 피리 Ⅰ / 피리 Ⅱ",
+   "pitched": true,
+   "role": "melody",
+   "inst": "piri",
+   "oct": 0,
+   "vol": 1,
+   "R": "따",
+   "L": "궁",
+   "nong": false
+  },
+  "main:3": {
+   "name": "대피 / 대피리",
+   "pitched": true,
+   "role": "melody",
+   "inst": "daepiri",
+   "oct": 0,
+   "vol": 1,
+   "R": "따",
+   "L": "궁",
+   "nong": false
+  },
+  "main:4": {
+   "name": "해 / 해금 Ⅰ / 해금 Ⅱ / 소아",
+   "pitched": true,
+   "role": "melody",
+   "inst": "haegeum",
+   "oct": 0,
+   "vol": 1,
+   "R": "따",
+   "L": "궁",
+   "nong": false
+  },
+  "main:5": {
+   "name": "소아쟁",
+   "pitched": true,
+   "role": "melody",
+   "inst": "ajaeng",
+   "oct": 0,
+   "vol": 1,
+   "R": "따",
+   "L": "궁",
+   "nong": false
+  },
+  "main:6": {
+   "name": "대아 / 대아쟁",
+   "pitched": true,
+   "role": "melody",
+   "inst": "ajaeng",
+   "oct": 0,
+   "vol": 1,
+   "R": "따",
+   "L": "궁",
+   "nong": false
+  },
+  "main:7": {
+   "name": "현 / 현금 Ⅰ / 현",
+   "pitched": true,
+   "role": "melody",
+   "inst": "gayageum",
+   "oct": 0,
+   "vol": 1,
+   "R": "따",
+   "L": "궁",
+   "nong": false
+  },
+  "main:8": {
+   "name": "현금Ⅱ",
+   "pitched": true,
+   "role": "melody",
+   "inst": "gayageum",
+   "oct": 0,
+   "vol": 1,
+   "R": "따",
+   "L": "궁",
+   "nong": false
+  },
+  "main:9": {
+   "name": "거문고 / 거문고",
+   "pitched": true,
+   "role": "melody",
+   "inst": "geomungo",
+   "oct": 0,
+   "vol": 1,
+   "R": "북짧게",
+   "L": "북녹음",
+   "nong": false
+  },
+  "main:10": {
+   "name": "양금 / 양금 (윗줄)",
+   "pitched": true,
+   "role": "melody",
+   "inst": "yanggeum",
+   "oct": 0,
+   "vol": 1,
+   "R": "따",
+   "L": "궁",
+   "nong": false
+  },
+  "main:11": {
+   "name": "양금 / 양금 (아랫줄)",
+   "pitched": true,
+   "role": "melody",
+   "inst": "yanggeum",
+   "oct": 0,
+   "vol": 1,
+   "R": "따",
+   "L": "궁",
+   "nong": false
+  },
+  "main:12": {
+   "name": "소고",
+   "pitched": false,
+   "role": "perc",
+   "inst": null,
+   "oct": 0,
+   "vol": 1,
+   "R": "북짧게",
+   "L": "북녹음",
+   "nong": false
+  },
+  "main:13": {
+   "name": "대고",
+   "pitched": false,
+   "role": "perc",
+   "inst": null,
+   "oct": 0,
+   "vol": 1,
+   "R": "베이스드럼",
+   "L": "베이스드럼",
+   "nong": false
+  },
+  "main:14": {
+   "name": "고",
+   "pitched": false,
+   "role": "perc",
+   "inst": null,
+   "oct": 0,
+   "vol": 1,
+   "R": "북짧게",
+   "L": "북녹음",
+   "nong": false
+  },
+  "main:15": {
+   "name": "장구",
+   "pitched": false,
+   "role": "perc",
+   "inst": null,
+   "oct": 0,
+   "vol": 1,
+   "R": "따",
+   "L": "궁",
+   "nong": false
+  }
+ },
+ "tempoRows": [
+  {
+   "start": 1,
+   "unit": "dq",
+   "bpm": 50,
+   "auto": false,
+   "text": "",
+   "manual": true
+  },
+  {
+   "start": 21,
+   "unit": "dq",
+   "bpm": 80,
+   "text": "",
+   "edited": true,
+   "manual": true
+  },
+  {
+   "start": 69,
+   "unit": "q",
+   "bpm": 140,
+   "auto": true,
+   "text": "♩=110",
+   "manual": true
+  },
+  {
+   "start": 181,
+   "unit": "q",
+   "bpm": 50,
+   "text": "",
+   "edited": true,
+   "manual": true
+  }
+ ],
+ "tempoDet": [
+  "1|dq|",
+  "69|q|110"
+ ],
+ "speed": 100,
+ "ritF": "80",
+ "accF": "120",
+ "play": {
+  "from": 1,
+  "to": 194,
+  "repeats": true,
+  "countIn": true,
+  "metronome": false,
+  "metroVol": 1,
+  "metroDiv": "beat",
+  "restCount": "sub",
+  "dyn": true,
+  "speed": 100,
+  "loop": false,
+  "rest": "sub",
+  "ramp": false,
+  "rampStart": 70,
+  "rampStep": 5
+ },
+ "save": {
+  "from": 1,
+  "to": 194,
+  "repeats": true,
+  "countIn": true,
+  "metronome": false,
+  "restCount": "sub",
+  "dyn": true,
+  "speed": 100,
+  "linked": true,
+  "format": "mp3"
+ },
+ "order": null,
+ "tempoChanges": null,
+ "sound": {
+  "transpose": 0,
+  "tune": 440,
+  "fermata": 2,
+  "reverb": 0.22,
+  "artic": true,
+  "stereo": true,
+  "human": true,
+  "expr": false
+ },
+ "extras": [],
+ "edits": [],
+ "key": "973f3700e3321d4b-609274"
+}
