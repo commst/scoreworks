@@ -47,8 +47,12 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   }, K);
   ok('  누를 자리', !!spot);
   await p.waitForTimeout(500);
+  await p.evaluate(K => { const m = [...document.querySelectorAll('#recWrap g.measure')].find(q => q.querySelector('g.note[data-id^="n0_0_' + K + '_"]')); const st = m && m.querySelector(':scope > g.staff'); if (st) st.scrollIntoView({ block: 'center' }); }, K); await p.waitForTimeout(700);   // 311번: 누를 오선을 화면 가운데로(마디 전체를 가운데 두면 단이 화면보다 커서 맨 위 오선이 화면 밖으로 — 음표판이 아래를 차지한 뒤로)
   const spot2 = await p.evaluate(K => { const m = [...document.querySelectorAll('#recWrap g.measure')].find(q => q.querySelector('g.note[data-id^="n0_0_' + K + '_"]')); const st = m.querySelector(':scope > g.staff'), ys = [...st.querySelectorAll(':scope > path')].slice(0, 5).map(p => { const r = p.getBoundingClientRect(); return r.top + r.height / 2; }); const mb = m.getBoundingClientRect(), top = Math.min(...ys), bot = Math.max(...ys); return { x: mb.left + mb.width * 0.55, y: (top + bot) / 2, sp: (bot - top) / 4 }; }, K);
-  if (!phone) { await p.mouse.move(spot2.x, spot2.y); await p.waitForTimeout(200); ok('  미리 보기(넣을 자리·음 이름)', await p.evaluate(() => { const g = document.querySelector('.pal-ghost'); return !!g && !g.hidden && /마디/.test(g.dataset.label); }), await p.evaluate(() => (document.querySelector('.pal-ghost') || {}).dataset?.label)); }
+  if (process.env.DBG) console.log('  dbg spot', JSON.stringify(spot2), JSON.stringify(await p.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return [e && e.tagName, e && e.closest('#recWrap') ? 'rec' : (e && (e.id || String(e.className))), window.__ed.pos(x, y), window.__ed.pal().mode]; }, [spot2.x, spot2.y])));
+  if (!phone) { await p.mouse.move(spot2.x, spot2.y); await p.waitForTimeout(200); await p.mouse.move(spot2.x + 1, spot2.y); await p.waitForTimeout(300);
+    const gh = await p.evaluate(() => { const it = ((window.__ovl || {}).pal || []).filter(Boolean); return { dot: it.some(q => q.k === 'dot'), label: (it.find(q => q.k === 'label') || {}).text || '' }; });   // 283번: 넣을 자리는 캔버스에 그림(__ovl)
+    ok('  미리 보기(넣을 자리·음 이름)', gh.dot && /마디/.test(gh.label), JSON.stringify(gh)); }
   if (phone) await p.touchscreen.tap(spot2.x, spot2.y); else await p.mouse.click(spot2.x, spot2.y);
   await p.waitForTimeout(1200);
   const e2 = await evs(), added = e2.filter(e => e[5] && e[1] === '1/8' && e[2] === 'R');
