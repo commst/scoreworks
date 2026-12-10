@@ -229,6 +229,7 @@ MusicXML을 저장하면 내보낸 파일을 다시 읽어 악보 PDF의 음표 
 - **악보대로 / 악보와 다르게**: 고른 음의 지금 MusicXML 자리(가로 = 박 위치, 세로 = 음 이름)에 PDF 음표 머리가 있는지 겹쳐 보기와 같은 잣대(가로 1.4칸·세로 0.3칸)로 견줌 → 고친 음이면 '✓ 악보대로' 또는 '✎ 악보와 다르게'(메모 칸 — 수정 기록의 `memo`), 안 고친 음이면 '✓ PDF 음표 자리와 맞음'·'⚠ 다르게 읽혔을 수 있음'. 같은 자리의 ♯·♭은 가리지 못함. 쪽 그림 없는 악보·타악·붙임줄로 이어 온 음은 '견줄 수 없음'
 - 고친 음은 인식 악보에서 보라. 수정은 아래 창과 같은 기록(`hapju-edits`, 키 '성부|순번' = 화면용 MusicXML 음 id의 끝)이라 공유 설정·수정 내보내기·다른 판 적용이 그대로
 - PC 자판: ← → 앞·뒤 음, ↑ ↓ 반음, Ctrl+↑↓ 옥타브, 1~6 길이(온~32분), . 점, Space 이 마디 듣기, Ctrl+Z, Esc 고르기 풀기
+- **음 하나 듣기**(310번): 편집 중 음을 누르거나(인식 악보·원본 PDF) 높이를 바꾸거나(↑↓·♭♯·끌기) 넣거나(자판·오선 누르기) 앞·뒤 음으로 옮기면 그 음만 0.3~1.5초 소리(`nsPlay` — 그 음 하나로 renderPlan → mix·mixNotes, 따로 둔 소리 요소 `NS.a`). 음표판 도구 묶음 [🔊 소리]로 켜고 끔(`hapju-notesnd`), 재생 중에는 안 남. 시험 `node test/pwnotesnd.cjs`
 - **자판으로 음 넣기**(265번, 뮤즈스코어 방식): 음을 고르고 N(또는 넣기로 음 하나 넣기) → 파란 커서(`ED.cur` = 줄·마디·성부·박, `.kb-cur`, `kbCurShow` — `recStaffOf`·`recBeatMap`으로 자리). C~B(`ev.code`라 한글 자판도) 커서 자리에 넣고 넘김(`kbLetter` → `kbPut`, 높이는 앞 음에 가까운 옥타브 `kbPrevMidi`·조표), 0 쉼표, T 붙임줄 음(`kbTie`), Shift+글자·Alt+2~8 화음(`kbChord`), 1~6·. 넣을 길이, ← → 커서(`kbMove`), 마디를 넘으면 다음 마디에 붙임줄로(되돌리기 한 번 — 두 번째 rewriteBar의 undo 칸을 뺌). 넣기 모드 자판은 검사기 자판보다 먼저 받음
 - **태블릿 손가락 끌기**(269번, 6단계): 손가락(pointerType touch)은 `edTouchDown` — 음 머리를 0.35초 길게 누르면(그 전 10px 넘게 움직이면 취소 = 스크롤) 고르고 `ED.drag`(touch, 반 칸 최소 5px)를 만들어 마우스 끌기와 같은 pointermove·`edDragEnd`로 높이·옮기기. 끄는 동안 문서 touchmove(passive: false)에서 preventDefault로 스크롤을 막음. 든 음 `.ed-lift`, 편집 중 인식 악보 글자 고르기·길게 누르기 메뉴 끔. 휴대폰(edPhone)은 편집 없음
 - **박자·조표 고치기**(268번, 사용자 결정 — 그 마디 박자만·소리 높이 그대로): 음표판 '마디' 묶음 select(`metaSet('ts'|'ks')`) → 고른 줄 마디 칸 `ts`('n/d')·`ks`(kf). 같은 악보 모든 줄이 따름(`editMeta`가 모든 줄 마디 칸에서 모음 → `applyEdits` 끝 `metaApply`: 그 마디부터 악보에서 읽은 다음 박자 바뀜(`timesigChange`)·조표 바뀜(줄의 마디별 다수 kf) 전까지 barLen·timesig·rests / 음의 kf). [빠르기] = `insertTempoAt`
@@ -513,6 +514,7 @@ python3 tools/gen_outline_templates.py <fonts 폴더> src/outline-templates.js
 | `node test/pwmeta.cjs [접두어]` | 268번 박자 4/4(그 마디·다음 마디·다른 줄·MusicXML·음 그대로·Ctrl+Z), 조표 ♯2(fifths·소리 그대로·칸 표시·다시 열어도·악보대로), [빠르기] → 빠르기 표 |
 | `node test/pworn.cjs [접두어]` | 267번 꾸밈표: Shift+S 스타카토 붙이기·떼기, 범위 + [악센트]·Ctrl+Z 한 번, 이음줄 넣기·지우기(짝까지), 셈여림 pp(MusicXML·인식 악보·재생 크기)·지우기, 꺾쇠 <, 음 넣기 뒤에도 남음, 다시 열어도 남음 |
 | `node test/pwclip.cjs [접두어]` | 266번 범위(Shift+누르기·[범위] 단추)·Ctrl+C/V 두 마디(되돌리기 한 번)·Delete 범위 비우기·Ctrl+X·단추 |
+| `node test/pwnotesnd.cjs [접두어]` | 310번 음 하나 듣기: 누르기·↑·Ctrl+↑·♭·← →·자판 G·화음·끌기 중 높이·타악·🔊 끄기(기억)·재생 중에는 안 남 |
 | `node test/pwkbd.cjs [접두어]` | 265번 자판으로 음 넣기: N 커서, C D E 차례로·옥타브, Shift+G·Alt+3 화음, 0 쉼표·Ctrl+Z, 마디 넘김 붙임줄(되돌리기 한 번), T 붙임줄, →, Esc, MusicXML |
 | `node test/pwundo.cjs [접두어]` | 음표판 [↶ 되돌리기]·[마디 모두 되돌리기](252번): 켜기·흐리기, 하나씩 되돌리기, 마디 모두, ↶로 다시 살리기, 더 없을 때 알림(287번) |
 | `node test/percword.mjs` | 타악(251번, 시험 전용 — 악보를 다 열지 않고 고친 곳만): 젬베 글자, 장구·꽹과리·북 줄의 특수 악기가 글자 없이 주인 악기로 돌아오기(앱 percWordMarks), 줄 아래 꽹과리 붙임줄, 장고 옆 소금 붙임줄을 장고 것으로 안 읽기, 마디 넘는 굴림(susX), 음⌒꾸밈음은 붙임줄 아님 |
