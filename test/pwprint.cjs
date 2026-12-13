@@ -1,0 +1,93 @@
+const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리(샘플·pdf.js·Verovio·저장소) — 맥 등은 SW_ROOT로 바꿈
+// 312번 시험: 고른 악기만 원본 악보 그대로 PDF로 — '보기'에서 대금·장구·대고(북) 고르기 → 인쇄 모양(흰 쪽 카드) → 묶음 사이 공백(관악 | 타악),
+// 단 사이 공백, 첫 쪽 맨 위 제목 부분, 공백 바꾸기, PDF로 저장(쪽 수·제목·악기 이름 글자), 띠 누르기(재생 위치), 끄기
+// NODE_PATH=$NPM_TOOLS/node_modules node test/pwprint.cjs [접두어] [PDF 저장 경로]
+const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'), cp = require('child_process');
+const pre = process.argv[2] || 'e8f58449', SM = __SWR + '/samples/', t = '/tmp/pick-' + pre + '.pdf', OUT = process.argv[3] || '/tmp/pwprint-out.pdf';
+fs.copyFileSync(SM + fs.readdirSync(SM).find(f => f.startsWith(pre)), t);
+const PDFLIB = (process.env.PDFLIB || __SWR + '/work/pdflib/node_modules/pdf-lib/dist/pdf-lib.min.js');
+const VRV = __SWR + '/work/vrv/node_modules/verovio/dist/', HTML = 'file://' + path.resolve(process.env.HTML || __dirname + '/../dist/index.html');
+let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'ok   ' : 'FAIL ') + n + (x ? ' ' + x : '')); };
+(async () => {
+  const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
+  const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept());
+  await p.addInitScript(() => { try { localStorage.setItem('hapju-tips-edit', '1'); localStorage.removeItem('hapju-print'); } catch (e) {} });
+  await p.route('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/**', r => { const f = r.request().url().split('pdfjs-dist@4.10.38/')[1].replace('.min.mjs', '.mjs'); r.fulfill({ path: __SWR + '/web/node_modules/pdfjs-dist/' + f, contentType: 'text/javascript' }); });
+  await p.route('https://cdn.jsdelivr.net/npm/verovio@*/dist/**', r => { const f = r.request().url().split('/dist/')[1]; r.fulfill({ path: VRV + f, contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } }); });
+  await p.route('https://cdn.jsdelivr.net/npm/pdf-lib@*/**', r => r.fulfill({ path: PDFLIB, contentType: 'text/javascript' }));
+  await p.goto(HTML); await p.waitForTimeout(800);
+  await p.setInputFiles('#pdfInput', t);
+  await p.waitForFunction(() => /읽었습니다/.test(document.getElementById('fileInfo').textContent), null, { timeout: 120000 });
+  await p.waitForTimeout(800); await p.evaluate(() => { const m = document.getElementById('msg'); if (m && !m.hidden) m.click(); });
+  await p.click('#viewScore'); await p.waitForTimeout(500);
+  // 보기 창: 아무것도 안 고르면 PDF 단추는 흐림
+  await p.click('#svPartBtn'); await p.waitForTimeout(200);
+  ok('보기 창에 PDF 단추(고르기 전 흐림)', await p.evaluate(() => { const b = document.getElementById('svPrnBtn'); return !!b && b.disabled; }));
+  const names = await p.evaluate(() => [...document.querySelectorAll('#svPartPop label')].map(l => l.textContent.trim()));
+  const want = (process.env.PICK ? process.env.PICK.split(',').map(x => new RegExp(x)) : [/^대금/, /^장구/, /^대고/]).map(re => names.find(n => re.test(n)));
+  ok('대금·장구·대고 줄 있음', want.every(Boolean), JSON.stringify(want) + ' / ' + names.join(','));
+  for (const n of want) { await p.evaluate(n => { const l = [...document.querySelectorAll('#svPartPop label')].find(x => x.textContent.trim() === n); l.querySelector('input').click(); }, n); await p.waitForTimeout(300); }
+  await p.click('#svPrnBtn'); await p.waitForTimeout(400);
+  await p.waitForFunction(() => document.querySelectorAll('#svWrap .sv-prn-page').length > 0 && window.__prn.lay(), null, { timeout: 30000 });
+  await p.waitForTimeout(1500);
+  if (process.env.SHOT0) await p.screenshot({ path: process.env.SHOT0 });
+  ok('인쇄 모양 줄 보임', await p.evaluate(() => !document.getElementById('svPrnBar').hidden));
+  let L = await p.evaluate(() => window.__prn.lay());
+  const it0 = L.pages[0][0];
+  ok('첫 쪽 맨 위 = 원본 제목 부분', it0.head && it0.T === 0 && it0.hh > 40, JSON.stringify(it0));
+  const strips = L.pages.flat().filter(x => !x.head);
+  const fams = [...new Set(strips.map(x => x.fam))];
+  ok('띠는 관악·타악', fams.includes('wind') && fams.includes('perc'), fams.join(','));
+  const mm = v => v * 72 / 25.4;
+  // 같은 단 안: 관악(대금) 다음 타악(장구) 앞에 묶음 공백, 장구 → 북은 공백 없음
+  const toPerc = strips.filter((x, i) => i && x.fam === 'perc' && strips[i - 1].fam === 'wind');
+  ok('관악 → 타악 사이 묶음 공백(기본 6mm)', toPerc.length && toPerc.every(x => Math.abs(x.gap - mm(6)) < 0.2 || x.gap === 0) && toPerc.some(x => Math.abs(x.gap - mm(6)) < 0.2), JSON.stringify(toPerc.slice(0, 3).map(x => x.gap)));
+  const pp = strips.filter((x, i) => i && x.fam === 'perc' && strips[i - 1].fam === 'perc');
+  ok('같은 묶음(장구→북)은 공백 없음', pp.length && pp.every(x => x.gap === 0), pp.length);
+  // 단 사이: 한 쪽 안에서 타악 다음 관악(새 단)은 앞 띠 끝 + 10mm
+  const sysGap = []; L.pages.forEach(pg => pg.forEach((x, i) => { if (i && !x.head && x.fam === 'wind' && pg[i - 1].fam === 'perc') sysGap.push(+(x.T - pg[i - 1].T - pg[i - 1].hh).toFixed(1)); }));
+  ok('단 사이 공백(기본 10mm)', sysGap.length && sysGap.every(g => Math.abs(g - mm(10)) < 0.2), JSON.stringify(sysGap.slice(0, 4)));
+  ok('쪽 아래 여백 안에 들어감', L.pages.every(pg => pg.every(x => x.T + x.hh <= L.H - 36 + 0.01 || pg.length === 1)), L.pages.length + '쪽');
+  // 화면: 카드 수 = 쪽 수, 띠가 그려짐
+  ok('화면 카드 = PDF 쪽 수', await p.evaluate(n => document.querySelectorAll('#svWrap .sv-prn-page').length === n, L.pages.length));
+  ok('맨 위 띠 그림 그려짐', await p.evaluate(() => !!document.querySelector('#svWrap .sv-prn-page .sv-prn-head canvas') && document.querySelectorAll('#svWrap .sv-prn-page .sv-strip canvas').length >= 3));
+  // 화면 카드 안 자리 = 배치 자리(쪽 폭 대비)
+  const pos = await p.evaluate(() => { const c = document.querySelector('#svWrap .sv-prn-page'), r = c.getBoundingClientRect(), d = c.querySelectorAll('.sv-strip')[2].getBoundingClientRect(); return (d.top - r.top) / r.width; });
+  ok('화면 자리 = 배치(세 번째 띠)', Math.abs(pos - L.pages[0][2].T / L.W) < 0.004, pos.toFixed(4) + ' vs ' + (L.pages[0][2].T / L.W).toFixed(4));
+  // 공백 바꾸기
+  await p.evaluate(() => { const r = document.getElementById('prnGrp'); r.value = 15; r.dispatchEvent(new Event('input')); });
+  await p.waitForFunction(() => { const L = window.__prn.lay(); return L && L.pages.flat().some(x => Math.abs(x.gap - 15 * 72 / 25.4) < 0.2); }, null, { timeout: 15000 }).catch(() => {});
+  L = await p.evaluate(() => window.__prn.lay());
+  ok('묶음 사이 15mm로 바꾸면 다시 배치', L && L.pages.flat().some(x => Math.abs(x.gap - mm(15)) < 0.2));
+  ok('설정 기억(hapju-print)', await p.evaluate(() => JSON.parse(localStorage.getItem('hapju-print')).grp === 15));
+  await p.waitForTimeout(1200);
+  // 띠 누르기 → 그 마디(재생 위치)
+  const hit = await p.evaluate(() => { const d = document.querySelectorAll('#svWrap .sv-prn-page .sv-strip:not(.sv-prn-head)')[3]; d.scrollIntoView({ block: 'center' }); const r = d.getBoundingClientRect(); return { x: r.left + r.width * 0.6, y: r.top + r.height / 2 }; });
+  await p.waitForTimeout(500);
+  const hit2 = await p.evaluate(() => { const d = document.querySelectorAll('#svWrap .sv-prn-page .sv-strip:not(.sv-prn-head)')[3]; const r = d.getBoundingClientRect(); return { x: r.left + r.width * 0.6, y: r.top + r.height / 2 }; });
+  // 마디 칸 자리(노란 칸·재생 선이 쓰는 자리)가 인쇄 모양 띠 안에 있는지 — 20번째 마디
+  const br = await p.evaluate(() => { const r = window.__svBarRect(20, 'pdf'); const w = document.getElementById('svWrap'); w.scrollTop += r.top - w.getBoundingClientRect().top - 100; const q = window.__svBarRect(20, 'pdf'); const e = document.elementFromPoint((q.left + q.right) / 2, (q.top + q.bottom) / 2); return { w: q.width, inPrn: !!(e && e.closest('.sv-prn-page .sv-strip:not(.sv-prn-head)')), x: (q.left + q.right) / 2, y: (q.top + q.bottom) / 2 }; });
+  ok('마디 칸 자리가 인쇄 모양 띠 안', br.w > 10 && br.inPrn, JSON.stringify(br));
+  await p.mouse.click(br.x, br.y); await p.waitForTimeout(800); if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
+  ok('띠를 누르면 그 마디부터 재생(이 악보는 빠르기 묻기)', await p.evaluate(() => { const a = document.querySelector('audio'); return (a && !a.paused) || /템포|빠르기/.test(document.getElementById('dock').textContent); }));
+  await p.evaluate(() => { const a = document.querySelector('audio'); if (a) a.pause(); const sb = document.getElementById('sheetBack'); if (sb && getComputedStyle(sb).display !== 'none') sb.click(); if (window.__layOpen) window.__layOpen(false); });
+  await p.waitForTimeout(500);
+  // PDF 저장
+  const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), p.click('#prnSave')]);
+  await dl.saveAs(OUT);
+  const nm = dl.suggestedFilename(), nm2 = await p.evaluate(() => window.__prnLast && window.__prnLast.name);
+    ok('PDF 파일 이름(곡_악기.pdf)', /\.pdf$/.test(nm2) && /_대금·/.test(nm2) && /장구/.test(nm2) && !/ /.test(nm2), nm2);
+  const info = cp.execSync(`pdfinfo "${OUT}"`).toString(), np = +(/Pages:\s+(\d+)/.exec(info) || [])[1];
+  ok('PDF 쪽 수 = 화면 카드 수', np === L.pages.length, np);
+  const tx = cp.execSync(`pdftotext -f 1 -l 1 -layout "${OUT}" -`).toString();
+  const src1 = cp.execSync(`pdftotext -f 1 -l 1 -layout "${t}" -`).toString();
+  const title = (src1.split('\n').map(s => s.trim()).filter(Boolean)[0] || '').split(/\s{2,}/)[0];
+  ok('PDF 첫 쪽에 원본 제목 글자', title && tx.includes(title), title);
+  ok('PDF에 원본 악기 이름(대금·장구·대고)', /대\s*금/.test(tx) && /장\s*구/.test(tx) && /대\s*고/.test(tx));
+  ok('고르지 않은 악기 이름은 없음(가야금)', !/가\s*야\s*금/.test(tx) || !/가\s*야\s*금/.test(src1));
+  // 끄기
+  await p.click('#prnOff'); await p.waitForTimeout(800);
+  ok('끄면 예전 띠 보기로', await p.evaluate(() => !document.querySelector('#svWrap .sv-prn-page') && document.getElementById('svPrnBar').hidden && document.querySelectorAll('#svWrap .sv-strip').length > 0));
+  ok('페이지 오류 없음', !errs.length, errs.join(' | '));
+  console.log(fail ? `FAIL ${fail}` : 'ALL OK'); await b.close(); process.exit(fail ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

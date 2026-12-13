@@ -90,7 +90,7 @@ th { background: var(--soft); font-weight: 700; }
   <div><span class="n">8</span>따라 하기 ⑥ 악보를 고쳐 MusicXML로 내보내기</div>
   <div class="s">불러오기 → 틀린 곳 찾기 → 경우별로 고치기 → 들어 보기 → 내보내기</div>
   <div><span class="n">9</span>악보 보기와 음 고치기</div>
-  <div class="s">원본 악보 · 인식 악보 · 나란히 보기 · 마디 미리보기 · 편집 모드와 검사기 · 편집 화면 한눈에(음표판·검사기·음 목록 창) · 음 목록 창</div>
+  <div class="s">원본 악보 · 고른 악기만 PDF로 · 인식 악보 · 나란히 보기 · 마디 미리보기 · 편집 모드와 검사기 · 편집 화면 한눈에(음표판·검사기·음 목록 창) · 음 목록 창</div>
   <div><span class="n">10</span>MusicXML로 내보내 악보 프로그램에서 고치기</div>
   <div class="s">저장 뒤 확인 · 겹쳐 보기 · 무엇을 어떻게 고치나</div>
   <div><span class="n">11</span>요약과 확인할 마디</div>
@@ -384,6 +384,17 @@ th { background: var(--soft); font-weight: 700; }
 </ul>
 <figure><img src="img/29_full.png"><figcaption>전체화면 보기. 아래 연주 막대에서 재생·일시정지, 마디 이동, 속도를 바로 바꿉니다.</figcaption></figure>
 <figure><img src="img/14_mypart.png"><figcaption>보기: 대금만. 총보에서 대금 오선만 잘라 이어 붙여 크게 봅니다.</figcaption></figure>
+<h3>고른 악기만 PDF로 만들기 (타악 총보 등)</h3>
+<p>총보에서 몇 악기만 모은 악보가 필요할 때 씁니다. 예를 들어 <b>타악 총보</b>는 타악기를 모두 고르면 되고, 대금과 장구·북을 고르면 대금 줄이 먼저, 공백을 두고 그 아래 장구·북 줄이 그려집니다. 인식한 악보가 아니라 <b>원본 악보 그대로</b>(원본의 악기 이름, 첫 쪽 맨 위의 곡 제목까지) 옮깁니다.</p>
+<ol class="steps">
+  <li><span class="btn">원본 악보</span> 보기에서 <b>보기</b> 단추를 눌러 PDF에 넣을 악기를 체크합니다.</li>
+  <li>창 맨 위 <span class="btn">📄 고른 악기 PDF로 만들기</span>를 누릅니다. 악보 칸이 흰 종이(PDF 쪽) 모양으로 바뀌어, 만들어질 PDF가 쪽마다 그대로 보입니다(쪽 위에 'PDF 1쪽 / 9').</li>
+  <li>위에 생긴 <b>인쇄 모양</b> 줄에서 공백 크기를 정합니다. <b>묶음 사이</b> = 관악·현악·타악처럼 악기 묶음이 바뀌는 곳의 공백, <b>단 사이</b> = 단과 단 사이 공백(둘 다 mm, 0~30). 바꾸면 바로 다시 배치되고 이 기기에 기억됩니다.</li>
+  <li><span class="btn pri">PDF로 저장</span>을 누르면 '곡 제목_악기·악기.pdf'로 받습니다. 원본의 글자·선을 그대로 옮기므로 인쇄해도 또렷합니다. 다 봤으면 <span class="btn">✕ 끄기</span>.</li>
+</ol>
+<figure class="half"><img src="img/49_prn_pop.png"><figcaption>보기 창: 대금·대고·장구를 고르고 [📄 고른 악기 PDF로 만들기]</figcaption></figure>
+<figure><img src="img/50_prn.png"><figcaption>인쇄 모양: 첫 쪽 맨 위에 원본의 곡 제목, 대금 다음 공백을 두고 대고·장구(타악). 위 줄에서 공백 크기를 바꾸고 PDF로 저장합니다.</figcaption></figure>
+<div class="box warn"><span class="t">알아 두기</span> 처음 저장할 때 PDF 도구(약 0.5MB)를 인터넷에서 한 번 받습니다. 인쇄 모양에서도 악보를 누르면 그 마디부터 재생하고, 노란 칸이 따라갑니다. 파트보를 여러 개 올린 경우(파트보마다 PDF가 따로)에는 쓸 수 없습니다.</div>
 <h3>인식 악보</h3>
 <p><span class="btn">인식 악보</span>는 앱이 PDF에서 <b>읽어 낸 내용</b>을, 내보낼 MusicXML 그대로 오선보로 새로 그려 보여 줍니다. 원본과 다르게 읽힌 곳(음 높이·길이·빠진 기호)을 눈으로 찾을 때 씁니다. MusicXML로 올린 악보나 예시 장단처럼 쪽 그림이 없는 악보는 처음부터 인식 악보로 보입니다(원본 PDF·나란히는 흐리게 — 누르면 그 단추 아래 말풍선으로 까닭을 알려 줍니다).</p>
 <figure><img src="img/31_rec.png"><figcaption>인식 악보: 켠 줄(소금·장고)만 오선보로 그려집니다. 재생 중인 마디는 노란 칸과 빨간 선, 소리 나는 음은 색으로.</figcaption></figure>

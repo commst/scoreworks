@@ -246,6 +246,19 @@ const stop = p => p.evaluate(() => { const s = window.__st; if (s && s.playing) 
     if (want('48_barlist')) { await p.evaluate(() => { for (const id of window.__ed.ids()) { window.__ed.select(id); const c = window.__ed.ctx(); if (c && c.number === 3) return; } }); await p.waitForTimeout(500); await p.locator('#edInsp button', { hasText: '마디 음 목록' }).click(); await p.waitForTimeout(1200); await p.evaluate(() => { const d = document.querySelector('.edit-dlg'); if (d) d.scrollTop = 0; }); await el(p, '.edit-dlg', '48_barlist', 6); await p.keyboard.press('Escape'); }
     await p.context().close();
   }
+  // ── 7-2. 고른 악기만 PDF로(312번 — 남도아리랑 총보 e8f58449: 대금·대고·장구): '보기' 창 단추·인쇄 모양 ──
+  if (want('49_prn_pop', '50_prn')) {
+    p = await setup(b, 1366, 1100); await load(p, 'e8f58449', 'Namdo-Arirang-score');
+    await p.click('#viewScore'); await p.waitForTimeout(400); await toView(p, 230);
+    await p.click('#svPartBtn'); await p.waitForTimeout(300);
+    for (const re of ['^대금', '^대고', '^장구']) { await p.evaluate(re => { const l = [...document.querySelectorAll('#svPartPop label')].find(x => new RegExp(re).test(x.textContent.trim())); if (l) l.querySelector('input').click(); }, re); await p.waitForTimeout(400); }
+    await p.waitForTimeout(800);
+    await clip(p, '49_prn_pop', ['#svPartBtn', '#svPartPop'], 8);
+    await p.click('#svPrnBtn'); await p.waitForFunction(() => document.querySelectorAll('#svWrap .sv-prn-page .sv-strip canvas').length >= 4, null, { timeout: 60000 }); await p.waitForTimeout(1500);
+    await toView(p, 300); await p.waitForTimeout(800);
+    await clip(p, '50_prn', ['#svPrnBar', '#svWrap'], 6);
+    await p.context().close();
+  }
   // ── 8. 휴대폰 ──
   if (want('22_phone_main', '23_phone_sheet', '33_phone_rec')) {
     p = await setup(b, 390, 844, true); await load(p);
