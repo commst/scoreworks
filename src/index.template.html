@@ -2324,7 +2324,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 14일</h3>
-      <h4>기능 업데이트 <small>3</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>4</small></h4><ul class="hlist">
+        <li><details><summary>파트보 여러 개로 만든 총보 내보내기</summary><p>파트보를 여러 개 올려 합친 총보를 MusicXML로 내보내면 악기가 올린 순서대로 들어가고, 줄·쪽 나눔은 뮤즈스코어·피날레가 총보에 맞게 다시 나눕니다. 곡 제목은 파트보에 적힌 제목을 씁니다. 인식 악보 보기에서 '총보 전체'를 고르면 [📄 총보 PDF로 만들기]로 모든 파트를 A4 총보 PDF로 저장할 수 있습니다.</p></details></li>
         <li><details><summary>파트보 여러 개: 마디 맞추기 확인 창</summary><p>악보 파일 창의 파트보 칸에서 [마디 맞추기 확인]을 누르면, 파트마다 구간(연습 번호·박자 바뀜 사이)별로 마디가 맞는지 표로 보여 줍니다. 칸을 누르면 그 구간을 파트마다 원본 악보 조각으로 위아래 나란히 볼 수 있고, 어긋난 곳은 조각을 고른 뒤 [이 마디 앞에 쉬는 마디 넣기]·[이 쉬는 마디 빼기]로 맞춥니다(음은 그대로, 이 기기에 기억).</p></details></li>
         <li><details><summary>파트보 여러 개: 마디 맞추기</summary><p>파트보를 여러 개 올리면 파트마다 연습 번호·박자 바뀜·D.S.·Fine 같은 표시를 견줘 마디가 맞는지 살핍니다. 한 파트보에서 여러 마디 쉼표 숫자를 잘못 읽어 그 뒤가 밀리면, 그 쉼표 마디 수를 늘리거나 줄여 다른 파트와 맞춥니다(음이 있는 마디는 건드리지 않음). 결과는 악보 파일 창의 파트보 칸에 '마디 맞추기: …'로 나옵니다.</p></details></li>
         <li><details><summary>인식 악보에서도 고른 악기만 PDF로</summary><p>인식 악보 보기에서도 '보기'로 악기를 고른 뒤 [📄 고른 악기 PDF로 만들기]를 누르면, 고른 악기만 인식 악보로 A4 종이에 다시 그린 모양(첫 쪽 곡 제목, 줄 앞 악기 이름, 쪽 번호)이 악보 칸에 쪽마다 보입니다. 위 '인쇄 모양' 줄에서 '단 사이' 공백(mm)과 '오선 크기'(%)를 바꾸고 [PDF로 저장]하면 그 모양 그대로 PDF로 받습니다(쪽마다 고해상도 그림). 원본 악보 보기에서 누르면 예전처럼 원본 그대로 만듭니다.</p></details></li>
@@ -3678,9 +3679,9 @@ function svPartPopFill() {
   const one = svCompPdf();   // 306번: 파트보 여러 개 + 원본 악보 → 하나만(동그라미 단추)
   if (!one && state.score && (svSrcEff() === 'rec' || !state.score.isComposite)) {   // 312번: 고른 악기만 원본 그대로 PDF로 · 313번: 인식 악보도(A4 쪽으로 다시 그려)
     const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'btn pp-prn' + (prnOn() ? ' primary' : ''); pb.id = 'svPrnBtn';
-    pb.textContent = prnOn() ? '📄 인쇄 모양 끄기' : '📄 고른 악기 PDF로 만들기';
+    pb.textContent = prnOn() ? '📄 인쇄 모양 끄기' : prnCompAll() ? '📄 총보 PDF로 만들기' : '📄 고른 악기 PDF로 만들기';
     pb.title = svSrcEff() === 'rec' ? '고른 악기만 인식 악보로 A4 쪽에 다시 그려(곡 제목·악기 이름 포함) PDF로 저장합니다. 악보 칸에 PDF 모양이 그대로 보입니다' : '고른 악기만 원본 악보 그대로(악기 이름·곡 제목 포함) 이어 붙여 PDF로 저장합니다. 악보 칸에 PDF 모양이 그대로 보입니다';
-    pb.disabled = !ks.length || (svSrcEff() !== 'pdf' && svSrcEff() !== 'rec');
+    pb.disabled = (!ks.length && !prnCompAll()) || (svSrcEff() !== 'pdf' && svSrcEff() !== 'rec');
     if (pb.disabled) pb.title = !ks.length ? '먼저 아래에서 악기를 고르세요' : '원본 악보·인식 악보 보기에서 쓸 수 있습니다';
     pb.addEventListener('click', () => prnSet(!prnOn())); pop.appendChild(pb);   // 창 맨 위(악기 목록이 길면 아래는 굴려야 보임)
   }
@@ -3698,7 +3699,7 @@ function svPartApply(ks) {
   $('svPartSel').value = svPart || ''; svPartBtnText();
   const pop = $('svPartPop'); if (!pop.hidden) for (const cb of pop.querySelectorAll('input')) cb.checked = ks.includes(cb.dataset.key);
   const all = pop.querySelector('.pp-all'); if (all) all.classList.toggle('primary', !ks.length);
-  const pb = pop.querySelector('#svPrnBtn'); if (pb && !prnOn()) { pb.disabled = !ks.length || (svSrcEff() !== 'pdf' && svSrcEff() !== 'rec'); pb.title = pb.disabled ? (!ks.length ? '먼저 아래에서 악기를 고르세요' : '원본 악보·인식 악보 보기에서 쓸 수 있습니다') : svSrcEff() === 'rec' ? '고른 악기만 인식 악보로 A4 쪽에 다시 그려(곡 제목·악기 이름 포함) PDF로 저장합니다. 악보 칸에 PDF 모양이 그대로 보입니다' : '고른 악기만 원본 악보 그대로(악기 이름·곡 제목 포함) 이어 붙여 PDF로 저장합니다. 악보 칸에 PDF 모양이 그대로 보입니다'; }   // 313번: 창을 연 채로 고르면 PDF 단추도 바로 켜짐
+  const pb = pop.querySelector('#svPrnBtn'); if (pb && !prnOn()) { pb.textContent = prnCompAll() ? '📄 총보 PDF로 만들기' : '📄 고른 악기 PDF로 만들기'; pb.disabled = (!ks.length && !prnCompAll()) || (svSrcEff() !== 'pdf' && svSrcEff() !== 'rec'); pb.title = pb.disabled ? (!ks.length ? '먼저 아래에서 악기를 고르세요' : '원본 악보·인식 악보 보기에서 쓸 수 있습니다') : svSrcEff() === 'rec' ? '고른 악기만 인식 악보로 A4 쪽에 다시 그려(곡 제목·악기 이름 포함) PDF로 저장합니다. 악보 칸에 PDF 모양이 그대로 보입니다' : '고른 악기만 원본 악보 그대로(악기 이름·곡 제목 포함) 이어 붙여 PDF로 저장합니다. 악보 칸에 PDF 모양이 그대로 보입니다'; }   // 313번: 창을 연 채로 고르면 PDF 단추도 바로 켜짐
   const k = svCurrent; svKey = null; buildScoreView(); if (k >= 0) { svCurrent = -1; svShow(k, true); }
 }
 function svPartPopSet(on) { const pop = $('svPartPop'); if (on) svPartPopFill(); pop.hidden = !on; $('svPartBtn').setAttribute('aria-expanded', String(on)); if (on) popFit(pop); }
@@ -3905,7 +3906,9 @@ function svLayoutPart(G, vps, pages) {
 // 인식 악보가 아니라 원본 PDF의 오선 띠를 쪽 폭 그대로(원본 악기 이름 포함) 잘라 고른 악기 차례로 이어 붙이고, 악기 묶음(관악·현악·타악·그 밖)이 바뀌는 곳과 단 사이에 공백을 둠.
 // 첫 쪽 맨 위에는 원본 첫 쪽의 제목 부분(첫 단 위)을 그대로. 같은 배치(prnLayout)를 악보 보기(인쇄 모양)와 PDF 저장이 함께 씀
 const PRN_MM = 72 / 25.4, PRN_MT = 36, PRN_MB = 36;
-function prnAvail() { if (!state.score || viewMode !== 'score') return false; const s = svSrcEff(); return s === 'rec' ? !!svSelKeys() : !!(s === 'pdf' && !state.score.isComposite && svPartRes()); }
+// 316번: 파트보 여러 개로 만든 총보는 인식 악보에서 '총보 전체'(모든 파트)도 PDF로 — 총보 PDF가 따로 없으므로. 보통 총보는 예전 그대로(고른 악기만)
+function prnCompAll() { return !!(state.score && state.score.isComposite && viewMode === 'score' && svSrcEff() === 'rec' && !svSelKeys() && exportLines().length > 1); }
+function prnAvail() { if (!state.score || viewMode !== 'score') return false; const s = svSrcEff(); return s === 'rec' ? !!svSelKeys() || prnCompAll() : !!(s === 'pdf' && !state.score.isComposite && svPartRes()); }
 function prnRec() { return svSrcEff() === 'rec'; }   // 313번: 인식 악보 인쇄 모양(Verovio A4 쪽)
 function prnOn() { return PRN.on && prnAvail(); }
 function prnFam(key) { const l = state.lineList.find(x => cfgKey(x.id) === key); return familyOf(l, state.lineCfg[key]); }
@@ -4077,7 +4080,7 @@ async function prnMake() {
 // 312·313번 함께: 파일 제목·이름(고른 악기)
 async function prnFinish(out, pages) {
   const pn = k => [...new Set(svPartName(k).split(/\s*\/\s*/).filter(Boolean))].join('/');   // '대금 / 대금' → '대금'
-  const ks = svSelKeys() || [], nm = ks.length > 4 ? `${pn(ks[0])} 외 ${ks.length - 1}` : ks.map(pn).join('·');
+  const ks = svSelKeys() || [], nm = !ks.length ? '총보' : ks.length > 4 ? `${pn(ks[0])} 외 ${ks.length - 1}` : ks.map(pn).join('·');   // 316번: 파트보 합친 총보 전체
   try { out.setTitle(`${state.title || '악보'} — ${nm}`); out.setCreator('ScoreWorks Studio'); } catch (e) {}
   return { bytes: await out.save(), name: `${fileBase()}_${nm.replace(/[\\/:*?"<>|]/g, '_')}.pdf`, pages };
 }
@@ -9338,7 +9341,8 @@ function buildMusicXml(xo) {
   const barKf = state.bars.map(b => { const c = {}; for (const e of b.events) if (e.kf != null && e.midis) c[e.kf] = (c[e.kf] || 0) + 1; let best = null; for (const k in c) if (best == null || c[k] > c[best]) best = k; return best == null ? null : +best; });
   const resOf = key => { const r = state.lineRes && state.lineRes[key]; return r && r.bars && r.bars.length === nb ? r : null; };
   // 원래 악보의 줄 바꿈·쪽 바꿈 (마디마다 쪽·단 번호)
-  const geo = (() => { const g = state.scoreGeo && state.scoreGeo.geo; if (g && g.length === nb) return g; for (const ln of lines) { const r = resOf(ln.key); if (r && r.geo && r.geo.length === nb) return r.geo; } return null; })();
+  // 316번: 파트보 여러 개를 합친 총보(켠 줄 둘 이상)는 한 파트보의 줄·쪽 나눔·마디 폭을 쓰지 않음(파트보 한 쪽 = 총보 여러 쪽이라 넘침) — 악보 프로그램에 맡김(파일로 내보낼 때만 — 화면은 예전 그대로)
+  const geo = !SCREEN && state.score && state.score.isComposite && lines.length > 1 ? null : (() => { const g = state.scoreGeo && state.scoreGeo.geo; if (g && g.length === nb) return g; for (const ln of lines) { const r = resOf(ln.key); if (r && r.geo && r.geo.length === nb) return r.geo; } return null; })();
   // 1·2번 괄호: 시작 마디 → [번호, 끝 마디, 닫는 모양]
   const endings = {};
   const vkey = b => b && b.volta && [].concat(b.volta).length ? [].concat(b.volta).join(',') : '';
@@ -9940,7 +9944,9 @@ function rebuildParts(first = true) {
   for (const x of state.parts) if (!x.label || dupl.has(x.label)) x.label = stemOf(x.file);
   state.sourceScores = state.parts.map(x => x.sc);
   state.fileName = state.parts.map(x => x.file.name).join(', ');
-  state.title = state.titleRead = state.parts.length === 1 ? state.parts[0].label : '파트보 합주';
+  // 316번: 여러 파트보의 곡 제목이 (절반 넘게) 같으면 그 제목으로(총보 MusicXML·PDF 제목·파일 이름) — 없으면 예전처럼 '파트보 합주'
+  const songOf = () => { const c = {}; for (const x of state.parts) { const t = !x.sc.titleBroken && (x.sc.title || '').trim(); if (t) c[t] = (c[t] || 0) + 1; } let best = ''; for (const t in c) if (!best || c[t] > c[best]) best = t; return best && c[best] * 2 > state.parts.length ? best : ''; };
+  state.title = state.titleRead = state.parts.length === 1 ? state.parts[0].label : (songOf() || '파트보 합주');
   // 파트보마다 독립적으로 읽고, 고유 ID로 구분한다. 실제 음표 해석기는 그대로 사용한다.
   state.lineList = state.parts.map(x => ({ ...linesOfSource({ ...x, sc: { ...x.sc, isFull: false } }, 'part')[0], sourceScore: x.sc }));
   state.score = { title: state.title, numPages: state.parts.reduce((n, x) => n + x.sc.numPages, 0), maestroCount: state.parts.reduce((n, x) => n + x.sc.maestroCount, 0), isFull: false, isComposite: true, lines: [], doc: state.parts[0]?.sc.doc, layouts: [], pages: [] };
