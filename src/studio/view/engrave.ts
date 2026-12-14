@@ -77,7 +77,7 @@ export function verovioReady(): Promise<any> {
 }
 export function verovioWorker(): boolean { return !!W; }
 
-export interface EngraveOpts { width: number; zoom: number; first?: boolean; breaks?: 'auto' | 'encoded' }   // width: 화면 폭(px), zoom: 100 = 보통, breaks: encoded = 원본 악보의 줄 바꿈(대조용)
+export interface EngraveOpts { width: number; zoom: number; first?: boolean; breaks?: 'auto' | 'encoded'; print?: { size: number; sys: number } }   // print(313번): A4 쪽으로 나눠 그림 — size 오선 크기(%), sys 단 사이(mm)   // width: 화면 폭(px), zoom: 100 = 보통, breaks: encoded = 원본 악보의 줄 바꿈(대조용)
 export interface Engraved { pages: number; svg(page: number): string; timemap(): any[]; tk: any }
 
 // 231번: 같은 글·같은 설정은 다시 그리지 않음(보기를 오가거나 줄을 껐다 켤 때) — 모두 합쳐 글자 수 상한까지
@@ -90,7 +90,20 @@ function cachePut(k: string, svgs: string[]) {
 }
 export function engraveCacheClear() { CACHE.clear(); cacheLen = 0; }
 
+// 313번: 인쇄 모양(A4 쪽). Verovio 쪽 단위 = 0.1mm(크기 100%일 때) — 오선을 키우면 같은 종이에 쪽 단위를 줄임. 단 사이는 반 칸(오선 한 칸 1.8mm × 크기) 단위
+function printOptsOf(p: { size: number; sys: number }) {
+  const k = 100 / Math.max(40, Math.min(160, p.size || 100)), mm = (v: number) => Math.round(v * 10 * k);
+  return {
+    scale: 40, pageWidth: mm(210), pageHeight: mm(297), adjustPageHeight: false,
+    pageMarginTop: mm(12), pageMarginBottom: mm(12), pageMarginLeft: mm(12), pageMarginRight: mm(12),
+    breaks: 'auto', header: 'auto', footer: 'none', condense: 'none',
+    svgViewBox: true, svgHtml5: true, svgRemoveXlink: true,
+    justificationMaxVertical: 0,
+    spacingSystem: Math.max(0, Math.min(48, Math.round((p.sys || 0) / (0.9 * (p.size || 100) / 100)))),
+  };
+}
 function optsOf(o: EngraveOpts) {
+  if (o.print) return printOptsOf(o.print);
   const scale = Math.round(40 * o.zoom / 100);   // Verovio scale 40 ≈ 화면에서 읽기 좋은 크기
   return {
     scale,

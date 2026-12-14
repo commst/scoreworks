@@ -194,7 +194,30 @@ onmessage = async (ev) => {
     CACHE.clear();
     cacheLen = 0;
   }
+  function printOptsOf(p) {
+    const k = 100 / Math.max(40, Math.min(160, p.size || 100)), mm = (v) => Math.round(v * 10 * k);
+    return {
+      scale: 40,
+      pageWidth: mm(210),
+      pageHeight: mm(297),
+      adjustPageHeight: false,
+      pageMarginTop: mm(12),
+      pageMarginBottom: mm(12),
+      pageMarginLeft: mm(12),
+      pageMarginRight: mm(12),
+      breaks: "auto",
+      header: "auto",
+      footer: "none",
+      condense: "none",
+      svgViewBox: true,
+      svgHtml5: true,
+      svgRemoveXlink: true,
+      justificationMaxVertical: 0,
+      spacingSystem: Math.max(0, Math.min(48, Math.round((p.sys || 0) / (0.9 * (p.size || 100) / 100))))
+    };
+  }
   function optsOf(o) {
+    if (o.print) return printOptsOf(o.print);
     const scale = Math.round(40 * o.zoom / 100);
     return {
       scale,

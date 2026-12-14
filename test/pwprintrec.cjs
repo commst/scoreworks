@@ -1,0 +1,72 @@
+const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리 — 맥 등은 SW_ROOT로 바꿈
+// 313번 시험: 인식 악보에서도 고른 악기만 PDF로 — 인식 악보 보기에서 '보기'로 대금·장구 고르기 → [📄 고른 악기 PDF로 만들기] → A4 흰 쪽 카드(Verovio SVG),
+// 인쇄 모양 줄(오선 크기 보임·묶음 사이 숨김), 오선 크기 바꾸면 쪽 수 바뀜, PDF로 저장(쪽 수·A4·그림), 끄기 → 보통 인식 악보
+// NODE_PATH=$NPM_TOOLS/node_modules node test/pwprintrec.cjs [접두어] [PDF 저장 경로]   (PHONE=1 휴대폰)
+const { chromium, devices } = require('playwright'); const fs = require('fs'), path = require('path');
+const pre = process.argv[2] || 'e8f58449', SM = __SWR + '/samples/', t = '/tmp/pick-' + pre + '.pdf', OUT = process.argv[3] || '/tmp/pwprintrec-out.pdf';
+fs.copyFileSync(SM + fs.readdirSync(SM).find(f => f.startsWith(pre)), t);
+const PDFLIB = (process.env.PDFLIB || __SWR + '/work/pdflib/node_modules/pdf-lib/dist/pdf-lib.min.js');
+const VRV = __SWR + '/work/vrv/node_modules/verovio/dist/', HTML = 'file://' + path.resolve(process.env.HTML || __dirname + '/../dist/index.html');
+let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'ok   ' : 'FAIL ') + n + (x ? ' ' + x : '')); };
+(async () => {
+  const PH = !!process.env.PHONE;
+  const b = await chromium.launch(), ctx = await b.newContext(PH ? { ...devices['iPhone 13'], acceptDownloads: true } : { viewport: { width: 1440, height: 900 }, acceptDownloads: true });
+  const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept());
+  await p.addInitScript(() => { try { localStorage.setItem('hapju-tips-edit', '1'); localStorage.removeItem('hapju-print'); } catch (e) {} });
+  await p.route('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/**', r => { const f = r.request().url().split('pdfjs-dist@4.10.38/')[1].replace('.min.mjs', '.mjs'); r.fulfill({ path: __SWR + '/web/node_modules/pdfjs-dist/' + f, contentType: 'text/javascript' }); });
+  await p.route('https://cdn.jsdelivr.net/npm/verovio@*/dist/**', r => { const f = r.request().url().split('/dist/')[1]; r.fulfill({ path: VRV + f, contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } }); });
+  await p.route('https://cdn.jsdelivr.net/npm/pdf-lib@*/**', r => r.fulfill({ path: PDFLIB, contentType: 'text/javascript' }));
+  await p.goto(HTML); await p.waitForTimeout(800);
+  await p.setInputFiles('#pdfInput', t);
+  await p.waitForFunction(() => /읽었습니다/.test(document.getElementById('fileInfo').textContent), null, { timeout: 120000 });
+  await p.waitForTimeout(800); await p.evaluate(() => { const m = document.getElementById('msg'); if (m && !m.hidden) m.click(); });
+  await p.evaluate(() => document.getElementById('viewRec').click());
+  await p.waitForFunction(() => document.querySelectorAll('#recWrap .rec-chunk svg').length > 0, null, { timeout: 90000 });
+  // 고르기 전(휴대폰은 처음에 한 줄이 골라져 있음)
+  await p.evaluate(() => document.getElementById('svPartBtn').click()); await p.waitForTimeout(200);
+  if (!PH) { await p.evaluate(() => [...document.querySelectorAll('#svPartPop .pp-all')].forEach(b => b.click())); await p.evaluate(() => document.getElementById('svPartBtn').click()); await p.waitForTimeout(200);
+    ok('인식 악보: 보기 창에 PDF 단추(고르기 전 흐림)', await p.evaluate(() => { const b = document.getElementById('svPrnBtn'); return !!b && b.disabled; })); }
+  const names = await p.evaluate(() => [...document.querySelectorAll('#svPartPop label')].map(l => l.textContent.trim()));
+  const want = (process.env.PICK ? process.env.PICK.split(',').map(x => new RegExp(x)) : [/^대금/, /^장구/]).map(re => names.find(n => re.test(n)));
+  ok('고를 줄 있음', want.every(Boolean), JSON.stringify(want) + ' / ' + names.join(','));
+  const steps = await p.evaluate(want => { const out = []; for (const n of [...document.querySelectorAll('#svPartPop label')].map(l => l.textContent.trim())) { const l = [...document.querySelectorAll('#svPartPop label')].find(x => x.textContent.trim() === n), i = l.querySelector('input'); if (i.checked !== want.includes(n)) { i.click(); out.push(n + '→' + document.getElementById('svPartBtn').textContent); } } return out; }, want);
+  if (process.env.DBG) console.log(steps);
+  await p.waitForTimeout(300);
+  ok('인식 악보: PDF 단추 켜짐', await p.evaluate(() => { const b = document.getElementById('svPrnBtn'); return !!b && !b.disabled; }), await p.evaluate(() => { const b = document.getElementById('svPrnBtn'); return JSON.stringify({ b: !!b, d: b && b.disabled, t: b && b.title, pop: document.getElementById('svPartPop').hidden, sel: document.getElementById('svPartBtn').textContent }); }));
+  await p.evaluate(() => document.getElementById('svPrnBtn').click());
+  await p.waitForFunction(() => document.querySelectorAll('#recWrap .rec-prn-page svg').length > 0 && window.__prn.lay(), null, { timeout: 60000 });
+  await p.waitForTimeout(500);
+  if (process.env.SHOT0) await p.screenshot({ path: process.env.SHOT0 });
+  let L = await p.evaluate(() => window.__prn.lay());
+  ok('인쇄 모양(인식 악보)', L && L.rec && L.pages >= 1, JSON.stringify(L));
+  ok('인쇄 모양 줄: 오선 크기 보임·묶음 사이 숨김', await p.evaluate(() => !document.getElementById('svPrnBar').hidden && !document.getElementById('prnSizeL').hidden && document.getElementById('prnGrpL').hidden));
+  ok('카드 수 = 쪽 수, A4 비율', await p.evaluate(n => { const cs = document.querySelectorAll('#recWrap .rec-prn-page'); if (cs.length !== n) return false; const r = cs[0].getBoundingClientRect(); return Math.abs(r.height / r.width - 297 / 210) < 0.01; }, L.pages));
+  const st = await p.evaluate(() => { const c = document.querySelector('#recWrap .rec-prn-page'), s = c.querySelector('svg'), sr = s.getBoundingClientRect(), cr = c.getBoundingClientRect(); return { staves: document.querySelector('#recWrap .rec-prn-page g.measure').querySelectorAll('g.staff').length, txt: [...c.querySelectorAll('text')].map(x => x.textContent).join(' ').slice(0, 300), fit: sr.height <= cr.height + 1 }; });
+  ok('첫 단 오선 = 고른 2줄', st.staves === 2, st.staves);
+  ok('쪽 안에 들어감', st.fit);
+  ok('악기 이름 글자', /대\s*금/.test(st.txt) && /장\s*구/.test(st.txt), st.txt.slice(0, 120));
+  // 오선 크기 바꾸기
+  const n0 = L.pages;
+  await p.evaluate(() => { const r = document.getElementById('prnSize'); r.value = 150; r.dispatchEvent(new Event('input')); });
+  await p.waitForFunction(n0 => { const L = window.__prn.lay(); return L && L.rec && L.pages > n0; }, n0, { timeout: 30000 }).catch(() => {});
+  L = await p.evaluate(() => window.__prn.lay());
+  ok('오선 크기 150%면 쪽이 늘어남', L && L.pages > n0, n0 + ' → ' + (L && L.pages));
+  ok('설정 기억(hapju-print size)', await p.evaluate(() => JSON.parse(localStorage.getItem('hapju-print')).size === 150));
+  await p.evaluate(() => { const r = document.getElementById('prnSize'); r.value = 90; r.dispatchEvent(new Event('input')); });
+  await p.waitForFunction(n0 => { const L = window.__prn.lay(); return L && L.rec && L.pages === n0; }, n0, { timeout: 30000 }).catch(() => {});
+  await p.waitForTimeout(300);
+  // PDF 저장
+  const t0 = Date.now();
+  const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 120000 }), p.evaluate(() => document.getElementById('prnSave').click())]);
+  await dl.saveAs(OUT);
+  const nm2 = await p.evaluate(() => window.__prnLast && window.__prnLast.name);
+  ok('PDF 파일 이름(곡_악기.pdf)', /\.pdf$/.test(nm2) && /_대금·장구/.test(nm2), nm2 + ' ' + ((Date.now() - t0) / 1000).toFixed(1) + '초');
+  const PL = require(PDFLIB.replace('pdf-lib.min.js', 'pdf-lib.js')), doc = await PL.PDFDocument.load(fs.readFileSync(OUT)), pg = doc.getPage(0).getSize();
+  ok('PDF 쪽 수 = 카드 수, A4', doc.getPageCount() === n0 && Math.abs(pg.width - 595.28) < 0.1 && Math.abs(pg.height - 841.89) < 0.1, doc.getPageCount() + '쪽 ' + (fs.statSync(OUT).size / 1024 | 0) + 'KB');
+  // 끄기
+  await p.evaluate(() => document.getElementById('prnOff').click());
+  await p.waitForFunction(() => document.querySelectorAll('#recWrap .rec-chunk svg').length > 0, null, { timeout: 60000 }).catch(() => {});
+  ok('끄면 보통 인식 악보로', await p.evaluate(() => !document.querySelector('#recWrap .rec-prn-page') && document.getElementById('svPrnBar').hidden && document.querySelectorAll('#recWrap .rec-chunk svg').length > 0));
+  ok('페이지 오류 없음', !errs.length, errs.join(' | '));
+  console.log(fail ? `FAIL ${fail}` : 'ALL OK'); await b.close(); process.exit(fail ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
