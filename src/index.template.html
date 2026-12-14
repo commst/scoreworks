@@ -2306,7 +2306,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 14일</h3>
-      <h4>기능 업데이트 <small>1</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>2</small></h4><ul class="hlist">
+        <li><details><summary>파트보 여러 개: 마디 맞추기</summary><p>파트보를 여러 개 올리면 파트마다 연습 번호·박자 바뀜·D.S.·Fine 같은 표시를 견줘 마디가 맞는지 살핍니다. 한 파트보에서 여러 마디 쉼표 숫자를 잘못 읽어 그 뒤가 밀리면, 그 쉼표 마디 수를 늘리거나 줄여 다른 파트와 맞춥니다(음이 있는 마디는 건드리지 않음). 결과는 악보 파일 창의 파트보 칸에 '마디 맞추기: …'로 나옵니다.</p></details></li>
         <li><details><summary>인식 악보에서도 고른 악기만 PDF로</summary><p>인식 악보 보기에서도 '보기'로 악기를 고른 뒤 [📄 고른 악기 PDF로 만들기]를 누르면, 고른 악기만 인식 악보로 A4 종이에 다시 그린 모양(첫 쪽 곡 제목, 줄 앞 악기 이름, 쪽 번호)이 악보 칸에 쪽마다 보입니다. 위 '인쇄 모양' 줄에서 '단 사이' 공백(mm)과 '오선 크기'(%)를 바꾸고 [PDF로 저장]하면 그 모양 그대로 PDF로 받습니다(쪽마다 고해상도 그림). 원본 악보 보기에서 누르면 예전처럼 원본 그대로 만듭니다.</p></details></li>
       </ul>
       <details class="hbug"><summary>버그 수정 <small>1건</small></summary><ul class="hlist">
@@ -3502,6 +3503,7 @@ const svLineGeo = new Map();   // 줄 열쇠 → { r, sc, map: 마디 번호 →
 let viewMode = 'score', svZoom = 1, svKey = null, svIO = null, svHl = null, svPages = new Map(), svCurrent = -1;
 let overTimer = null;   // 겹쳐 보기 다시 그리기 지연(overStale)
 const fixPix = new Map();   // '줄|마디' → Set(음 시각|음 이름) : 그림을 재서 찾은 보라   // 205번 — 시작할 때 화면 그리기가 쓰므로 여기서 선언
+let partAlign = null;   // 314번: 파트보 마디 맞추기 결과 { report, changed } (partAlignApply)
 let fixIdx = null, fixTimer = 0, fixScanState = null, diffIdx = [], fixSig = '';   // fixSig(229번): 켠 줄·마디 수 — 바뀌면 '악보대로 고칠 곳'을 다시 셈   // diffIdx(220번): 악보와 다르게 고친 곳(겹쳐 보기 대조의 intents)   // fixScanState: { done, total, page } 전체 검사 진행
 let svOverData = null;   // MusicXML 겹쳐 보기 자료 — 시작할 때 악보로 보기를 펼치며(svKey 바꿀 때) 쓰므로 여기서 선언(113번)
 // 312번: 고른 악기만 원본 PDF 그대로 이어 붙인 인쇄 모양(악기 묶음 사이·단 사이 공백 mm) — 시작 때 악보 보기를 펼치며 쓰므로 여기서 선언
@@ -8483,6 +8485,30 @@ async function lineRawWarm(my, prog) {
   return my === loadSeq;
 }
 // 고른 줄들을 해석해 하나의 마디 목록으로 합친다 (기준 = 고른 줄 중 맨 위)
+// 314번: 파트보 마디 맞추기(src/part-align.js). 파트보 합주(isComposite)에서 켠 줄이 둘 이상일 때만.
+// 파트의 마디를 넣거나 빼지 않고 번호만 다시 매긴다(원래 번호는 b._n0) — 음 수정은 마디 순번으로 저장되고, 편집 화면은 번호로 마디를 찾으므로
+// 해석 결과(lineRaw)와 수정을 입힌 결과(lineRes)의 같은 순번 마디에 같은 번호를 준다. 어긋남이 없으면 번호가 원래 그대로라 예전과 같다
+// partAlign(마디 맞추기 결과)은 시작 때 쓰일 수 있어 위쪽(fixIdx 옆)에 선언 — 113번
+function partAlignApply(sc, results) {
+  if (!sc || !sc.isComposite) { partAlign = null; return; }
+  const items = results.map(x => ({ x, raw: state.lineRaw[x.key] })).filter(o => o.raw && o.raw.bars && o.x.r && o.x.r.bars && o.raw.bars.length === o.x.r.bars.length);
+  for (const { raw } of items) for (const b of raw.bars) if (b._n0 === undefined) b._n0 = b.number;
+  const parts = items.map(({ x, raw }) => ({ key: x.key, name: lineLabel(x.id), bars: raw.bars.map(b => ({ ...b, number: b._n0 })), rehearsal: raw.rehearsal || x.r.rehearsal }));
+  let res;
+  try { res = parts.length > 1 ? alignParts(parts) : null; } catch (e) { console.warn('마디 맞추기', e); res = null; }
+  for (const { x, raw } of items) {
+    const nn = res && res.nums[x.key];
+    raw.bars.forEach((b, i) => { const n = nn ? nn[i] : b._n0; b.number = n; const rb = x.r.bars[i]; if (rb && rb !== b) { if (rb._n0 === undefined) rb._n0 = b._n0; rb.number = n; } });
+  }
+  partAlign = res ? { report: res.report, changed: res.changed } : null;
+}
+function partAlignText() {
+  if (!partAlign || !partAlign.report.length) return '';
+  const fixed = partAlign.report.filter(r => r.status === 'fixed'), doubt = partAlign.report.filter(r => r.status === 'doubt');
+  if (!fixed.length && !doubt.length) return '마디 맞추기: 모든 파트보의 마디가 맞습니다.';
+  return '마디 맞추기: ' + [fixed.length ? `${fixed.map(r => r.name).join('·')} 마디 번호를 자동으로 맞춤` : '', doubt.length ? `확인할 곳 ${doubt.length}개 파트(${doubt.map(r => r.name).join('·')})` : ''].filter(Boolean).join(', ');
+}
+window.__pa = { state, apply: f => applySelection(f), pa: () => partAlign, text: () => partAlignText(), kb: (k, i) => kbBarIdx(k, i), cfgKey: id => cfgKey(id), label: id => lineLabel(id), sync: () => syncLineIds(), loading: () => loadingNew };   // 314번 시험용(test/pwpartalign.cjs)
 function applySelection(first = false) {
   const sc = state.score;
   const ids = [...state.lineIds].sort((a, b) => String(a).localeCompare(String(b), 'ko', { numeric: true }));
@@ -8492,6 +8518,7 @@ function applySelection(first = false) {
     return { id, key: k, r: state.lineRes[k], sc: sourceScore };
   });
   for (const { key } of results) autoOct(key);
+  partAlignApply(sc, results);   // 314번: 파트보 여러 개면 기준점으로 마디 번호를 맞춤(어긋남이 없으면 아무것도 바꾸지 않음)
   // 기준 줄: 여러 줄이 함께 읽은 마디 수(가장 흔한 수)를 가진 줄 중 경고가 가장 적은 줄.
   // 한 줄만 마디를 더 읽은 경우(잘못 읽어 마디가 늘어난 경우) 그 줄을 기준으로 삼지 않는다. 같으면 마디가 많은 줄
   const master = (() => {
@@ -9782,6 +9809,7 @@ function rebuildParts(first = true) {
   $('partsFileName').textContent = `${state.parts.length}개 파트보 등록됨`;
   $('partsFileInfo').textContent = '파트보는 파일별로 분석한 뒤 마디 번호를 기준으로 합쳐 재생합니다. 더 올리면 목록에 이어 붙습니다.';
   renderFileLists(); renderLineList(); applySelection(first);
+  { const t = partAlignText(); if (t) $('partsFileInfo').textContent += ' ' + t; }
   afterScoreLoaded();
 }
 
