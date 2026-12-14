@@ -176,6 +176,23 @@ body.picking .b, body.picking .sv-page, body.picking #svPages > * { cursor: cros
 .edit-tools .hint { margin: 0; flex: 1 1 180px; }
 .edit-back { position: fixed; inset: 0; z-index: 10001; background: #0006; display: flex; align-items: center; justify-content: center; padding: 16px; }
 .edit-dlg { width: min(640px, 100%); max-height: calc(100vh - 32px); overflow: auto; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 18px 48px #0004; padding: 16px; }
+.pa-dlg { width: min(1100px, 100%); }
+.pa-grid { border-collapse: collapse; font-size: 12.5px; margin: 6px 0 10px; }
+.pa-wrap { overflow: auto; max-width: 100%; }
+.pa-grid th, .pa-grid td { border: 1px solid var(--line); padding: 3px 6px; white-space: nowrap; text-align: center; }
+.pa-grid th.pa-name { text-align: left; position: sticky; left: 0; background: var(--card); z-index: 1; }
+.pa-grid td { cursor: pointer; min-width: 34px; }
+.pa-grid td.ok { background: #2e9e5a22; } .pa-grid td.fixed { background: #e0a40033; } .pa-grid td.doubt { background: #d6303133; font-weight: 700; } .pa-grid td.rest { color: var(--muted); }
+.pa-grid td.sel { outline: 2px solid var(--accent, #2f6fde); outline-offset: -2px; }
+.pa-det { border-top: 1px solid var(--line); padding-top: 8px; }
+.pa-strip { display: grid; gap: 2px 0; align-items: center; overflow-x: auto; padding-bottom: 4px; }
+.pa-strip .pa-rn { font-size: 12px; font-weight: 600; padding-right: 8px; position: sticky; left: 0; background: var(--card); z-index: 1; white-space: nowrap; }
+.pa-strip .pa-bn { font-size: 11px; color: var(--muted); text-align: left; padding-left: 3px; }
+.pa-strip canvas, .pa-strip .pa-none { height: 64px; width: 100%; display: block; background: #fff; border-left: 1px solid #0003; cursor: pointer; }
+.pa-strip .pa-none { background: repeating-linear-gradient(135deg, #0000 0 6px, #0001 6px 12px); }
+.pa-strip .pa-cell.sel canvas, .pa-strip .pa-cell.sel .pa-none { outline: 2px solid var(--accent, #2f6fde); outline-offset: -2px; }
+.pa-acts { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.pa-msg { font-size: 12.5px; color: var(--muted); margin: 4px 0; }
 .edit-dlg h3, .edit-dlg > h2 { margin: 0; font: 700 17px/1.3 var(--font-body); color: var(--ink); letter-spacing: 0; }
 .edit-dlg .ed-sub { color: var(--muted); font-size: 12.5px; margin: 2px 0 10px; }
 .edit-dlg .ed-line { border-top: 1px solid var(--line); padding: 10px 0 4px; }
@@ -1696,6 +1713,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
         <strong id="partsFileName">파트보를 아직 추가하지 않았습니다.</strong>
         <span id="partsFileInfo">PDF를 여러 개 한꺼번에 선택하거나, 파일을 이 상자에 끌어다 놓으세요.</span>
       </div>
+      <button type="button" class="btn" id="paOpen" hidden title="파트보마다 마디가 같은 자리에 맞는지 원본 조각으로 견주고, 어긋난 곳은 쉬는 마디를 넣거나 빼서 맞춥니다">마디 맞추기 확인</button>
       <label class="btn primary" for="partsInput">파트보 추가</label>
       <input type="file" id="partsInput" accept="application/pdf,.pdf,.musicxml,.mxl,.xml,application/vnd.recordare.musicxml+xml,application/vnd.recordare.musicxml" multiple hidden>
     </section>
@@ -2306,7 +2324,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 14일</h3>
-      <h4>기능 업데이트 <small>2</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>3</small></h4><ul class="hlist">
+        <li><details><summary>파트보 여러 개: 마디 맞추기 확인 창</summary><p>악보 파일 창의 파트보 칸에서 [마디 맞추기 확인]을 누르면, 파트마다 구간(연습 번호·박자 바뀜 사이)별로 마디가 맞는지 표로 보여 줍니다. 칸을 누르면 그 구간을 파트마다 원본 악보 조각으로 위아래 나란히 볼 수 있고, 어긋난 곳은 조각을 고른 뒤 [이 마디 앞에 쉬는 마디 넣기]·[이 쉬는 마디 빼기]로 맞춥니다(음은 그대로, 이 기기에 기억).</p></details></li>
         <li><details><summary>파트보 여러 개: 마디 맞추기</summary><p>파트보를 여러 개 올리면 파트마다 연습 번호·박자 바뀜·D.S.·Fine 같은 표시를 견줘 마디가 맞는지 살핍니다. 한 파트보에서 여러 마디 쉼표 숫자를 잘못 읽어 그 뒤가 밀리면, 그 쉼표 마디 수를 늘리거나 줄여 다른 파트와 맞춥니다(음이 있는 마디는 건드리지 않음). 결과는 악보 파일 창의 파트보 칸에 '마디 맞추기: …'로 나옵니다.</p></details></li>
         <li><details><summary>인식 악보에서도 고른 악기만 PDF로</summary><p>인식 악보 보기에서도 '보기'로 악기를 고른 뒤 [📄 고른 악기 PDF로 만들기]를 누르면, 고른 악기만 인식 악보로 A4 종이에 다시 그린 모양(첫 쪽 곡 제목, 줄 앞 악기 이름, 쪽 번호)이 악보 칸에 쪽마다 보입니다. 위 '인쇄 모양' 줄에서 '단 사이' 공백(mm)과 '오선 크기'(%)를 바꾸고 [PDF로 저장]하면 그 모양 그대로 PDF로 받습니다(쪽마다 고해상도 그림). 원본 악보 보기에서 누르면 예전처럼 원본 그대로 만듭니다.</p></details></li>
       </ul>
@@ -3504,6 +3523,7 @@ let viewMode = 'score', svZoom = 1, svKey = null, svIO = null, svHl = null, svPa
 let overTimer = null;   // 겹쳐 보기 다시 그리기 지연(overStale)
 const fixPix = new Map();   // '줄|마디' → Set(음 시각|음 이름) : 그림을 재서 찾은 보라   // 205번 — 시작할 때 화면 그리기가 쓰므로 여기서 선언
 let partAlign = null;   // 314번: 파트보 마디 맞추기 결과 { report, changed } (partAlignApply)
+const PA_FIX_KEY = 'hapju-partfix-', PA_PG = new Map();   // 315번: 손으로 고친 마디 맞추기 저장 열쇠, 확인 창 원본 쪽 그림 캐시
 let fixIdx = null, fixTimer = 0, fixScanState = null, diffIdx = [], fixSig = '';   // fixSig(229번): 켠 줄·마디 수 — 바뀌면 '악보대로 고칠 곳'을 다시 셈   // diffIdx(220번): 악보와 다르게 고친 곳(겹쳐 보기 대조의 intents)   // fixScanState: { done, total, page } 전체 검사 진행
 let svOverData = null;   // MusicXML 겹쳐 보기 자료 — 시작할 때 악보로 보기를 펼치며(svKey 바꿀 때) 쓰므로 여기서 선언(113번)
 // 312번: 고른 악기만 원본 PDF 그대로 이어 붙인 인쇄 모양(악기 묶음 사이·단 사이 공백 mm) — 시작 때 악보 보기를 펼치며 쓰므로 여기서 선언
@@ -8490,18 +8510,143 @@ async function lineRawWarm(my, prog) {
 // 해석 결과(lineRaw)와 수정을 입힌 결과(lineRes)의 같은 순번 마디에 같은 번호를 준다. 어긋남이 없으면 번호가 원래 그대로라 예전과 같다
 // partAlign(마디 맞추기 결과)은 시작 때 쓰일 수 있어 위쪽(fixIdx 옆)에 선언 — 113번
 function partAlignApply(sc, results) {
-  if (!sc || !sc.isComposite) { partAlign = null; return; }
+  if (!sc || !sc.isComposite) { partAlign = null; paBtnSync(); return; }
   const items = results.map(x => ({ x, raw: state.lineRaw[x.key] })).filter(o => o.raw && o.raw.bars && o.x.r && o.x.r.bars && o.raw.bars.length === o.x.r.bars.length);
   for (const { raw } of items) for (const b of raw.bars) if (b._n0 === undefined) b._n0 = b.number;
   const parts = items.map(({ x, raw }) => ({ key: x.key, name: lineLabel(x.id), bars: raw.bars.map(b => ({ ...b, number: b._n0 })), rehearsal: raw.rehearsal || x.r.rehearsal }));
+  const manual = {}; for (const { x } of items) { const ops = paFixGet(x.sc); if (ops.length) manual[x.key] = ops; }
   let res;
-  try { res = parts.length > 1 ? alignParts(parts) : null; } catch (e) { console.warn('마디 맞추기', e); res = null; }
+  try { res = parts.length > 1 ? alignParts(parts, manual) : null; } catch (e) { console.warn('마디 맞추기', e); res = null; }
   for (const { x, raw } of items) {
     const nn = res && res.nums[x.key];
     raw.bars.forEach((b, i) => { const n = nn ? nn[i] : b._n0; b.number = n; const rb = x.r.bars[i]; if (rb && rb !== b) { if (rb._n0 === undefined) rb._n0 = b._n0; rb.number = n; } });
   }
-  partAlign = res ? { report: res.report, changed: res.changed } : null;
+  partAlign = res ? { report: res.report, changed: res.changed, anchors: res.anchors || [], lastN: res.lastN, keys: items.map(o => o.x.key) } : null;
+  paBtnSync();
 }
+// 손으로 고친 마디 맞추기(확인 창): 파트보 PDF마다(sc.fp) localStorage 'hapju-partfix-<fp>' = [{ i: 마디 순번, d: +1 | -1 }] — 그 PDF를 잘못 읽은 것을 바로잡는 것이라 묶음과 상관없이 그 파트보에
+function paFixGet(sc) { if (!sc || !sc.fp) return []; try { const a = JSON.parse(localStorage.getItem(PA_FIX_KEY + sc.fp) || '[]'); return Array.isArray(a) ? a.filter(o => o && Number.isInteger(o.i) && (o.d === 1 || o.d === -1)) : []; } catch (e) { return []; } }
+function paFixSet(sc, ops) { if (!sc || !sc.fp) return; try { if (ops.length) localStorage.setItem(PA_FIX_KEY + sc.fp, JSON.stringify(ops)); else localStorage.removeItem(PA_FIX_KEY + sc.fp); } catch (e) { showMsg('이 브라우저에는 마디 맞추기 고친 것을 저장하지 못했습니다(사생활 보호 모드 등).'); } }
+function paBtnSync() {
+  const b = $('paOpen'); if (!b) return;
+  const on = !!(state.score && state.score.isComposite && partAlign && partAlign.report.length > 1);
+  b.hidden = !on; if (!on) return;
+  const n = partAlign.report.filter(r => r.status === 'doubt').length;
+  b.textContent = n ? `마디 맞추기 확인 (확인할 곳 ${n})` : '마디 맞추기 확인';
+  b.classList.toggle('warn', n > 0);
+}
+// ---------- 마디 맞추기 확인 창(315번 — 파트보로 총보 만들기 3단계) ----------
+// 위: 파트 × 구간(기준점 사이) 표 — 초록 맞음·노랑 자동으로 맞춤·빨강 확인할 곳·회색 쉼. 칸을 누르면 아래에 그 구간 마디를 파트마다 원본 PDF 조각으로 나란히.
+// 조각을 누르고 [이 마디 앞에 쉬는 마디 넣기]·[이 쉬는 마디 빼기]로 손으로 맞춤(paFixSet — 번호만 다시 매김, 음 수정과 무관)
+function paPage(sc, pi) {
+  const k = sc.fp + '|' + pi; if (PA_PG.has(k)) return PA_PG.get(k);
+  const pr = (async () => { const pg = await sc.doc.getPage(pi + 1), vp = pg.getViewport({ scale: 2 }), c = document.createElement('canvas'); c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); await pg.render({ canvasContext: g, viewport: vp }).promise; return c; })();
+  pr.catch(() => PA_PG.delete(k));
+  PA_PG.set(k, pr); if (PA_PG.size > 24) PA_PG.delete(PA_PG.keys().next().value);
+  return pr;
+}
+function paPartOf(key) { const item = state.lineList.find(l => cfgKey(l.id) === key); return item && item.sourceScore; }
+function paBarGeo(key, n) {
+  const raw = state.lineRaw[key]; if (!raw) return null;
+  const bi = raw.bars.findIndex(b => b.number === n); if (bi < 0) return { bi };
+  const g = raw.geo && raw.geo[bi], sc = paPartOf(key);
+  const L = g && sc && sc.layouts && sc.layouts[g.page], st = L && L.staves && L.staves[g.staff];
+  return { bi, g, sc, st, rest: !raw.bars[bi].events.length };
+}
+function paSegs() {
+  const A = partAlign, nums = state.bars.map(b => b.number); if (!nums.length) return [];
+  const first = nums[0], last = nums[nums.length - 1], cuts = [];
+  for (const a of A.anchors) if (a.n > first && a.n <= last && !cuts.some(c => c.n === a.n)) cuts.push(a);
+  const segs = []; let st = first, lab = `${first}~`;
+  for (const c of cuts) { segs.push({ a: st, b: c.n - 1, label: lab }); st = c.n; lab = `${c.label.replace(/^연습 번호 /, '')} ${c.n}~`; }
+  segs.push({ a: st, b: last, label: lab });
+  return segs.filter(g => g.b >= g.a);
+}
+function openPartAlign() {
+  if (!partAlign) return;
+  const back = document.createElement('div'); back.className = 'edit-back';
+  const dlg = tipNode('div', 'edit-dlg pa-dlg'); dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', '마디 맞추기 확인');
+  const close = () => { back.remove(); document.removeEventListener('keydown', esc, true); };
+  const esc = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } };
+  let cur = null;   // { a: 보이는 첫 마디 번호, key, n }
+  const draw = () => {
+    dlg.textContent = '';
+    dlg.append(tipNode('h2', '', '마디 맞추기 확인'), tipNode('p', 'ed-sub', (partAlignText() || '') + ' 칸을 누르면 그 구간을 파트마다 원본 조각으로 나란히 봅니다. 세로로 같은 칸이 같은 마디입니다.'));
+    const keys = partAlign.keys.filter(k => state.lineRaw[k]), segs = paSegs(), rep = new Map(partAlign.report.map(r => [r.key, r]));
+    const evAt = new Map(); state.bars.forEach(b => { for (const e of b.events) { const k = String(e.line); if (!evAt.has(k)) evAt.set(k, new Set()); evAt.get(k).add(b.number); } });
+    const wrap = tipNode('div', 'pa-wrap'), tb = tipNode('table', 'pa-grid'), hr = tipNode('tr');
+    hr.append(tipNode('th', 'pa-name', '파트'));
+    for (const g of segs) hr.append(tipNode('th', '', g.label));
+    tb.append(hr);
+    for (const key of keys) {
+      const r = rep.get(key), tr = tipNode('tr'); tr.append(tipNode('th', 'pa-name', (r && r.name) || lineLabel(key)));
+      for (const g of segs) {
+        const mk = (r && r.marks || []).filter(m => m.n >= g.a && m.from <= g.b), has = [...(evAt.get(key) || [])].some(n => n >= g.a && n <= g.b);
+        const kind = mk.some(m => m.kind === 'doubt') ? 'doubt' : mk.some(m => m.kind === 'fixed') ? 'fixed' : has ? 'ok' : 'rest';
+        const td = tipNode('td', kind + (cur && cur.key === key && cur.a >= g.a && cur.a <= g.b ? ' sel' : ''), { doubt: '?', fixed: '자동', ok: '✓', rest: '쉼' }[kind]);
+        td.title = `${(r && r.name) || ''} ${g.a}~${g.b}마디` + (mk.length ? ' — ' + (r.notes || []).join(' / ') : '');
+        td.addEventListener('click', () => { cur = { a: g.a, key, n: null }; draw(); });
+        tr.append(td);
+      }
+      tb.append(tr);
+    }
+    wrap.append(tb); dlg.append(wrap);
+    const notes = partAlign.report.filter(r => r.notes.length);
+    if (notes.length) { const ul = tipNode('ul', 'pa-msg'); for (const r of notes) ul.append(tipNode('li', '', `${r.name}: ${r.notes.join(' / ')}`)); dlg.append(ul); }
+    if (cur) dlg.append(detail(keys));
+    const foot = tipNode('div', 'hist-foot'), cl = tipNode('button', 'btn primary', '닫기'); cl.type = 'button'; cl.addEventListener('click', close); foot.append(cl); dlg.append(foot);
+  };
+  const detail = keys => {
+    const det = tipNode('div', 'pa-det'), W = 8;
+    const nums = state.bars.map(b => b.number), i0 = Math.max(0, nums.indexOf(cur.a)), win = nums.slice(i0, i0 + W);
+    const nav = tipNode('div', 'pa-acts');
+    const mv = (t, d) => { const b = tipNode('button', 'btn', t); b.type = 'button'; b.addEventListener('click', () => { const j = Math.min(Math.max(0, i0 + d), Math.max(0, nums.length - 1)); cur = { ...cur, a: nums[j], n: null }; draw(); }); return b; };
+    nav.append(mv('◀ 앞으로', -4), tipNode('b', '', `${win[0]}~${win[win.length - 1]}마디`), mv('뒤로 ▶', 4));
+    det.append(nav);
+    // 열 폭: 그 마디 번호의 파트 조각 중 가장 넓은 것(pt) — 54px 높이에 오선 위아래 여유 14pt씩
+    const H = 64, PADY = 20, info = keys.map(k => win.map(n => paBarGeo(k, n)));
+    const ptW = win.map((n, j) => Math.max(40, ...info.map(row => { const o = row[j]; return o && o.g ? o.g.x1 - o.g.x0 : 0; })));
+    const kH = info.flat().find(o => o && o.st) ? H / (info.flat().find(o => o && o.st).st.bottom - info.flat().find(o => o && o.st).st.top + 2 * PADY) : 1.2;
+    const strip = tipNode('div', 'pa-strip'); strip.style.gridTemplateColumns = 'auto ' + ptW.map(w => Math.round(w * kH) + 'px').join(' ');
+    strip.append(tipNode('span', ''));
+    for (const n of win) strip.append(tipNode('span', 'pa-bn', String(n)));
+    keys.forEach((key, ki) => {
+      strip.append(tipNode('span', 'pa-rn', lineLabel(key)));
+      win.forEach((n, j) => {
+        const o = info[ki][j], cell = tipNode('div', 'pa-cell' + (cur.key === key && cur.n === n ? ' sel' : ''));
+        if (!o || !o.g || !o.st) { cell.append(tipNode('div', 'pa-none')); cell.title = `${lineLabel(key)}: ${n}마디 없음`; }
+        else {
+          const c = document.createElement('canvas'), w = Math.round(ptW[j] * kH); c.width = w * 2; c.height = H * 2; c.style.width = w + 'px'; cell.append(c);
+          cell.title = `${lineLabel(key)} ${n}마디 (이 파트 ${o.bi + 1}번째 마디)` + (o.rest ? ' · 쉼' : '');
+          const cx = c.getContext('2d');
+          if (o.rest && o.g.x1 - o.g.x0 < 24) {   // 여러 마디 쉼표를 마디 수로 나눈 조각: 늘이면 굵은 막대가 번지므로 빈 오선 + '쉼'
+            cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height); cx.strokeStyle = '#000a'; cx.lineWidth = 1.5; const sp = (o.st.bottom - o.st.top) / 4 * kH * 2, yt = PADY * kH * 2;
+            for (let q = 0; q < 5; q++) { cx.beginPath(); cx.moveTo(0, yt + q * sp); cx.lineTo(c.width, yt + q * sp); cx.stroke(); }
+            cx.fillStyle = '#0009'; cx.font = '600 20px sans-serif'; cx.textAlign = 'center'; cx.fillText('쉼', c.width / 2, yt + 2.6 * sp);
+          } else paPage(o.sc, o.g.page).then(pc => { const y0 = (o.st.top - PADY) * 2, h = (o.st.bottom - o.st.top + 2 * PADY) * 2; cx.drawImage(pc, o.g.x0 * 2, y0, (o.g.x1 - o.g.x0) * 2, h, 0, 0, c.width, c.height); }).catch(() => {});
+        }
+        cell.addEventListener('click', () => { cur = { ...cur, key, n }; draw(); });
+        strip.append(cell);
+      });
+    });
+    det.append(strip);
+    const sel = cur.n != null ? paBarGeo(cur.key, cur.n) : null, acts = tipNode('div', 'pa-acts');
+    const act = (t, on, fn) => { const b = tipNode('button', 'btn', t); b.type = 'button'; b.disabled = !on; b.addEventListener('click', fn); acts.append(b); };
+    const sc = paPartOf(cur.key), ops = paFixGet(sc);
+    const apply = op => { const a = paFixGet(sc); if (op) a.push(op); paFixSet(sc, op ? a : []); stop(); applySelection(); scheduleAutoSave(); draw(); };
+    act('이 마디 앞에 쉬는 마디 넣기', !!(sel && sel.bi >= 0), () => apply({ i: sel.bi, d: 1 }));
+    act('이 쉬는 마디 빼기', !!(sel && sel.bi >= 0 && sel.rest), () => apply({ i: sel.bi, d: -1 }));
+    act(`이 파트 손으로 고친 것 지우기${ops.length ? ` (${ops.length})` : ''}`, ops.length > 0, () => apply(null));
+    det.append(tipNode('p', 'pa-msg', cur.n != null ? `고른 곳: ${lineLabel(cur.key)} ${cur.n}마디${sel && sel.rest ? ' (쉬는 마디)' : ''}. 넣거나 빼면 이 파트의 뒤 마디 번호가 한 칸씩 밀리거나 당겨집니다(음은 그대로).` : '조각을 누르면 그 파트·마디를 고릅니다.'), acts);
+    return det;
+  };
+  back.addEventListener('click', ev => { if (ev.target === back) close(); });
+  document.addEventListener('keydown', esc, true);
+  draw(); back.append(dlg); document.body.append(back);
+  const d0 = partAlign.report.find(r => r.status === 'doubt' && r.marks && r.marks.length);
+  if (d0) { cur = { a: Math.max(state.bars[0].number, d0.marks[0].from), key: d0.key, n: null }; draw(); }
+}
+window.__paOpen = openPartAlign;   // 시험용
 function partAlignText() {
   if (!partAlign || !partAlign.report.length) return '';
   const fixed = partAlign.report.filter(r => r.status === 'fixed'), doubt = partAlign.report.filter(r => r.status === 'doubt');
@@ -9746,6 +9891,7 @@ function wirePdfDrop(zone, handler) {
 wirePdfDrop(drop, files => loadOneScore(files));
 wirePdfDrop($('extraBox'), files => loadExtraPdfs(files));
 wirePdfDrop(partsDrop, files => loadPartPdfs(files));
+$('paOpen').addEventListener('click', () => openPartAlign());
 $('partsInput').addEventListener('change', e => { if (e.target.files.length) loadPartPdfs([...e.target.files]); e.target.value = ''; });
 
 async function loadPartPdfs(files) {

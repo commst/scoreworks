@@ -27,7 +27,8 @@ function anchorsOf(p) {
 }
 const isRestBar = b => b && !(b.events && b.events.length) && (b.kind === 'rest' || b.kind === 'normal' || b.kind == null);
 
-export function alignParts(parts) {
+// manual: { key: [{ i: 파트 마디 순번, d: +1(이 마디 앞에 쉬는 마디 넣기) | -1(이 쉬는 마디 빼기) }] } — 확인 창에서 손으로 고친 것(자동 결과 위에)
+export function alignParts(parts, manual = null) {
   const nums = {}, report = [];
   const ok = parts.filter(p => p && p.bars && p.bars.length);
   for (const p of parts) if (p && p.bars) nums[p.key] = p.bars.map(b => b.number);
@@ -47,7 +48,7 @@ export function alignParts(parts) {
   const lastN = lastTop && lastTop[1] >= 2 && lastTop[1] * 2 > ok.length ? lastTop[0] : null;
   let changed = false;
   for (const p of ok) {
-    const notes = [];
+    const notes = [], marks = [];   // marks: 확인 창 칸 색 — { n: 그 기준점 마디 번호(원래), kind: 'fixed'|'doubt' }
     let hits = (A.get(p.key) || []).filter(a => skel.has(a.key)).map(a => ({ ...a, off: skel.get(a.key) - a.n })).sort((x, y) => x.i - y.i);
     // 같은 마디의 기준점끼리 어긋남이 다르면(잘못 읽은 표시) 그 마디는 쓰지 않음
     hits = hits.filter(h => hits.every(o => o.i !== h.i || o.off === h.off));
@@ -64,7 +65,7 @@ export function alignParts(parts) {
       runs.sort((x, y) => (y[1] - y[0]) - (x[1] - x[0]) || x[0] - y[0]);
       const run = runs.find(r => d > 0 || r[1] - r[0] + 1 > -d);   // 줄일 때는 한 마디는 남김
       if (!run) {
-        status = 'doubt'; if (doubtFrom == null) doubtFrom = h;
+        status = 'doubt'; if (doubtFrom == null) doubtFrom = h; marks.push({ from: p.bars[prevI + 1] ? p.bars[prevI + 1].number : h.n, n: h.n, kind: 'doubt' });
         notes.push(`${p.bars[prevI + 1] ? p.bars[prevI + 1].number : '?'}~${h.n}마디: ${h.label}이(가) 다른 파트보다 ${d > 0 ? d + '마디 앞' : -d + '마디 뒤'}에 있으나 맞출 쉬는 마디가 없음`);
         prevI = h.i; continue;   // 번호는 그대로 두고, 다음 기준점도 같은 어긋남이면 같은 의심으로 남는다
       }
@@ -72,7 +73,7 @@ export function alignParts(parts) {
       if (d > 0) for (let i = r1 + 1; i < p.bars.length; i++) shift[i] += d;
       else { for (let i = r1 + d + 1; i <= r1; i++) drop.add(i); for (let i = r1 + 1; i < p.bars.length; i++) shift[i] += d; }
       notes.push(`${p.bars[r0].number}~${p.bars[r1].number}마디 쉼(${len}마디)을 ${len + d}마디로 ${d > 0 ? '늘림' : '줄임'} — ${h.label} 자리에 맞춤`);
-      if (status !== 'doubt') status = 'fixed';
+      if (status !== 'doubt') status = 'fixed'; marks.push({ from: p.bars[r0].number, n: h.n, kind: 'fixed' });
       cur = h.off; prevI = h.i;
     }
     let nn = p.bars.map((b, i) => (drop.has(i) ? null : b.number + shift[i]));
@@ -82,13 +83,25 @@ export function alignParts(parts) {
     const accept = status === 'fixed' && lastN != null && last0 !== lastN && last1 === lastN;
     if (!accept) {
       nn = p.bars.map(b => b.number);
-      if (status === 'fixed' || status === 'doubt') { status = 'doubt'; for (let k = 0; k < notes.length; k++) notes[k] = notes[k].replace(/쉼\((\d+)마디\)을 (\d+)마디로 (늘림|줄임) — (.*) 자리에 맞춤$/, (m, a, b, c, w) => `${w}이(가) 다른 파트와 ${Math.abs(b - a)}마디 어긋남(쉼 ${a}마디 근처)`); }
+      if (status === 'fixed' || status === 'doubt') { status = 'doubt'; for (const m of marks) m.kind = 'doubt'; for (let k = 0; k < notes.length; k++) notes[k] = notes[k].replace(/쉼\((\d+)마디\)을 (\d+)마디로 (늘림|줄임) — (.*) 자리에 맞춤$/, (m, a, b, c, w) => `${w}이(가) 다른 파트와 ${Math.abs(b - a)}마디 어긋남(쉼 ${a}마디 근처)`); }
+    }
+    // 손으로 고친 것(확인 창): 자동 결과 위에 차례로. 빼기는 음 없는 마디만
+    const ops = manual && manual[p.key];
+    if (ops && ops.length) {
+      let did = 0;
+      for (const op of ops) {
+        const i = op.i | 0; if (i < 0 || i >= nn.length) continue;
+        if (op.d > 0) { for (let j = i; j < nn.length; j++) if (nn[j] != null) nn[j] += 1; did++; }
+        else if (op.d < 0 && isRestBar(p.bars[i]) && nn[i] != null) { nn[i] = null; for (let j = i + 1; j < nn.length; j++) if (nn[j] != null) nn[j] -= 1; did++; }
+      }
+      if (did) { status = 'manual'; notes.push(`손으로 고친 것 ${did}곳`); }
     }
     if (nn.some((x, i) => x !== p.bars[i].number)) changed = true;
     nums[p.key] = nn;
     const last = nn.filter(x => x != null).pop();
-    if (lastN != null && last != null && last !== lastN) { notes.push(`마지막 마디 번호가 ${last}(다른 파트 ${lastN})`); status = 'doubt'; }
-    report.push({ key: p.key, name: p.name, status, notes, anchors: hits.length });
+    if (lastN != null && last != null && last !== lastN) { notes.push(`마지막 마디 번호가 ${last}(다른 파트 ${lastN})`); if (status !== 'manual') status = 'doubt'; marks.push({ from: last, n: last, kind: 'doubt', end: true }); }
+    report.push({ key: p.key, name: p.name, status, notes, marks, anchors: hits.length });
   }
-  return { nums, report, changed, skeleton: [...skel].map(([k, n]) => [k, n]) };
+  const labelOf = new Map(); for (const p of ok) for (const a of A.get(p.key)) if (!labelOf.has(a.key)) labelOf.set(a.key, a.label);
+  return { nums, report, changed, skeleton: [...skel].map(([k, n]) => [k, n]), anchors: [...skel].map(([k, n]) => ({ key: k, n, label: labelOf.get(k) || k })).sort((a, b) => a.n - b.n), lastN };
 }

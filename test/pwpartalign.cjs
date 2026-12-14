@@ -57,6 +57,27 @@ async function load(b, html) {
     await p.evaluate(r => { const { state, apply: applySelection, pa, text: partAlignText, kb: kbBarIdx, cfgKey, label: lineLabel, sync: syncLineIds } = window.__pa; for (const x of state.parts) { const key = state.lineList.find(l => l.sourceScore === x.sc); const k = cfgKey(key.id); if (lineLabel(key.id) !== r.name) continue; state.lineRaw[k].bars.forEach((b, i) => { if (i > r.run[1]) b._n0 += 1; }); delete state.lineRes[k]; } applySelection(); }, pert);
     ok('되돌리면 처음과 같음', (await p.evaluate(sigJs)) === sig0 && await p.evaluate(() => !window.__pa.pa().changed));
   }
+  // ⑤ 확인 창(315번): 단추 → 표(파트 × 구간) → 칸 누르기 → 원본 조각 → 쉬는 마디 넣기 → 지우기
+  ok('[마디 맞추기 확인] 단추 보임', await p.evaluate(() => !document.getElementById('paOpen').hidden));
+  await p.evaluate(() => document.getElementById('paOpen').click()); await p.waitForTimeout(400);
+  const g = await p.evaluate(() => { const t = document.querySelector('.pa-grid'); return t && { rows: t.rows.length - 1, cols: t.rows[0].cells.length - 1, ok: t.querySelectorAll('td.ok').length }; });
+  ok('표 ' + JSON.stringify(g), g && g.rows === picks.length && g.cols >= 1 && g.ok > 0);
+  await p.evaluate(() => { const td = document.querySelectorAll('.pa-grid tr')[1].querySelectorAll('td'); td[Math.min(1, td.length - 1)].click(); }); await p.waitForTimeout(2500);
+  const cv = await p.evaluate(() => { const cs = [...document.querySelectorAll('.pa-strip canvas')]; let ink = 0; for (const c of cs) { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; for (let i = 0; i < d.length; i += 16) if (d[i] < 128) { ink++; break; } } return { n: cs.length, ink }; });
+  ok('원본 조각 ' + JSON.stringify(cv), cv.n >= picks.length * 4 && cv.ink >= cv.n * 0.8);
+  if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT, fullPage: false });
+  // 첫 파트의 셋째 조각을 골라 쉬는 마디 넣기
+  const before = await p.evaluate(() => { const { state, cfgKey } = window.__pa; const k = cfgKey(state.lineIds[0]); return state.lineRaw[k].bars.map(b => b.number).join(','); });
+  await p.evaluate(() => { const cells = document.querySelectorAll('.pa-strip .pa-cell'); cells[2].click(); }); await p.waitForTimeout(300);
+  await p.evaluate(() => [...document.querySelectorAll('.pa-det .pa-acts button')].find(b => /앞에 쉬는 마디 넣기/.test(b.textContent)).click()); await p.waitForTimeout(800);
+  const after = await p.evaluate(() => { const { state } = window.__pa; const keys = window.__pa.pa().keys; return keys.map(k => state.lineRaw[k].bars.map(b => b.number).join(',')); });
+  const sigM = await p.evaluate(sigJs);
+  ok('쉬는 마디 넣기 → 한 파트만 뒤 번호 +1', after.filter(x => x !== before).length >= 1 && sigM !== sig0 && await p.evaluate(() => window.__pa.pa().report.some(r => r.status === 'manual')));
+  ok('편집 화면 마디 찾기 그대로(손으로 고친 뒤)', await p.evaluate(() => { const { state, cfgKey, kb } = window.__pa; let n = 0; for (const id of state.lineIds) { const key = cfgKey(id); state.bars.forEach((nb, k) => { const bi = kb(key, k); if (bi >= 0 && state.lineRaw[key].bars[bi].number !== nb.number) n++; }); } return n === 0; }));
+  await p.evaluate(() => [...document.querySelectorAll('.pa-det .pa-acts button')].find(b => /손으로 고친 것 지우기/.test(b.textContent)).click()); await p.waitForTimeout(800);
+  ok('지우면 처음과 같음', (await p.evaluate(sigJs)) === sig0);
+  await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+  ok('Esc로 닫힘', await p.evaluate(() => !document.querySelector('.pa-dlg')));
   // ④ 한 줄만 켜면 맞추기 없음
   await p.evaluate(() => { const { state, apply: applySelection, pa, text: partAlignText, kb: kbBarIdx, cfgKey, label: lineLabel, sync: syncLineIds } = window.__pa; const keep = state.lineIds[0]; for (const id of [...state.lineIds]) if (id !== keep) state.lineCfg[cfgKey(id)].role = 'off'; syncLineIds(); applySelection(); });
   ok('한 줄만 켜면 맞추기 안 함', await p.evaluate(() => { const a = window.__pa.pa(); return !a || a.report.length <= 1; }));
