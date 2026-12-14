@@ -259,6 +259,30 @@ const stop = p => p.evaluate(() => { const s = window.__st; if (s && s.playing) 
     await clip(p, '50_prn', ['#svPrnBar', '#svWrap'], 6);
     await p.context().close();
   }
+  // ── 7-2. 파트보로 총보 만들기(318번): 연변목가 파트보 5개 — 마디 맞추기 확인 창, 인식 악보 총보 PDF ──
+  if (want('51_pa', '52_score_pdf')) {
+    p = await setup(b, 1366, 1000);
+    const PS = ['1a5f3f72', '7bc63359', 'e0037946', '176c9d6e', 'ba2d3c8f'];
+    await p.setInputFiles('#partsInput', PS.map((x, i) => pick(x, 'Yeonbyeon-part-' + i)));
+    await p.waitForFunction(n => window.__st && window.__st.parts && window.__st.parts.length === n && window.__st.bars.length > 0 && /등록됨/.test(document.getElementById('partsFileName').textContent), PS.length, { timeout: 180000 });
+    await p.waitForTimeout(1500); await msgOff(p);
+    if (want('51_pa')) {
+      await p.click('#filesBtn'); await p.waitForTimeout(400);
+      await p.evaluate(() => document.getElementById('paOpen').click()); await p.waitForTimeout(500);
+      await p.evaluate(() => { const td = document.querySelectorAll('.pa-grid tr')[1].querySelectorAll('td'); td[Math.min(2, td.length - 1)].click(); }); await p.waitForTimeout(3000);
+      await p.evaluate(() => { const c = document.querySelectorAll('.pa-strip .pa-cell'); if (c[9]) c[9].click(); }); await p.waitForTimeout(500);
+      await el(p, '.pa-dlg', '51_pa', 0);
+      await p.keyboard.press('Escape'); await p.waitForTimeout(300); await p.click('#filesClose').catch(() => {}); await p.waitForTimeout(300);
+    }
+    if (want('52_score_pdf')) {
+      await p.click('#viewRec'); await recReady(p); await toView(p, 230);
+      await p.click('#svPartBtn'); await p.waitForTimeout(300);
+      await p.click('#svPrnBtn'); await p.waitForFunction(() => document.querySelectorAll('#recWrap .rec-prn-page svg').length >= 2, null, { timeout: 120000 }); await p.waitForTimeout(1500);
+      await toView(p, 300); await p.waitForTimeout(800);
+      await clip(p, '52_score_pdf', ['#svPrnBar', '#recWrap'], 6);
+    }
+    await p.context().close();
+  }
   // ── 8. 휴대폰 ──
   if (want('22_phone_main', '23_phone_sheet', '33_phone_rec')) {
     p = await setup(b, 390, 844, true); await load(p);
