@@ -9,6 +9,8 @@
 // 입력 parts: [{ key, name, bars: [{ number, kind, events, timesig, timesigChange, repeatStart, repeatEnd, ... }], rehearsal: [{ idx, text }] }]
 // 결과: { nums: { key: [마디 순번 → 새 번호 | null] }, report: [{ key, name, status: 'ok'|'fixed'|'doubt'|'none', notes: [...] }], changed }
 
+import { playbackOrder } from './score-parser.js';
+
 // 도돌이 시작·끝은 쓰지 않음: 단 끝 마디선에 붙는 표시라 파트마다 앞뒤 마디로 한 마디씩 다르게 읽히는 일이 잦음(월광 시험)
 const ANCHOR_FLAGS = [['segno', '세뇨'], ['codaStart', '코다'], ['ds', 'D.S.'], ['dc', 'D.C.'], ['fine', 'Fine'], ['toCoda', 'To Coda']];
 
@@ -26,7 +28,45 @@ function anchorsOf(p) {
   return out;
 }
 const isRestBar = b => b && !(b.events && b.events.length) && (b.kind === 'rest' || b.kind === 'normal' || b.kind == null);
+const tsOf = b => (b && b.timesig ? b.timesig.join('/') : null);   // 적힌 박자(마디 길이 barLen은 파트마다 읽은 음 길이라 다를 수 있음)
+const tv = x => (x == null ? '' : x.v != null ? Math.round(x.v * 1e6) : String(x));
+const sigOf = b => (b.events || []).map(e => [e.line, e.voice, tv(e.t), tv(e.dur), e.midis ? e.midis.join('.') : '', e.tie ? 't' : ''].join(',')).sort().join('|');
 
+// 317번(5단계): 반복을 펼쳐 적은 파트보. 다른 파트에 도돌이표가 있고 이 파트에는 없으며, 이 파트 마디 수가 도돌이대로 펼친 마디 수와 똑같으면
+// 펼친 차례(E)대로 번호를 매기고, 두 번째로 나오는 마디는 처음 마디와 음이 모두 같을 때만 번호를 null로(합칠 때 빠짐 — 반복으로 같은 소리).
+// 하나라도 다르면(반복 때 음을 바꿔 적음) 그대로 두고 '확인할 곳'. D.S.·D.C.는 펼치지 않음(도돌이표·1·2번 괄호만)
+function foldUnrolled(p, ref, lastN) {
+  if (!ref || p === ref || p.bars.some(b => b.repeatEnd || b.repeatStart)) return null;
+  const rb = ref.bars.map(b => ({ number: b.number, repeatStart: b.repeatStart, repeatEnd: b.repeatEnd, volta: b.volta, repeatTimes: b.repeatTimes, sectionStart: b.sectionStart }));
+  const E = playbackOrder(rb, { repeats: true }).map(k => ref.bars[k]);
+  if (E.length <= rb.length || p.bars.length !== E.length) return null;
+  const last0 = p.bars[p.bars.length - 1].number;
+  if (lastN == null || last0 === lastN || E[E.length - 1].number !== lastN) return null;
+  // 적힌 박자가 펼친 차례와 맞아야
+  for (let i = 0; i < E.length; i++) { const a = tsOf(p.bars[i]), c = tsOf(E[i]); if (a && c && a !== c) return null; }
+  const first = new Map(), nn = [], diff = [];
+  E.forEach((b, i) => {
+    const n = b.number;
+    if (!first.has(n)) { first.set(n, i); nn.push(n); return; }
+    nn.push(null);
+    if (sigOf(p.bars[i]) !== sigOf(p.bars[first.get(n)])) diff.push(n);
+  });
+  const reps = []; for (let i = 0; i < E.length; i++) if (nn[i] == null) { const n = E[i].number, r = reps[reps.length - 1]; if (r && r.end === i - 1) { r.end = i; r.b = n; } else reps.push({ end: i, a: n, b: n }); }
+  const span = reps.map(r => `${r.a}~${r.b}`).join(', ');
+  if (diff.length) return { nn: null, note: `반복을 펼쳐 적은 파트보 같음(${span}마디) — 반복 때 음이 다른 마디(${diff.slice(0, 5).join('·')}${diff.length > 5 ? ' 등' : ''})가 있어 그대로 둠`, marks: diff.slice(0, 1).map(n => ({ from: n, n, kind: 'doubt' })) };
+  return { nn, note: `반복을 펼쳐 적은 파트보: 두 번째로 적힌 ${span}마디를 도돌이표 반복으로 접음(음이 같음)`, marks: reps.slice(0, 1).map(r => ({ from: r.a, n: r.a, kind: 'fixed' })) };
+}
+
+// 손으로 고친 것을 nn에 차례로(그 자리에서 바꿈) → 적용한 수. 넣기는 그 마디부터 번호 +1, 빼기는 음 없는 마디만
+function applyManual(p, nn, ops) {
+  let did = 0;
+  for (const op of ops || []) {
+    const i = op.i | 0; if (i < 0 || i >= nn.length) continue;
+    if (op.d > 0) { for (let j = i; j < nn.length; j++) if (nn[j] != null) nn[j] += 1; did++; }
+    else if (op.d < 0 && isRestBar(p.bars[i]) && nn[i] != null) { nn[i] = null; for (let j = i + 1; j < nn.length; j++) if (nn[j] != null) nn[j] -= 1; did++; }
+  }
+  return did;
+}
 // manual: { key: [{ i: 파트 마디 순번, d: +1(이 마디 앞에 쉬는 마디 넣기) | -1(이 쉬는 마디 빼기) }] } — 확인 창에서 손으로 고친 것(자동 결과 위에)
 export function alignParts(parts, manual = null) {
   const nums = {}, report = [];
@@ -47,8 +87,23 @@ export function alignParts(parts, manual = null) {
   const lastTop = [...lastVotes].sort((x, y) => y[1] - x[1])[0];
   const lastN = lastTop && lastTop[1] >= 2 && lastTop[1] * 2 > ok.length ? lastTop[0] : null;
   let changed = false;
+  // 도돌이표가 있는 기준 파트(올린 순서로 처음, 끝 번호가 다수와 같은 것) — 317번
+  const ref = lastN == null ? null : ok.find(p => p.bars[p.bars.length - 1].number === lastN && p.bars.some(b => b.repeatEnd));
   for (const p of ok) {
-    const notes = [], marks = [];   // marks: 확인 창 칸 색 — { n: 그 기준점 마디 번호(원래), kind: 'fixed'|'doubt' }
+    const notes = [], marks = [];
+    const fu = foldUnrolled(p, ref, lastN);
+    if (fu) {
+      let nn = fu.nn || p.bars.map(b => b.number); notes.push(fu.note); marks.push(...fu.marks);
+      let status = fu.nn ? 'fixed' : 'doubt';
+      const did = applyManual(p, nn, manual && manual[p.key]);
+      if (did) { status = 'manual'; notes.push(`손으로 고친 것 ${did}곳`); }
+      if (nn.some((x, i) => x !== p.bars[i].number)) changed = true;
+      nums[p.key] = nn;
+      const last = nn.filter(x => x != null).pop();
+      if (last != null && last !== lastN) { notes.push(`마지막 마디 번호가 ${last}(다른 파트 ${lastN})`); if (status !== 'manual') status = 'doubt'; marks.push({ from: last, n: last, kind: 'doubt', end: true }); }
+      report.push({ key: p.key, name: p.name, status, notes, marks, anchors: 0, folded: !!fu.nn });
+      continue;
+    }   // marks: 확인 창 칸 색 — { n: 그 기준점 마디 번호(원래), kind: 'fixed'|'doubt' }
     let hits = (A.get(p.key) || []).filter(a => skel.has(a.key)).map(a => ({ ...a, off: skel.get(a.key) - a.n })).sort((x, y) => x.i - y.i);
     // 같은 마디의 기준점끼리 어긋남이 다르면(잘못 읽은 표시) 그 마디는 쓰지 않음
     hits = hits.filter(h => hits.every(o => o.i !== h.i || o.off === h.off));
@@ -86,16 +141,8 @@ export function alignParts(parts, manual = null) {
       if (status === 'fixed' || status === 'doubt') { status = 'doubt'; for (const m of marks) m.kind = 'doubt'; for (let k = 0; k < notes.length; k++) notes[k] = notes[k].replace(/쉼\((\d+)마디\)을 (\d+)마디로 (늘림|줄임) — (.*) 자리에 맞춤$/, (m, a, b, c, w) => `${w}이(가) 다른 파트와 ${Math.abs(b - a)}마디 어긋남(쉼 ${a}마디 근처)`); }
     }
     // 손으로 고친 것(확인 창): 자동 결과 위에 차례로. 빼기는 음 없는 마디만
-    const ops = manual && manual[p.key];
-    if (ops && ops.length) {
-      let did = 0;
-      for (const op of ops) {
-        const i = op.i | 0; if (i < 0 || i >= nn.length) continue;
-        if (op.d > 0) { for (let j = i; j < nn.length; j++) if (nn[j] != null) nn[j] += 1; did++; }
-        else if (op.d < 0 && isRestBar(p.bars[i]) && nn[i] != null) { nn[i] = null; for (let j = i + 1; j < nn.length; j++) if (nn[j] != null) nn[j] -= 1; did++; }
-      }
-      if (did) { status = 'manual'; notes.push(`손으로 고친 것 ${did}곳`); }
-    }
+    const did = applyManual(p, nn, manual && manual[p.key]);
+    if (did) { status = 'manual'; notes.push(`손으로 고친 것 ${did}곳`); }
     if (nn.some((x, i) => x !== p.bars[i].number)) changed = true;
     nums[p.key] = nn;
     const last = nn.filter(x => x != null).pop();

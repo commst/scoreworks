@@ -2,6 +2,7 @@
 // ① 샘플 파트보 묶음(연변목가·남도아리랑·홀로아리랑)은 어긋남이 없으므로 번호가 하나도 바뀌지 않아야 함(예전과 같게 합침)
 // ② 한 파트의 여러 마디 쉼표를 한 마디 적게/많게 읽은 것처럼 바꾸면(뒤 번호가 밀림) 원래 번호로 돌아와야 함
 // ③ 마지막 번호가 다른 파트와 같으면(중간 표시만 어긋남) 번호를 바꾸지 않고 '확인할 곳'만
+// ④ 317번: 도돌이표가 있는 파트를 반복을 펼쳐 적은 것처럼 바꾸면 접혀야 하고(두 번째 마디는 null), 반복 때 음이 다르면 그대로·확인할 곳
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs'; import fs from 'fs';
 const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리(샘플) — 맥 등은 SW_ROOT로 바꿈
 const P = await import('../src/score-parser.js'); const { alignParts } = await import('../src/part-align.js');
@@ -55,6 +56,33 @@ for (const [g, pres] of Object.entries(GROUPS)) {
       const r = alignParts(parts.map(x => (x === p ? { ...x, rehearsal: reh } : x)));
       const same3 = r.nums[p.key].every((n, i) => n === p.bars[i].number);
       if (!same3) bad(`${g} ${p.name}: 끝이 같은데 번호를 바꿈`); else console.log(`  ✓ ${g} ${p.name}: 표시 하나만 다르면 번호 그대로 (${r.report.find(x => x.key === p.key).status})`);
+    }
+  }
+  // ④ 317번: 반복을 펼쳐 적은 파트보 — 도돌이표가 있는 파트 하나를 펼쳐 적은 것처럼 만들면 접혀서 원래 번호(두 번째는 null)
+  {
+    const ref = a.lastN != null && parts.find(x => x.bars[x.bars.length - 1].number === a.lastN && x.bars.some(b => b.repeatEnd));
+    const p = ref && parts.find(x => x !== ref && x.bars.length === ref.bars.length && x.bars.some(b => b.repeatEnd) && x.bars[x.bars.length - 1].number === a.lastN);
+    if (!p) console.log(`  (${g}: 도돌이표 있는 파트가 둘 이상 없어 ④ 건너뜀)`);
+    else {
+      const ord = P.playbackOrder(p.bars, { repeats: true });
+      if (ord.length <= p.bars.length) console.log(`  (${g}: 펼칠 반복 없음)`);
+      else {
+        const strip = b => { const c = { ...b }; delete c.repeatStart; delete c.repeatEnd; delete c.volta; delete c.sectionStart; return c; };
+        const unf = ord.map((k, i) => ({ ...strip(p.bars[k]), number: (p.bars[0].number) + i }));
+        const q = parts.map(x => (x === p ? { ...x, bars: unf, rehearsal: [] } : x));
+        const r = alignParts(q), nn = r.nums[p.key], rep = r.report.find(x => x.key === p.key);
+        const want = []; const seen = new Set(); for (const k of ord) { const n = p.bars[k].number; want.push(seen.has(n) ? null : n); seen.add(n); }
+        if (rep.status !== 'fixed' || nn.join() !== want.join()) bad(`${g} ${p.name}: 펼친 반복을 접지 못함 (${rep.status} ${rep.notes.join(' / ')})`);
+        else console.log(`  ✓ ${g} ${p.name}: 펼친 ${unf.length}마디 → 접음: ${rep.notes[0]}`);
+        // 반복 때 음 하나를 바꾸면 그대로 두고 확인할 곳
+        const j = want.findIndex((n, i) => n == null && unf[i].events.length);
+        if (j >= 0) {
+          const unf2 = unf.map((b, i) => (i === j ? { ...b, events: b.events.slice(1) } : b));
+          const r2 = alignParts(parts.map(x => (x === p ? { ...x, bars: unf2, rehearsal: [] } : x))), rep2 = r2.report.find(x => x.key === p.key);
+          if (rep2.status !== 'doubt' || r2.nums[p.key].some((n, i) => n !== unf2[i].number)) bad(`${g} ${p.name}: 반복 때 음이 다른데 접음 (${rep2.status})`);
+          else console.log(`  ✓ ${g} ${p.name}: 반복 때 음이 다르면 그대로·확인할 곳 (${rep2.notes[0]})`);
+        }
+      }
     }
   }
 }
