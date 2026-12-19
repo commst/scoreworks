@@ -58,18 +58,38 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   if (process.env.SHOT3) await p.screenshot({ path: process.env.SHOT3 });
   await p.click('.memo-dlg .memo-c[title="파랑"]'); await p.keyboard.press('Escape'); await p.waitForTimeout(300);
   ok('Esc도 저장(파랑)', await p.evaluate(() => window.__memo.list()[1].c === '#1565c0'));
+  // 320번 글자 크기
+  await p.evaluate(() => window.__memo.edit(1)); await p.waitForTimeout(200);
+  await p.click('.memo-dlg .memo-s[data-s="3"]'); await p.click('.memo-dlg .btn.primary'); await p.waitForTimeout(400);
+  ok('글자 크기 크게(3)', await p.evaluate(() => window.__memo.list()[0].s === 3));
+  ok('쪽지 글자 14px', await p.evaluate(() => getComputedStyle(document.querySelector('#svWrap .sv-memo[data-bar="1"]')).fontSize === '14px'));
+  // 320번 끌어 옮기기
+  await p.evaluate(() => document.querySelector('#svWrap .sv-memo[data-bar="1"]').scrollIntoView({ block: 'center' })); await p.waitForTimeout(300);
+  const t0 = await p.evaluate(() => { const r = document.querySelector('#svWrap .sv-memo[data-bar="1"]').getBoundingClientRect(); return { x: r.left + 10, y: r.top + r.height / 2, l: r.left, t: r.top }; });
+  await p.mouse.move(t0.x, t0.y); await p.mouse.down(); await p.mouse.move(t0.x + 60, t0.y + 20, { steps: 4 }); await p.mouse.move(t0.x + 150, t0.y + 40, { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(500);
+  const M1 = await p.evaluate(() => ({ ...window.__memo.list()[0], dlg: !!document.querySelector('.memo-dlg') }));
+  ok('끌면 자리 저장(x·y)', M1.x != null && M1.y != null && !M1.dlg, JSON.stringify(M1));
+  const t1 = await p.evaluate(() => { const r = document.querySelector('#svWrap .sv-memo[data-bar="1"]').getBoundingClientRect(); return { l: r.left, t: r.top }; });
+  ok('놓은 자리에 쪽지(±3px)', Math.abs(t1.l - (t0.l + 150)) < 3 && Math.abs(t1.t - (t0.t + 40)) < 3, JSON.stringify([t0, t1]));
+  // 확대해도 마디 기준 같은 비율 자리
+  const rel = () => p.evaluate(() => { const r = document.querySelector('#svWrap .sv-memo[data-bar="1"]').getBoundingClientRect(), b = window.__svBarRect(0, 'pdf'); return (r.left - b.left) / b.width; });
+  const rA = await rel(); await p.click('#svZoomIn'); await p.waitForTimeout(1500); const rB = await rel();
+  ok('확대해도 마디 기준 같은 자리', Math.abs(rA - rB) < 0.03, rA.toFixed(3) + ' / ' + rB.toFixed(3));
+  await p.click('#svZoomOut'); await p.waitForTimeout(1200);
+  ok('끌기는 재생 안 함', await p.evaluate(() => { const a = document.querySelector('audio'); return !(a && !a.paused); }));
   ok('재생 시작 안 함', await p.evaluate(() => { const a = document.querySelector('audio'); return !(a && !a.paused); }));
   // 설정 묶음·MusicXML
   ok('설정 묶음에 memos', await p.evaluate(n => { const S = window.__memo.settings(); return S.memos && S.memos[n] && S.memos[12] && !!S.memosAt; }, n5).catch(() => false));
   ok('MusicXML(기본): 메모 없음', await p.evaluate(() => !/조금 빠르게/.test(window.__memo.xml())).catch(e => String(e)));
   await p.evaluate(() => { const c = document.getElementById('xmlMemo'); c.checked = true; c.dispatchEvent(new Event('change')); });
   const xml = await p.evaluate(() => window.__memo.xml());
-  ok('MusicXML(고르면): 마디 위 words·색', /<words color="#d32f2f">조금 빠르게<\/words>/.test(xml) && /홍길동 · 이 마디는 무시/.test(xml));
+  ok('MusicXML(고르면): 마디 위 words·색', /<words color="#d32f2f" font-size="13">조금 빠르게<\/words>/.test(xml) && /홍길동 · 이 마디는 무시/.test(xml));
   ok('화면용 XML에는 없음', await p.evaluate(() => !/조금 빠르게/.test(window.__swScreenXml())));
   // 인식 악보 쪽지
   await p.evaluate(() => document.getElementById('viewRec').click()); await p.waitForFunction(() => document.querySelectorAll('#recWrap .rec-chunk svg').length > 0, null, { timeout: 60000 }).catch(() => {});
   await p.waitForTimeout(1500);
   ok('인식 악보 위 쪽지', await p.evaluate(n => window.__memo.tags().includes('rec:' + n), n5), JSON.stringify(await p.evaluate(() => window.__memo.tags())));
+  ok('인식 악보도 옮긴 자리', await p.evaluate(() => { const e = document.querySelector('#recWrap .sv-memo[data-bar="1"]'); return !!e && e.classList.contains('moved'); }));
   await p.evaluate(() => document.getElementById('viewPdf') ? document.getElementById('viewPdf').click() : 0); await p.waitForTimeout(800);
   // 다시 열기: 이 기기에 남음
   await load();
@@ -101,9 +121,12 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   await p.evaluate(() => document.getElementById('viewScore').click()); await p.waitForTimeout(1200);
   // 지우기
   await p.evaluate(() => window.__memo.edit(12)); await p.waitForTimeout(200);
-  await p.click('.memo-dlg .btn:not(.primary)'); await p.waitForTimeout(300);
+  await p.click('.memo-dlg .btn:has-text("메모 지우기")'); await p.waitForTimeout(300);
   ok('메모 지우기', await p.evaluate(() => window.__memo.list().length === 1));
   ok('지운 것도 설정에(memos에 12 없음)', await p.evaluate(() => { const S = window.__memo.settings(); return !S.memos[12]; }));
+  await p.evaluate(() => window.__memo.edit(1)); await p.waitForTimeout(200);
+  await p.click('.memo-dlg .memo-reset'); await p.waitForTimeout(400);
+  ok('자리 되돌리기', await p.evaluate(() => { const m = window.__memo.list()[0]; return m.x == null && m.s === 3 && !document.querySelector('#svWrap .sv-memo.moved'); }));
   ok('페이지 오류 없음', !errs.length, errs.slice(0, 3).join(' | '));
   await b.close(); console.log(fail ? `FAIL ${fail}` : 'ALL OK'); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

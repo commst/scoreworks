@@ -58,6 +58,7 @@
 - **실행 순서(사용자 11-30)**: 2번(252) → 3번(253) → 5~8번(254) → UI ⑦ 사용설명서(255) — **모두 끝남(11-30)**. 사용설명서 그림은 tools/manual/mancap12.cjs로 다시 찍음(README 1-1-1)
 - 25현 가야금 줄 번호·샘플 PDF 삭제·'코드모드'·브랜치 삭제(사용자 직접)는 사용자 11-30 결정으로 할 일에서 뺌
 - **파트보로 총보 만들기(사용자 12-14 '설계안대로, 편집 기능에 영향 없게 보수적으로')**: 설계안 https://claude.ai/artifact/2GRoTaEdUSiUfHArpaRQzB — 1·2단계 마디 맞추기(**314 끝**) → 3단계 마디 맞추기 확인 창(**315 끝** — `openPartAlign`·`paPage`·`hapju-partfix-<fp>`) → 4단계 총보 내보내기(**316 끝** — MusicXML 파일은 geo 안 씀·곡 제목, `prnCompAll` 총보 PDF) → 5단계 반복을 펼쳐 적은 파트보(**317 끝** — `foldUnrolled`, 음이 같을 때만 접음, 실제 샘플 PDF는 아직 없음) 사용자 결정: 악기 순서 = 파트보 올린 순서, MusicXML·PDF 둘 다, 반복 펼친 파트보 있을 수 있음
+- **320(12-19)**: 메모 글자 크기 4단계(`MEMO_SZ`)·쪽지 끌어 옮기기(자리 x·y = 마디 폭·오선 높이 비율, `svMemoGeo`·`recMemoGeo`)·[자리 되돌리기]
 - **319(12-19) 마디 메모**: 사용자 요청 '마디마다 글 쓰고 저장 + 글자 색' — 설계안 '추천대로'(마디 공통·재생 영향 없음·인쇄 켬·MusicXML 끔). 코드는 `MEMO`(PRN 앞 var)·`memo*` 함수(svMarks 뒤), 시험 test/pwmemo.cjs. 남은 생각거리(사용자가 원하면): 악기별 메모, '이 마디는 무시'를 실제 건너뛰기로
 - **318(12-14)**: 사용법 창(#fullHelp '파트보로 총보 만들기'·'총보에서 파트보 뽑기')과 사용설명서 6장·9장에 두 방법. 새 그림 51_pa·52_score_pdf(mancap12.cjs `ONLY=51_pa,52_score_pdf`), manual.pdf 63쪽
 - **314(12-14)**: `src/part-align.js` `alignParts` + 앱 `partAlignApply`(applySelection 안, isComposite만). 번호만 다시 매김(`_n0`), 마지막 번호가 다수와 다를 때만. 샘플 12곡 모두 그대로. 시험 test/partalign.mjs, test/pwpartalign.cjs(`PREV=`). pwsession 2건 실패는 옛 판도 같음(이 환경)
