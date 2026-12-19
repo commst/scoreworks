@@ -444,6 +444,23 @@ body.no-edit #svModes { display: none !important; }
 .sv-ehl { position: absolute; border-radius: 4px; outline: 2px dashed var(--accent); background: rgba(80, 120, 220, .10); pointer-events: none; z-index: 2; }
 .sv-ehl.in b { bottom: auto; top: 0; margin: 0; border-radius: 0 0 4px 0; }   /* 283번: 조각 맨 윗단이면 글자를 칸 안쪽 위에(조각 밖은 잘림) */
 .sv-ehl b { position: absolute; left: 0; bottom: 100%; margin-bottom: 2px; padding: 0 5px; border-radius: 4px; background: var(--accent); color: #fff; font: 700 11px/16px var(--font-body); white-space: nowrap; }
+.sv-memo { position: absolute; transform: translate(12px, -88%); max-width: 46%; padding: 0 5px; border: 1px solid #e3cf5a; border-radius: 5px; background: #fff8c8; font: 700 11px/16px var(--font-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 4; cursor: pointer; box-shadow: 0 1px 2px #0002; min-height: 0; }   /* 319번 마디 메모 쪽지(글자 색 = 메모 색) */
+.sv-memo:hover { background: #fff2a0; }
+.memo-dlg { max-width: 460px; }
+.memo-ta { width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line); background: #fff; font: inherit; font-size: 15px; font-weight: 600; resize: vertical; }
+.memo-cols { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 10px 0 4px; }
+.memo-cl { font-size: 13px; color: var(--muted); margin-right: 2px; }
+.memo-c { width: 30px; height: 30px; min-height: 30px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--line); padding: 0; cursor: pointer; }
+.memo-c[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--accent); }
+.memo-add { display: flex; align-items: center; gap: 4px; margin-top: 10px; font-size: 14px; }
+.memo-add input { width: 76px; padding: 5px 7px; border-radius: 7px; border: 1px solid var(--line); font: inherit; }
+.memo-tx { font-weight: 600; }
+.bt-memo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: -2px 0 8px; }
+.bt-memo-t { font-weight: 700; font-size: 13px; overflow-wrap: anywhere; }
+.bt-memo-b { font-size: 12px; padding: 2px 8px; min-height: 0; }
+.si-chip.si-memo { cursor: pointer; border: 1px dashed var(--line); background: transparent; font: inherit; }
+.si-chip.si-memo.on { background: #fff8c8; border: 1px solid #e3cf5a; font-weight: 700; max-width: 16em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sv-memo-btn.on { background: #fff8c8; border-color: #e3cf5a; }
 .sv-mark { position: absolute; transform: translate(-30%, -70%); padding: 0 3px; border-radius: 4px; background: var(--accent); color: #fff; font: 700 10px/14px var(--font-body); pointer-events: none; z-index: 2; }
 .sv-ov { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
 .sv-ovn { position: absolute; transform: translate(-50%, -50%); border: 1.6px solid #1a73e8; border-radius: 50%; box-sizing: border-box; aspect-ratio: 1.35 / 1; background: rgba(26, 115, 232, .10); }
@@ -1784,6 +1801,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
       <dd>템포 표, 연습 속도, 줄마다 켜기·끄기·악기 소리·음량·옥타브, 재생·음원 저장 옵션은 바꿀 때마다 그 악보에 묶여 이 브라우저에 자동 저장되고, 같은 악보를 다시 열면 자동으로 불러옵니다(파일 이름이 달라도 내용이 같으면 같은 악보). <b>이 악보의 설정</b> 칸에서 자동 저장·자동 불러오기를 끄거나, 직접 저장·불러오기, 파일로 내보내 다른 기기로 옮길 수 있습니다. 그 아래 <b>공유 설정</b>은 관리자가 저장소에 올려 둔 그 악보의 설정(악기 이름·소리·음량, 빠르기 표, 음 수정)을 받는 기능입니다. 같은 악보를 열면 자동으로 찾아, 이 기기에 저장한 설정이 없거나 저장소 것이 더 최신이면 "불러와 적용할까요?"라고 물어보고, [예]를 누르면 적용합니다([아니오]는 그대로 둠). [음색] 탭의 값은 곡 설정이 아니라 이 기기 설정이라 파일·공유 설정에 들어가지 않습니다.</dd>
       <dt>MusicXML로 내보내 악보 프로그램에서 고치기</dt>
       <dd>[저장] 칸의 [MusicXML 저장]으로 켠 줄을 피날레·뮤즈스코어에서 여는 악보 파일로 내보냅니다. 저장하면 내보낸 음을 원래 PDF의 음표 머리와 자동으로 대조해, 맞지 않는 마디를 굵은 빨간 번호로 보여 줍니다. 번호를 누르면 악보 위에 동그라미(파랑 = 맞음, 빨강 = 다름, 빨간 네모 = 빠짐 — ♯·♭ 반음 차이는 동그라미로 나타나지 않음)로 겹쳐 보여 주니, 음 높이·길이 문제는 ✎로 고친 뒤 다시 저장하고, 빠진 음·남는 음은 악보 프로그램에서 고치세요. 자세한 것은 [저장] 칸의 'MusicXML 대조 결과 보는 법과 고치는 법'.</dd>
+      <dt>마디 메모</dt>
+      <dd>마디마다 글을 남길 수 있습니다(예: 조금 빠르게, 홍길동, 이 마디는 무시). 마디 위에 마우스를 두면 나오는 정보 줄의 <b>[📝 메모]</b>(휴대폰·태블릿은 마디를 길게 눌러 뜨는 창의 <b>[📝 메모 쓰기]</b>)를 누르고 글을 쓴 뒤 <b>글자 색</b>(검정·빨강·파랑·초록·주황·보라)을 골라 [저장]. 메모가 있는 마디는 원본·인식 악보 왼쪽 위에 노란 쪽지로 보이고, 쪽지를 누르면 고치거나 [메모 지우기]로 지웁니다. 악보 칸 도구줄의 <b>[📝 메모 n]</b>에서 모아 보고(가기·고치기·▶ 여기부터), 마디 번호를 넣어 새로 쓸 수도 있습니다. 메모는 이 기기에 저절로 저장되어 같은 악보를 다시 열면 그대로 있고, 설정 파일·공유 설정에도 함께 들어가 단원들과 나눌 수 있습니다. 재생에는 영향을 주지 않습니다. 고른 악기 PDF(인쇄 모양)에는 <b>[메모 넣기]</b>로 넣고 빼며(처음엔 넣음), MusicXML에는 내보내기 칸의 <b>[MusicXML에 마디 메모도 넣기]</b>를 켜면 마디 위 글로 들어갑니다.</dd>
       <dt>파트보로 총보 만들기 (총보 PDF가 없을 때)</dt>
       <dd>총보 없이 파트보 PDF만 있을 때 파트보를 모아 총보를 만듭니다. ① 첫 화면 [파트보 올리기](악보를 연 뒤에는 [악보 파일] → [파트보 추가])로 파트보를 올립니다. <b>올린 순서가 총보의 악기 순서</b>이니, 순서를 정하려면 위에 올 악기부터 하나씩 올리세요(여러 개를 한꺼번에 고르면 파일 고르기 창의 차례대로 들어갑니다. 순서를 바꾸려면 ✕로 빼고 다시 올림). ② 다 읽으면 파트마다 연습 번호·박자 바뀜·D.S.·Fine 같은 표시를 견줘 마디를 자동으로 맞춥니다(여러 마디 쉼표 숫자를 잘못 읽어 뒤가 밀린 파트는 쉬는 마디를 늘리거나 줄여 맞춤 — 음 있는 마디는 그대로). 반복을 펼쳐 적은 파트보가 섞여 있으면, 두 번 적힌 음이 같을 때 도돌이표로 접어 맞춥니다. 결과는 악보 파일 창 파트보 칸에 '마디 맞추기: …'로 나옵니다. ③ 파트보 칸의 <b>[마디 맞추기 확인]</b>(확인할 곳이 있으면 '(확인할 곳 n)')을 누르면 파트 × 구간 표가 나옵니다(✓ 맞음, 자동 = 자동으로 맞춤, ? = 확인할 곳, 쉼 = 쉬는 구간). 칸을 누르면 그 구간을 파트마다 <b>원본 조각으로 위아래 나란히</b> 보여 주고(세로로 같은 칸이 같은 마디, ◀ 앞으로·뒤로 ▶), 어긋난 곳은 조각을 눌러 고른 뒤 [이 마디 앞에 쉬는 마디 넣기]·[이 쉬는 마디 빼기]로 맞춥니다. 손으로 고친 것은 이 기기에만 기억되고, [이 파트 손으로 고친 것 지우기]로 되돌립니다. ④ <b>MusicXML</b>: [저장] 칸 [MusicXML 저장] — 켠 파트가 올린 순서대로 들어가고 줄·쪽 나눔은 뮤즈스코어·피날레가 총보에 맞게 다시 나눕니다(곡 제목은 파트보에 적힌 제목, 곡 제목 칸에서 바꿀 수 있음). ⑤ <b>총보 PDF</b>: 악보 칸 [인식 악보]에서 '보기'를 '총보 전체'로 두고 '보기' 창 맨 위 [📄 총보 PDF로 만들기] → 위 '인쇄 모양' 줄에서 '단 사이'·'오선 크기'를 맞추고 [PDF로 저장](A4, 파일 이름 '곡_총보.pdf', 켠 파트 모두).</dd>
       <dt>총보에서 파트보 뽑기 (고른 악기만 PDF로)</dt>
@@ -2104,6 +2123,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
       <section class="panel" aria-labelledby="tExportH">
         <h2 class="step-h" id="tExportH">다른 프로그램으로 내보내기</h2>
         <div class="btn-grid c3 export-row"><button class="btn" id="exportMidiBtn" type="button" title="켠 줄을 연주 순서대로 MIDI 파일로 (다른 프로그램·전자 악기에서 열기)">MIDI 저장</button><button class="btn" id="exportXmlBtn" type="button" title="켠 줄을 MusicXML 악보 파일로 (뮤즈스코어·도리코·시벨리우스에서 열어 고치기)">MusicXML 저장</button><button class="btn" id="exportJsonBtn" type="button">인식 결과 JSON 저장</button></div>
+        <label class="chk" title="마디 메모를 MusicXML에 마디 위 글(words)로 넣습니다 — 피날레·뮤즈스코어에서 그 글이 보입니다. 처음엔 꺼져 있습니다"><input type="checkbox" id="xmlMemo"> MusicXML에 마디 메모도 넣기</label>
         <p class="hint">켠 줄만 담습니다. MIDI는 전자 악기·다른 프로그램에서, MusicXML은 뮤즈스코어·도리코·시벨리우스에서 열어 고칠 수 있습니다. MusicXML을 저장하면 내보낸 음을 원래 PDF와 자동으로 대조한 결과가 뜹니다.</p>
         <details class="help" id="xmlHelp">
           <summary>MusicXML 대조 결과 보는 법과 고치는 법</summary>
@@ -2235,7 +2255,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
       <div class="score-view" id="scoreView" hidden>
         <div class="sv-tools">
           <span class="sv-part"><span class="sv-part-l">보기</span> <select id="svPartSel" aria-label="악보 보기에서 볼 줄"><option value="">총보 전체</option></select><button type="button" class="btn sv-part-btn" id="svPartBtn" aria-haspopup="true" aria-expanded="false" title="화면에 볼 악기를 고릅니다(여러 개 고를 수 있음)">총보 전체 ▾</button><div class="sv-part-pop" id="svPartPop" role="group" aria-label="볼 악기 고르기" hidden></div><span class="sv-compsrc" id="svCompSrc" hidden></span></span>
-          <button type="button" class="btn" id="svFull">전체화면 보기</button>
+          <button type="button" class="btn" id="svFull">전체화면 보기</button> <button type="button" class="btn sv-memo-btn" id="svMemo" title="마디 메모 목록 — 마디마다 남긴 글(예: 조금 빠르게, 홍길동)을 모아 보고, 고치고, 새로 씁니다">📝 메모</button>
           <span class="sv-rev" id="svRevBox"><button type="button" class="btn sv-rev-btn" id="svRev" aria-haspopup="true" aria-expanded="false" title="검토: 확인 필요 마디·악보대로 고칠 곳·악보와 다르게 고친 곳·MusicXML 겹쳐 보기">검토 <b id="svRevN"></b><span class="sv-rev-bad" id="svRevBad"></span> ▾</button>
             <div class="sv-rev-pop" id="svRevPop" role="group" aria-label="검토" hidden>
               <button type="button" class="btn sv-warn" id="svWarn" hidden title="확인 필요 마디 목록(마디로 · 여기부터 · 고치기)">⚠ 경고 <b id="svWarnN"></b><span class="sv-warn-bad" id="svWarnBad"></span></button> <button type="button" class="btn" id="svFix" hidden title="악보대로 고칠 수 있는 곳 모아 보기">✎ 악보대로</button> <button type="button" class="btn sv-diff" id="svDiff" hidden title="일부러 PDF와 다르게 고친 곳 목록(겹쳐 보기의 주황 점선 ✎)">✎ 악보와 다르게</button>
@@ -2259,6 +2279,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
           <label id="prnGrpL" title="관악·현악·타악·그 밖 — 악기 묶음이 바뀌는 곳에 두는 공백">묶음 사이 <input type="range" id="prnGrp" min="0" max="30" step="1"> <span id="prnGrpV"></span></label>
           <label title="단(여러 마디를 한 줄로 묶은 것)과 단 사이 공백">단 사이 <input type="range" id="prnSys" min="0" max="30" step="1"> <span id="prnSysV"></span></label>
           <label id="prnSizeL" title="인식 악보: 종이에 그릴 오선 크기(크게 하면 한 쪽에 마디가 덜 들어감)" hidden>오선 크기 <input type="range" id="prnSize" min="50" max="150" step="5"> <span id="prnSizeV"></span></label>
+          <label class="chk" title="마디 메모를 악보 위 작은 글씨로 함께 넣습니다(화면 모양과 PDF 모두)"><input type="checkbox" id="prnMemo"> 메모 넣기</label>
           <button type="button" class="btn primary" id="prnSave" title="보이는 모양 그대로 PDF 파일로 저장합니다(원본 악보의 글자·선을 그대로 옮겨 인쇄해도 또렷함)">PDF로 저장</button> <button type="button" class="btn" id="prnOff" title="인쇄 모양을 끄고 예전 보기로">✕ 끄기</button></div>
         <div class="sv-info" id="svInfo" hidden></div>
         <div class="sv-panes" id="svPanes">
@@ -2335,6 +2356,11 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 
 <template id="histTpl">
+  <section class="hday"><h3>12월 19일</h3>
+      <h4>기능 업데이트 <small>1</small></h4><ul class="hlist">
+        <li><details><summary>마디 메모: 마디마다 글을 쓰고 색을 골라 저장</summary><p>마디마다 '조금 빠르게', '홍길동', '이 마디는 무시' 같은 글을 남길 수 있습니다. 악보 칸 정보 줄의 <b>[📝 메모]</b>(휴대폰은 마디를 길게 눌러 뜨는 창)에서 쓰고 글자 색(6가지)을 고릅니다. 메모는 악보 위 노란 쪽지로 보이고, 도구줄 <b>[📝 메모 n]</b>에서 모아 봅니다. 이 기기에 저절로 저장되고 공유 설정에도 함께 올라갑니다. 고른 악기 PDF에도 넣을 수 있고(처음엔 넣음), MusicXML에는 고를 때만 넣습니다.</p></details></li>
+      </ul>
+  </section>
   <section class="hday"><h3>12월 14일</h3>
       <h4>기능 업데이트 <small>6</small></h4><ul class="hlist">
         <li><details><summary>사용법·사용설명서: 파트보로 총보 만들기, 총보에서 파트보 뽑기</summary><p>사용법 창과 사용설명서(6장·9장)에 두 방법을 차례대로 적었습니다. 파트보로 총보 만들기: 파트보를 위에 올 악기부터 올리기 → 마디 맞추기 확인 → MusicXML 저장 또는 인식 악보 '총보 전체'에서 [📄 총보 PDF로 만들기]. 총보에서 파트보 뽑기: 원본 악보에서 '보기'로 악기를 고르고 [📄 고른 악기 PDF로 만들기] → [PDF로 저장](다시 그린 파트보는 인식 악보에서, 이어 편집할 파트보는 MusicXML로).</p></details></li>
@@ -9894,7 +9920,7 @@ const INST_OPTIONS = Object.entries(INSTRUMENTS).filter(([k]) => !k.endsWith('_p
 
 const state = { bars: [], tempoRows: [], title: '', custom: {}, sounds: null, rendered: null, dirty: true, playing: false,
   score: null, lineIds: [], lineRes: {}, lineRaw: {}, parts: [], extras: [], sourceScores: [], soundSel: {}, lineCfg: {}, lineList: [],
-  marks: { dyn: [], tempo: [] }, manualOrder: null, tempoChanges: [], tempoChEdited: false, scoreGeo: null, solo: new Set(), mute: new Set() };
+  marks: { dyn: [], tempo: [] }, manualOrder: null, tempoChanges: [], tempoChEdited: false, scoreGeo: null, solo: new Set(), mute: new Set(), memos: {} };
 window.__st = state;   // 시험 도구(test/stems.mjs)용
 window.__lines = () => { refreshPercSnd(); return exportLines(); };   // 300번 시험 도구(test/pwplaycheck.cjs): 켠 줄(이름·역할·소리), 타악 글자 소리(e.snd)를 재생 직전처럼 채움
 // 음량 막대: 들리는 크기 %(사람 귀는 10dB 커지면 두 배로 크게 느낌) ↔ 소리 배율(c.vol)
@@ -10244,6 +10270,10 @@ function barTipContent(b) {
   }
   head.append(num, chips, modes); tip.append(head);
   if (b.note) tip.append(tipNode('div', 'bt-note', b.note));
+  { const M = memoOf(b.number), row = tipNode('div', 'bt-memo');   // 319번 마디 메모
+    if (M) { const t = tipNode('span', 'bt-memo-t', M.t); t.style.color = M.c; row.append(t); }
+    const mb = tipNode('button', 'btn bt-memo-b', M ? '📝 메모 고치기' : '📝 메모 쓰기'); mb.type = 'button'; mb.title = `${b.number}마디에 글 메모를 남깁니다(예: 조금 빠르게, 홍길동, 이 마디는 무시)`;
+    mb.addEventListener('click', ev => { ev.stopPropagation(); hideBarTip(0); memoEdit(b.number); }); row.append(mb); tip.append(row); }
   // ---- 악기별 ----
   const groups = new Map();
   for (const e of (b.events || [])) { if (e.rest) continue; const k = e.line != null ? String(e.line) : 'p'; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(e); }
@@ -10389,7 +10419,11 @@ const PA_FIX_KEY = 'hapju-partfix-', PA_PG = new Map();   // 315번: 손으로 �
 let fixIdx = null, fixTimer = 0, fixScanState = null, diffIdx = [], fixSig = '';   // fixSig(229번): 켠 줄·마디 수 — 바뀌면 '악보대로 고칠 곳'을 다시 셈   // diffIdx(220번): 악보와 다르게 고친 곳(겹쳐 보기 대조의 intents)   // fixScanState: { done, total, page } 전체 검사 진행
 let svOverData = null;   // MusicXML 겹쳐 보기 자료 — 시작할 때 악보로 보기를 펼치며(svKey 바꿀 때) 쓰므로 여기서 선언(113번)
 // 312번: 고른 악기만 원본 PDF 그대로 이어 붙인 인쇄 모양(악기 묶음 사이·단 사이 공백 mm) — 시작 때 악보 보기를 펼치며 쓰므로 여기서 선언
-var PRN = (function () { let o = {}; try { o = JSON.parse(localStorage.getItem('hapju-print') || '{}') || {}; } catch (e) {} const n = (v, d) => (isFinite(+v) && +v >= 0 && +v <= 40 ? +v : d); return { on: false, grp: n(o.grp, 6), sys: n(o.sys, 10), size: isFinite(+o.size) && +o.size >= 50 && +o.size <= 150 ? +o.size : 90, lay: null, recSrc: '' }; })();   // size(313번): 인식 악보 오선 크기 %
+// 319번(사용자 12-19) 마디 메모: state.memos = { 마디 번호: { t: 글, c: 색 } }. 시작 때 쓰일 수 있어 여기서 선언(113번)
+var MEMO = { key: 'hapju-memo:', max: 200, at: '', last: '', colors: [['#222222', '검정'], ['#d32f2f', '빨강'], ['#1565c0', '파랑'], ['#2e7d32', '초록'], ['#ef6c00', '주황'], ['#7b1fa2', '보라']],
+  xml: (() => { try { return localStorage.getItem('hapju-xmlmemo') === '1'; } catch (e) { return false; } })() };
+try { MEMO.last = localStorage.getItem('hapju-memocolor') || ''; } catch (e) {}
+var PRN = (function () { let o = {}; try { o = JSON.parse(localStorage.getItem('hapju-print') || '{}') || {}; } catch (e) {} const n = (v, d) => (isFinite(+v) && +v >= 0 && +v <= 40 ? +v : d); return { on: false, memo: o.memo !== false, grp: n(o.grp, 6), sys: n(o.sys, 10), size: isFinite(+o.size) && +o.size >= 50 && +o.size <= 150 ? +o.size : 90, lay: null, recSrc: '' }; })();   // size(313번): 인식 악보 오선 크기 %
 // 인식 악보 상태(213번) — 시작할 때 setView가 쓰므로 여기서 선언(113번: 선언 전 접근 = 앱 전체 멈춤)
 const PAL = { mode: 'sel', dur: '1/4', dot: false, tri: false, voice: 'R', chord: false, el: null, ghost: null };   // 음표판(222번)
 const OVL = { c: null, items: {}, raf: 0 };   // 283번 끌기 미리 보기 캔버스 — 앞에 둠(113번 규칙)
@@ -10889,11 +10923,11 @@ function prnBarSync() {
     const rec = prnRec(); $('prnGrpL').hidden = rec; $('prnSizeL').hidden = !rec;   // 313번: 인식 악보는 묶음 사이 대신 오선 크기(묶음 사이는 Verovio가 정함)
     $('svPrnBar').querySelector('.prn-t').title = rec ? '고른 악기만 인식 악보로 A4 쪽에 다시 그린 모양입니다. 아래 악보 칸이 PDF 쪽 그대로 보입니다' : '고른 악기만 원본 악보 그대로 이어 붙인 모양입니다. 아래 악보 칸이 PDF 쪽 그대로 보입니다';
     $('prnSave').title = rec ? '보이는 모양 그대로 PDF 파일로 저장합니다(쪽마다 고해상도 그림)' : '보이는 모양 그대로 PDF 파일로 저장합니다(원본 악보의 글자·선을 그대로 옮겨 인쇄해도 또렷함)';
-    $('prnGrp').value = PRN.grp; $('prnSys').value = PRN.sys; $('prnSize').value = PRN.size; $('prnGrpV').textContent = PRN.grp + 'mm'; $('prnSysV').textContent = PRN.sys + 'mm'; $('prnSizeV').textContent = PRN.size + '%'; const ks = svSelKeys() || []; $('prnWho').textContent = ks.map(svPartName).join(', ');
+    $('prnMemo').checked = PRN.memo; $('prnGrp').value = PRN.grp; $('prnSys').value = PRN.sys; $('prnSize').value = PRN.size; $('prnGrpV').textContent = PRN.grp + 'mm'; $('prnSysV').textContent = PRN.sys + 'mm'; $('prnSizeV').textContent = PRN.size + '%'; const ks = svSelKeys() || []; $('prnWho').textContent = ks.map(svPartName).join(', ');
   }
 }
 function prnSet(on) { PRN.on = !!on; svPartPopSet(false); const k = svCurrent; svKey = null; buildScoreView(); if (k >= 0) { svCurrent = -1; svShow(k, true); } }
-function prnSaveCfg() { try { localStorage.setItem('hapju-print', JSON.stringify({ grp: PRN.grp, sys: PRN.sys, size: PRN.size })); } catch (e) {} }
+function prnSaveCfg() { try { localStorage.setItem('hapju-print', JSON.stringify({ grp: PRN.grp, sys: PRN.sys, size: PRN.size, memo: PRN.memo })); } catch (e) {} }
 { let t = 0;
   for (const [id, f] of [['prnGrp', 'grp'], ['prnSys', 'sys'], ['prnSize', 'size']]) $(id).addEventListener('input', () => {
     PRN[f] = +$(id).value; $(id + 'V').textContent = PRN[f] + (f === 'size' ? '%' : 'mm'); prnSaveCfg();
@@ -10936,6 +10970,7 @@ async function prnMake() {
       p.pushOperators(Lb.popGraphicsState());
     }
   }
+  if (PRN.memo) await prnMemoDraw(out, lay, G);   // 319번 마디 메모
   return prnFinish(out, lay.pages.length);
 }
 // 312·313번 함께: 파일 제목·이름(고른 악기)
@@ -10955,7 +10990,7 @@ async function prnRecBuild(keep) {
   if (!N) { recMsg('그릴 마디가 없습니다.'); return; }
   // 악기 이름: 종이는 넓으니 접지 않고, '대금 / 대금'처럼 겹친 이름은 하나로
   const nmFix = (m, tg, at, t) => `<${tg}${at}>${[...new Set(t.replace(/&#10;|\n/g, ' ').split(/\s*\/\s*/).map(x => x.trim()).filter(Boolean))].join(' / ')}</${tg}>`;
-  const src = recSlice(0, N, keep).replace(/<(part-name|part-abbreviation)([^>]*)>([^<]*)<\/\1>/g, nmFix), o = { size: PRN.size, sys: PRN.sys }, sig = JSON.stringify(o) + '|' + svZoom + '\n' + src;
+  const src = recSlice(0, N, keep, PRN.memo).replace(/<(part-name|part-abbreviation)([^>]*)>([^<]*)<\/\1>/g, nmFix), o = { size: PRN.size, sys: PRN.sys }, sig = JSON.stringify(o) + '|' + svZoom + '\n' + src;
   if (sig === PRN.recSrc && PRN.lay && PRN.lay.rec && wrap.querySelector('.rec-prn-page')) return;
   const tok = ++REC.tok; REC.full = false;
   REC.chunks = []; REC.idx = new Map(); REC.hl = REC.cur = REC.ehl = REC.ehlM = null; REC.on = []; REC.noteKey = ''; PRN.lay = null; PRN.recSrc = '';
@@ -11318,7 +11353,7 @@ function recMsg(t, retry) {
 }
 // 화면용 MusicXML을 마디 [from, to)로 자른다. 첫 마디에는 그 앞까지의 박자·조표·음자리표 등을 붙인다. keep: 남길 파트 id(Set) — 'OO만' 보기
 const REC_ATTR = ['divisions', 'key', 'time', 'staves', 'staff-details', 'clef', 'transpose'];
-function recSlice(from, to, keep) {
+function recSlice(from, to, keep, memo) {   // memo(319번): 맨 위 파트 마디에 마디 메모 글(인쇄 모양)
   const doc = REC.doc, root = doc.documentElement, ser = new XMLSerializer();
   let out = '<?xml version="1.0" encoding="UTF-8"?>\n<score-partwise version="4.0">\n';
   for (const ch of root.children) {
@@ -11327,8 +11362,10 @@ function recSlice(from, to, keep) {
     if (ch.tagName === 'part-list' && keep) { out += '<part-list>' + [...ch.children].filter(x => x.tagName === 'score-part' && keep.has(x.getAttribute('id'))).map(x => ser.serializeToString(x)).join('') + '</part-list>\n'; continue; }
     out += ser.serializeToString(ch) + '\n';
   }
+  let memoP = null;
   for (const P of REC.parts) {
     if (keep && !keep.has(P.id)) continue;
+    if (memo && !memoP) memoP = P;
     out += `<part id="${P.id}">\n`;
     // 앞 마디들에서 마지막으로 적힌 속성(번호가 있는 것은 번호마다)
     const last = new Map();
@@ -11357,6 +11394,7 @@ function recSlice(from, to, keep) {
         // 233번: 조각 첫 마디에도 단 바꿈 — 조각이 PDF 한 단뿐이면(231번부터 조각 = PDF 단) 글 안에 단 바꿈이 없어 Verovio가 '원래 줄 바꿈'을 버리고 저절로 나눴음(소나기 한 단 → 두 단)
         if (i === from || (g && g0 && (g.page !== g0.page || g.staff !== g0.staff))) { const pr = doc.createElement('print'); pr.setAttribute('new-system', 'yes'); m.insertBefore(pr, m.firstChild); }
       }
+      if (memoP === P && state.bars[i]) { const M = memoOf(state.bars[i].number); if (M) { if (m === P.ms[i]) m = m.cloneNode(true); m.insertBefore(memoDir(doc, M), [...m.children].find(c => !['print', 'attributes', 'barline'].includes(c.tagName)) || null); } }
       out += ser.serializeToString(m) + '\n';
     }
     out += '</part>\n';
@@ -11557,6 +11595,7 @@ function recAfterDraw(only) {
     const r = recRect(k); if (!r) return;
     const m = tipNode('span', 'sv-mark', '✎'); m.style.left = r.x + 'px'; m.style.top = r.y + 'px'; m.title = `${b.number}마디: 고친 음이 있음`; r.c.el.appendChild(m);
   });
+  recMemoMarks(cs);
   if (svCurrent >= 0) { const k = svCurrent; recShow(k, false); }
   edAfterDraw();
   document.documentElement.dataset.recDrawn = String(REC.chunks.reduce((n, c) => n + (c.ms ? c.ms.length : 0), 0));
@@ -13288,6 +13327,9 @@ function svInfoShow(k) {
   if (b.warnings && b.warnings.length) { const w = tipNode('span', 'si-chip warn si-w', '⚠ ' + b.warnings[0] + (b.warnings.length > 1 ? ` 외 ${b.warnings.length - 1}` : '')); w.title = b.warnings.join(' / '); el.append(w); }
   const more = tipNode('button', 'si-more', '상세 ▸'); more.type = 'button'; more.title = '이 마디의 악기별 음·박(타임라인·상세)과 [✎ 수정]';
   more.addEventListener('click', ev => { ev.stopPropagation(); const bb = state.bars[svInfoK]; if (bb) { svTipPinned = true; showBarTip(bb, el); } });
+  { const M = memoOf(b.number), mb = tipNode('button', 'si-chip si-memo' + (M ? ' on' : ''), M ? '📝 ' + memoShort(M.t, 18) : '📝 메모'); mb.type = 'button';   // 319번
+    if (M) mb.style.color = M.c; mb.title = M ? `${b.number}마디 메모: ${M.t} — 누르면 고칩니다` : `${b.number}마디에 글 메모를 남깁니다(예: 조금 빠르게, 홍길동, 이 마디는 무시)`;
+    mb.addEventListener('click', ev => { ev.stopPropagation(); memoEdit(b.number); }); el.append(mb); }
   el.append(more);
 }
 function svLabSync() { for (const b of document.querySelectorAll('#svLabLbl button[data-lab]')) b.setAttribute('aria-pressed', String(b.dataset.lab === svLab)); }
@@ -13326,7 +13368,157 @@ function svMarks() {
     const m = tipNode('span', 'sv-mark', '✎'); m.style.left = svPct(r.x0, P.ox, P.w); m.style.top = svPct(r.y0, P.oy, P.h); m.title = `${b.number}마디: 고친 음이 있음`;
     P.el.appendChild(m);
   });
+  svMemoMarks();
 }
+
+// ---------- 319번(사용자 12-19) 마디 메모 ----------
+// 마디마다 글 한 개(모든 악기 공통)와 글자 색. 악보(설정 열쇠)마다 이 기기에 늘 저장(자동 저장 설정과 따로 — 메모는 내용이라)하고,
+// 설정 묶음(memos·memosAt)에도 넣어 설정 파일·공유 설정으로 단원과 나눔. 재생에는 영향 없음(사용자 12-19 결정)
+function memoOf(n) { const m = state.memos && state.memos[n]; return m && m.t ? m : null; }
+function memoList() { return Object.keys(state.memos || {}).map(Number).filter(n => memoOf(n)).sort((a, b) => a - b).map(n => ({ n, t: state.memos[n].t, c: state.memos[n].c })); }
+const memoShort = (t, n) => { const x = memoLine(t); return x.length > n ? x.slice(0, n - 1) + '…' : x; };
+function memoLine(t) { return String(t || '').trim().replace(/\s*\n\s*/g, ' · '); }
+function memoColor(c) { return /^#[0-9a-f]{6}$/i.test(c || '') ? c.toLowerCase() : MEMO.colors[0][0]; }
+function memoClean(o) {
+  const out = {};
+  for (const [k, v] of Object.entries(o || {})) { const n = +k; if (!isFinite(n) || !v || typeof v.t !== 'string' || !v.t.trim()) continue; out[n] = { t: v.t.trim().slice(0, MEMO.max), c: memoColor(v.c) }; }
+  return out;
+}
+function memoLoad(key) {
+  state.memos = {}; MEMO.at = ''; if (!key) return;
+  try { const o = JSON.parse(localStorage.getItem(MEMO.key + key) || 'null'); if (o && o.memos) { state.memos = memoClean(o.memos); MEMO.at = o.at || ''; } } catch (e) {}
+}
+function memoStore() {
+  const key = settingsKey(); if (!key || !MEMO.at) return;
+  try { localStorage.setItem(MEMO.key + key, JSON.stringify({ at: MEMO.at, memos: memoClean(state.memos) })); } catch (e) { showMsg('이 브라우저에는 메모를 저장하지 못했습니다(사생활 보호 모드 등).'); }
+}
+function memoSet(n, t, c) {
+  t = String(t || '').trim().slice(0, MEMO.max); const old = memoOf(n);
+  if (!t && !old) return; if (old && old.t === t && old.c === memoColor(c)) return;
+  if (!state.memos) state.memos = {};
+  if (t) state.memos[n] = { t, c: memoColor(c) }; else delete state.memos[n];
+  MEMO.at = new Date().toISOString(); memoStore(); memoRefresh(); scheduleAutoSave();
+  if (prnOn() && PRN.memo) { const k = svCurrent; svKey = null; buildScoreView(); if (k >= 0) { svCurrent = -1; svShow(k, false); } }   // 인쇄 모양에 바로
+}
+function memoRefresh() {
+  svMemoMarks(); recMemoMarks();
+  const n = memoList().length, b = $('svMemo'); if (b) { b.textContent = n ? `📝 메모 ${n}` : '📝 메모'; b.classList.toggle('on', n > 0); }
+  if (svInfoK >= 0 && $('svInfo') && !$('svInfo').hidden && state.bars[svInfoK]) svInfoShow(svInfoK);
+}
+// 악보 위 쪽지(노란 칸 + 앞 몇 글자, 메모 색 글자). 누르면 고치기
+function memoTag(M, num, left, top) {
+  const m = tipNode('button', 'sv-memo', '📝 ' + memoShort(M.t, 16)); m.type = 'button'; m.style.left = left; m.style.top = top; m.style.color = M.c; m.title = `${num}마디 메모: ${M.t}`; m.dataset.bar = num;
+  for (const ev of ['pointerdown', 'mousedown', 'touchstart']) m.addEventListener(ev, e => e.stopPropagation(), { passive: true });
+  m.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); memoEdit(num); });
+  return m;
+}
+function svMemoMarks() {
+  for (const m of document.querySelectorAll('#svWrap .sv-memo')) m.remove();
+  if (viewMode !== 'score' || !state.scoreGeo || (prnOn() && !PRN.memo)) return;
+  state.bars.forEach((b, k) => {
+    const M = memoOf(b.number); if (!M) return;
+    const r = svRect(k), P = svPanelOf(r); if (!P || !P.w) return;
+    P.el.appendChild(memoTag(M, b.number, svPct(r.x0, P.ox, P.w), svPct(r.y0, P.oy, P.h)));
+  });
+}
+function recMemoMarks(cs) {
+  const all = !cs || cs === REC.chunks;
+  if (all) for (const m of document.querySelectorAll('#recWrap .sv-memo')) m.remove(); else for (const c of cs) for (const m of c.el.querySelectorAll('.sv-memo')) m.remove();
+  if (!REC.chunks || !REC.chunks.length) return;
+  state.bars.forEach((b, k) => {
+    if (!all && !cs.some(c => k >= c.from && k < c.to)) return;
+    const M = memoOf(b.number); if (!M) return;
+    const r = recRect(k); if (!r) return;
+    r.c.el.appendChild(memoTag(M, b.number, r.x + 'px', r.y + 'px'));
+  });
+}
+// 인식 악보 인쇄 모양: 맨 위 파트 마디 앞에 넣을 글(direction words)
+function memoDir(doc, M) {
+  const d = doc.createElement('direction'), dt = doc.createElement('direction-type'), w = doc.createElement('words');
+  d.setAttribute('placement', 'above'); w.setAttribute('color', M.c); w.setAttribute('font-weight', 'bold'); w.textContent = memoLine(M.t);
+  dt.appendChild(w); d.appendChild(dt); return d;
+}
+// 원본 악보 인쇄 모양 PDF: 글은 한글 글꼴을 PDF에 넣지 않도록 그림(PNG, 4배)으로 찍어 마디 첫 띠 위에 놓음
+function memoPng(t, c, pt) {
+  const s = 4, cv = document.createElement('canvas'), font = `700 ${pt * s}px "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif`;
+  let cx = cv.getContext('2d'); cx.font = font;
+  const w = Math.ceil(cx.measureText(t).width + 3 * s), h = Math.ceil(pt * 1.4 * s);
+  cv.width = w; cv.height = h; cx = cv.getContext('2d'); cx.font = font; cx.textBaseline = 'middle'; cx.lineJoin = 'round';
+  cx.lineWidth = 0.9 * s; cx.strokeStyle = '#fff'; cx.strokeText(t, 1.5 * s, h / 2); cx.fillStyle = c; cx.fillText(t, 1.5 * s, h / 2);
+  return { url: cv.toDataURL('image/png'), w: w / s, h: h / s };
+}
+async function prnMemoDraw(out, lay, G) {
+  const pages = out.getPages();
+  for (let k = 0; k < state.bars.length; k++) {
+    const M = memoOf(state.bars[k].number); if (!M) continue;
+    const r = svRect(k); if (!r) continue;
+    let hit = null;
+    lay.pages.forEach((items, pn) => { for (const it of items) if (!it.head && !hit && it.page === r.page && it.y0 <= r.y1 && it.y1 >= r.y0) hit = { it, pn }; });
+    if (!hit) continue;
+    const it = hit.it, pg = await G.sc.doc.getPage(it.page + 1), v = pg.view, k1 = lay.W / (v[2] - v[0]);
+    const im = memoPng(memoShort(M.t, 60), M.c, 9), png = await out.embedPng(im.url);
+    const yTop = Math.max(r.y0 + 12, it.y0);   // 오선 윗줄(svRect는 위로 12 더 잡음)
+    pages[hit.pn].drawImage(png, { x: Math.max(2, Math.min(r.x0 * k1, lay.W - im.w - 6)), y: lay.H - it.T - (yTop - it.y0) * k1 + 2, width: im.w, height: im.h });
+  }
+}
+function memoEdit(n) {
+  if (!state.bars.some(b => b.number === n)) { showMsg(`${n}마디가 없습니다.`); return; }
+  for (const x of document.querySelectorAll('.memo-back')) x.remove();
+  const cur = memoOf(n); let col = cur ? cur.c : memoColor(MEMO.last);
+  const back = document.createElement('div'); back.className = 'edit-back memo-back';
+  const dlg = tipNode('div', 'edit-dlg memo-dlg'); dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', `${n}마디 메모`);
+  dlg.append(tipNode('h2', '', `${n}마디 메모`), tipNode('p', 'hist-sub', '이 마디에 남길 글입니다. 악보 위에 쪽지로 보이고, 이 악보의 설정과 함께 저장·공유됩니다(재생에는 영향 없음).'));
+  const ta = document.createElement('textarea'); ta.className = 'memo-ta'; ta.rows = 3; ta.maxLength = MEMO.max; ta.value = cur ? cur.t : ''; ta.placeholder = '예: 조금 빠르게 · 홍길동 · 이 마디는 무시'; ta.setAttribute('aria-label', `${n}마디 메모 글`);
+  const cols = tipNode('div', 'memo-cols'); cols.setAttribute('role', 'group'); cols.setAttribute('aria-label', '글자 색'); cols.append(tipNode('span', 'memo-cl', '글자 색'));
+  const paint = () => { ta.style.color = col; for (const x of cols.querySelectorAll('button')) x.setAttribute('aria-pressed', String(x.dataset.c === col)); };
+  for (const [c, nm] of MEMO.colors) { const cb = tipNode('button', 'memo-c'); cb.type = 'button'; cb.dataset.c = c; cb.style.background = c; cb.title = nm; cb.setAttribute('aria-label', nm); cb.addEventListener('click', () => { col = c; paint(); ta.focus(); }); cols.append(cb); }
+  dlg.append(ta, cols); paint();
+  let done = false;
+  const close = save => { if (done) return; done = true; if (save) { memoSet(n, ta.value, col); if (ta.value.trim()) { MEMO.last = col; try { localStorage.setItem('hapju-memocolor', col); } catch (e) {} } } back.remove(); document.removeEventListener('keydown', esc, true); };
+  const esc = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); close(true); } };
+  ta.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); close(true); } });
+  const foot = tipNode('div', 'hist-foot'), del = tipNode('button', 'btn', '메모 지우기'), ok = tipNode('button', 'btn primary', '저장');
+  del.type = ok.type = 'button'; del.hidden = !cur;
+  del.addEventListener('click', () => { ta.value = ''; close(true); }); ok.addEventListener('click', () => close(true));
+  foot.append(del, ok); dlg.append(foot);
+  back.addEventListener('click', ev => { if (ev.target === back) close(true); });
+  document.addEventListener('keydown', esc, true);
+  back.append(dlg); document.body.append(back); ta.focus(); try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {}
+}
+window.__memo = { set: (n, t, c) => memoSet(n, t, c), list: () => memoList(), edit: n => memoEdit(n), xml: () => buildMusicXml({ memo: MEMO.xml }), settings: () => collectSettings(), tags: () => [...document.querySelectorAll('.sv-memo')].map(x => x.closest('#recWrap') ? 'rec:' + x.dataset.bar : 'pdf:' + x.dataset.bar) };   // 시험용
+function openMemoSheet() {
+  const back = document.createElement('div'); back.className = 'edit-back';
+  const dlg = tipNode('div', 'edit-dlg hist-dlg warn-dlg memo-list-dlg'); dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', '마디 메모');
+  const close = () => { back.remove(); document.removeEventListener('keydown', esc, true); };
+  const esc = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } };
+  const L = memoList();
+  dlg.append(tipNode('h2', '', `마디 메모 ${L.length}개`), tipNode('p', 'hist-sub', L.length ? '마디마다 남긴 글입니다. [가기]로 그 마디를 보고, [고치기]로 글·색을 바꿉니다.' : '아직 메모가 없습니다. 아래에 마디 번호를 넣고 [쓰기]를 누르거나, 악보에서 마디를 가리켜 정보 줄의 [📝 메모]를 누르세요.'));
+  const list = tipNode('div', 'warnlist');
+  for (const f of L) {
+    const d = document.createElement('div'); d.className = 'msg memo-row'; d.dataset.n = f.n;
+    const t = tipNode('span', '', ''); t.append(tipNode('b', '', `${f.n}마디 `)); const tx = tipNode('span', 'memo-tx', memoLine(f.t)); tx.style.color = f.c; t.append(tx); d.append(t);
+    const g = tipNode('span', 'wgo'), k = state.bars.findIndex(b => b.number === f.n);
+    const a = tipNode('button', '', '가기'); a.type = 'button'; a.disabled = k < 0; a.addEventListener('click', () => { close(); setTimeout(() => svShow(k, true), 60); });
+    const e = tipNode('button', '', '고치기'); e.type = 'button'; e.addEventListener('click', () => { close(); memoEdit(f.n); });
+    const pl = tipNode('button', '', '▶ 여기부터'); pl.type = 'button'; pl.disabled = k < 0; pl.addEventListener('click', () => { close(); unlockAudio(); playFromBar(f.n); });
+    g.append(a, e, pl); d.append(g); list.append(d);
+  }
+  dlg.append(list);
+  const add = tipNode('div', 'memo-add'), ni = document.createElement('input'); ni.type = 'number'; ni.min = '0'; ni.max = '9999'; ni.placeholder = '마디'; ni.setAttribute('aria-label', '메모를 쓸 마디 번호');
+  if (svInfoK >= 0 && state.bars[svInfoK]) ni.value = state.bars[svInfoK].number;
+  const go = tipNode('button', 'btn', '쓰기'); go.type = 'button';
+  const write = () => { const n = Math.round(+ni.value); if (!ni.value || !state.bars.some(b => b.number === n)) { showMsg('마디 번호를 확인해 주세요.'); ni.focus(); return; } close(); memoEdit(n); };
+  go.addEventListener('click', write); ni.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter') write(); });
+  add.append(tipNode('span', '', '새 메모: '), ni, tipNode('span', '', ' 마디 '), go); dlg.append(add);
+  const foot = tipNode('div', 'hist-foot'), cl = tipNode('button', 'btn primary', '닫기'); cl.type = 'button'; foot.append(cl); dlg.append(foot);
+  cl.addEventListener('click', close); back.addEventListener('click', ev => { if (ev.target === back) close(); });
+  document.addEventListener('keydown', esc, true);
+  back.append(dlg); document.body.append(back); cl.focus();
+}
+$('svMemo').addEventListener('click', () => { svPopSet && svPopSet(false); openMemoSheet(); });
+$('xmlMemo').checked = MEMO.xml;
+$('xmlMemo').addEventListener('change', () => { MEMO.xml = $('xmlMemo').checked; try { localStorage.setItem('hapju-xmlmemo', MEMO.xml ? '1' : '0'); } catch (e) {} });
+$('prnMemo').addEventListener('change', () => { PRN.memo = $('prnMemo').checked; prnSaveCfg(); const k = svCurrent; svKey = null; buildScoreView(); if (k >= 0) { svCurrent = -1; svShow(k, false); } });
 
 // ---------- 마디별 음 수정 (음정·음 길이) ----------
 // 수정은 악보 PDF 내용으로 만든 지문(fp)별로 이 브라우저에 저장한다: { lines: { 줄: { 마디순번: { '성부|순번': 수정 } } } }
@@ -14732,7 +14924,8 @@ function collectSettings() {
     order: state.manualOrder ? (state.manualOrder.every(k => k < state.bars.length) ? orderToText(state.bars, state.manualOrder) : $('orderText').value) : null,
     tempoChanges: state.tempoChEdited ? state.tempoChanges.map(c => ({ ...c })) : null,
     sound: (({ transpose, tune, fermata, reverb, artic, stereo, human, expr }) => ({ transpose, tune, fermata, reverb, artic, stereo, human, expr }))(soundOpts()),
-    extras: (state.extras || []).map(x => ({ name: x.file.name, fp: x.sc.fp })) };
+    extras: (state.extras || []).map(x => ({ name: x.file.name, fp: x.sc.fp })),
+    memos: MEMO.at ? memoClean(state.memos) : undefined, memosAt: MEMO.at || undefined };   // 319번 마디 메모(고친 적이 있을 때만 — 지운 것도 공유되게)
 }
 const fmtTime = iso => { try { const d = new Date(iso); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; } catch (e) { return ''; } };
 function setState(t, ok) { const el = $('setState'); el.textContent = t || ''; el.classList.toggle('ok', !!ok); }
@@ -14791,6 +14984,8 @@ function applyRestSettings(S) {
       } else state.tempoRows = rows;
     }
   }
+  // 319번: 마디 메모는 이 기기에 따로 늘 저장 — 불러온 설정의 메모가 더 새것이거나 이 기기에 메모가 없을 때만 받아들임
+  if (S.memos && typeof S.memos === 'object' && ((S.memosAt || '') > MEMO.at || !memoList().length)) { state.memos = memoClean(S.memos); MEMO.at = S.memosAt || MEMO.at || new Date().toISOString(); memoStore(); memoRefresh(); }
   if (Array.isArray(S.tempoChanges)) {
     state.tempoChanges = S.tempoChanges.filter(c => c && TCH_LABEL[c.kind] && c.bar >= 1 && c.bar <= LB).map(c => ({ ...c }));
     state.tempoChEdited = true; syncTempoLabels();
@@ -14843,6 +15038,7 @@ function restoreSettings(S, how) {
 // 악보를 연 뒤 부른다: 저장한 설정이 있으면 자동으로 불러오고, 없으면 안내만
 function afterScoreLoaded() {
   const key = settingsKey();
+  memoLoad(key); memoRefresh();   // 319번 마디 메모
   $('setBox').hidden = !key;
   if (!key) return;
   const S = readSettings(key);
@@ -15130,7 +15326,7 @@ function resetEmpty(text, quiet) {
   stop(); if (!quiet) { loadSeq++; loadProgEnd(); }   // 읽는 중이던 악보가 있으면 버린다(305번: 진행 막대도 숨김)
   clearScoreUi();
   // 모두 빼면 처음 화면처럼 예시 장단으로 돌아간다 (빈 상태에서 재생·저장을 눌러도 아무 일이 없던 문제)
-  Object.assign(state, { score: null, sourceScores: [], parts: [], extras: [], lineRes: {}, lineRaw: {}, soundSel: {}, lineList: [], lineCfg: {}, lineIds: [null], bars: exampleBars(), title: '예시장단', fileName: '', manualOrder: null, rendered: null, dirty: true, marks: EXAMPLE_MARKS, tempoChanges: [], tempoChEdited: false, scoreGeo: null, solo: new Set(), mute: new Set(), rehearsal: [] });
+  Object.assign(state, { score: null, sourceScores: [], parts: [], extras: [], lineRes: {}, lineRaw: {}, soundSel: {}, lineList: [], lineCfg: {}, lineIds: [null], bars: exampleBars(), title: '예시장단', fileName: '', manualOrder: null, rendered: null, dirty: true, marks: EXAMPLE_MARKS, tempoChanges: [], tempoChEdited: false, scoreGeo: null, solo: new Set(), mute: new Set(), rehearsal: [], memos: {} }); MEMO.at = ''; memoRefresh();
   if (typeof openLines !== 'undefined') openLines.clear();   // 새 악보: 펼친 줄 기억 지우기
   state.tempoRows = [{ start: 1, unit: 'dq', bpm: 84, text: '' }];
   state.lineCfg = { p: { role: 'perc', R: '따', L: '궁', vol: 1, inst: 'gayageum', oct: 0, pitched: false } };
@@ -16232,6 +16428,7 @@ function buildMusicXml(xo) {
     if (!seen.has(0)) { const q = quarterBpm(rowAt(state.bars[0].number)); addTop(0, 0, `<sound tempo="${Math.round(q * 100) / 100}"/>`); }
     const TW = { rit: 'rit.', accel: 'accel.', atempo: 'a tempo', atemp: 'a tempo', 'a tempo': 'a tempo' };
     for (const t of (state.marks && state.marks.tempo) || []) { const w = TW[t.kind]; if (!w || !(t.p0 >= 0)) continue; const [bi, pos] = atP(t.p0); addTop(bi, pos, `<direction placement="above"><direction-type><words font-style="italic">${w}</words></direction-type></direction>`); }
+    if (xo && xo.memo && !SCREEN) state.bars.forEach((b, bi) => { const M = memoOf(b.number); if (M) addTop(bi, 0, `<direction placement="above"><direction-type><words color="${M.c}">${esc(memoLine(M.t))}</words></direction-type></direction>`); });   // 319번 마디 메모(내보내기에서 고를 때만)
     for (const h of state.rehearsal || []) { const bi = state.bars.findIndex(b => b.number === h.number); if (bi >= 0 && h.text) addTop(bi, 0, `<direction placement="above"><direction-type><rehearsal enclosure="square" font-weight="bold">${esc(h.text)}</rehearsal></direction-type></direction>`); }
     state.bars.forEach((b, bi) => {
       const L = Math.round(b.barLen.v * W);
@@ -16728,7 +16925,7 @@ $('exportXmlBtn').addEventListener('click', () => {
   if (!state.score || !state.bars.length) { showMsg('악보를 먼저 올려 주세요. 예시 장단은 내보낼 수 없습니다.'); return; }
   if (!exportLines().length) { showMsg('켠 줄이 없습니다. [악기] 탭에서 내보낼 줄을 켜 주세요.'); return; }
   let xml;
-  try { xml = buildMusicXml(); downloadBytes(xml, fileBase() + '.musicxml', 'application/vnd.recordare.musicxml+xml'); } catch (e) { console.error(e); showMsg('MusicXML 파일을 만들지 못했습니다.'); return; }
+  try { xml = buildMusicXml({ memo: MEMO.xml }); downloadBytes(xml, fileBase() + '.musicxml', 'application/vnd.recordare.musicxml+xml'); } catch (e) { console.error(e); showMsg('MusicXML 파일을 만들지 못했습니다.'); return; }
   // 저장한 뒤: 내보낸 파일을 다시 읽어 인식 결과와 맞춰 보고, PDF와 다르게 읽었을 수 있는 마디를 보여 준다
   try { const chk = xmlCheck(xml); svOverData = chk; fixIdx = fixIndex(); fixRender(); openXmlCheck(chk); } catch (e) { console.warn('MusicXML 확인', e); }
 });
@@ -18040,7 +18237,7 @@ $('histBtn').addEventListener('click', openHistory); $('histBtn2').addEventListe
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-14 17:13';
+const APP_VERSION = '2026-12-19 15:43';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();
