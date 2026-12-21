@@ -61,6 +61,7 @@
 - **327(12-21)**: 인식 악보도 악기를 고르면 바로 인쇄 모양(같은 PRN.pdf), 쪽 카드를 REC.chunks(prn: true)로 → 재생 따라가기·누르기. 편집 중에는 보통 인식 악보(setSvEdit이 다시 그림). 다음: 사용설명서 그림·PDF 다시(사용자 12-21 요청)
 - **322~324(12-21)**: 총보에서 만든 파트보(고른 악기 PDF) 보완 — 322 빠르기·연습 번호·큰 박자표(원본 `prnSysMarks` 표시 띠, 인식 `recMoveTop`), 323 마디 번호 옵션(`PRN.num`), 324 다시 열기(해석기: Creator가 ScoreWorks인 PDF만 clip을 따름·잘린 마디선 `cut`, PDF 정보 `ScoreWorks`에 악기 설정 → `swPartApply`, 인식 악보 PDF는 MusicXML 첨부). 시험 pwprint(`MARKS=`)·pwprintrec·pwpartreopen. snap check 차이 0
 - **325(12-21)**: 원본 악보에서 악기를 고르면 바로 인쇄 모양(`PRN.pdf`, hapju-print.pdf, 휴대폰은 처음엔 끔). 인식 악보 인쇄 모양은 아직 보기 전용이라 저절로 켜지 않음(재생 따라가기를 넣으려면 쪽 카드마다 마디 범위를 REC.chunks처럼 — 수십 줄). 322~324는 같은 날 다른 작업(파트보 보완)이 씀
+- **328(12-21)**: 메모를 id로(한 마디에 여러 개, n = 마디) — 📝를 누를 때마다 새 메모, 끌어 놓으면 가까운 마디로(memoBarAt). 옛 자료(열쇠 = 마디) 그대로 읽음
 - **326(12-21)**: 메모 쓰는 칸이 쪽·조각 밖으로 나가 가려지던 것 — `memoFit`로 안으로 당김(자리 가진 메모는 당긴 자리 저장)
 - **321(12-21)**: 메모 쓰는 방식 — 도구줄 메뉴 #memoPop(기본 색·크기, 마우스 아이콘, 메모 쓰기 모드, 목록), 마우스 옆 📝(MH·memoHoverMove), 그 자리 contenteditable(memoStartEdit·memoEndEdit, 서식 줄 .memo-fmt, memoApply로 고른 부분만), 글 일부 모양 `r`. 가운데 메모 창은 없앰. 휴대폰 메모 쓰기 모드는 pwmemo가 컴퓨터 화면에서만 시험함
 - **320(12-19)**: 메모 글자 크기 4단계(`MEMO_SZ`)·쪽지 끌어 옮기기(자리 x·y = 마디 폭·오선 높이 비율, `svMemoGeo`·`recMemoGeo`)·[자리 되돌리기]
