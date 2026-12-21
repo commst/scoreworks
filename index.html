@@ -2389,6 +2389,9 @@ body, button, input, select, textarea { font-family: var(--font-body); }
         <li><details><summary>원본 악보에서 악기를 고르면 바로 인쇄 모양으로</summary><p>원본 악보 보기에서 '보기'로 악기를 고르면 띠로 이어 붙인 모양 대신 처음부터 <b>인쇄 모양</b>(고른 악기만 원본 그대로 담은 흰 PDF 쪽)으로 보여 줍니다. 이 모양 그대로 재생하면 노란 칸·빨간 선이 따라가고, 악보를 누르면 그 마디부터 재생합니다. 예전 띠 모양이 좋으면 위 '인쇄 모양' 줄의 [✕ 끄기](또는 '보기' 창의 [📄 인쇄 모양 끄기])를 누르세요 — 이 기기에 기억되어 다음에도 띠로 보이고, [📄 고른 악기 PDF로 만들기]로 다시 켭니다. 휴대폰은 화면이 작아 처음엔 띠로 보여 줍니다.</p></details></li>
         <li><details><summary>마디 메모: 마우스 옆 📝로 그 자리에 쓰기, 글 일부만 색·크기</summary><p>악보 위에서 마우스를 잠깐 멈추면 옆에 <b>📝</b>가 뜨고, 누르면 그 자리에 바로 메모를 씁니다(Enter로 마침, Shift+Enter 줄바꿈). 새 메모의 색·크기는 도구줄 <b>[📝 메모 ▾]</b>의 <b>메모 설정</b>에서 정합니다. 써 둔 메모의 글을 누르면 그 자리에서 고치고, 글을 끌어 고르면 위에 뜨는 서식 줄로 <b>고른 부분만</b> 색·크기를 바꿉니다. 메모를 옮길 때는 왼쪽 📝 손잡이를 끕니다. 휴대폰·태블릿은 [📝 메모 ▾] → [✏️ 메모 쓰기]를 켜고 악보를 누르세요. 가운데 뜨던 메모 창은 없어졌습니다.</p></details></li>
       </ul>
+      <details class="hbug"><summary>버그 수정 <small>1건</small></summary><ul class="hlist">
+        <li><details><summary>줄 오른쪽 끝 마디에서 메모 쓰는 칸이 안 보이던 것</summary><p>악보 줄 오른쪽 끝 가까이에서 📝를 눌러 메모를 쓰면 서식 줄만 뜨고 글 쓰는 칸이 악보 밖으로 나가 가려졌습니다. 이제 메모 칸이 악보 안으로 당겨져 보이고, 그 자리에 저장됩니다. 가장자리에 붙은 예전 메모도 안쪽에 보입니다.</p></details></li>
+      </ul></details>
   </section>
   <section class="hday"><h3>12월 19일</h3>
       <h4>기능 업데이트 <small>2</small></h4><ul class="hlist">
@@ -13553,13 +13556,25 @@ function memoTag(M, num, pl, k, where) {
   h.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); if (h._dragged && Date.now() - h._dragged < 400) return; if (!m.classList.contains('editing')) memoStartEdit(m, num, false); });
   return m;
 }
+// 326번: 쪽지가 쪽(인식 악보 조각) 밖으로 나가면 가려짐(줄 오른쪽 끝 마디 — 쓰는 칸이 안 보였음) → 안으로 당겨 놓음(보이는 자리만, 저장한 자리는 그대로)
+function memoFit(m) {
+  const host = m.parentNode; if (!host || !host.getBoundingClientRect) return false;
+  const hb = host.getBoundingClientRect(), r = m.getBoundingClientRect(); if (!hb.width || !r.width) return false;
+  let dx = 0, dy = 0;
+  if (r.right > hb.right - 2) dx = hb.right - 2 - r.right;
+  if (r.left + dx < hb.left + 2) dx = hb.left + 2 - r.left;
+  if (r.top < hb.top + 2) dy = hb.top + 2 - r.top; else if (r.bottom > hb.bottom - 2) dy = Math.max(hb.top + 2 - r.top, hb.bottom - 2 - r.bottom);
+  if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return false;
+  m.classList.add('moved'); m.style.left = (r.left - hb.left + dx) + 'px'; m.style.top = (r.top - hb.top + dy) + 'px'; m._fit = true;
+  return true;
+}
 function svMemoMarks() {
   for (const m of document.querySelectorAll('#svWrap .sv-memo:not(.editing)')) m.remove();
   if (viewMode !== 'score' || !state.scoreGeo || (prnOn() && !PRN.memo)) return;
   const ed = MEMO.ed && MEMO.ed.where === 'pdf' && MEMO.ed.tag.isConnected ? MEMO.ed.n : null;
   state.bars.forEach((b, k) => {
     const M = memoOf(b.number); if (!M || b.number === ed) return;
-    const pl = memoPlace(k, 'pdf', M); if (pl) pl.host.appendChild(memoTag(M, b.number, pl, k, 'pdf'));
+    const pl = memoPlace(k, 'pdf', M); if (pl) { const t = memoTag(M, b.number, pl, k, 'pdf'); pl.host.appendChild(t); memoFit(t); }
   });
 }
 function recMemoMarks(cs) {
@@ -13570,7 +13585,7 @@ function recMemoMarks(cs) {
   state.bars.forEach((b, k) => {
     if (!all && !cs.some(c => k >= c.from && k < c.to)) return;
     const M = memoOf(b.number); if (!M || b.number === ed) return;
-    const pl = memoPlace(k, 'rec', M); if (pl) pl.host.appendChild(memoTag(M, b.number, pl, k, 'rec'));
+    const pl = memoPlace(k, 'rec', M); if (pl) { const t = memoTag(M, b.number, pl, k, 'rec'); pl.host.appendChild(t); memoFit(t); }
   });
 }
 // ---- 그 자리에서 쓰기·고치기(321번) ----
@@ -13622,7 +13637,7 @@ function memoStartEdit(tag, n, isNew, pos) {
   const M = memoOf(n), body = tag.querySelector('.memo-b');
   const E = MEMO.ed = { n, tag, body, where: tag._where, isNew, base: { c: M ? memoColor(M.c) : memoDefC(), s: M ? memoSize(M.s) : memoDefS() }, pos: pos || (M && M.x != null ? { x: M.x, y: M.y } : null), moved: !!(pos || (M && M.x != null)), reset: false };
   tag.classList.add('editing'); body.contentEditable = 'true'; body.spellcheck = false; body.setAttribute('role', 'textbox'); body.setAttribute('aria-multiline', 'true'); body.setAttribute('aria-label', `${n}마디 메모 — Enter 마침, Shift+Enter 줄바꿈`);
-  memoBase(E);
+  memoBase(E); memoFit(tag);
   const fmt = E.fmt = tipNode('div', 'memo-fmt'); fmt.setAttribute('role', 'toolbar'); fmt.setAttribute('aria-label', '메모 서식 — 글을 고르면 그 부분만, 안 고르면 메모 전체');
   for (const ev of ['mousedown', 'pointerdown']) fmt.addEventListener(ev, e => { e.stopPropagation(); if (e.target.closest('button')) e.preventDefault(); });   // 글 고르기를 잃지 않게
   for (const [c, nm] of MEMO.colors) { const cb = tipNode('button', 'memo-c'); cb.type = 'button'; cb.dataset.c = c; cb.style.background = c; cb.title = `${nm} — 고른 글(없으면 메모 전체)`; cb.setAttribute('aria-label', nm); cb.addEventListener('click', () => memoApply('c', c)); fmt.append(cb); }
@@ -13639,7 +13654,7 @@ function memoStartEdit(tag, n, isNew, pos) {
     else if (ev.key === 'Escape') { ev.preventDefault(); memoEndEdit(true); }
   });
   body.addEventListener('paste', E.ps = ev => { ev.preventDefault(); const t = (ev.clipboardData && ev.clipboardData.getData('text/plain')) || ''; if (t) memoInsert(t.replace(/\r\n?/g, '\n')); });
-  body.addEventListener('input', E.in = () => memoFmtPos());
+  body.addEventListener('input', E.in = () => { memoFit(tag); memoFmtPos(); });
   E.out = ev => { if (!MEMO.ed) return; if (tag.contains(ev.target) || fmt.contains(ev.target)) return; MEMO.justEnded = Date.now(); memoEndEdit(true); };
   document.addEventListener('pointerdown', E.out, true);
   E.sc = () => memoFmtPos(); for (const id of ['svWrap', 'recWrap']) $(id).addEventListener('scroll', E.sc, { passive: true }); window.addEventListener('resize', E.sc);
@@ -13669,13 +13684,14 @@ function memoApply(attr, val) {
     const cut = [s0, Math.max(s0, Math.min(e0, a)), Math.max(s0, Math.min(e0, b)), e0];
     for (let i = 0; i < 3; i++) if (cut[i + 1] > cut[i]) out.push({ ...q, t: q.t.slice(cut[i] - s0, cut[i + 1] - s0), [attr]: i === 1 ? val : q[attr] });
   }
-  memoFill(E.body, memoNormRuns(out)); memoFmtSync(); memoFmtPos();
+  memoFill(E.body, memoNormRuns(out)); memoFit(E.tag); memoFmtSync(); memoFmtPos();
   E.body.focus(); if (sel) memoSetSel(E.body, a, b); else memoSetSel(E.body, total, total);
 }
 function memoEndEdit(save) {
   const E = MEMO.ed; if (!E) return; MEMO.ed = null;
   document.removeEventListener('pointerdown', E.out, true); for (const id of ['svWrap', 'recWrap']) $(id).removeEventListener('scroll', E.sc); window.removeEventListener('resize', E.sc);
   E.fmt.remove(); E.body.contentEditable = 'false'; E.tag.classList.remove('editing');
+  if (save && !E.reset && E.pos && E.tag._fit && E.tag.isConnected && E.tag._pl && E.tag._pl.toRel) { const r = E.tag.getBoundingClientRect(), q = E.tag._pl.toRel(r.left, r.top); if (q) E.pos = q; }   // 326번: 안으로 당긴 자리를 저장
   if (save) { const runs = memoParse(E.body, E.base), pos = E.reset ? null : E.pos; memoPut(E.n, runs.length ? memoFromRuns(runs, pos && pos.x, pos && pos.y) : null); }
   else memoRefresh();
   if (E.tag.isConnected && !memoOf(E.n)) E.tag.remove();
@@ -18582,7 +18598,7 @@ $('histBtn').addEventListener('click', openHistory); $('histBtn2').addEventListe
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-22 07:24';
+const APP_VERSION = '2026-12-22 07:29';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();

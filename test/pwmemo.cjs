@@ -114,6 +114,7 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   // 다시 열기
   await load(); await p.waitForFunction(() => window.__memo.list().length > 0, null, { timeout: 8000 }).catch(() => {});
   M = await L();
+  if (!M.length) console.log('DBG', await p.evaluate(() => Object.keys(localStorage).filter(k => /memo|hapju-set/.test(k)).map(k => k + '=' + localStorage.getItem(k).slice(0, 160)).join('\n')), await p.evaluate(() => document.getElementById('fileInfo').textContent + ' | ' + document.getElementById('setState').textContent));
   ok('다시 열어도 메모 남음', M.length === 3 && M.find(m => m.n === n12).r.length === 2, JSON.stringify(M.map(m => m.n)));
   // 인쇄 모양(원본): 대금만
   await p.click('#svPartBtn'); await p.waitForTimeout(200);
@@ -144,6 +145,23 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   await p.click('.memo-fmt .memo-fb[aria-label="메모 지우기"]'); await p.waitForTimeout(400);
   ok('메모 지우기', await p.evaluate(n => !window.__memo.list().some(m => m.n === n) && window.__memo.list().length === 2, n20));
   ok('지운 것도 설정에', await p.evaluate(n => !window.__memo.settings().memos[n], n20));
+  // 326번: 줄 오른쪽 끝(쪽 가장자리)에 새 메모 — 쓰는 칸이 쪽 안에 보여야 함
+  await p.click('#svPartBtn'); await p.waitForTimeout(200);
+  await p.evaluate(() => { for (const l of document.querySelectorAll('#svPartPop label')) { const i = l.querySelector('input'); if (i && i.checked) i.click(); } }); await p.waitForTimeout(300);
+  await p.evaluate(() => { const b = document.getElementById('prnOff'); if (b && b.offsetParent) b.click(); document.body.click(); }); await p.waitForTimeout(1200);
+  for (const where of ['pdf', 'rec']) {
+    if (where === 'rec') { await p.evaluate(() => document.getElementById('viewRec').click()); await p.waitForFunction(() => document.querySelectorAll('#recWrap .rec-chunk svg').length > 0, null, { timeout: 60000 }).catch(() => {}); await p.waitForTimeout(1500); }
+    const pt = await p.evaluate(w => { const host = document.querySelector(w === 'rec' ? '#recWrap .rec-chunk' : '#svWrap .sv-page:not(.sv-prn-head)'), wrap = document.getElementById(w === 'rec' ? 'recWrap' : 'svWrap'); host.scrollIntoView({ block: 'start' }); const r = host.getBoundingClientRect(), wr = wrap.getBoundingClientRect(); return { x: Math.min(r.right, wr.right) - 8, y: Math.max(r.top, wr.top) + 90 }; }, where);
+    await p.waitForTimeout(300);
+    await p.evaluate(([w, x, y]) => window.__memo.at(w, x, y), [where, pt.x, pt.y]); await p.waitForTimeout(400);
+    const vis = await p.evaluate(w => { const t = document.querySelector('.sv-memo.editing'); if (!t) return 'no tag'; const r = t.getBoundingClientRect(), h = t.parentNode.getBoundingClientRect(), wr = document.getElementById(w === 'rec' ? 'recWrap' : 'svWrap').getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { inHost: r.right <= h.right + 1 && r.left >= h.left - 1, inWrap: r.right <= wr.right + 1, hit: !!(e && t.contains(e)) }; }, where);
+    ok(`[${where}] 쪽 오른쪽 끝에서도 쓰는 칸이 보임`, vis.inHost && vis.inWrap && vis.hit, JSON.stringify(vis));
+    await p.keyboard.type('끝'); await p.keyboard.press('Enter'); await p.waitForTimeout(400);
+    const saved = await p.evaluate(() => { const l = window.__memo.list(); return l.filter(m => m.t === '끝').map(m => m.n); });
+    ok(`[${where}] 저장되고 쪽 안에 보임`, saved.length === 1 && await p.evaluate(([w, n]) => { const t = document.querySelector(`#${w === 'rec' ? 'recWrap' : 'svWrap'} .sv-memo[data-bar="${n}"]`); if (!t) return false; const r = t.getBoundingClientRect(), h = t.parentNode.getBoundingClientRect(); return r.right <= h.right + 1; }, [where, saved[0]]), JSON.stringify(saved));
+    await p.evaluate(n => window.__memo.set(n, ''), saved[0]); await p.waitForTimeout(300);
+  }
+  await p.evaluate(() => document.getElementById('viewScore').click()); await p.waitForTimeout(800);
   ok('페이지 오류 없음', !errs.length, errs.slice(0, 3).join(' | '));
   await b.close(); console.log(fail ? `FAIL ${fail}` : 'ALL OK'); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
