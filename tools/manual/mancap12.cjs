@@ -127,9 +127,11 @@ const stop = p => p.evaluate(() => { const s = window.__st; if (s && s.playing) 
     // 보기: 대금만
     if (want('14_mypart')) {
       await lineOn(p, /대금/); await sideClose(p);
+      await p.evaluate(() => { window.__prn.auto(false); });   // 327번: 악기를 고르면 바로 인쇄 모양 — 이 그림은 [✕ 끄기]한 띠 보기
       await p.evaluate(() => { const s = document.getElementById('svPartSel'); const o = [...s.options].find(o => /대금/.test(o.textContent)); if (o) { s.value = o.value; s.dispatchEvent(new Event('change')); } }); await p.waitForTimeout(2500);
       await toView(p); await shot(p, '14_mypart');
       await p.evaluate(() => { const s = document.getElementById('svPartSel'); s.value = ''; s.dispatchEvent(new Event('change')); }); await p.waitForTimeout(800);
+      await p.evaluate(() => { window.__prn.auto(true); });
     }
     // 구간 반복 + 반복할 때마다 빠르게
     if (want('18_dock_ramp')) {
@@ -247,16 +249,28 @@ const stop = p => p.evaluate(() => { const s = window.__st; if (s && s.playing) 
     await p.context().close();
   }
   // ── 7-2. 고른 악기만 PDF로(312번 — 남도아리랑 총보 e8f58449: 대금·대고·장구): '보기' 창 단추·인쇄 모양 ──
-  if (want('49_prn_pop', '50_prn')) {
+  if (want('49_prn_pop', '50_prn', '53_rec_prn_play')) {
     p = await setup(b, 1366, 1100); await load(p, 'e8f58449', 'Namdo-Arirang-score');
     await p.click('#viewScore'); await p.waitForTimeout(400); await toView(p, 230);
     await p.click('#svPartBtn'); await p.waitForTimeout(300);
     for (const re of ['^대금', '^대고', '^장구']) { await p.evaluate(re => { const l = [...document.querySelectorAll('#svPartPop label')].find(x => new RegExp(re).test(x.textContent.trim())); if (l) l.querySelector('input').click(); }, re); await p.waitForTimeout(400); }
     await p.waitForTimeout(800);
     await clip(p, '49_prn_pop', ['#svPartBtn', '#svPartPop'], 8);
-    await p.click('#svPrnBtn'); await p.waitForFunction(() => document.querySelectorAll('#svWrap .sv-prn-page .sv-strip canvas').length >= 4, null, { timeout: 60000 }); await p.waitForTimeout(1500);
+    await p.click('#svPartBtn');   // 325번: 고르면 바로 인쇄 모양 — 창만 닫음
+    await p.waitForFunction(() => document.querySelectorAll('#svWrap .sv-prn-page .sv-strip canvas').length >= 4, null, { timeout: 60000 }); await p.waitForTimeout(1500);
     await toView(p, 300); await p.waitForTimeout(800);
     await clip(p, '50_prn', ['#svPrnBar', '#svWrap'], 6);
+    // 327번: 인식 악보 인쇄 모양에서 재생(노란 칸·빨간 선) — 이 악보는 빠르기를 못 읽어 80으로
+    if (want('53_rec_prn_play')) {
+      await p.click('#viewRec'); await p.waitForFunction(() => document.querySelectorAll('#recWrap .rec-prn-page svg').length > 0 && window.__recState().chunks.length > 0, null, { timeout: 120000 }); await p.waitForTimeout(1200);
+      await p.evaluate(() => { for (const r of window.__st.tempoRows) if (!(r.bpm > 0)) r.bpm = 80; window.__st.dirty = true; });
+      await toView(p, 300); await p.waitForTimeout(500);
+      const m = await p.evaluate(() => { const e = document.querySelectorAll('#recWrap .rec-prn-page')[0].querySelectorAll('g.measure')[5], r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+      await p.mouse.click(m.x, m.y);
+      await p.waitForFunction(() => window.__st.playing && !/카운트/.test(document.getElementById('nowText').textContent), null, { timeout: 120000 }); await p.waitForTimeout(1800);
+      await p.evaluate(() => document.getElementById('playBtn').click()); await p.waitForTimeout(400);   // 멈춰 두고 찍음(노란 칸·선은 남음)
+      await clip(p, '53_rec_prn_play', ['#svPrnBar', '#recWrap'], 6);
+    }
     await p.context().close();
   }
   // ── 7-2. 파트보로 총보 만들기(318번): 연변목가 파트보 5개 — 마디 맞추기 확인 창, 인식 악보 총보 PDF ──

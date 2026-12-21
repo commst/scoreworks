@@ -2378,7 +2378,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 21일</h3>
-      <h4>기능 업데이트 <small>5</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>6</small></h4><ul class="hlist">
+        <li><details><summary>사용설명서: 인쇄 모양·파트보 그림을 지금 화면으로</summary><p>[사용설명서 받기]로 받는 PDF의 그림을 지금 화면으로 다시 찍었습니다. 악기를 고르면 바로 보이는 인쇄 모양, 마디 번호 고르기, 인식 악보 인쇄 모양에서 재생하는 그림이 들어 있습니다.</p></details></li>
         <li><details><summary>마디 메모: 📝를 누를 때마다 새 메모(한 마디에 여러 개), 끌어 놓으면 그 마디로</summary><p>메모가 있는 마디에서 📝를 누르면 있던 메모가 열려 메모를 더 쓸 수 없었습니다. 이제 악보 위 📝·정보 줄 [📝 메모]를 누를 때마다 새 메모가 생기고, 있던 메모는 그 쪽지를 눌러 고칩니다. 쪽지의 📝 손잡이로 끌어 다른 마디에 놓으면 그 마디의 메모가 되어 인쇄·MusicXML에도 그 마디에 들어갑니다. 예전에 쓴 메모는 그대로 남습니다.</p></details></li>
         <li><details><summary>인식 악보도 악기를 고르면 바로 인쇄 모양으로, 그대로 재생</summary><p>인식 악보 보기에서도 '보기'로 악기를 고르면 고른 악기만 A4 쪽에 다시 그린 <b>인쇄 모양</b>으로 바로 보여 줍니다. 이제 인쇄 모양에서도 재생하면 노란 칸·빨간 선·소리 나는 음표가 따라가고, 마디를 누르면 그 마디부터 재생합니다. <b>✎ 편집</b>을 켜면 음을 고칠 수 있게 보통 인식 악보로 바뀌고, [연습]으로 돌아오면 다시 인쇄 모양입니다. [✕ 끄기]로 끄면 원본·인식 악보 모두 다음에도 꺼진 채입니다.</p></details></li>
         <li><details><summary>총보에서 뽑은 파트보: 빠르기·연습 번호, 마디 번호 고르기</summary><p>고른 악기 PDF(원본 악보·인식 악보 모두)에 빠르기(♩=172 등)·연습 번호(A, B…)·큰 박자표·세뇨·코다·D.S. 같은 곡 전체 표시가 들어갑니다. 예전에는 맨 위 악기 위에만 적혀 있어 그 악기를 고르지 않으면 빠졌습니다. 인쇄 모양 줄에서 <b>마디 번호</b>를 모든 마디·줄 첫 마디(기본)·안 함 중에 고릅니다.</p></details></li>
@@ -3778,7 +3779,7 @@ function svPartPopFill() {
 function prnBtnSync(pb, ks) {
   const src = svSrcEff(), on = prnOn();
   pb.classList.toggle('primary', on);
-  pb.textContent = on ? (src === 'pdf' ? '📄 인쇄 모양 끄기(띠로 이어 보기)' : '📄 인쇄 모양 끄기') : prnCompAll() ? '📄 총보 PDF로 만들기' : '📄 고른 악기 PDF로 만들기';
+  pb.textContent = on ? '📄 인쇄 모양 끄기' : prnCompAll() ? '📄 총보 PDF로 만들기' : '📄 고른 악기 PDF로 만들기';
   pb.disabled = !on && ((!ks.length && !prnCompAll()) || (src !== 'pdf' && src !== 'rec'));
   pb.title = pb.disabled ? (!ks.length ? '먼저 아래에서 악기를 고르세요' : '원본 악보·인식 악보 보기에서 쓸 수 있습니다')
     : on && src === 'pdf' ? '인쇄 모양을 끄고 고른 악기 오선만 띠로 이어 봅니다(다음에 악기를 골라도 띠로 — 이 단추로 다시 켬)'
@@ -4364,7 +4365,7 @@ async function prnSave() {
   } catch (e) { console.warn('PDF 만들기', e); showMsg('PDF를 만들지 못했습니다: ' + (e && e.message || e)); }
   finally { b.disabled = false; b.textContent = t0; }
 }
-window.__prn = { make: () => prnMake().then(r => ({ bytes: Array.from(r.bytes), name: r.name, pages: r.pages })), lay: () => PRN.lay && PRN.lay.rec ? { rec: true, W: PRN.lay.W, H: PRN.lay.H, pages: PRN.lay.pages } : PRN.lay && { W: PRN.lay.W, H: PRN.lay.H, pages: PRN.lay.pages.map(p => p.map(it => ({ head: !!it.head, mark: !!it.mark, nums: it.nums ? it.nums.length : 0, wouts: it.wouts ? it.wouts.length : 0, page: it.page, staff: it.staff, T: +it.T.toFixed(1), hh: +it.hh.toFixed(1), key: it.key || null, fam: it.fam || null, gap: +(it.gapBefore || 0).toFixed(1) }))) }, set: on => prnSet(on), src: () => PRN.recSrc, top: () => REC.parts.map(P => [P.id, P.ms.flatMap((m, i) => [...m.children].filter(recTopDir).map(c => i + 1 + ":" + c.textContent.trim().slice(0, 12)))]) };   // 시험용
+window.__prn = { make: () => prnMake().then(r => ({ bytes: Array.from(r.bytes), name: r.name, pages: r.pages })), lay: () => PRN.lay && PRN.lay.rec ? { rec: true, W: PRN.lay.W, H: PRN.lay.H, pages: PRN.lay.pages } : PRN.lay && { W: PRN.lay.W, H: PRN.lay.H, pages: PRN.lay.pages.map(p => p.map(it => ({ head: !!it.head, mark: !!it.mark, nums: it.nums ? it.nums.length : 0, wouts: it.wouts ? it.wouts.length : 0, page: it.page, staff: it.staff, T: +it.T.toFixed(1), hh: +it.hh.toFixed(1), key: it.key || null, fam: it.fam || null, gap: +(it.gapBefore || 0).toFixed(1) }))) }, set: on => prnSet(on), auto: on => { PRN.pdf = !!on; }, src: () => PRN.recSrc, top: () => REC.parts.map(P => [P.id, P.ms.flatMap((m, i) => [...m.children].filter(recTopDir).map(c => i + 1 + ":" + c.textContent.trim().slice(0, 12)))]) };   // 시험용
 // 휴대폰·태블릿(터치)은 메모리가 작아 큰 그림을 여러 장 두면 브라우저가 페이지를 다시 열어 버린다(올린 악보가 사라짐)
 // → 그림 한 장의 화소 수 상한, 그려 둘 쪽 수를 줄이고, 지운 그림은 바로 비운다(iOS Safari는 크기를 0으로 해야 바로 돌려줌)
 const SV_LOWMEM = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
