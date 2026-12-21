@@ -71,6 +71,7 @@ const HTML = 'file://' + require('path').resolve(process.env.HTML || __dirname +
   ok('나란히: 두 칸 다 보임', side.a[2] > 100 && side.c[2] > 100 && side.a[3] > 100 && side.c[3] > 100, JSON.stringify(side));
   ok(phone ? '나란히: 휴대폰 세로 = 위아래' : '나란히: PC = 좌우', phone ? side.rows && side.c[1] > side.a[1] : !side.rows && side.c[0] > side.a[0]);
   // 나란히: 인식 악보를 넘기면 PDF도 따라감
+  await p.waitForTimeout(900);   // 327번: 보기를 바꾼 직후 지금 마디로 옮기는 동안(REC.sync 0.6초)은 맞추기를 쉬므로 그 뒤에 넘김
   const y0 = await p.evaluate(() => document.getElementById('svWrap').scrollTop);
   await p.evaluate(() => { const w = document.getElementById('recWrap'); w.scrollTop = w.scrollHeight * 0.5; });
   await p.waitForTimeout(600);

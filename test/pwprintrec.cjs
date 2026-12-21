@@ -32,8 +32,10 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   const steps = await p.evaluate(want => { const out = []; for (const n of [...document.querySelectorAll('#svPartPop label')].map(l => l.textContent.trim())) { const l = [...document.querySelectorAll('#svPartPop label')].find(x => x.textContent.trim() === n), i = l.querySelector('input'); if (i.checked !== want.includes(n)) { i.click(); out.push(n + '→' + document.getElementById('svPartBtn').textContent); } } return out; }, want);
   if (process.env.DBG) console.log(steps);
   await p.waitForTimeout(300);
+  const auto = await p.evaluate(() => /끄기/.test(document.getElementById('svPrnBtn').textContent));
+  ok('327 고르자마자 인쇄 모양(PC) / 휴대폰은 끔', PH ? !auto : auto);
   ok('인식 악보: PDF 단추 켜짐', await p.evaluate(() => { const b = document.getElementById('svPrnBtn'); return !!b && !b.disabled; }), await p.evaluate(() => { const b = document.getElementById('svPrnBtn'); return JSON.stringify({ b: !!b, d: b && b.disabled, t: b && b.title, pop: document.getElementById('svPartPop').hidden, sel: document.getElementById('svPartBtn').textContent }); }));
-  await p.evaluate(() => document.getElementById('svPrnBtn').click());
+  if (!auto) await p.evaluate(() => document.getElementById('svPrnBtn').click()); else await p.evaluate(() => document.getElementById('svPartBtn').click());
   await p.waitForFunction(() => document.querySelectorAll('#recWrap .rec-prn-page svg').length > 0 && window.__prn.lay(), null, { timeout: 60000 });
   await p.waitForTimeout(500);
   if (process.env.SHOT0) await p.screenshot({ path: process.env.SHOT0 });
@@ -71,10 +73,37 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   ok('PDF 파일 이름(곡_악기.pdf)', /\.pdf$/.test(nm2) && /_대금·장구/.test(nm2), nm2 + ' ' + ((Date.now() - t0) / 1000).toFixed(1) + '초');
   const PL = require(PDFLIB.replace('pdf-lib.min.js', 'pdf-lib.js')), doc = await PL.PDFDocument.load(fs.readFileSync(OUT)), pg = doc.getPage(0).getSize();
   ok('PDF 쪽 수 = 카드 수, A4', doc.getPageCount() === n0 && Math.abs(pg.width - 595.28) < 0.1 && Math.abs(pg.height - 841.89) < 0.1, doc.getPageCount() + '쪽 ' + (fs.statSync(OUT).size / 1024 | 0) + 'KB');
+  // 327번: 쪽 카드 = 따라가기 조각(마디 범위가 모든 마디를 덮음)
+  const ch = await p.evaluate(() => { const s = window.__recState(); return { n: s.chunks.length, cards: document.querySelectorAll('#recWrap .rec-prn-page').length, bars: s.nbars, cover: s.chunks.reduce((a, c) => a + (c[1] - c[0]), 0), cont: s.chunks.every((c, i) => !i || c[0] === s.chunks[i - 1][1]) }; });
+  ok('327 쪽 카드마다 마디 범위(모든 마디)', ch.n === ch.cards && ch.cover === ch.bars && ch.cont, JSON.stringify(ch));
+  // 마디를 누르면 그 마디부터 재생 → 노란 칸·빨간 선이 쪽 카드 안
+  await p.evaluate(() => { for (const r of window.__st.tempoRows) if (!(r.bpm > 0)) r.bpm = 80; const m = document.getElementById('msg'); if (m && !m.hidden) m.click(); });
+  const pt = await p.evaluate(() => { const c = document.querySelectorAll('#recWrap .rec-prn-page')[0], m = c.querySelectorAll('g.measure')[5]; m.scrollIntoView({ block: 'center' }); const r = m.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  await p.waitForTimeout(400);
+  const pt2 = await p.evaluate(() => { const m = document.querySelectorAll('#recWrap .rec-prn-page')[0].querySelectorAll('g.measure')[5], r = m.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  await p.mouse.click(pt2.x, pt2.y);
+  await p.waitForFunction(() => window.__st.playing && !/카운트/.test(document.getElementById('nowText').textContent), null, { timeout: 120000 }).catch(() => {});
+  await p.waitForTimeout(1500);
+  const fol = await p.evaluate(() => { const hl = document.querySelector('#recWrap .sv-hl:not([hidden])'), cu = document.querySelector('#recWrap .sv-cur:not([hidden])'); return { playing: window.__st.playing, hl: !!(hl && hl.closest('.rec-prn-page')), cur: !!(cu && cu.closest('.rec-prn-page')), lab: hl && hl.textContent, notes: document.querySelectorAll('#recWrap .rec-prn-page .rec-on').length, now: document.getElementById('nowText').textContent }; });
+  ok('327 누르면 그 마디부터 재생, 노란 칸·빨간 선이 쪽 카드 안', fol.playing && fol.hl && fol.cur && /^(6|7|8)마디/.test(fol.lab || ''), JSON.stringify(fol));
+  if (process.env.SHOT1) await p.screenshot({ path: process.env.SHOT1 });
+  ok('327 소리 나는 음표 색', fol.notes > 0, fol.notes);
+  await p.evaluate(() => { if (window.__st.playing) document.getElementById('playBtn').click(); });
+  await p.waitForTimeout(500);
+  // 편집을 켜면 보통 인식 악보, 끄면 다시 인쇄 모양
+  if (!PH) {
+    await p.evaluate(() => document.getElementById('svEdit').click());
+    await p.waitForFunction(() => document.querySelectorAll('#recWrap .rec-chunk svg').length > 0, null, { timeout: 60000 }).catch(() => {});
+    ok('327 편집 중에는 보통 인식 악보', await p.evaluate(() => !document.querySelector('#recWrap .rec-prn-page') && document.querySelectorAll('#recWrap .rec-chunk svg').length > 0));
+    await p.evaluate(() => document.getElementById('svPractice').click());
+    await p.waitForFunction(() => document.querySelectorAll('#recWrap .rec-prn-page svg').length > 0, null, { timeout: 60000 }).catch(() => {});
+    ok('327 편집을 끄면 다시 인쇄 모양', await p.evaluate(() => document.querySelectorAll('#recWrap .rec-prn-page svg').length > 0));
+  }
   // 끄기
   await p.evaluate(() => document.getElementById('prnOff').click());
   await p.waitForFunction(() => document.querySelectorAll('#recWrap .rec-chunk svg').length > 0, null, { timeout: 60000 }).catch(() => {});
   ok('끄면 보통 인식 악보로', await p.evaluate(() => !document.querySelector('#recWrap .rec-prn-page') && document.getElementById('svPrnBar').hidden && document.querySelectorAll('#recWrap .rec-chunk svg').length > 0));
+  ok('327 끄기 기억(hapju-print.pdf = false)', await p.evaluate(() => JSON.parse(localStorage.getItem('hapju-print')).pdf === false));
   ok('페이지 오류 없음', !errs.length, errs.join(' | '));
   console.log(fail ? `FAIL ${fail}` : 'ALL OK'); await b.close(); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
