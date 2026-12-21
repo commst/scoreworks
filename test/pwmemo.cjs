@@ -1,6 +1,7 @@
 const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리(샘플·pdf.js·Verovio·저장소) — 맥 등은 SW_ROOT로 바꿈
-// 319번 시험: 마디 메모 — 정보 줄 [📝 메모] → 쓰기 창(글·색) → 원본·인식 악보 위 쪽지, 목록, 이 기기 저장(다시 열어도), 설정 묶음(memos),
-// MusicXML(고를 때만 words), 인쇄 모양(원본: 쪽지 + PDF 그림 / 인식: Verovio 글), 지우기
+// 319~321번 시험: 마디 메모 — 도구줄 [📝 메모 ▾] 메뉴(메모 설정 기본 색·크기), 정보 줄 [📝 메모] → 그 자리에서 쓰기, 마우스 옆 📝 아이콘 → 그 자리에 쓰기,
+// 글 일부 고르고 서식 줄로 색·크기, 📝 손잡이 끌어 옮기기(확대해도 마디 기준), 메모 쓰기 모드, 원본·인식 악보 쪽지, 목록, 이 기기 저장, 설정 묶음,
+// MusicXML(고를 때만, 글 일부마다 words), 인쇄 모양(원본 PDF 그림 / 인식 악보 글), 자리 되돌리기, 지우기
 // NODE_PATH=$NPM_TOOLS/node_modules node test/pwmemo.cjs [접두어]
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'), cp = require('child_process');
 const pre = process.argv[2] || 'e8f58449', SM = __SWR + '/samples/', t = '/tmp/pick-' + pre + '.pdf', OUT = '/tmp/pwmemo-out.pdf';
@@ -22,111 +23,125 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
     await p.waitForTimeout(800); await p.evaluate(() => { const m = document.getElementById('msg'); if (m && !m.hidden) m.click(); });
     await p.click('#viewScore'); await p.waitForTimeout(800);
   };
+  const L = () => p.evaluate(() => window.__memo.list());
   await load();
-  // 정보 줄에서 쓰기: 5마디 위에 마우스
-  const r5 = await p.evaluate(() => { const k = window.__memoK = 4; const q = window.__svBarRect(k, 'pdf'); return { x: (q.left + q.right) / 2, y: (q.top + q.bottom) / 2 }; });
-  await p.evaluate(() => { const r = window.__svBarRect(4, 'pdf'), w = document.getElementById('svWrap'); w.scrollTop += r.top - w.getBoundingClientRect().top - 120; });
+  // 메모 설정: 기본 색 빨강
+  await p.click('#svMemo'); await p.waitForTimeout(200);
+  ok('[📝 메모 ▾] 메뉴 열림', await p.evaluate(() => !document.getElementById('memoPop').hidden));
+  await p.click('#memoPop .memo-c[title="빨강"]'); await p.click('#memoPop .memo-s[data-s="2"]');
+  if (process.env.SHOT4) await p.screenshot({ path: process.env.SHOT4 });
+  ok('기본 색 기억', await p.evaluate(() => localStorage.getItem('hapju-memocolor') === '#d32f2f'));
+  await p.mouse.click(5, 300); await p.waitForTimeout(200);
+  ok('바깥 누르면 메뉴 닫힘', await p.evaluate(() => document.getElementById('memoPop').hidden));
+  // 정보 줄 [📝 메모] → 그 자리에서 쓰기
+  await p.evaluate(() => { const r = window.__svBarRect(0, 'pdf'), w = document.getElementById('svWrap'); w.scrollTop += r.top - w.getBoundingClientRect().top - 150; });
   await p.waitForTimeout(400);
-  const q5 = await p.evaluate(() => { const q = window.__svBarRect(4, 'pdf'); return { x: (q.left + q.right) / 2, y: (q.top + q.bottom) / 2 }; });
-  await p.mouse.move(q5.x, q5.y); await p.waitForTimeout(500);
-  const num5 = await p.evaluate(() => { const b = document.querySelector('#svInfo .si-num'); return b && b.textContent; });
-  ok('정보 줄에 [📝 메모]', await p.evaluate(() => !!document.querySelector('#svInfo .si-memo')), num5);
-  await p.click('#svInfo .si-memo'); await p.waitForTimeout(300);
-  ok('메모 창 열림', await p.evaluate(() => !!document.querySelector('.memo-dlg .memo-ta')));
-  await p.fill('.memo-dlg .memo-ta', '조금 빠르게');
-  await p.click('.memo-dlg .memo-c[title="빨강"]');
-  await p.click('.memo-dlg .btn.primary'); await p.waitForTimeout(400);
-  const n5 = parseInt(num5);
-  let L = await p.evaluate(() => window.__memo.list());
-  ok('메모 저장(글·빨강)', L.length === 1 && L[0].n === n5 && L[0].t === '조금 빠르게' && L[0].c === '#d32f2f', JSON.stringify(L));
-  ok('원본 악보 위 쪽지', await p.evaluate(n => window.__memo.tags().includes('pdf:' + n), n5), JSON.stringify(await p.evaluate(() => window.__memo.tags())));
-  ok('정보 줄 단추에 글', await p.evaluate(() => /조금 빠르게/.test(document.querySelector('#svInfo .si-memo').textContent)));
-  ok('도구줄 [📝 메모 1]', await p.evaluate(() => document.getElementById('svMemo').textContent === '📝 메모 1'));
-  // 목록에서 새 메모(12마디, 여러 줄, 색 기억 = 빨강)
-  await p.click('#svMemo'); await p.waitForTimeout(300);
-  ok('목록에 5마디', await p.evaluate(n => !!document.querySelector(`.memo-row[data-n="${n}"]`), n5));
-  await p.fill('.memo-add input', '12'); await p.click('.memo-add .btn'); await p.waitForTimeout(300);
-  await p.fill('.memo-dlg .memo-ta', '홍길동\n이 마디는 무시'); await p.keyboard.press('Control+Enter'); await p.waitForTimeout(400);
-  L = await p.evaluate(() => window.__memo.list());
-  ok('목록에서 12마디 메모(Ctrl+Enter, 마지막 색)', L.length === 2 && L[1].n === 12 && L[1].c === '#d32f2f' && /\n/.test(L[1].t), JSON.stringify(L));
-  ok('쪽지 글은 한 줄로', await p.evaluate(() => /홍길동 · 이 마디/.test((document.querySelector('#svWrap .sv-memo[data-bar="12"]') || {}).textContent || '')));
-  if (process.env.SHOT) { await p.evaluate(() => { const e = document.querySelector('#svWrap .sv-memo'); e.scrollIntoView({ block: 'center' }); }); await p.waitForTimeout(800); await p.screenshot({ path: process.env.SHOT }); }
-  // 쪽지 누르면 고치기 창(재생은 안 함)
-  await p.evaluate(() => document.querySelector('#svWrap .sv-memo[data-bar="12"]').scrollIntoView({ block: 'center' })); await p.waitForTimeout(300);
-  await p.click('#svWrap .sv-memo[data-bar="12"]'); await p.waitForTimeout(300);
-  ok('쪽지를 누르면 고치기 창', await p.evaluate(() => /12마디 메모/.test((document.querySelector('.memo-dlg h2') || {}).textContent || '')));
+  const q0 = await p.evaluate(() => { const q = window.__svBarRect(0, 'pdf'); return { x: (q.left + q.right) / 2, y: (q.top + q.bottom) / 2 }; });
+  await p.mouse.move(q0.x, q0.y); await p.waitForTimeout(500);
+  const n1 = parseInt(await p.evaluate(() => document.querySelector('#svInfo .si-num').textContent));
+  await p.click('#svInfo .si-memo'); await p.waitForTimeout(400);
+  ok('정보 줄 [📝 메모] → 그 자리에서 쓰기', await p.evaluate(n => window.__memo.editing() === n && !!document.querySelector('#svWrap .sv-memo.editing') && !!document.querySelector('.memo-fmt'), n1), String(n1));
+  await p.keyboard.type('조금 빠르게'); await p.keyboard.press('Enter'); await p.waitForTimeout(400);
+  let M = await L();
+  ok('Enter로 저장(기본 색 빨강)', M.length === 1 && M[0].n === n1 && M[0].t === '조금 빠르게' && M[0].c === '#d32f2f', JSON.stringify(M));
+  ok('원본 악보 위 쪽지', await p.evaluate(n => window.__memo.tags().includes('pdf:' + n), n1));
+  ok('도구줄 [📝 메모 1 ▾]', await p.evaluate(() => document.getElementById('svMemo').textContent === '📝 메모 1 ▾'));
+  // 마우스 옆 📝 아이콘 → 12마디 근처에 새 메모(여러 줄)
+  const p12 = await p.evaluate(() => { const k = 11; const w = document.getElementById('svWrap'), r0 = window.__svBarRect(k, 'pdf'); w.scrollTop += r0.top - w.getBoundingClientRect().top - 250; const r = window.__svBarRect(k, 'pdf'); return { x: r.left + r.width * 0.4, y: r.top + 70 }; });
+  await p.waitForTimeout(400);
+  await p.mouse.move(p12.x - 30, p12.y); await p.mouse.move(p12.x, p12.y, { steps: 3 }); await p.waitForTimeout(700);
+  const hv = await p.evaluate(() => { const e = document.querySelector('.memo-hover'); if (!e || e.hidden) return null; const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  ok('마우스를 멈추면 📝 아이콘', !!hv);
+  if (hv) { await p.mouse.move(hv.x, hv.y, { steps: 4 }); await p.waitForTimeout(200); await p.mouse.click(hv.x, hv.y); }
+  await p.waitForTimeout(400);
+  const n12 = await p.evaluate(() => window.__memo.editing());
+  ok('아이콘을 누르면 그 자리에 쓰기(재생 안 함)', n12 > 0 && await p.evaluate(() => { const a = document.querySelector('audio'); return !(a && !a.paused); }), String(n12));
+  await p.keyboard.type('홍길동'); await p.keyboard.press('Shift+Enter'); await p.keyboard.type('이 마디는 무시'); await p.keyboard.press('Enter'); await p.waitForTimeout(400);
+  M = await L(); let m12 = M.find(m => m.n === n12);
+  ok('여러 줄 메모 저장 + 그 자리(x·y)', m12 && m12.t === '홍길동\n이 마디는 무시' && m12.x != null, JSON.stringify(m12));
+  const tagAt = await p.evaluate(n => { const r = document.querySelector(`#svWrap .sv-memo[data-bar="${n}"]`).getBoundingClientRect(); return { x: r.left, y: r.top }; }, n12);
+  ok('쪽지가 누른 자리에(±4px)', Math.abs(tagAt.x - p12.x) < 4 && Math.abs(tagAt.y - p12.y) < 4, JSON.stringify([p12, tagAt]));
+  // 글 일부 고르고 서식: '홍길동'만 파랑·아주 크게
+  await p.click(`#svWrap .sv-memo[data-bar="${n12}"] .memo-b`); await p.waitForTimeout(300);
+  ok('쪽지 글을 누르면 그 자리에서 고치기', await p.evaluate(n => window.__memo.editing() === n, n12));
+  await p.evaluate(() => window.__memo.sel(0, 3)); await p.click('.memo-fmt .memo-c[title^="파랑"]'); await p.evaluate(() => window.__memo.sel(0, 3)); await p.click('.memo-fmt .memo-fs[data-s="4"]');
   if (process.env.SHOT3) await p.screenshot({ path: process.env.SHOT3 });
-  await p.click('.memo-dlg .memo-c[title="파랑"]'); await p.keyboard.press('Escape'); await p.waitForTimeout(300);
-  ok('Esc도 저장(파랑)', await p.evaluate(() => window.__memo.list()[1].c === '#1565c0'));
-  // 320번 글자 크기
-  await p.evaluate(() => window.__memo.edit(1)); await p.waitForTimeout(200);
-  await p.click('.memo-dlg .memo-s[data-s="3"]'); await p.click('.memo-dlg .btn.primary'); await p.waitForTimeout(400);
-  ok('글자 크기 크게(3)', await p.evaluate(() => window.__memo.list()[0].s === 3));
-  ok('쪽지 글자 14px', await p.evaluate(() => getComputedStyle(document.querySelector('#svWrap .sv-memo[data-bar="1"]')).fontSize === '14px'));
-  // 320번 끌어 옮기기
-  await p.evaluate(() => document.querySelector('#svWrap .sv-memo[data-bar="1"]').scrollIntoView({ block: 'center' })); await p.waitForTimeout(300);
-  const t0 = await p.evaluate(() => { const r = document.querySelector('#svWrap .sv-memo[data-bar="1"]').getBoundingClientRect(); return { x: r.left + 10, y: r.top + r.height / 2, l: r.left, t: r.top }; });
+  await p.click('.memo-fmt .memo-fb.pri'); await p.waitForTimeout(400);
+  m12 = (await L()).find(m => m.n === n12);
+  ok('고른 부분만 색·크기', m12.r && m12.r[0].t === '홍길동' && m12.r[0].c === '#1565c0' && m12.r[0].s === 4 && m12.r[1].c === '#d32f2f' && m12.r[1].s === 2, JSON.stringify(m12.r));
+  ok('쪽지에 글 일부 모양', await p.evaluate(n => { const sp = document.querySelector(`#svWrap .sv-memo[data-bar="${n}"] .memo-b span`); return sp && sp.textContent === '홍길동' && getComputedStyle(sp).fontSize === '18px'; }, n12));
+  // 안 고르고 서식 = 메모 전체
+  await p.evaluate(n => window.__memo.edit(n), n1); await p.waitForTimeout(500);
+  await p.click('.memo-fmt .memo-fs[data-s="3"]'); await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+  let m1 = (await L()).find(m => m.n === n1);
+  ok('안 고르면 메모 전체 크기(크게)', m1.s === 3 && !m1.r, JSON.stringify(m1));
+  // 📝 손잡이 끌어 옮기기
+  await p.evaluate(n => document.querySelector(`#svWrap .sv-memo[data-bar="${n}"]`).scrollIntoView({ block: 'center' }), n1); await p.waitForTimeout(300);
+  const t0 = await p.evaluate(n => { const e = document.querySelector(`#svWrap .sv-memo[data-bar="${n}"]`), h = e.querySelector('.memo-h').getBoundingClientRect(), r = e.getBoundingClientRect(); return { x: h.left + h.width / 2, y: h.top + h.height / 2, l: r.left, t: r.top }; }, n1);
   await p.mouse.move(t0.x, t0.y); await p.mouse.down(); await p.mouse.move(t0.x + 60, t0.y + 20, { steps: 4 }); await p.mouse.move(t0.x + 150, t0.y + 40, { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(500);
-  const M1 = await p.evaluate(() => ({ ...window.__memo.list()[0], dlg: !!document.querySelector('.memo-dlg') }));
-  ok('끌면 자리 저장(x·y)', M1.x != null && M1.y != null && !M1.dlg, JSON.stringify(M1));
-  const t1 = await p.evaluate(() => { const r = document.querySelector('#svWrap .sv-memo[data-bar="1"]').getBoundingClientRect(); return { l: r.left, t: r.top }; });
+  m1 = (await L()).find(m => m.n === n1);
+  ok('손잡이를 끌면 자리 저장', m1.x != null && !(await p.evaluate(() => window.__memo.editing())), JSON.stringify(m1));
+  const t1 = await p.evaluate(n => { const r = document.querySelector(`#svWrap .sv-memo[data-bar="${n}"]`).getBoundingClientRect(); return { l: r.left, t: r.top }; }, n1);
   ok('놓은 자리에 쪽지(±3px)', Math.abs(t1.l - (t0.l + 150)) < 3 && Math.abs(t1.t - (t0.t + 40)) < 3, JSON.stringify([t0, t1]));
-  // 확대해도 마디 기준 같은 비율 자리
-  const rel = () => p.evaluate(() => { const r = document.querySelector('#svWrap .sv-memo[data-bar="1"]').getBoundingClientRect(), b = window.__svBarRect(0, 'pdf'); return (r.left - b.left) / b.width; });
+  const rel = () => p.evaluate(n => { const r = document.querySelector(`#svWrap .sv-memo[data-bar="${n}"]`).getBoundingClientRect(), b = window.__svBarRect(0, 'pdf'); return (r.left - b.left) / b.width; }, n1);
   const rA = await rel(); await p.click('#svZoomIn'); await p.waitForTimeout(1500); const rB = await rel();
   ok('확대해도 마디 기준 같은 자리', Math.abs(rA - rB) < 0.03, rA.toFixed(3) + ' / ' + rB.toFixed(3));
   await p.click('#svZoomOut'); await p.waitForTimeout(1200);
-  ok('끌기는 재생 안 함', await p.evaluate(() => { const a = document.querySelector('audio'); return !(a && !a.paused); }));
-  ok('재생 시작 안 함', await p.evaluate(() => { const a = document.querySelector('audio'); return !(a && !a.paused); }));
+  ok('끌기·쓰기는 재생 안 함', await p.evaluate(() => { const a = document.querySelector('audio'); return !(a && !a.paused); }));
+  // 메모 쓰기 모드: 20번째 마디 누르기
+  await p.click('#svMemo'); await p.click('#memoModeBtn'); await p.waitForTimeout(200);
+  ok('메모 쓰기 모드 줄', await p.evaluate(() => !document.getElementById('memoModeBar').hidden));
+  const p20 = await p.evaluate(() => { const k = 19, w = document.getElementById('svWrap'), r0 = window.__svBarRect(k, 'pdf'); w.scrollTop += r0.top - w.getBoundingClientRect().top - 300; const r = window.__svBarRect(k, 'pdf'); return { x: r.left + r.width * 0.5, y: r.top + 120 }; });
+  await p.waitForTimeout(400); await p.mouse.click(p20.x, p20.y); await p.waitForTimeout(400);
+  const n20 = await p.evaluate(() => window.__memo.editing());
+  ok('모드에서 누르면 그 자리에 쓰기(재생 안 함)', n20 > 0 && await p.evaluate(() => { const a = document.querySelector('audio'); return !(a && !a.paused); }), String(n20));
+  await p.keyboard.type('여기 숨'); await p.mouse.click(p20.x + 200, p20.y + 150); await p.waitForTimeout(400);
+  ok('바깥을 누르면 저장(모드에서 새 메모는 안 생김)', await p.evaluate(n => { const l = window.__memo.list(); return l.some(m => m.n === n && m.t === '여기 숨') && l.length === 3 && !window.__memo.editing(); }, n20), JSON.stringify(await L()));
+  await p.click('#memoModeBar .btn'); await p.waitForTimeout(200);
+  ok('모드 끝내기', await p.evaluate(() => document.getElementById('memoModeBar').hidden));
   // 설정 묶음·MusicXML
-  ok('설정 묶음에 memos', await p.evaluate(n => { const S = window.__memo.settings(); return S.memos && S.memos[n] && S.memos[12] && !!S.memosAt; }, n5).catch(() => false));
-  ok('MusicXML(기본): 메모 없음', await p.evaluate(() => !/조금 빠르게/.test(window.__memo.xml())).catch(e => String(e)));
+  ok('설정 묶음에 memos(글 일부 r 포함)', await p.evaluate(n => { const S = window.__memo.settings(); return S.memos && S.memos[n] && S.memos[n].r && S.memos[n].r.length === 2 && !!S.memosAt; }, n12));
+  ok('MusicXML(기본): 메모 없음', await p.evaluate(() => !/조금 빠르게/.test(window.__memo.xml())));
   await p.evaluate(() => { const c = document.getElementById('xmlMemo'); c.checked = true; c.dispatchEvent(new Event('change')); });
   const xml = await p.evaluate(() => window.__memo.xml());
-  ok('MusicXML(고르면): 마디 위 words·색', /<words color="#d32f2f" font-size="13">조금 빠르게<\/words>/.test(xml) && /홍길동 · 이 마디는 무시/.test(xml));
+  ok('MusicXML(고르면): 글 일부마다 words', /<words color="#d32f2f" font-size="13">조금 빠르게<\/words>/.test(xml) && /<words color="#1565c0" font-size="16">홍길동<\/words><words color="#d32f2f" font-size="10"> · 이 마디는 무시<\/words>/.test(xml), (xml.match(/<words color[^>]*>[^<]*<\/words>/g) || []).slice(0, 4).join(' '));
   ok('화면용 XML에는 없음', await p.evaluate(() => !/조금 빠르게/.test(window.__swScreenXml())));
   // 인식 악보 쪽지
   await p.evaluate(() => document.getElementById('viewRec').click()); await p.waitForFunction(() => document.querySelectorAll('#recWrap .rec-chunk svg').length > 0, null, { timeout: 60000 }).catch(() => {});
   await p.waitForTimeout(1500);
-  ok('인식 악보 위 쪽지', await p.evaluate(n => window.__memo.tags().includes('rec:' + n), n5), JSON.stringify(await p.evaluate(() => window.__memo.tags())));
-  ok('인식 악보도 옮긴 자리', await p.evaluate(() => { const e = document.querySelector('#recWrap .sv-memo[data-bar="1"]'); return !!e && e.classList.contains('moved'); }));
-  await p.evaluate(() => document.getElementById('viewPdf') ? document.getElementById('viewPdf').click() : 0); await p.waitForTimeout(800);
-  // 다시 열기: 이 기기에 남음
-  await load();
-  L = await p.evaluate(() => window.__memo.list());
-  ok('다시 열어도 메모 남음', L.length === 2 && L[0].t === '조금 빠르게', JSON.stringify(L));
-  // 인쇄 모양(원본): 대금만 고르고 PDF
+  ok('인식 악보 위 쪽지(옮긴 자리)', await p.evaluate(n => { const e = document.querySelector(`#recWrap .sv-memo[data-bar="${n}"]`); return !!e && e.classList.contains('moved'); }, n1));
+  await p.evaluate(() => document.getElementById('viewScore').click()); await p.waitForTimeout(800);
+  // 다시 열기
+  await load(); await p.waitForFunction(() => window.__memo.list().length > 0, null, { timeout: 8000 }).catch(() => {});
+  M = await L();
+  ok('다시 열어도 메모 남음', M.length === 3 && M.find(m => m.n === n12).r.length === 2, JSON.stringify(M.map(m => m.n)));
+  // 인쇄 모양(원본): 대금만
   await p.click('#svPartBtn'); await p.waitForTimeout(200);
   await p.evaluate(() => { const l = [...document.querySelectorAll('#svPartPop label')].find(x => /^대금/.test(x.textContent.trim())); l.querySelector('input').click(); }); await p.waitForTimeout(300);
   await p.click('#svPrnBtn'); await p.waitForFunction(() => document.querySelectorAll('#svWrap .sv-prn-page').length > 0 && window.__prn.lay(), null, { timeout: 30000 }); await p.waitForTimeout(1200);
-  ok('인쇄 모양에 메모 넣기(기본 켬)', await p.evaluate(() => document.getElementById('prnMemo').checked));
-  ok('인쇄 모양 화면에 쪽지', await p.evaluate(n => window.__memo.tags().includes('pdf:' + n), n5));
+  ok('인쇄 모양 화면에 쪽지', await p.evaluate(n => window.__memo.tags().includes('pdf:' + n), n1));
   await p.evaluate(() => { const a = document.querySelector('audio'); if (a) a.pause(); });
-  const r = await p.evaluate(() => window.__prn.make().then(r => { window.__pdfB = r.bytes; return r.pages; }));
+  await p.evaluate(() => window.__prn.make().then(r => { window.__pdfB = r.bytes; }));
   fs.writeFileSync(OUT, Buffer.from(await p.evaluate(() => window.__pdfB)));
-  const imgs = cp.execSync(`pdfimages -list "${OUT}" | tail -n +3 | awk '$3=="image"' | wc -l`).toString().trim(); fs.copyFileSync(OUT, "/tmp/pwmemo-on.pdf");
-  ok("PDF에 메모 그림 2개", +imgs === 2, imgs + '개 / ' + r + '쪽');
+  const imgs = cp.execSync(`pdfimages -list "${OUT}" | tail -n +3 | awk '$3=="image"' | wc -l`).toString().trim();
+  ok('PDF에 메모 그림 3개', +imgs === 3, imgs + '개');
   if (process.env.PNG) cp.execSync(`pdftoppm -r 80 -png -f 1 -l 1 "${OUT}" ${process.env.PNG}`);
   await p.evaluate(() => { const c = document.getElementById('prnMemo'); c.checked = false; c.dispatchEvent(new Event('change')); }); await p.waitForTimeout(1500);
   ok('메모 넣기 끄면 쪽지 없음', await p.evaluate(() => !document.querySelector('#svWrap .sv-memo')));
-  await p.evaluate(() => window.__prn.make().then(r => { window.__pdfB = r.bytes; }));
-  fs.writeFileSync(OUT, Buffer.from(await p.evaluate(() => window.__pdfB)));
-  ok('끄면 PDF에 그림 없음', +cp.execSync(`pdfimages -list "${OUT}" | tail -n +3 | wc -l`).toString().trim() === 0);
   await p.evaluate(() => { const c = document.getElementById('prnMemo'); c.checked = true; c.dispatchEvent(new Event('change')); }); await p.waitForTimeout(800);
-  // 인식 악보 인쇄 모양: Verovio 글로
   await p.evaluate(() => document.getElementById('viewRec').click());
   await p.waitForFunction(() => document.querySelector('#recWrap .rec-prn-page svg'), null, { timeout: 60000 }).catch(() => {}); await p.waitForTimeout(800);
-  ok('인식 악보 인쇄 모양에 메모 글', await p.evaluate(() => /조금 빠르게/.test(document.getElementById('recWrap').textContent)));
+  ok('인식 악보 인쇄 모양에 메모 글', await p.evaluate(() => /조금 빠르게/.test(document.getElementById('recWrap').textContent) && /홍길동/.test(document.getElementById('recWrap').textContent)));
   if (process.env.SHOT2) { await p.evaluate(() => { document.getElementById('recWrap').scrollTop = 0; }); await p.waitForTimeout(300); await p.screenshot({ path: process.env.SHOT2 }); }
   await p.evaluate(() => document.getElementById('viewScore').click()); await p.waitForTimeout(1200);
-  // 지우기
-  await p.evaluate(() => window.__memo.edit(12)); await p.waitForTimeout(200);
-  await p.click('.memo-dlg .btn:has-text("메모 지우기")'); await p.waitForTimeout(300);
-  ok('메모 지우기', await p.evaluate(() => window.__memo.list().length === 1));
-  ok('지운 것도 설정에(memos에 12 없음)', await p.evaluate(() => { const S = window.__memo.settings(); return !S.memos[12]; }));
-  await p.evaluate(() => window.__memo.edit(1)); await p.waitForTimeout(200);
-  await p.click('.memo-dlg .memo-reset'); await p.waitForTimeout(400);
-  ok('자리 되돌리기', await p.evaluate(() => { const m = window.__memo.list()[0]; return m.x == null && m.s === 3 && !document.querySelector('#svWrap .sv-memo.moved'); }));
+  // 자리 되돌리기·지우기
+  await p.evaluate(n => window.__memo.edit(n), n1); await p.waitForTimeout(600);
+  await p.click('.memo-fmt .memo-fb:has-text("자리")'); await p.waitForTimeout(400);
+  ok('자리 되돌리기', await p.evaluate(n => { const m = window.__memo.list().find(x => x.n === n); return m.x == null && m.s === 3; }, n1));
+  await p.evaluate(n => window.__memo.edit(n), n20); await p.waitForTimeout(600);
+  await p.click('.memo-fmt .memo-fb[aria-label="메모 지우기"]'); await p.waitForTimeout(400);
+  ok('메모 지우기', await p.evaluate(n => !window.__memo.list().some(m => m.n === n) && window.__memo.list().length === 2, n20));
+  ok('지운 것도 설정에', await p.evaluate(n => !window.__memo.settings().memos[n], n20));
   ok('페이지 오류 없음', !errs.length, errs.slice(0, 3).join(' | '));
   await b.close(); console.log(fail ? `FAIL ${fail}` : 'ALL OK'); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

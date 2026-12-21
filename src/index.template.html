@@ -438,11 +438,34 @@ body.no-edit #svModes { display: none !important; }
 .sv-ehl { position: absolute; border-radius: 4px; outline: 2px dashed var(--accent); background: rgba(80, 120, 220, .10); pointer-events: none; z-index: 2; }
 .sv-ehl.in b { bottom: auto; top: 0; margin: 0; border-radius: 0 0 4px 0; }   /* 283번: 조각 맨 윗단이면 글자를 칸 안쪽 위에(조각 밖은 잘림) */
 .sv-ehl b { position: absolute; left: 0; bottom: 100%; margin-bottom: 2px; padding: 0 5px; border-radius: 4px; background: var(--accent); color: #fff; font: 700 11px/16px var(--font-body); white-space: nowrap; }
-.sv-memo { position: absolute; transform: translate(12px, -88%); max-width: 46%; padding: 0 5px; border: 1px solid #e3cf5a; border-radius: 5px; background: #fff8c8; font: 700 11px/16px var(--font-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 4; cursor: pointer; box-shadow: 0 1px 2px #0002; min-height: 0; }   /* 319번 마디 메모 쪽지(글자 색 = 메모 색) */
-.sv-memo:hover { background: #fff2a0; }
-.sv-memo { touch-action: none; user-select: none; -webkit-user-select: none; }
+.sv-memo { position: absolute; transform: translate(12px, -88%); max-width: 46%; display: flex; align-items: flex-start; gap: 3px; padding: 1px 6px 1px 3px; border: 1px solid #e3cf5a; border-radius: 5px; background: #fff8c8; font-family: var(--font-body); font-weight: 700; line-height: 1.4; text-align: left; z-index: 4; box-shadow: 0 1px 2px #0002; }   /* 319·321번 마디 메모 쪽지: 📝 손잡이 + 글(글 일부마다 색·크기) */
+.sv-memo:not(.editing) { user-select: none; -webkit-user-select: none; }
+.sv-memo:not(.editing):hover { background: #fff2a0; }
+.sv-memo .memo-h { flex: none; border: 0; background: none; padding: 0; margin: 0; min-height: 0; font-size: 12px; line-height: inherit; cursor: grab; touch-action: none; }
+.sv-memo .memo-b { white-space: pre-wrap; overflow-wrap: anywhere; cursor: text; outline: none; min-width: 1em; }
+.sv-memo.editing { z-index: 8; background: #fffbe0; box-shadow: 0 0 0 2px var(--accent), 0 4px 12px #0003; max-width: 60%; }
+.sv-memo.editing .memo-b { min-width: 9em; min-height: 1.4em; user-select: text; -webkit-user-select: text; }
 .sv-memo.moved { transform: none; }   /* 320번 끌어 옮긴 쪽지: 왼쪽 위 = 저장한 자리 */
-.sv-memo.drag { cursor: grabbing; opacity: .85; box-shadow: 0 3px 10px #0004; z-index: 6; }
+.sv-memo.drag { opacity: .85; box-shadow: 0 3px 10px #0004; z-index: 6; }
+.sv-memo.drag .memo-h { cursor: grabbing; }
+.memo-hover { position: fixed; z-index: 50; width: 32px; height: 32px; min-height: 32px; padding: 0; border-radius: 50%; border: 1px solid #e3cf5a; background: #fff8c8; box-shadow: 0 2px 6px #0003; font-size: 16px; line-height: 1; cursor: pointer; }
+.memo-hover:hover { background: #fff2a0; transform: scale(1.08); }
+.memo-fmt { position: fixed; z-index: 60; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; max-width: calc(100vw - 12px); padding: 4px 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--card, #fff); box-shadow: 0 4px 14px #0003; }
+.memo-fmt .memo-c { width: 24px; height: 24px; min-height: 24px; }
+.memo-fmt .memo-fs, .memo-fmt .memo-fb { min-width: 30px; min-height: 30px; padding: 0 6px; border-radius: 7px; border: 1px solid var(--line); background: var(--btn-bg); color: var(--ink); font-weight: 700; cursor: pointer; line-height: 1; }
+.memo-fmt .memo-fs[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.memo-fmt .memo-fb.pri { background: var(--accent); border-color: var(--accent); color: #fff; }
+.memo-sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 2px; }
+.memo-pop { position: fixed; z-index: 55; width: 390px; max-width: calc(100vw - 12px); padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card, #fff); box-shadow: 0 8px 24px #0003; }
+.memo-pop-h { font-size: 14px; }
+.memo-pop-sub { font-size: 12px; color: var(--muted); margin: 2px 0 2px; }
+.memo-pop-hv { display: block; margin: 8px 0 4px; font-size: 13px; }
+.memo-pop-row { display: flex; gap: 6px; margin-top: 8px; }
+.memo-pop-row .btn { flex: 1; }
+.memo-pop-mode[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.memo-modebar { display: flex; align-items: center; gap: 10px; margin: 6px 0; padding: 6px 10px; border-radius: 10px; background: #fff8c8; border: 1px solid #e3cf5a; font-size: 14px; font-weight: 600; }
+.memo-modebar .btn { min-height: 32px; padding: 2px 12px; }
+body.memo-mode #svWrap .sv-page, body.memo-mode #recWrap .rec-chunk { cursor: copy; }
 .memo-s { min-height: 32px; padding: 2px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--btn-bg); color: var(--ink); font-weight: 600; cursor: pointer; }
 .memo-s[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 .memo-dlg { max-width: 460px; }
@@ -1799,7 +1822,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
       <dt>MusicXML로 내보내 악보 프로그램에서 고치기</dt>
       <dd>[저장] 칸의 [MusicXML 저장]으로 켠 줄을 피날레·뮤즈스코어에서 여는 악보 파일로 내보냅니다. 저장하면 내보낸 음을 원래 PDF의 음표 머리와 자동으로 대조해, 맞지 않는 마디를 굵은 빨간 번호로 보여 줍니다. 번호를 누르면 악보 위에 동그라미(파랑 = 맞음, 빨강 = 다름, 빨간 네모 = 빠짐 — ♯·♭ 반음 차이는 동그라미로 나타나지 않음)로 겹쳐 보여 주니, 음 높이·길이 문제는 ✎로 고친 뒤 다시 저장하고, 빠진 음·남는 음은 악보 프로그램에서 고치세요. 자세한 것은 [저장] 칸의 'MusicXML 대조 결과 보는 법과 고치는 법'.</dd>
       <dt>마디 메모</dt>
-      <dd>마디마다 글을 남길 수 있습니다(예: 조금 빠르게, 홍길동, 이 마디는 무시). 마디 위에 마우스를 두면 나오는 정보 줄의 <b>[📝 메모]</b>(휴대폰·태블릿은 마디를 길게 눌러 뜨는 창의 <b>[📝 메모 쓰기]</b>)를 누르고 글을 쓴 뒤 <b>글자 색</b>(검정·빨강·파랑·초록·주황·보라)을 골라 [저장]. <b>글자 크기</b>(작게·보통·크게·아주 크게)도 고를 수 있습니다. 메모가 있는 마디는 원본·인식 악보 왼쪽 위에 노란 쪽지로 보이고, 쪽지를 누르면 고치거나 [메모 지우기]로 지웁니다. 쪽지를 <b>끌어서</b> 원하는 곳에 놓으면 그 마디를 기준으로 자리를 기억해 확대·인쇄 모양·인식 악보에서도 따라가고, 쓰기 창의 [자리 되돌리기]로 처음 자리로 돌립니다. 악보 칸 도구줄의 <b>[📝 메모 n]</b>에서 모아 보고(가기·고치기·▶ 여기부터), 마디 번호를 넣어 새로 쓸 수도 있습니다. 메모는 이 기기에 저절로 저장되어 같은 악보를 다시 열면 그대로 있고, 설정 파일·공유 설정에도 함께 들어가 단원들과 나눌 수 있습니다. 재생에는 영향을 주지 않습니다. 고른 악기 PDF(인쇄 모양)에는 <b>[메모 넣기]</b>로 넣고 빼며(처음엔 넣음), MusicXML에는 내보내기 칸의 <b>[MusicXML에 마디 메모도 넣기]</b>를 켜면 마디 위 글로 들어갑니다.</dd>
+      <dd>마디마다 글을 남길 수 있습니다(예: 조금 빠르게, 홍길동, 이 마디는 무시). 원본·인식 악보 위에서 마우스를 잠깐 멈추면 옆에 <b>📝</b>가 뜨고, 누르면 <b>그 자리에 바로</b> 씁니다(Enter로 마침, Shift+Enter 줄바꿈). 새 메모의 글자 색·크기는 악보 칸 도구줄 <b>[📝 메모 ▾]</b>의 <b>메모 설정</b>에서 정합니다. 써 둔 메모(노란 쪽지)의 글을 누르면 그 자리에서 고치고, 글을 끌어 고른 뒤 위에 뜨는 서식 줄에서 색·크기를 누르면 <b>고른 부분만</b> 바뀝니다(안 고르면 메모 전체). 쪽지 왼쪽 <b>📝 손잡이</b>를 끌면 옮기고, 서식 줄의 ↺ 자리로 처음 자리, 🗑로 지웁니다. 휴대폰·태블릿은 [📝 메모 ▾] → <b>[✏️ 메모 쓰기]</b>를 켠 동안 악보를 누르는 곳에 메모가 써집니다. 같은 메뉴의 [메모 목록]에서 모아 보고(가기·고치기·▶ 여기부터), 마디 번호로 새로 쓸 수도 있습니다. 메모는 한 마디에 하나이고, 이 기기에 저절로 저장되어 같은 악보를 다시 열면 그대로 있으며, 설정 파일·공유 설정에도 함께 들어가 단원들과 나눌 수 있습니다. 재생에는 영향을 주지 않습니다. 고른 악기 PDF(인쇄 모양)에는 <b>[메모 넣기]</b>로 넣고 빼며(처음엔 넣음), MusicXML에는 내보내기 칸의 <b>[MusicXML에 마디 메모도 넣기]</b>를 켜면 마디 위 글로 들어갑니다.</dd>
       <dt>파트보로 총보 만들기 (총보 PDF가 없을 때)</dt>
       <dd>총보 없이 파트보 PDF만 있을 때 파트보를 모아 총보를 만듭니다. ① 첫 화면 [파트보 올리기](악보를 연 뒤에는 [악보 파일] → [파트보 추가])로 파트보를 올립니다. <b>올린 순서가 총보의 악기 순서</b>이니, 순서를 정하려면 위에 올 악기부터 하나씩 올리세요(여러 개를 한꺼번에 고르면 파일 고르기 창의 차례대로 들어갑니다. 순서를 바꾸려면 ✕로 빼고 다시 올림). ② 다 읽으면 파트마다 연습 번호·박자 바뀜·D.S.·Fine 같은 표시를 견줘 마디를 자동으로 맞춥니다(여러 마디 쉼표 숫자를 잘못 읽어 뒤가 밀린 파트는 쉬는 마디를 늘리거나 줄여 맞춤 — 음 있는 마디는 그대로). 반복을 펼쳐 적은 파트보가 섞여 있으면, 두 번 적힌 음이 같을 때 도돌이표로 접어 맞춥니다. 결과는 악보 파일 창 파트보 칸에 '마디 맞추기: …'로 나옵니다. ③ 파트보 칸의 <b>[마디 맞추기 확인]</b>(확인할 곳이 있으면 '(확인할 곳 n)')을 누르면 파트 × 구간 표가 나옵니다(✓ 맞음, 자동 = 자동으로 맞춤, ? = 확인할 곳, 쉼 = 쉬는 구간). 칸을 누르면 그 구간을 파트마다 <b>원본 조각으로 위아래 나란히</b> 보여 주고(세로로 같은 칸이 같은 마디, ◀ 앞으로·뒤로 ▶), 어긋난 곳은 조각을 눌러 고른 뒤 [이 마디 앞에 쉬는 마디 넣기]·[이 쉬는 마디 빼기]로 맞춥니다. 손으로 고친 것은 이 기기에만 기억되고, [이 파트 손으로 고친 것 지우기]로 되돌립니다. ④ <b>MusicXML</b>: [저장] 칸 [MusicXML 저장] — 켠 파트가 올린 순서대로 들어가고 줄·쪽 나눔은 뮤즈스코어·피날레가 총보에 맞게 다시 나눕니다(곡 제목은 파트보에 적힌 제목, 곡 제목 칸에서 바꿀 수 있음). ⑤ <b>총보 PDF</b>: 악보 칸 [인식 악보]에서 '보기'를 '총보 전체'로 두고 '보기' 창 맨 위 [📄 총보 PDF로 만들기] → 위 '인쇄 모양' 줄에서 '단 사이'·'오선 크기'를 맞추고 [PDF로 저장](A4, 파일 이름 '곡_총보.pdf', 켠 파트 모두).</dd>
       <dt>총보에서 파트보 뽑기 (고른 악기만 PDF로)</dt>
@@ -2252,7 +2275,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
       <div class="score-view" id="scoreView" hidden>
         <div class="sv-tools">
           <span class="sv-part"><span class="sv-part-l">보기</span> <select id="svPartSel" aria-label="악보 보기에서 볼 줄"><option value="">총보 전체</option></select><button type="button" class="btn sv-part-btn" id="svPartBtn" aria-haspopup="true" aria-expanded="false" title="화면에 볼 악기를 고릅니다(여러 개 고를 수 있음)">총보 전체 ▾</button><div class="sv-part-pop" id="svPartPop" role="group" aria-label="볼 악기 고르기" hidden></div><span class="sv-compsrc" id="svCompSrc" hidden></span></span>
-          <button type="button" class="btn" id="svFull">전체화면 보기</button> <button type="button" class="btn sv-memo-btn" id="svMemo" title="마디 메모 목록 — 마디마다 남긴 글(예: 조금 빠르게, 홍길동)을 모아 보고, 고치고, 새로 씁니다">📝 메모</button>
+          <button type="button" class="btn" id="svFull">전체화면 보기</button> <button type="button" class="btn sv-memo-btn" id="svMemo" title="마디 메모 — 메모 설정(기본 글자 색·크기), 메모 쓰기, 메모 목록" aria-haspopup="true" aria-expanded="false">📝 메모 ▾</button>
           <span class="sv-rev" id="svRevBox"><button type="button" class="btn sv-rev-btn" id="svRev" aria-haspopup="true" aria-expanded="false" title="검토: 확인 필요 마디·악보대로 고칠 곳·악보와 다르게 고친 곳·MusicXML 겹쳐 보기">검토 <b id="svRevN"></b><span class="sv-rev-bad" id="svRevBad"></span> ▾</button>
             <div class="sv-rev-pop" id="svRevPop" role="group" aria-label="검토" hidden>
               <button type="button" class="btn sv-warn" id="svWarn" hidden title="확인 필요 마디 목록(마디로 · 여기부터 · 고치기)">⚠ 경고 <b id="svWarnN"></b><span class="sv-warn-bad" id="svWarnBad"></span></button> <button type="button" class="btn" id="svFix" hidden title="악보대로 고칠 수 있는 곳 모아 보기">✎ 악보대로</button> <button type="button" class="btn sv-diff" id="svDiff" hidden title="일부러 PDF와 다르게 고친 곳 목록(겹쳐 보기의 주황 점선 ✎)">✎ 악보와 다르게</button>
@@ -2353,6 +2376,11 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 
 <template id="histTpl">
+  <section class="hday"><h3>12월 21일</h3>
+      <h4>기능 업데이트 <small>1</small></h4><ul class="hlist">
+        <li><details><summary>마디 메모: 마우스 옆 📝로 그 자리에 쓰기, 글 일부만 색·크기</summary><p>악보 위에서 마우스를 잠깐 멈추면 옆에 <b>📝</b>가 뜨고, 누르면 그 자리에 바로 메모를 씁니다(Enter로 마침, Shift+Enter 줄바꿈). 새 메모의 색·크기는 도구줄 <b>[📝 메모 ▾]</b>의 <b>메모 설정</b>에서 정합니다. 써 둔 메모의 글을 누르면 그 자리에서 고치고, 글을 끌어 고르면 위에 뜨는 서식 줄로 <b>고른 부분만</b> 색·크기를 바꿉니다. 메모를 옮길 때는 왼쪽 📝 손잡이를 끕니다. 휴대폰·태블릿은 [📝 메모 ▾] → [✏️ 메모 쓰기]를 켜고 악보를 누르세요. 가운데 뜨던 메모 창은 없어졌습니다.</p></details></li>
+      </ul>
+  </section>
   <section class="hday"><h3>12월 19일</h3>
       <h4>기능 업데이트 <small>2</small></h4><ul class="hlist">
         <li><details><summary>마디 메모: 글자 크기, 쪽지 끌어 옮기기</summary><p>메모 쓰기 창에서 <b>글자 크기</b>(작게·보통·크게·아주 크게)를 고릅니다. 악보 위 쪽지는 <b>끌어서</b> 원하는 곳에 놓을 수 있고(손가락도 됨), 그 마디를 기준으로 자리를 기억해 확대·축소, 인식 악보, 고른 악기 PDF에서도 같은 자리에 나옵니다. 쓰기 창의 [자리 되돌리기]로 처음 자리로 돌립니다. 살짝 누르면 지금처럼 고치기 창이 열립니다.</p></details></li>
@@ -3424,7 +3452,7 @@ function barTipContent(b) {
   { const M = memoOf(b.number), row = tipNode('div', 'bt-memo');   // 319번 마디 메모
     if (M) { const t = tipNode('span', 'bt-memo-t', M.t); t.style.color = M.c; row.append(t); }
     const mb = tipNode('button', 'btn bt-memo-b', M ? '📝 메모 고치기' : '📝 메모 쓰기'); mb.type = 'button'; mb.title = `${b.number}마디에 글 메모를 남깁니다(예: 조금 빠르게, 홍길동, 이 마디는 무시)`;
-    mb.addEventListener('click', ev => { ev.stopPropagation(); hideBarTip(0); memoEdit(b.number); }); row.append(mb); tip.append(row); }
+    mb.addEventListener('click', ev => { ev.stopPropagation(); hideBarTip(0); memoEditAt(b.number); }); row.append(mb); tip.append(row); }
   // ---- 악기별 ----
   const groups = new Map();
   for (const e of (b.events || [])) { if (e.rest) continue; const k = e.line != null ? String(e.line) : 'p'; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(e); }
@@ -3573,7 +3601,8 @@ let svOverData = null;   // MusicXML 겹쳐 보기 자료 — 시작할 때 악�
 // 319번(사용자 12-19) 마디 메모: state.memos = { 마디 번호: { t: 글, c: 색 } }. 시작 때 쓰일 수 있어 여기서 선언(113번)
 var MEMO_SZ = [null, { px: 9, pt: 7, xml: 8, n: 14 }, { px: 11, pt: 9, xml: 10, n: 16 }, { px: 14, pt: 12, xml: 13, n: 20 }, { px: 18, pt: 15, xml: 16, n: 24 }];   // 320번 메모 글자 크기 1~4: 화면 쪽지 px·PDF pt·MusicXML pt·쪽지 글자 수
 var MEMO = { key: 'hapju-memo:', max: 200, at: '', last: '', colors: [['#222222', '검정'], ['#d32f2f', '빨강'], ['#1565c0', '파랑'], ['#2e7d32', '초록'], ['#ef6c00', '주황'], ['#7b1fa2', '보라']],
-  xml: (() => { try { return localStorage.getItem('hapju-xmlmemo') === '1'; } catch (e) { return false; } })() };
+  xml: (() => { try { return localStorage.getItem('hapju-xmlmemo') === '1'; } catch (e) { return false; } })(),
+  hover: (() => { try { return localStorage.getItem('hapju-memohover') !== '0'; } catch (e) { return true; } })(), mode: false, ed: null, justEnded: 0 };   // 321번: hover 마우스 옆 📝, mode 메모 쓰기 모드, ed 쓰는 중인 메모
 try { MEMO.last = localStorage.getItem('hapju-memocolor') || ''; MEMO.lastS = localStorage.getItem('hapju-memosize') || '2'; } catch (e) {}
 var PRN = (function () { let o = {}; try { o = JSON.parse(localStorage.getItem('hapju-print') || '{}') || {}; } catch (e) {} const n = (v, d) => (isFinite(+v) && +v >= 0 && +v <= 40 ? +v : d); return { on: false, memo: o.memo !== false, grp: n(o.grp, 6), sys: n(o.sys, 10), size: isFinite(+o.size) && +o.size >= 50 && +o.size <= 150 ? +o.size : 90, lay: null, recSrc: '' }; })();   // size(313번): 인식 악보 오선 크기 %
 // 인식 악보 상태(213번) — 시작할 때 setView가 쓰므로 여기서 선언(113번: 선언 전 접근 = 앱 전체 멈춤)
@@ -6481,7 +6510,7 @@ function svInfoShow(k) {
   more.addEventListener('click', ev => { ev.stopPropagation(); const bb = state.bars[svInfoK]; if (bb) { svTipPinned = true; showBarTip(bb, el); } });
   { const M = memoOf(b.number), mb = tipNode('button', 'si-chip si-memo' + (M ? ' on' : ''), M ? '📝 ' + memoShort(M.t, 18) : '📝 메모'); mb.type = 'button';   // 319번
     if (M) mb.style.color = M.c; mb.title = M ? `${b.number}마디 메모: ${M.t} — 누르면 고칩니다` : `${b.number}마디에 글 메모를 남깁니다(예: 조금 빠르게, 홍길동, 이 마디는 무시)`;
-    mb.addEventListener('click', ev => { ev.stopPropagation(); memoEdit(b.number); }); el.append(mb); }
+    mb.addEventListener('click', ev => { ev.stopPropagation(); memoEditAt(b.number); }); el.append(mb); }
   el.append(more);
 }
 function svLabSync() { for (const b of document.querySelectorAll('#svLabLbl button[data-lab]')) b.setAttribute('aria-pressed', String(b.dataset.lab === svLab)); }
@@ -6523,28 +6552,48 @@ function svMarks() {
   svMemoMarks();
 }
 
-// ---------- 319번(사용자 12-19) 마디 메모 ----------
-// 마디마다 글 한 개(모든 악기 공통)와 글자 색. 악보(설정 열쇠)마다 이 기기에 늘 저장(자동 저장 설정과 따로 — 메모는 내용이라)하고,
-// 설정 묶음(memos·memosAt)에도 넣어 설정 파일·공유 설정으로 단원과 나눔. 재생에는 영향 없음(사용자 12-19 결정)
+// ---------- 319~321번(사용자 12-19) 마디 메모 ----------
+// 마디마다 메모 하나(모든 악기 공통): { t: 글, c: 기본 색, s: 기본 크기 1~4, r?: [{ t, c, s }] 글 일부마다 색·크기(321번), x·y: 옮긴 자리(320번) }.
+// 악보(설정 열쇠)마다 이 기기에 늘 저장(자동 저장 설정과 따로 — 메모는 내용이라)하고, 설정 묶음(memos·memosAt)에도 넣어 설정 파일·공유 설정으로 나눔.
+// 재생에는 영향 없음(사용자 12-19 결정). 321번: 도구줄 [📝 메모] 메뉴(메모 설정·메모 쓰기·목록), 마우스 옆 📝 아이콘 → 그 자리에 바로 쓰기,
+// 그 자리에서 고치기(글을 끌어 고르면 서식 줄로 그 부분만 색·크기), 옮기기는 📝 손잡이, 휴대폰·태블릿은 [✏️ 메모 쓰기] 모드
 function memoOf(n) { const m = state.memos && state.memos[n]; return m && m.t ? m : null; }
 function memoList() { return Object.keys(state.memos || {}).map(Number).filter(n => memoOf(n)).sort((a, b) => a - b).map(n => ({ n, ...state.memos[n] })); }
 const memoShort = (t, n) => { const x = memoLine(t); return x.length > n ? x.slice(0, n - 1) + '…' : x; };
 function memoLine(t) { return String(t || '').trim().replace(/\s*\n\s*/g, ' · '); }
 function memoColor(c) { return /^#[0-9a-f]{6}$/i.test(c || '') ? c.toLowerCase() : MEMO.colors[0][0]; }
-// 320번 글자 크기 1~4(작게·보통·크게·아주 크게): 화면 쪽지 px, PDF pt, MusicXML pt, 쪽지에 보이는 글자 수
 function memoSize(s) { return s >= 1 && s <= 4 ? Math.round(s) : 2; }   // MEMO_SZ는 시작 때 쓰일 수 있어 MEMO 옆(앞쪽)에 선언
+function memoDefC() { return memoColor(MEMO.last); }
+function memoDefS() { return memoSize(+MEMO.lastS); }
+function memoRuns(M) { return M.r && M.r.length ? M.r : [{ t: M.t, c: memoColor(M.c), s: memoSize(M.s) }]; }
+// 같은 모양 이웃 조각은 합치고 빈 조각은 버림. 글자 수는 MEMO.max까지
+function memoNormRuns(runs) {
+  const out = []; let left = MEMO.max;
+  for (const q of runs || []) {
+    if (!q || typeof q.t !== 'string' || !q.t || left <= 0) continue;
+    const t = q.t.slice(0, left), c = memoColor(q.c), s = memoSize(q.s), L = out[out.length - 1]; left -= t.length;
+    if (L && L.c === c && L.s === s) L.t += t; else out.push({ t, c, s });
+  }
+  return out;
+}
+function memoFromRuns(runs, x, y) {
+  runs = memoNormRuns(runs); const t = runs.map(q => q.t).join(''); if (!t.trim()) return null;
+  const M = { t, c: runs[0].c }; if (runs[0].s !== 2) M.s = runs[0].s;
+  if (runs.length > 1) M.r = runs;
+  if (typeof x === 'number' && isFinite(x) && typeof y === 'number' && isFinite(y)) { M.x = Math.max(-60, Math.min(60, Math.round(x * 1000) / 1000)); M.y = Math.max(-60, Math.min(60, Math.round(y * 1000) / 1000)); }
+  return M;
+}
 function memoClean(o) {
-  const out = {}, num = v => (typeof v === 'number' && isFinite(v) ? Math.max(-60, Math.min(60, Math.round(v * 1000) / 1000)) : null);
+  const out = {};
   for (const [k, v] of Object.entries(o || {})) {
-    const n = +k; if (!isFinite(n) || !v || typeof v.t !== 'string' || !v.t.trim()) continue;
-    const m = out[n] = { t: v.t.trim().slice(0, MEMO.max), c: memoColor(v.c) };
-    if (memoSize(v.s) !== 2) m.s = memoSize(v.s);
-    if (num(v.x) != null && num(v.y) != null) { m.x = num(v.x); m.y = num(v.y); }   // 320번 옮긴 자리(마디 기준 — 아래 memoGeo)
+    const n = +k; if (!isFinite(n) || !v || typeof v.t !== 'string') continue;
+    const M = memoFromRuns(Array.isArray(v.r) && v.r.length ? v.r : [{ t: v.t.trim(), c: v.c, s: v.s }], v.x, v.y);
+    if (M) out[n] = M;
   }
   return out;
 }
 function memoLoad(key) {
-  state.memos = {}; MEMO.at = ''; if (!key) return;
+  memoEndEdit(false); state.memos = {}; MEMO.at = ''; if (!key) return;
   try { const o = JSON.parse(localStorage.getItem(MEMO.key + key) || 'null'); if (o && o.memos) { state.memos = memoClean(o.memos); MEMO.at = o.at || ''; } } catch (e) {}
 }
 function memoStore() {
@@ -6555,20 +6604,23 @@ function memoChanged() {
   MEMO.at = new Date().toISOString(); memoStore(); memoRefresh(); scheduleAutoSave();
   if (prnOn() && PRN.memo) { const k = svCurrent; svKey = null; buildScoreView(); if (k >= 0) { svCurrent = -1; svShow(k, false); } }   // 인쇄 모양에 바로
 }
-// o: { s: 크기, pos: 'reset'이면 처음 자리로 }
-function memoSet(n, t, c, o = {}) {
-  t = String(t || '').trim().slice(0, MEMO.max); const old = memoOf(n), s = memoSize(o.s != null ? o.s : old && old.s);
-  if (!t && !old) return;
-  const keepPos = old && old.x != null && o.pos !== 'reset';
-  if (old && old.t === t && old.c === memoColor(c) && memoSize(old.s) === s && (keepPos || old.x == null)) return;
+// 한 메모를 통째로 바꿈(M = null이면 지움). 같으면 그대로
+function memoPut(n, M) {
   if (!state.memos) state.memos = {};
-  if (t) { const m = state.memos[n] = { t, c: memoColor(c) }; if (s !== 2) m.s = s; if (keepPos) { m.x = old.x; m.y = old.y; } } else delete state.memos[n];
+  const old = memoOf(n), a = old ? JSON.stringify(memoClean({ 1: old })[1]) : '', b = M ? JSON.stringify(memoClean({ 1: M })[1] || '') : '';
+  if (a === b) { memoRefresh(); return; }
+  if (M) state.memos[n] = memoClean({ 1: M })[1]; else delete state.memos[n];
   memoChanged();
 }
-function memoMove(n, x, y) { const m = memoOf(n); if (!m) return; m.x = Math.round(x * 1000) / 1000; m.y = Math.round(y * 1000) / 1000; memoChanged(); }
+// 글 하나를 한 모양으로(시험·예전 방식). o: { s: 크기, pos: 'reset'이면 처음 자리로 }
+function memoSet(n, t, c, o = {}) {
+  const old = memoOf(n), keep = old && old.x != null && o.pos !== 'reset';
+  memoPut(n, memoFromRuns([{ t: String(t || '').trim(), c: c || (old ? old.c : memoDefC()), s: o.s != null ? o.s : old ? old.s : memoDefS() }], keep ? old.x : null, keep ? old.y : null));
+}
+function memoMove(n, x, y) { const m = memoOf(n); if (!m) return; memoPut(n, { ...m, x, y }); }
 function memoRefresh() {
   svMemoMarks(); recMemoMarks();
-  const n = memoList().length, b = $('svMemo'); if (b) { b.textContent = n ? `📝 메모 ${n}` : '📝 메모'; b.classList.toggle('on', n > 0); }
+  const n = memoList().length, b = $('svMemo'); if (b) { b.textContent = n ? `📝 메모 ${n} ▾` : '📝 메모 ▾'; b.classList.toggle('on', n > 0); }
   if (svInfoK >= 0 && $('svInfo') && !$('svInfo').hidden && state.bars[svInfoK]) svInfoShow(svInfoK);
 }
 // 320번: 메모 자리의 기준 — 마디 왼쪽 끝(x0)·폭(w), 맨 위 오선 윗줄(y)·오선 높이(sh). 옮긴 자리 = (x0 + x·w, y + y·sh)가 쪽지 왼쪽 위.
@@ -6588,75 +6640,315 @@ function recMemoGeo(k) {
   if (!(sh > 2)) sh = 30 * svZoom;
   return { c: m.c, r, x0: r.x, w: Math.max(1, r.w), y: top, sh };
 }
-// 악보 위 쪽지(노란 칸 + 앞 몇 글자, 메모 색 글자). 살짝 누르면 고치기, 끌면 옮기기(320번)
-function memoTag(M, num, left, top, moved, toRel) {
-  const S = MEMO_SZ[memoSize(M.s)];
-  const m = tipNode('button', 'sv-memo' + (moved ? ' moved' : ''), '📝 ' + memoShort(M.t, S.n)); m.type = 'button'; m.style.left = left; m.style.top = top; m.style.color = M.c; m.style.fontSize = S.px + 'px'; m.style.lineHeight = Math.round(S.px * 1.45) + 'px';
-  m.title = `${num}마디 메모: ${M.t}\n(누르면 고치기, 끌면 옮기기)`; m.dataset.bar = num;
-  for (const ev of ['mousedown', 'touchstart']) m.addEventListener(ev, e => e.stopPropagation(), { passive: true });
+// 마디 k의 메모 자리: 붙일 곳(host)·왼쪽 위(left·top)·옮긴 자리인지·화면 점 → 마디 기준 비율(toRel)
+function memoPlace(k, where, M) {
+  if (where === 'rec') {
+    const g = recMemoGeo(k); if (!g) return null;
+    const toRel = (cx, cy) => { const bb = g.c.el.getBoundingClientRect(); return { x: (cx - bb.left - g.x0) / g.w, y: (cy - bb.top - g.y) / g.sh }; };
+    return M && M.x != null ? { host: g.c.el, left: (g.x0 + M.x * g.w) + 'px', top: (g.y + M.y * g.sh) + 'px', moved: true, toRel } : { host: g.c.el, left: g.r.x + 'px', top: g.r.y + 'px', moved: false, toRel };
+  }
+  const r = svRect(k), P = svPanelOf(r), g = svMemoGeo(k); if (!P || !P.w || !g) return null;
+  const toRel = (cx, cy) => { const bb = P.el.getBoundingClientRect(); if (!bb.width) return null; const px = P.ox + (cx - bb.left) / bb.width * P.w, py = P.oy + (cy - bb.top) / bb.height * P.h; return { x: (px - g.x0) / g.w, y: (py - g.y) / g.sh }; };
+  return M && M.x != null ? { host: P.el, left: svPct(g.x0 + M.x * g.w, P.ox, P.w), top: svPct(g.y + M.y * g.sh, P.oy, P.h), moved: true, toRel } : { host: P.el, left: svPct(r.x0, P.ox, P.w), top: svPct(r.y0, P.oy, P.h), moved: false, toRel };
+}
+function memoFill(el, runs) {
+  el.textContent = '';
+  for (const q of runs) { const sp = document.createElement('span'); sp.dataset.c = q.c; sp.dataset.s = q.s; sp.style.color = q.c; sp.style.fontSize = MEMO_SZ[q.s].px + 'px'; sp.textContent = q.t; el.appendChild(sp); }
+}
+// 악보 위 쪽지: 📝 손잡이(끌면 옮기기, 누르면 고치기) + 글(누르면 그 자리에서 고치기)
+function memoTag(M, num, pl, k, where) {
+  const m = tipNode('div', 'sv-memo' + (pl.moved ? ' moved' : '')); m.style.left = pl.left; m.style.top = pl.top; m.dataset.bar = num;
+  const S = MEMO_SZ[memoSize(M.s)]; m.style.fontSize = S.px + 'px';
+  const h = tipNode('button', 'memo-h', '📝'); h.type = 'button'; h.title = `${num}마디 메모 — 끌면 옮기기, 누르면 고치기`; h.setAttribute('aria-label', `${num}마디 메모 고치기`);
+  const b = tipNode('span', 'memo-b'); memoFill(b, M.t ? memoRuns(M) : []); b.title = M.t ? `${num}마디 메모 — 누르면 고칩니다` : '';
+  m.append(h, b); m._pl = pl; m._k = k; m._where = where;
+  for (const ev of ['mousedown', 'touchstart', 'pointerdown', 'dblclick', 'contextmenu']) m.addEventListener(ev, e => e.stopPropagation(), { passive: ev !== 'contextmenu' });
+  m.addEventListener('click', e => { e.stopPropagation(); if (!m.classList.contains('editing')) { e.preventDefault(); memoStartEdit(m, num, false); } });
   let D = null;
-  m.addEventListener('pointerdown', e => {
-    e.stopPropagation(); if (e.button > 0) return;
+  h.addEventListener('pointerdown', e => {
+    e.stopPropagation(); if (e.button > 0 || m.classList.contains('editing')) return;
     const r = m.getBoundingClientRect(), pr = m.offsetParent ? m.offsetParent.getBoundingClientRect() : { left: 0, top: 0 };
     D = { id: e.pointerId, x: e.clientX, y: e.clientY, l: r.left - pr.left, t: r.top - pr.top, on: false };
-    try { m.setPointerCapture(e.pointerId); } catch (x) {}
+    try { h.setPointerCapture(e.pointerId); } catch (x) {}
   });
-  m.addEventListener('pointermove', e => {
+  h.addEventListener('pointermove', e => {
     if (!D || e.pointerId !== D.id) return; e.stopPropagation();
     const dx = e.clientX - D.x, dy = e.clientY - D.y;
     if (!D.on && Math.hypot(dx, dy) < 6) return;
-    if (!D.on) { D.on = true; m.classList.add('moved', 'drag'); }
+    if (!D.on) { D.on = true; m.classList.add('moved', 'drag'); memoHoverHide(); }
     m.style.left = (D.l + dx) + 'px'; m.style.top = (D.t + dy) + 'px';
   });
   const end = (e, cancel) => {
     if (!D || e.pointerId !== D.id) return; e.stopPropagation(); const d = D; D = null; m.classList.remove('drag');
-    if (!d.on) { if (!cancel) memoEdit(num); return; }
+    if (!d.on) return;   // 누르기만 했으면 click이 고치기를 엶
+    h._dragged = Date.now();
     if (cancel) { memoRefresh(); return; }
-    const r = m.getBoundingClientRect(), p = toRel && toRel(r.left, r.top);
+    const r = m.getBoundingClientRect(), p = pl.toRel && pl.toRel(r.left, r.top);
     if (p) memoMove(num, p.x, p.y); else memoRefresh();
   };
-  m.addEventListener('pointerup', e => end(e, false)); m.addEventListener('pointercancel', e => end(e, true));
-  m.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); if (e.detail === 0) memoEdit(num); });   // 자판(Enter)으로 누를 때
+  h.addEventListener('pointerup', e => end(e, false)); h.addEventListener('pointercancel', e => end(e, true));
+  h.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); if (h._dragged && Date.now() - h._dragged < 400) return; if (!m.classList.contains('editing')) memoStartEdit(m, num, false); });
   return m;
 }
 function svMemoMarks() {
-  for (const m of document.querySelectorAll('#svWrap .sv-memo')) m.remove();
+  for (const m of document.querySelectorAll('#svWrap .sv-memo:not(.editing)')) m.remove();
   if (viewMode !== 'score' || !state.scoreGeo || (prnOn() && !PRN.memo)) return;
+  const ed = MEMO.ed && MEMO.ed.where === 'pdf' && MEMO.ed.tag.isConnected ? MEMO.ed.n : null;
   state.bars.forEach((b, k) => {
-    const M = memoOf(b.number); if (!M) return;
-    const r = svRect(k), P = svPanelOf(r), g = svMemoGeo(k); if (!P || !P.w || !g) return;
-    const toRel = (cx, cy) => { const bb = P.el.getBoundingClientRect(); if (!bb.width) return null; const px = P.ox + (cx - bb.left) / bb.width * P.w, py = P.oy + (cy - bb.top) / bb.height * P.h; return { x: (px - g.x0) / g.w, y: (py - g.y) / g.sh }; };
-    if (M.x != null) P.el.appendChild(memoTag(M, b.number, svPct(g.x0 + M.x * g.w, P.ox, P.w), svPct(g.y + M.y * g.sh, P.oy, P.h), true, toRel));
-    else P.el.appendChild(memoTag(M, b.number, svPct(r.x0, P.ox, P.w), svPct(r.y0, P.oy, P.h), false, toRel));
+    const M = memoOf(b.number); if (!M || b.number === ed) return;
+    const pl = memoPlace(k, 'pdf', M); if (pl) pl.host.appendChild(memoTag(M, b.number, pl, k, 'pdf'));
   });
 }
 function recMemoMarks(cs) {
   const all = !cs || cs === REC.chunks;
-  if (all) for (const m of document.querySelectorAll('#recWrap .sv-memo')) m.remove(); else for (const c of cs) for (const m of c.el.querySelectorAll('.sv-memo')) m.remove();
+  if (all) for (const m of document.querySelectorAll('#recWrap .sv-memo:not(.editing)')) m.remove(); else for (const c of cs) for (const m of c.el.querySelectorAll('.sv-memo:not(.editing)')) m.remove();
   if (!REC.chunks || !REC.chunks.length) return;
+  const ed = MEMO.ed && MEMO.ed.where === 'rec' && MEMO.ed.tag.isConnected ? MEMO.ed.n : null;
   state.bars.forEach((b, k) => {
     if (!all && !cs.some(c => k >= c.from && k < c.to)) return;
-    const M = memoOf(b.number); if (!M) return;
-    const g = recMemoGeo(k); if (!g) return;
-    const toRel = (cx, cy) => { const bb = g.c.el.getBoundingClientRect(); return { x: (cx - bb.left - g.x0) / g.w, y: (cy - bb.top - g.y) / g.sh }; };
-    if (M.x != null) g.c.el.appendChild(memoTag(M, b.number, (g.x0 + M.x * g.w) + 'px', (g.y + M.y * g.sh) + 'px', true, toRel));
-    else g.c.el.appendChild(memoTag(M, b.number, g.r.x + 'px', g.r.y + 'px', false, toRel));
+    const M = memoOf(b.number); if (!M || b.number === ed) return;
+    const pl = memoPlace(k, 'rec', M); if (pl) pl.host.appendChild(memoTag(M, b.number, pl, k, 'rec'));
   });
 }
-// 인식 악보 인쇄 모양: 맨 위 파트 마디 앞에 넣을 글(direction words)
-function memoDir(doc, M) {
-  const d = doc.createElement('direction'), dt = doc.createElement('direction-type'), w = doc.createElement('words');
-  d.setAttribute('placement', 'above'); w.setAttribute('color', M.c); w.setAttribute('font-weight', 'bold'); w.setAttribute('font-size', String(MEMO_SZ[memoSize(M.s)].xml)); w.textContent = memoLine(M.t);
-  dt.appendChild(w); d.appendChild(dt); return d;
+// ---- 그 자리에서 쓰기·고치기(321번) ----
+// 글 칸(contenteditable) 안 글자 위치(줄바꿈 BR = 1자) ↔ DOM 자리
+function memoOff(body, node, o) {
+  const len = x => x.nodeType === 3 ? x.nodeValue.length : x.tagName === 'BR' ? 1 : [...x.childNodes].reduce((a, y) => a + len(y), 0);
+  if (node === body) { let n = 0; for (let i = 0; i < o && i < body.childNodes.length; i++) n += len(body.childNodes[i]); return n; }
+  let n = 0, done = false;
+  const go = x => {
+    if (done) return;
+    if (x === node) { if (x.nodeType === 3) n += o; else for (let i = 0; i < o && i < x.childNodes.length; i++) n += len(x.childNodes[i]); done = true; return; }
+    if (x.nodeType === 3) n += x.nodeValue.length; else if (x.tagName === 'BR') n += 1; else for (const y of x.childNodes) { go(y); if (done) return; }
+  };
+  for (const y of body.childNodes) { go(y); if (done) break; }
+  return n;
 }
-// 원본 악보 인쇄 모양 PDF: 글은 한글 글꼴을 PDF에 넣지 않도록 그림(PNG, 4배)으로 찍어 마디 첫 띠 위(옮겼으면 그 자리)에 놓음
-function memoPng(t, c, pt) {
-  const s = 4, cv = document.createElement('canvas'), font = `700 ${pt * s}px "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif`;
-  let cx = cv.getContext('2d'); cx.font = font;
-  const w = Math.ceil(cx.measureText(t).width + 3 * s), h = Math.ceil(pt * 1.4 * s);
-  cv.width = w; cv.height = h; cx = cv.getContext('2d'); cx.font = font; cx.textBaseline = 'middle'; cx.lineJoin = 'round';
-  cx.lineWidth = 0.9 * s; cx.strokeStyle = '#fff'; cx.strokeText(t, 1.5 * s, h / 2); cx.fillStyle = c; cx.fillText(t, 1.5 * s, h / 2);
-  return { url: cv.toDataURL('image/png'), w: w / s, h: h / s };
+function memoSetSel(body, a, b) {
+  const at = p => { const tw = document.createTreeWalker(body, NodeFilter.SHOW_TEXT); let n, last = null; while ((n = tw.nextNode())) { last = n; if (p <= n.nodeValue.length) return [n, p]; p -= n.nodeValue.length; } return last ? [last, last.nodeValue.length] : [body, body.childNodes.length]; };
+  try { const r = document.createRange(), A = at(a), B = at(b); r.setStart(A[0], A[1]); r.setEnd(B[0], B[1]); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } catch (e) {}
+}
+function memoParse(body, base) {
+  const runs = [];
+  const walk = (node, st) => {
+    for (const ch of node.childNodes) {
+      if (ch.nodeType === 3) { runs.push({ t: ch.nodeValue.replace(/\u00a0/g, ' ').replace(/\u200b/g, ''), c: st.c, s: st.s }); continue; }
+      if (ch.nodeType !== 1) continue;
+      if (ch.tagName === 'BR') { runs.push({ t: '\n', c: st.c, s: st.s }); continue; }
+      if (/^(DIV|P)$/.test(ch.tagName) && runs.length && !/\n$/.test(runs[runs.length - 1].t)) runs.push({ t: '\n', c: st.c, s: st.s });
+      walk(ch, { c: (ch.dataset && ch.dataset.c) || st.c, s: ch.dataset && ch.dataset.s ? +ch.dataset.s : st.s });
+    }
+  };
+  walk(body, base);
+  // 끝의 빈 줄·빈칸은 버림
+  while (runs.length && !runs[runs.length - 1].t.replace(/\s+$/, '')) runs.pop();
+  if (runs.length) runs[runs.length - 1].t = runs[runs.length - 1].t.replace(/\s+$/, '');
+  return memoNormRuns(runs);
+}
+function memoInsert(txt) {
+  const s = getSelection(); if (!s.rangeCount) return; const r = s.getRangeAt(0); r.deleteContents();
+  const tn = document.createTextNode(txt); r.insertNode(tn);
+  // 맨 끝 줄바꿈은 브라우저가 커서를 줄바꿈 앞에 두어 다음 글이 앞줄에 붙음 → 보이지 않는 글자(ZWSP)를 뒤에 두고 그 앞에 커서(읽을 때 ZWSP는 버림)
+  const body = tn.parentNode && tn.parentNode.closest ? tn.parentNode.closest('.memo-b') : null;
+  if (/\n$/.test(txt) && body) { const rr = document.createRange(); rr.selectNodeContents(body); rr.setStart(tn, tn.nodeValue.length); if (!rr.toString().replace(/\u200b/g, '')) { tn.nodeValue += '\u200b'; r.setStart(tn, tn.nodeValue.length - 1); r.collapse(true); s.removeAllRanges(); s.addRange(r); return; } }
+  r.setStartAfter(tn); r.collapse(true); s.removeAllRanges(); s.addRange(r);
+}
+function memoStartEdit(tag, n, isNew, pos) {
+  if (MEMO.ed && MEMO.ed.tag === tag) return;
+  memoEndEdit(true); memoHoverHide(); memoPopSet(false);
+  const M = memoOf(n), body = tag.querySelector('.memo-b');
+  const E = MEMO.ed = { n, tag, body, where: tag._where, isNew, base: { c: M ? memoColor(M.c) : memoDefC(), s: M ? memoSize(M.s) : memoDefS() }, pos: pos || (M && M.x != null ? { x: M.x, y: M.y } : null), moved: !!(pos || (M && M.x != null)), reset: false };
+  tag.classList.add('editing'); body.contentEditable = 'true'; body.spellcheck = false; body.setAttribute('role', 'textbox'); body.setAttribute('aria-multiline', 'true'); body.setAttribute('aria-label', `${n}마디 메모 — Enter 마침, Shift+Enter 줄바꿈`);
+  memoBase(E);
+  const fmt = E.fmt = tipNode('div', 'memo-fmt'); fmt.setAttribute('role', 'toolbar'); fmt.setAttribute('aria-label', '메모 서식 — 글을 고르면 그 부분만, 안 고르면 메모 전체');
+  for (const ev of ['mousedown', 'pointerdown']) fmt.addEventListener(ev, e => { e.stopPropagation(); if (e.target.closest('button')) e.preventDefault(); });   // 글 고르기를 잃지 않게
+  for (const [c, nm] of MEMO.colors) { const cb = tipNode('button', 'memo-c'); cb.type = 'button'; cb.dataset.c = c; cb.style.background = c; cb.title = `${nm} — 고른 글(없으면 메모 전체)`; cb.setAttribute('aria-label', nm); cb.addEventListener('click', () => memoApply('c', c)); fmt.append(cb); }
+  fmt.append(tipNode('span', 'memo-sep'));
+  [['작게', 1], ['보통', 2], ['크게', 3], ['아주 크게', 4]].forEach(([nm, s]) => { const sb = tipNode('button', 'memo-fs', '가'); sb.type = 'button'; sb.dataset.s = s; sb.style.fontSize = [0, 11, 13, 16, 19][s] + 'px'; sb.title = `${nm} — 고른 글(없으면 메모 전체)`; sb.setAttribute('aria-label', '글자 ' + nm); sb.addEventListener('click', () => memoApply('s', s)); fmt.append(sb); });
+  fmt.append(tipNode('span', 'memo-sep'));
+  const rs = tipNode('button', 'memo-fb', '↺ 자리'); rs.type = 'button'; rs.title = '끌어 옮긴 메모를 처음 자리(마디 왼쪽 위)로 되돌립니다'; rs.hidden = !(M && M.x != null); rs.addEventListener('click', () => { E.reset = true; memoEndEdit(true); });
+  const del = tipNode('button', 'memo-fb', '🗑'); del.type = 'button'; del.title = '이 메모 지우기'; del.setAttribute('aria-label', '메모 지우기'); del.addEventListener('click', () => { E.body.textContent = ''; memoEndEdit(true); });
+  const ok = tipNode('button', 'memo-fb pri', '완료'); ok.type = 'button'; ok.title = '저장(Enter)'; ok.addEventListener('click', () => memoEndEdit(true));
+  fmt.append(rs, del, ok); document.body.appendChild(fmt);
+  body.addEventListener('keydown', E.kd = ev => {
+    ev.stopPropagation();
+    if (ev.key === 'Enter' && !ev.isComposing && ev.keyCode !== 229) { ev.preventDefault(); if (ev.shiftKey) memoInsert('\n'); else memoEndEdit(true); }
+    else if (ev.key === 'Escape') { ev.preventDefault(); memoEndEdit(true); }
+  });
+  body.addEventListener('paste', E.ps = ev => { ev.preventDefault(); const t = (ev.clipboardData && ev.clipboardData.getData('text/plain')) || ''; if (t) memoInsert(t.replace(/\r\n?/g, '\n')); });
+  body.addEventListener('input', E.in = () => memoFmtPos());
+  E.out = ev => { if (!MEMO.ed) return; if (tag.contains(ev.target) || fmt.contains(ev.target)) return; MEMO.justEnded = Date.now(); memoEndEdit(true); };
+  document.addEventListener('pointerdown', E.out, true);
+  E.sc = () => memoFmtPos(); for (const id of ['svWrap', 'recWrap']) $(id).addEventListener('scroll', E.sc, { passive: true }); window.addEventListener('resize', E.sc);
+  memoFmtSync(); memoFmtPos();
+  body.focus(); try { const r = document.createRange(); r.selectNodeContents(body); r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } catch (e) {}
+}
+function memoBase(E) { E.body.style.color = E.base.c; E.body.style.fontSize = MEMO_SZ[E.base.s].px + 'px'; }
+function memoFmtSync() { const E = MEMO.ed; if (!E) return; for (const x of E.fmt.querySelectorAll('.memo-c')) x.setAttribute('aria-pressed', String(x.dataset.c === E.base.c)); for (const x of E.fmt.querySelectorAll('.memo-fs')) x.setAttribute('aria-pressed', String(+x.dataset.s === E.base.s)); }
+function memoFmtPos() {
+  const E = MEMO.ed; if (!E) return;
+  if (!E.tag.isConnected) { memoEndEdit(true); return; }   // 악보를 다시 그려 쪽지가 사라졌으면 저장하고 마침
+  const r = E.tag.getBoundingClientRect(), f = E.fmt, fh = f.offsetHeight || 36, fw = f.offsetWidth || 300;
+  let top = r.top - fh - 6; if (top < 6) top = r.bottom + 6;
+  f.style.top = Math.round(top) + 'px'; f.style.left = Math.round(Math.max(6, Math.min(r.left, innerWidth - fw - 6))) + 'px';
+}
+// 고른 글(없으면 메모 전체)의 색(c)·크기(s)를 바꿈
+function memoApply(attr, val) {
+  const E = MEMO.ed; if (!E) return;
+  const runs = memoParse(E.body, E.base), total = runs.reduce((a, q) => a + q.t.length, 0);
+  let a = 0, b = total, sel = false;
+  const S = getSelection();
+  if (S.rangeCount) { const R = S.getRangeAt(0); if (!R.collapsed && E.body.contains(R.startContainer) && E.body.contains(R.endContainer)) { a = Math.min(total, memoOff(E.body, R.startContainer, R.startOffset)); b = Math.min(total, memoOff(E.body, R.endContainer, R.endOffset)); sel = a < b; } }
+  if (!sel) { a = 0; b = total; E.base[attr] = val; memoBase(E); }
+  const out = []; let p = 0;
+  for (const q of runs) {
+    const s0 = p, e0 = p + q.t.length; p = e0;
+    const cut = [s0, Math.max(s0, Math.min(e0, a)), Math.max(s0, Math.min(e0, b)), e0];
+    for (let i = 0; i < 3; i++) if (cut[i + 1] > cut[i]) out.push({ ...q, t: q.t.slice(cut[i] - s0, cut[i + 1] - s0), [attr]: i === 1 ? val : q[attr] });
+  }
+  memoFill(E.body, memoNormRuns(out)); memoFmtSync(); memoFmtPos();
+  E.body.focus(); if (sel) memoSetSel(E.body, a, b); else memoSetSel(E.body, total, total);
+}
+function memoEndEdit(save) {
+  const E = MEMO.ed; if (!E) return; MEMO.ed = null;
+  document.removeEventListener('pointerdown', E.out, true); for (const id of ['svWrap', 'recWrap']) $(id).removeEventListener('scroll', E.sc); window.removeEventListener('resize', E.sc);
+  E.fmt.remove(); E.body.contentEditable = 'false'; E.tag.classList.remove('editing');
+  if (save) { const runs = memoParse(E.body, E.base), pos = E.reset ? null : E.pos; memoPut(E.n, runs.length ? memoFromRuns(runs, pos && pos.x, pos && pos.y) : null); }
+  else memoRefresh();
+  if (E.tag.isConnected && !memoOf(E.n)) E.tag.remove();
+}
+// 화면 점(cx·cy, 그 점이 메모 왼쪽 위)에 새 메모 — 가장 가까운 마디를 기준으로. 그 마디에 메모가 있으면 그 메모를 엶
+function memoNewAt(where, host, cx, cy) {
+  let k = -1;
+  if (where === 'rec') {
+    const c = REC.chunks.find(c => c.el === host); if (!c) return;
+    const bb = c.el.getBoundingClientRect(), x = cx - bb.left, y = cy - bb.top; let best = 1e9;
+    for (let i = c.from; i < c.to; i++) { const m = recMeasEl(i), r = m && m.el ? recRectOf(m.c, m.el) : null; if (!r) continue; const dx = x < r.x ? r.x - x : x > r.x + r.w ? x - r.x - r.w : 0, dy = y < r.y ? r.y - y : y > r.y + r.h ? y - r.y - r.h : 0, d = dx * dx + dy * dy * 4; if (d < best) { best = d; k = i; } }
+  } else {
+    const P = [...svPages.values()].find(q => q.el === host); if (!P || !P.w) return;
+    const bb = P.el.getBoundingClientRect(), px = P.ox + (cx - bb.left) / bb.width * P.w, py = P.oy + (cy - bb.top) / bb.height * P.h; let best = 1e9;
+    state.bars.forEach((b, i) => { const r = svRect(i); if (!r || svPanelOf(r) !== P) return; const dx = px < r.x0 ? r.x0 - px : px > r.x1 ? px - r.x1 : 0, dy = py < r.y0 ? r.y0 - py : py > r.y1 ? py - r.y1 : 0, d = dx * dx + dy * dy * 4; if (d < best) { best = d; k = i; } });
+  }
+  const b = state.bars[k]; if (!b) return;
+  if (memoOf(b.number)) { showMsg(`${b.number}마디에는 메모가 이미 있어 그 메모를 엽니다(한 마디에 메모 하나).`); memoEditAt(b.number); return; }
+  const pl0 = memoPlace(k, where, null); if (!pl0) return;
+  const rel = pl0.toRel(cx, cy); if (!rel) return;
+  const pl = memoPlace(k, where, rel), tag = memoTag({ t: '', c: memoDefC(), s: memoDefS() }, b.number, pl, k, where);
+  pl.host.appendChild(tag); memoStartEdit(tag, b.number, true, rel);
+}
+// 마디 번호로 메모 쓰기·고치기(목록·정보 줄·마디 미리보기): 그 마디로 가서 그 자리에서
+function memoEditAt(n) {
+  const k = state.bars.findIndex(b => b.number === n); if (k < 0) { showMsg(`${n}마디가 없습니다.`); return; }
+  const src = svSrcEff(), where = src === 'rec' ? 'rec' : src === 'pdf' || src === 'side' ? 'pdf' : null;
+  if (!where || viewMode !== 'score' || (prnOn() && !PRN.memo)) { showMsg('메모는 원본 악보·인식 악보 보기에서 씁니다.' + (prnOn() && !PRN.memo ? ' 인쇄 모양에서는 [메모 넣기]를 켜 주세요.' : '')); return; }
+  const wrap = $(where === 'rec' ? 'recWrap' : 'svWrap'), find = () => wrap.querySelector(`.sv-memo[data-bar="${n}"]`);
+  const go = () => {
+    let tag = find();
+    if (!tag) { const pl = memoPlace(k, where, memoOf(n)); if (!pl) return false; tag = memoTag(memoOf(n) || { t: '', c: memoDefC(), s: memoDefS() }, n, pl, k, where); pl.host.appendChild(tag); }
+    tag.scrollIntoView({ block: 'center', inline: 'nearest' }); memoStartEdit(tag, n, !memoOf(n)); return true;
+  };
+  if (go()) return;
+  svShow(k, true); let tries = 0; const t = setInterval(() => { if (go() || ++tries > 20) clearInterval(t); }, 150);
+}
+// ---- 마우스 옆 📝 아이콘(321번): 악보 위에서 마우스를 잠깐 멈추면 옆에 뜨고, 누르면 그 자리에 메모 ----
+const MH = { el: null, t: 0, at: null };
+function memoHoverHide() { clearTimeout(MH.t); if (MH.el) MH.el.hidden = true; MH.at = null; }
+function memoHoverEl() {
+  if (MH.el) return MH.el;
+  const b = MH.el = tipNode('button', 'memo-hover', '📝'); b.type = 'button'; b.hidden = true; b.title = '여기에 메모 쓰기'; b.setAttribute('aria-label', '여기에 메모 쓰기');
+  for (const ev of ['pointerdown', 'mousedown']) b.addEventListener(ev, e => e.stopPropagation());
+  b.addEventListener('click', e => { e.stopPropagation(); const a = MH.at; memoHoverHide(); if (a && a.host.isConnected) memoNewAt(a.where, a.host, a.cx, a.cy); });
+  b.addEventListener('mouseleave', e => { const t = e.relatedTarget; if (!t || !t.closest || !t.closest('#svWrap, #recWrap')) memoHoverHide(); });
+  document.body.appendChild(b); return b;
+}
+function memoHoverMove(ev, where) {
+  if (!MEMO.hover || MEMO.mode || MEMO.ed || svEditing || picking() || (ev.pointerType && ev.pointerType !== 'mouse')) { memoHoverHide(); return; }
+  const t = ev.target, host = t && t.closest && (where === 'rec' ? t.closest('.rec-chunk') : t.closest('.sv-page:not(.sv-prn-head)'));
+  if (!host || t.closest('.sv-memo') || (prnOn() && !PRN.memo)) { memoHoverHide(); return; }
+  const el = memoHoverEl();
+  if (!el.hidden && MH.at && Math.hypot(ev.clientX - MH.at.cx, ev.clientY - MH.at.cy) < 46) return;
+  el.hidden = true; clearTimeout(MH.t);
+  const at = { where, host, cx: ev.clientX, cy: ev.clientY };
+  MH.t = setTimeout(() => { if (MEMO.ed || !host.isConnected) return; MH.at = at; el.style.left = (at.cx + 12) + 'px'; el.style.top = (at.cy - 38) + 'px'; el.hidden = false; }, 380);
+}
+for (const [id, where] of [['svWrap', 'pdf'], ['recWrap', 'rec']]) {
+  const w = $(id);
+  w.addEventListener('pointermove', ev => memoHoverMove(ev, where), { passive: true });
+  w.addEventListener('mouseleave', ev => { if (ev.relatedTarget !== MH.el) memoHoverHide(); });
+  w.addEventListener('scroll', () => memoHoverHide(), { passive: true });
+  // 메모 쓰기 모드(휴대폰·태블릿, 컴퓨터도): 악보를 누르는 곳에 메모. 재생·미리보기·편집 누르기는 막음
+  w.addEventListener('pointerdown', ev => { if (MEMO.mode && !ev.target.closest('.sv-memo')) ev.stopPropagation(); }, true);
+  w.addEventListener('click', ev => {
+    if (!MEMO.mode || ev.target.closest('.sv-memo')) return;
+    ev.stopPropagation(); ev.preventDefault();
+    if (MEMO.justEnded && Date.now() - MEMO.justEnded < 500) return;   // 쓰던 메모를 마치려고 누른 것
+    const host = where === 'rec' ? ev.target.closest('.rec-chunk') : ev.target.closest('.sv-page:not(.sv-prn-head)');
+    if (host) memoNewAt(where, host, ev.clientX, ev.clientY);
+  }, true);
+}
+function memoModeSet(on) {
+  MEMO.mode = !!on; memoHoverHide(); if (!on) memoEndEdit(true);
+  document.body.classList.toggle('memo-mode', MEMO.mode);
+  let bar = $('memoModeBar');
+  if (!bar) {
+    bar = tipNode('div', 'memo-modebar'); bar.id = 'memoModeBar'; bar.hidden = true; bar.setAttribute('role', 'status');
+    bar.append(tipNode('span', '', '✏️ 메모 쓰기 중 — 악보에서 메모를 쓸 곳을 누르세요')); const x = tipNode('button', 'btn', '끝내기'); x.type = 'button'; x.addEventListener('click', () => memoModeSet(false)); bar.append(x);
+    $('svInfo').parentNode.insertBefore(bar, $('svInfo'));
+  }
+  bar.hidden = !MEMO.mode; memoPopSync();
+}
+// ---- 도구줄 [📝 메모 ▾] 메뉴: 메모 설정(기본 색·크기)·마우스 아이콘·메모 쓰기·목록 ----
+function memoPopSet(on) {
+  let p = $('memoPop');
+  if (!on) { if (p) p.hidden = true; $('svMemo').setAttribute('aria-expanded', 'false'); return; }
+  if (!p) {
+    p = tipNode('div', 'memo-pop'); p.id = 'memoPop'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', '메모');
+    p.addEventListener('pointerdown', e => e.stopPropagation());
+    p.append(tipNode('b', 'memo-pop-h', '메모 설정'), tipNode('div', 'memo-pop-sub', '새로 쓰는 메모의 글자 색·크기(쓴 뒤에도 글을 골라 바꿀 수 있음)'));
+    const cr = tipNode('div', 'memo-cols'); cr.append(tipNode('span', 'memo-cl', '글자 색'));
+    for (const [c, nm] of MEMO.colors) { const cb = tipNode('button', 'memo-c'); cb.type = 'button'; cb.dataset.c = c; cb.style.background = c; cb.title = nm; cb.setAttribute('aria-label', '기본 색 ' + nm); cb.addEventListener('click', () => { MEMO.last = c; try { localStorage.setItem('hapju-memocolor', c); } catch (e) {} memoPopSync(); }); cr.append(cb); }
+    const sr = tipNode('div', 'memo-cols'); sr.append(tipNode('span', 'memo-cl', '글자 크기'));
+    [['작게', 1], ['보통', 2], ['크게', 3], ['아주 크게', 4]].forEach(([nm, s]) => { const sb = tipNode('button', 'memo-s', nm); sb.type = 'button'; sb.dataset.s = s; sb.style.fontSize = [0, 11, 13, 15, 17][s] + 'px'; sb.addEventListener('click', () => { MEMO.lastS = String(s); try { localStorage.setItem('hapju-memosize', String(s)); } catch (e) {} memoPopSync(); }); sr.append(sb); });
+    const hv = tipNode('label', 'chk memo-pop-hv'); const hi = document.createElement('input'); hi.type = 'checkbox'; hi.id = 'memoHoverChk'; hi.addEventListener('change', () => { MEMO.hover = hi.checked; try { localStorage.setItem('hapju-memohover', hi.checked ? '1' : '0'); } catch (e) {} memoHoverHide(); });
+    hv.append(hi, document.createTextNode(' 마우스를 올리면 📝 아이콘 보이기')); hv.title = '악보 위에서 마우스를 잠깐 멈추면 옆에 📝가 뜨고, 누르면 그 자리에 메모를 씁니다';
+    const md = tipNode('button', 'btn memo-pop-mode', '✏️ 메모 쓰기'); md.type = 'button'; md.id = 'memoModeBtn'; md.title = '켜 두는 동안 악보를 누르는 곳에 메모를 씁니다(휴대폰·태블릿은 이것으로). 재생은 끝낸 뒤에'; md.addEventListener('click', () => { memoModeSet(!MEMO.mode); memoPopSet(false); });
+    const ls = tipNode('button', 'btn memo-pop-list', '메모 목록'); ls.type = 'button'; ls.id = 'memoListBtn'; ls.addEventListener('click', () => { memoPopSet(false); openMemoSheet(); });
+    const row = tipNode('div', 'memo-pop-row'); row.append(md, ls);
+    p.append(cr, sr, hv, row); document.body.appendChild(p);
+  }
+  memoPopSync(); p.hidden = false; $('svMemo').setAttribute('aria-expanded', 'true');
+  const r = $('svMemo').getBoundingClientRect(), pw = p.offsetWidth || 300;
+  p.style.top = Math.round(r.bottom + 6) + 'px'; p.style.left = Math.round(Math.max(6, Math.min(r.left, innerWidth - pw - 6))) + 'px';
+}
+function memoPopSync() {
+  const p = $('memoPop'); if (!p) return;
+  for (const x of p.querySelectorAll('.memo-c')) x.setAttribute('aria-pressed', String(x.dataset.c === memoDefC()));
+  for (const x of p.querySelectorAll('.memo-s')) x.setAttribute('aria-pressed', String(+x.dataset.s === memoDefS()));
+  $('memoHoverChk').checked = MEMO.hover; $('memoModeBtn').setAttribute('aria-pressed', String(MEMO.mode)); $('memoModeBtn').textContent = MEMO.mode ? '✏️ 메모 쓰기 끝내기' : '✏️ 메모 쓰기';
+  const n = memoList().length; $('memoListBtn').textContent = `메모 목록 ${n}개`;
+}
+document.addEventListener('pointerdown', ev => { const p = $('memoPop'); if (p && !p.hidden && !ev.target.closest('#memoPop, #svMemo')) memoPopSet(false); }, true);
+document.addEventListener('keydown', ev => { const p = $('memoPop'); if (ev.key === 'Escape' && p && !p.hidden) memoPopSet(false); });
+// ---- 인쇄·내보내기 ----
+// 인식 악보 인쇄 모양: 맨 위 파트 마디 앞에 넣을 글(direction words, 글 일부마다 색·크기 — 줄바꿈은 ' · ')
+function memoDir(doc, M) {
+  const d = doc.createElement('direction'), dt = doc.createElement('direction-type');
+  d.setAttribute('placement', 'above');
+  for (const q of memoRuns(M)) { const w = doc.createElement('words'); w.setAttribute('color', q.c); w.setAttribute('font-weight', 'bold'); w.setAttribute('font-size', String(MEMO_SZ[q.s].xml)); w.textContent = q.t.replace(/\s*\n\s*/g, ' · '); dt.appendChild(w); }
+  d.appendChild(dt); return d;
+}
+function memoXmlWords(M, esc) { return memoRuns(M).map(q => `<words color="${q.c}" font-size="${MEMO_SZ[q.s].xml}">${esc(q.t.replace(/\s*\n\s*/g, ' · '))}</words>`).join(''); }
+// 원본 악보 인쇄 모양 PDF: 글은 한글 글꼴을 PDF에 넣지 않도록 그림(PNG, 4배)으로 찍어 놓음 — 줄바꿈·글 일부 색·크기 그대로
+function memoPng(runs) {
+  const s = 4, cv = document.createElement('canvas'), F = pt => `700 ${pt * s}px "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif`;
+  const lines = [[]]; for (const q of runs) q.t.split('\n').forEach((t, i) => { if (i) lines.push([]); if (t) lines[lines.length - 1].push({ t, c: q.c, pt: MEMO_SZ[q.s].pt }); });
+  let cx = cv.getContext('2d');
+  const L = lines.map(ln => { let w = 0, h = MEMO_SZ[2].pt; for (const g of ln) { cx.font = F(g.pt); g.w = cx.measureText(g.t).width; w += g.w; h = Math.max(h, g.pt); } return { ln, w, h: h * 1.35 * s }; });
+  const W = Math.ceil(Math.max(...L.map(l => l.w), 4) + 3 * s), H = Math.ceil(L.reduce((a, l) => a + l.h, 0) + s);
+  cv.width = W; cv.height = H; cx = cv.getContext('2d'); cx.textBaseline = 'middle'; cx.lineJoin = 'round';
+  let y = s / 2;
+  for (const l of L) { let x = 1.5 * s; for (const g of l.ln) { cx.font = F(g.pt); cx.lineWidth = 0.9 * s; cx.strokeStyle = '#fff'; cx.strokeText(g.t, x, y + l.h / 2); cx.fillStyle = g.c; cx.fillText(g.t, x, y + l.h / 2); x += g.w; } y += l.h; }
+  return { url: cv.toDataURL('image/png'), w: W / s, h: H / s };
 }
 async function prnMemoDraw(out, lay, G) {
   const pages = out.getPages();
@@ -6667,58 +6959,29 @@ async function prnMemoDraw(out, lay, G) {
     lay.pages.forEach((items, pn) => { for (const it of items) if (!it.head && !hit && it.page === r.page && it.y0 <= r.y1 && it.y1 >= r.y0) hit = { it, pn }; });
     if (!hit) continue;
     const it = hit.it, pg = await G.sc.doc.getPage(it.page + 1), v = pg.view, k1 = lay.W / (v[2] - v[0]);
-    const im = memoPng(memoShort(M.t, 60), M.c, MEMO_SZ[memoSize(M.s)].pt), png = await out.embedPng(im.url);
+    const im = memoPng(memoRuns(M)), png = await out.embedPng(im.url);
     let x, y;
     if (M.x != null) { const px = g.x0 + M.x * g.w, py = g.y + M.y * g.sh; x = px * k1; y = lay.H - it.T - (py - it.y0) * k1 - im.h; }   // 옮긴 자리 = 그림 왼쪽 위
     else { const yTop = Math.max(r.y0 + 12, it.y0); x = r.x0 * k1; y = lay.H - it.T - (yTop - it.y0) * k1 + 2; }   // 오선 윗줄(svRect는 위로 12 더 잡음)
     pages[hit.pn].drawImage(png, { x: Math.max(2, Math.min(x, lay.W - im.w - 6)), y: Math.max(2, Math.min(y, lay.H - im.h - 2)), width: im.w, height: im.h });
   }
 }
-function memoEdit(n) {
-  if (!state.bars.some(b => b.number === n)) { showMsg(`${n}마디가 없습니다.`); return; }
-  for (const x of document.querySelectorAll('.memo-back')) x.remove();
-  const cur = memoOf(n); let col = cur ? cur.c : memoColor(MEMO.last), sz = cur ? memoSize(cur.s) : memoSize(+MEMO.lastS), reset = false;
-  const back = document.createElement('div'); back.className = 'edit-back memo-back';
-  const dlg = tipNode('div', 'edit-dlg memo-dlg'); dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', `${n}마디 메모`);
-  dlg.append(tipNode('h2', '', `${n}마디 메모`), tipNode('p', 'hist-sub', '이 마디에 남길 글입니다. 악보 위에 쪽지로 보이고(끌어서 옮길 수 있음), 이 악보의 설정과 함께 저장·공유됩니다(재생에는 영향 없음).'));
-  const ta = document.createElement('textarea'); ta.className = 'memo-ta'; ta.rows = 3; ta.maxLength = MEMO.max; ta.value = cur ? cur.t : ''; ta.placeholder = '예: 조금 빠르게 · 홍길동 · 이 마디는 무시'; ta.setAttribute('aria-label', `${n}마디 메모 글`);
-  const cols = tipNode('div', 'memo-cols'); cols.setAttribute('role', 'group'); cols.setAttribute('aria-label', '글자 색'); cols.append(tipNode('span', 'memo-cl', '글자 색'));
-  const sizes = tipNode('div', 'memo-cols memo-szs'); sizes.setAttribute('role', 'group'); sizes.setAttribute('aria-label', '글자 크기'); sizes.append(tipNode('span', 'memo-cl', '글자 크기'));
-  const paint = () => { ta.style.color = col; ta.style.fontSize = [0, 13, 15, 18, 22][sz] + 'px'; for (const x of cols.querySelectorAll('button')) x.setAttribute('aria-pressed', String(x.dataset.c === col)); for (const x of sizes.querySelectorAll('button')) x.setAttribute('aria-pressed', String(+x.dataset.s === sz)); };
-  for (const [c, nm] of MEMO.colors) { const cb = tipNode('button', 'memo-c'); cb.type = 'button'; cb.dataset.c = c; cb.style.background = c; cb.title = nm; cb.setAttribute('aria-label', nm); cb.addEventListener('click', () => { col = c; paint(); ta.focus(); }); cols.append(cb); }
-  [['작게', 1], ['보통', 2], ['크게', 3], ['아주 크게', 4]].forEach(([nm, s]) => { const sb = tipNode('button', 'memo-s', nm); sb.type = 'button'; sb.dataset.s = s; sb.style.fontSize = [0, 11, 13, 15, 17][s] + 'px'; sb.addEventListener('click', () => { sz = s; paint(); ta.focus(); }); sizes.append(sb); });
-  dlg.append(ta, cols, sizes); paint();
-  let done = false;
-  const close = save => {
-    if (done) return; done = true;
-    if (save) { memoSet(n, ta.value, col, { s: sz, pos: reset ? 'reset' : '' }); if (ta.value.trim()) { MEMO.last = col; MEMO.lastS = sz; try { localStorage.setItem('hapju-memocolor', col); localStorage.setItem('hapju-memosize', String(sz)); } catch (e) {} } }
-    back.remove(); document.removeEventListener('keydown', esc, true);
-  };
-  const esc = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); close(true); } };
-  ta.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); close(true); } });
-  const foot = tipNode('div', 'hist-foot'), del = tipNode('button', 'btn', '메모 지우기'), rs = tipNode('button', 'btn memo-reset', '자리 되돌리기'), ok = tipNode('button', 'btn primary', '저장');
-  del.type = rs.type = ok.type = 'button'; del.hidden = !cur; rs.hidden = !(cur && cur.x != null); rs.title = '끌어서 옮긴 쪽지를 처음 자리(마디 왼쪽 위)로 되돌립니다';
-  del.addEventListener('click', () => { ta.value = ''; close(true); }); rs.addEventListener('click', () => { reset = true; close(true); }); ok.addEventListener('click', () => close(true));
-  foot.append(del, rs, ok); dlg.append(foot);
-  back.addEventListener('click', ev => { if (ev.target === back) close(true); });
-  document.addEventListener('keydown', esc, true);
-  back.append(dlg); document.body.append(back); ta.focus(); try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {}
-}
-window.__memo = { set: (n, t, c, o) => memoSet(n, t, c, o), list: () => memoList(), edit: n => memoEdit(n), xml: () => buildMusicXml({ memo: MEMO.xml }), settings: () => collectSettings(), tags: () => [...document.querySelectorAll('.sv-memo')].map(x => x.closest('#recWrap') ? 'rec:' + x.dataset.bar : 'pdf:' + x.dataset.bar) };   // 시험용
+window.__memo = { set: (n, t, c, o) => memoSet(n, t, c, o), list: () => memoList(), edit: n => memoEditAt(n), at: (where, x, y) => { const el = document.elementFromPoint(x, y), host = el && (where === 'rec' ? el.closest('.rec-chunk') : el.closest('.sv-page')); if (host) memoNewAt(where, host, x, y); return !!host; }, editing: () => MEMO.ed && MEMO.ed.n, sel: (a, b) => MEMO.ed && memoSetSel(MEMO.ed.body, a, b), xml: () => buildMusicXml({ memo: MEMO.xml }), settings: () => collectSettings(), tags: () => [...document.querySelectorAll('.sv-memo')].map(x => x.closest('#recWrap') ? 'rec:' + x.dataset.bar : 'pdf:' + x.dataset.bar) };   // 시험용
 function openMemoSheet() {
+  memoEndEdit(true);
   const back = document.createElement('div'); back.className = 'edit-back';
   const dlg = tipNode('div', 'edit-dlg hist-dlg warn-dlg memo-list-dlg'); dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', '마디 메모');
   const close = () => { back.remove(); document.removeEventListener('keydown', esc, true); };
   const esc = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } };
   const L = memoList();
-  dlg.append(tipNode('h2', '', `마디 메모 ${L.length}개`), tipNode('p', 'hist-sub', L.length ? '마디마다 남긴 글입니다. [가기]로 그 마디를 보고, [고치기]로 글·색을 바꿉니다.' : '아직 메모가 없습니다. 아래에 마디 번호를 넣고 [쓰기]를 누르거나, 악보에서 마디를 가리켜 정보 줄의 [📝 메모]를 누르세요.'));
+  dlg.append(tipNode('h2', '', `마디 메모 ${L.length}개`), tipNode('p', 'hist-sub', L.length ? '마디마다 남긴 글입니다. [가기]로 그 마디를 보고, [고치기]로 그 자리에서 고칩니다.' : '아직 메모가 없습니다. 악보 위에서 마우스를 잠깐 멈추면 뜨는 📝를 누르거나, 아래에 마디 번호를 넣고 [쓰기]를 누르세요.'));
   const list = tipNode('div', 'warnlist');
   for (const f of L) {
     const d = document.createElement('div'); d.className = 'msg memo-row'; d.dataset.n = f.n;
-    const t = tipNode('span', '', ''); t.append(tipNode('b', '', `${f.n}마디 `)); const tx = tipNode('span', 'memo-tx', memoLine(f.t)); tx.style.color = f.c; t.append(tx); d.append(t);
+    const t = tipNode('span', '', ''); t.append(tipNode('b', '', `${f.n}마디 `)); const tx = tipNode('span', 'memo-tx'); memoFill(tx, memoRuns(f)); for (const sp of tx.children) sp.style.fontSize = ''; t.append(tx); d.append(t);
     const g = tipNode('span', 'wgo'), k = state.bars.findIndex(b => b.number === f.n);
     const a = tipNode('button', '', '가기'); a.type = 'button'; a.disabled = k < 0; a.addEventListener('click', () => { close(); setTimeout(() => svShow(k, true), 60); });
-    const e = tipNode('button', '', '고치기'); e.type = 'button'; e.addEventListener('click', () => { close(); memoEdit(f.n); });
+    const e = tipNode('button', '', '고치기'); e.type = 'button'; e.addEventListener('click', () => { close(); memoEditAt(f.n); });
     const pl = tipNode('button', '', '▶ 여기부터'); pl.type = 'button'; pl.disabled = k < 0; pl.addEventListener('click', () => { close(); unlockAudio(); playFromBar(f.n); });
     g.append(a, e, pl); d.append(g); list.append(d);
   }
@@ -6726,7 +6989,7 @@ function openMemoSheet() {
   const add = tipNode('div', 'memo-add'), ni = document.createElement('input'); ni.type = 'number'; ni.min = '0'; ni.max = '9999'; ni.placeholder = '마디'; ni.setAttribute('aria-label', '메모를 쓸 마디 번호');
   if (svInfoK >= 0 && state.bars[svInfoK]) ni.value = state.bars[svInfoK].number;
   const go = tipNode('button', 'btn', '쓰기'); go.type = 'button';
-  const write = () => { const n = Math.round(+ni.value); if (!ni.value || !state.bars.some(b => b.number === n)) { showMsg('마디 번호를 확인해 주세요.'); ni.focus(); return; } close(); memoEdit(n); };
+  const write = () => { const n = Math.round(+ni.value); if (!ni.value || !state.bars.some(b => b.number === n)) { showMsg('마디 번호를 확인해 주세요.'); ni.focus(); return; } close(); memoEditAt(n); };
   go.addEventListener('click', write); ni.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter') write(); });
   add.append(tipNode('span', '', '새 메모: '), ni, tipNode('span', '', ' 마디 '), go); dlg.append(add);
   const foot = tipNode('div', 'hist-foot'), cl = tipNode('button', 'btn primary', '닫기'); cl.type = 'button'; foot.append(cl); dlg.append(foot);
@@ -6734,7 +6997,7 @@ function openMemoSheet() {
   document.addEventListener('keydown', esc, true);
   back.append(dlg); document.body.append(back); cl.focus();
 }
-$('svMemo').addEventListener('click', () => { svPopSet && svPopSet(false); openMemoSheet(); });
+$('svMemo').addEventListener('click', ev => { ev.stopPropagation(); svPopSet && svPopSet(false); const p = $('memoPop'); memoPopSet(!(p && !p.hidden)); });
 $('xmlMemo').checked = MEMO.xml;
 $('xmlMemo').addEventListener('change', () => { MEMO.xml = $('xmlMemo').checked; try { localStorage.setItem('hapju-xmlmemo', MEMO.xml ? '1' : '0'); } catch (e) {} });
 $('prnMemo').addEventListener('change', () => { PRN.memo = $('prnMemo').checked; prnSaveCfg(); const k = svCurrent; svKey = null; buildScoreView(); if (k >= 0) { svCurrent = -1; svShow(k, false); } });
@@ -9647,7 +9910,7 @@ function buildMusicXml(xo) {
     if (!seen.has(0)) { const q = quarterBpm(rowAt(state.bars[0].number)); addTop(0, 0, `<sound tempo="${Math.round(q * 100) / 100}"/>`); }
     const TW = { rit: 'rit.', accel: 'accel.', atempo: 'a tempo', atemp: 'a tempo', 'a tempo': 'a tempo' };
     for (const t of (state.marks && state.marks.tempo) || []) { const w = TW[t.kind]; if (!w || !(t.p0 >= 0)) continue; const [bi, pos] = atP(t.p0); addTop(bi, pos, `<direction placement="above"><direction-type><words font-style="italic">${w}</words></direction-type></direction>`); }
-    if (xo && xo.memo && !SCREEN) state.bars.forEach((b, bi) => { const M = memoOf(b.number); if (M) addTop(bi, 0, `<direction placement="above"><direction-type><words color="${M.c}" font-size="${MEMO_SZ[memoSize(M.s)].xml}">${esc(memoLine(M.t))}</words></direction-type></direction>`); });   // 319번 마디 메모(내보내기에서 고를 때만)
+    if (xo && xo.memo && !SCREEN) state.bars.forEach((b, bi) => { const M = memoOf(b.number); if (M) addTop(bi, 0, `<direction placement="above"><direction-type>${memoXmlWords(M, esc)}</direction-type></direction>`); });   // 319·321번 마디 메모(내보내기에서 고를 때만, 글 일부마다 색·크기)
     for (const h of state.rehearsal || []) { const bi = state.bars.findIndex(b => b.number === h.number); if (bi >= 0 && h.text) addTop(bi, 0, `<direction placement="above"><direction-type><rehearsal enclosure="square" font-weight="bold">${esc(h.text)}</rehearsal></direction-type></direction>`); }
     state.bars.forEach((b, bi) => {
       const L = Math.round(b.barLen.v * W);
