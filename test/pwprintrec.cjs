@@ -45,6 +45,14 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   ok('첫 단 오선 = 고른 2줄', st.staves === 2, st.staves);
   ok('쪽 안에 들어감', st.fit);
   ok('악기 이름 글자', /대\s*금/.test(st.txt) && /장\s*구/.test(st.txt), st.txt.slice(0, 120));
+  // 322번: 맨 위 파트(소금 등)를 고르지 않아도 빠르기·rit.·연습 번호가 고른 악기 맨 위로 옮겨 그려짐(맨 위 파트에 있던 것 수 = 옮긴 것 수)
+  const top = await p.evaluate(() => { const s = window.__prn.src() || '', t0 = window.__prn.top()[0][1]; return { want: t0.length, got: (s.match(/<direction[^>]*>(?:(?!<\/direction>).)*?(<metronome|<rehearsal|<segno|<coda|>rit\.<|>accel\.<|>a tempo<|>D\.S\.<|>D\.C\.<|>Fine<)/g) || []).length, svgT: document.querySelectorAll('#recWrap .rec-prn-page g.tempo, #recWrap .rec-prn-page g.reh').length, list: t0.join(' ') }; });
+  ok('322 빠르기·연습 번호가 고른 악기로 옮겨짐', top.want > 0 && top.got >= top.want && top.svgT > 0, JSON.stringify(top));
+  // 322번 마디 번호: 줄 첫 마디(기본) → 모든 마디 → 안 함 (첫 쪽 Verovio 마디 번호 수)
+  const mnum = async v => { if (v) { const sig0 = await p.evaluate(() => window.__prn.src()); await p.selectOption('#prnNum', v); await p.waitForFunction(s0 => window.__prn.src() && window.__prn.src() !== s0 && document.querySelector('#recWrap .rec-prn-page'), sig0, { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(500); }
+    return p.evaluate(() => { const c = document.querySelector('#recWrap .rec-prn-page'); return c ? c.querySelectorAll('g.mNum').length : -1; }); };
+  const mS = await mnum(null), mA = await mnum('all'), mN = await mnum('none'); await mnum('sys');
+  ok('322 마디 번호(인식 악보): 줄 첫 마디 < 모든 마디, 안 함 = 0', mS > 0 && mA > mS && mN === 0, `${mS} / ${mA} / ${mN}`);
   // 오선 크기 바꾸기
   const n0 = L.pages;
   await p.evaluate(() => { const r = document.getElementById('prnSize'); r.value = 150; r.dispatchEvent(new Event('input')); });

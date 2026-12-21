@@ -58,6 +58,7 @@
 - **실행 순서(사용자 11-30)**: 2번(252) → 3번(253) → 5~8번(254) → UI ⑦ 사용설명서(255) — **모두 끝남(11-30)**. 사용설명서 그림은 tools/manual/mancap12.cjs로 다시 찍음(README 1-1-1)
 - 25현 가야금 줄 번호·샘플 PDF 삭제·'코드모드'·브랜치 삭제(사용자 직접)는 사용자 11-30 결정으로 할 일에서 뺌
 - **파트보로 총보 만들기(사용자 12-14 '설계안대로, 편집 기능에 영향 없게 보수적으로')**: 설계안 https://claude.ai/artifact/2GRoTaEdUSiUfHArpaRQzB — 1·2단계 마디 맞추기(**314 끝**) → 3단계 마디 맞추기 확인 창(**315 끝** — `openPartAlign`·`paPage`·`hapju-partfix-<fp>`) → 4단계 총보 내보내기(**316 끝** — MusicXML 파일은 geo 안 씀·곡 제목, `prnCompAll` 총보 PDF) → 5단계 반복을 펼쳐 적은 파트보(**317 끝** — `foldUnrolled`, 음이 같을 때만 접음, 실제 샘플 PDF는 아직 없음) 사용자 결정: 악기 순서 = 파트보 올린 순서, MusicXML·PDF 둘 다, 반복 펼친 파트보 있을 수 있음
+- **322~324(12-21)**: 총보에서 만든 파트보(고른 악기 PDF) 보완 — 322 빠르기·연습 번호·큰 박자표(원본 `prnSysMarks` 표시 띠, 인식 `recMoveTop`), 323 마디 번호 옵션(`PRN.num`), 324 다시 열기(해석기: Creator가 ScoreWorks인 PDF만 clip을 따름·잘린 마디선 `cut`, PDF 정보 `ScoreWorks`에 악기 설정 → `swPartApply`, 인식 악보 PDF는 MusicXML 첨부). 시험 pwprint(`MARKS=`)·pwprintrec·pwpartreopen. snap check 차이 0
 - **325(12-21)**: 원본 악보에서 악기를 고르면 바로 인쇄 모양(`PRN.pdf`, hapju-print.pdf, 휴대폰은 처음엔 끔). 인식 악보 인쇄 모양은 아직 보기 전용이라 저절로 켜지 않음(재생 따라가기를 넣으려면 쪽 카드마다 마디 범위를 REC.chunks처럼 — 수십 줄). 322~324는 같은 날 다른 작업(파트보 보완)이 씀
 - **326(12-21)**: 메모 쓰는 칸이 쪽·조각 밖으로 나가 가려지던 것 — `memoFit`로 안으로 당김(자리 가진 메모는 당긴 자리 저장)
 - **321(12-21)**: 메모 쓰는 방식 — 도구줄 메뉴 #memoPop(기본 색·크기, 마우스 아이콘, 메모 쓰기 모드, 목록), 마우스 옆 📝(MH·memoHoverMove), 그 자리 contenteditable(memoStartEdit·memoEndEdit, 서식 줄 .memo-fmt, memoApply로 고른 부분만), 글 일부 모양 `r`. 가운데 메모 창은 없앰. 휴대폰 메모 쓰기 모드는 pwmemo가 컴퓨터 화면에서만 시험함

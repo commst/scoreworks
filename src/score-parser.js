@@ -203,8 +203,36 @@ function convertEncore(glyphs, drawings) {
 }
 const ANAS_BBOX = {"46":[0,-46,94,48],"47":[0,0,174,500],"52":[0,-241,378,241],"62":[0,4,417,257],"70":[0,-172,834,413],"74":[0,-874,264,-124],"80":[0,-172,800,266],"85":[0,0,658,352],"102":[0,-172,515,413],"106":[282,124,546,874],"112":[0,-172,445,266],"119":[0,-126,412,126],"183":[0,125,313,250],"185":[0,-172,821,266],"190":[0,0,300,479],"196":[0,-172,801,413],"197":[0,-384,331,322],"206":[0,-355,252,400],"207":[0,-128,300,128],"212":[0,0,610,509],"228":[0,-384,262,78],"236":[0,-172,1087,413],"238":[0,0,313,125],"250":[0,-134,300,134]};
 
+// 322번: ScoreWorks가 만든 '고른 악기 PDF'(312번)는 원본 쪽 전체를 넣고 띠만 보이게 잘라(clip) 둠 → 가려진 다른 악기까지 읽어 엉뚱한 악보가 되었음.
+// 그런 PDF(만든 프로그램 ScoreWorks)에서만 네모 clip을 따라 글자·선을 거름(다른 PDF는 예전 그대로)
+const clipRects = path => { if (!path || !path.length) return null; const out = [];
+  for (const it of path) { if (it.op !== 're') return null; const xs = it.pts.map(p => p[0]), ys = it.pts.map(p => p[1]); out.push([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]); }
+  return out; };
+const clipAnd = (a, b) => { if (!a) return b; const out = []; for (const r of a) for (const q of b) { const x0 = Math.max(r[0], q[0]), y0 = Math.max(r[1], q[1]), x1 = Math.min(r[2], q[2]), y1 = Math.min(r[3], q[3]); if (x1 > x0 && y1 > y0) out.push([x0, y0, x1, y1]); } return out; };
+const clipIn = (C, x, y) => C.some(r => x >= r[0] - 0.5 && x <= r[2] + 0.5 && y >= r[1] - 0.5 && y <= r[3] + 0.5);
+function clipSeg(C, p, q) {   // 선분을 clip 칸 하나 안으로 자름(Liang–Barsky). 어느 칸에도 걸치지 않으면 null
+  for (const r of C) {
+    let t0 = 0, t1 = 1; const dx = q[0] - p[0], dy = q[1] - p[1]; let ok = true;
+    for (const [pp, qq] of [[-dx, p[0] - r[0]], [dx, r[2] - p[0]], [-dy, p[1] - r[1]], [dy, r[3] - p[1]]]) {
+      if (Math.abs(pp) < 1e-9) { if (qq < -0.5) { ok = false; break; } continue; }
+      const t = qq / pp; if (pp < 0) { if (t > t1) { ok = false; break; } if (t > t0) t0 = t; } else { if (t < t0) { ok = false; break; } if (t < t1) t1 = t; }
+    }
+    if (ok && t1 >= t0) return [[p[0] + dx * t0, p[1] + dy * t0], [p[0] + dx * t1, p[1] + dy * t1], t0 > 1e-6 || t1 < 1 - 1e-6];
+  }
+  return null;
+}
+function clipPath(C, path) {
+  const out = [];
+  for (const it of path) {
+    if (it.op === 'l') { const s = clipSeg(C, it.p, it.q); if (s) out.push(s[2] ? { op: 'l', p: s[0], q: s[1], cut: true } : { op: 'l', p: s[0], q: s[1] }); }   // cut: 띠 끝에서 잘린 선(총보의 긴 마디선)
+    else if (it.op === 're') { const xs = it.pts.map(p => p[0]), ys = it.pts.map(p => p[1]), b = clipAnd(C, [[Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]])[0]; if (b) out.push({ op: 're', pts: [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]] }); }
+    else if (it.pts && it.pts.some(p => p && clipIn(C, p[0], p[1]))) out.push(it);
+  }
+  return out;
+}
 export async function extractPages(doc, OPS, onPage) {
   const pages = [];
+  let swClip = false; try { const md = await doc.getMetadata(); swClip = /ScoreWorks/.test((md && md.info && md.info.Creator) || ''); } catch (e) {}
   // 다음 쪽 두 개를 미리 요청해 둔다: 브라우저에서는 PDF 해석(작업 스레드)과 이 쪽 처리(화면 스레드)가 겹쳐 돈다
   const fetchOL = pn => doc.getPage(pn).then(p => p.getOperatorList().then(ol => ({ page: p, ol })));
   const ahead = new Map();
@@ -218,7 +246,7 @@ export async function extractPages(doc, OPS, onPage) {
     const H = vp.height, VT = vp.transform;
     const flip = (x, y) => [VT[0] * x + VT[2] * y + VT[4], VT[1] * x + VT[3] * y + VT[5]];
     const glyphs = [], drawings = [], whites = [];
-    let st = { ctm: [1, 0, 0, 1, 0, 0], font: '', size: 0, cs: 0, ws: 0, hs: 1, rise: 0, lw: 1, sc: '#000000', fc: '#000000' };
+    let st = { ctm: [1, 0, 0, 1, 0, 0], font: '', size: 0, cs: 0, ws: 0, hs: 1, rise: 0, lw: 1, sc: '#000000', fc: '#000000', clip: null };
     const stack = [];
     let tm = [1, 0, 0, 1, 0, 0], lm = [1, 0, 0, 1, 0, 0], leading = 0;
     let path = null, pcur = null, pstart = null;
@@ -230,6 +258,7 @@ export async function extractPages(doc, OPS, onPage) {
         case OPS.restore: if (stack.length) st = stack.pop(); break;
         case OPS.transform: st.ctm = mmul(st.ctm, a); break;
         case OPS.setLineWidth: st.lw = a[0]; break;
+        case OPS.clip: case OPS.eoClip: if (swClip) { const c = clipRects(path); if (c) st.clip = clipAnd(st.clip, c); } break;
         case OPS.setStrokeRGBColor: st.sc = toHex(a); break;
         case OPS.setFillRGBColor: st.fc = toHex(a); break;
         case OPS.setStrokeGray: st.sc = a[0] >= 0.95 ? '#ffffff' : '#000000'; break;
@@ -257,6 +286,7 @@ export async function extractPages(doc, OPS, onPage) {
             const adv = (g.width || 0) * st.size / 1000;
             const cp = glyphCode(st.font, g);
             const advPage = adv * st.hs * Math.hypot(m[0], m[1]);
+            if (st.clip && !clipIn(st.clip, x, y - vs * 0.3)) { tm = mmul(tm, [1, 0, 0, 1, (adv + st.cs + (g.isSpace ? st.ws : 0)) * st.hs, 0]); continue; }   // 322번: 가려진 글자
             glyphs.push({
               code: cp >= 0xF000 && cp < 0xF100 ? cp - 0xF000 : cp, uni: g.unicode || '', font: st.font, raw: g.unicode ? g.unicode.codePointAt(0) : 0,
               size: vs, ox: x, oy: y, x0: x, x1: x + advPage, y0: y - 0.8 * vs, y1: y + 0.2 * vs,
@@ -293,6 +323,7 @@ export async function extractPages(doc, OPS, onPage) {
         case OPS.fillStroke: case OPS.eoFillStroke: case OPS.closeFillStroke: case OPS.closeEOFillStroke: case OPS.endPath: {
           const isWhite = c => /^#(f[0-9a-f]){3}$/i.test(c || '');
           const paintWhite = (fn === OPS.stroke || fn === OPS.closeStroke) ? isWhite(st.sc) : isWhite(st.fc);
+          if (st.clip && path && path.length && fn !== OPS.endPath) path = clipPath(st.clip, path);   // 322번: 가려진 선은 빼고, 걸친 선은 보이는 만큼
           if (path && path.length && fn !== OPS.endPath && paintWhite && fn !== OPS.stroke) {
             const pts = path.flatMap(it => it.op === 'l' ? [it.p, it.q] : it.pts).filter(Boolean);
             const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
@@ -444,6 +475,7 @@ export async function extractPages(doc, OPS, onPage) {
     if (drawings.ledgers) kept.ledgers = drawings.ledgers;
     pages.push({ glyphs, drawings: kept, width: vp.width, height: H, outlined, encore: glyphs.some(g => /Anastasia/i.test(g.font)) });
   }
+  if (swClip) pages.swClip = true;
   return pages;
 }
 
@@ -852,7 +884,7 @@ function vlines(drawings, overlap = false) {
     for (const it of d.items) {
       if (it.op !== 'l') continue;
       const [p, q] = [it.p, it.q];
-      if (Math.abs(p[0] - q[0]) < 0.1 && Math.abs(p[1] - q[1]) > 3) out.push([p[0], Math.min(p[1], q[1]), Math.max(p[1], q[1]), d.width || 0, !!d.stem]);
+      if (Math.abs(p[0] - q[0]) < 0.1 && Math.abs(p[1] - q[1]) > 3) out.push([p[0], Math.min(p[1], q[1]), Math.max(p[1], q[1]), d.width || 0, !!d.stem, !!it.cut]);
     }
   }
   // 토막으로 이어 그린 세로선(Encore의 단 괄호 등)은 하나로 잇는다
@@ -862,9 +894,9 @@ function vlines(drawings, overlap = false) {
     const same = merged.filter(m => Math.abs(m[0] - v[0]) < 0.15 && Math.abs(m[3] - v[3]) < 0.1 && m[4] === v[4]);
     if (same.some(m => v[1] >= m[1] - 0.05 && v[2] <= m[2] + 0.05)) continue;   // 이미 있는 선 안에 들어감(두 번 그림 등)
     const m = same.find(m => v[1] <= m[2] + 0.6 && v[1] >= (overlap ? m[1] : m[2] - 1));                              // 끝과 끝이 이어짐 (overlap: 겹쳐도 이음)
-    if (m) m[2] = Math.max(m[2], v[2]); else merged.push([...v]);
+    if (m) { m[2] = Math.max(m[2], v[2]); m[5] = m[5] || v[5]; } else merged.push([...v]);
   }
-  return merged.map(m => m.slice(0, 5));
+  return merged.map(m => m.slice(0, 6));
 }
 
 const cx = g => (g.x0 + g.x1) / 2;
@@ -1215,7 +1247,7 @@ export function parseScore(pages, opts = {}) {
     let vlsExtra = VLS_EXTRA.get(pg);
     if (!vlsExtra || vlsExtra.layout !== layout) {
       const vlsRaw = [];
-      for (const d of pg.drawings) if (d.type === 's') for (const it of d.items) if (it.op === 'l' && Math.abs(it.p[0] - it.q[0]) < 0.1 && Math.abs(it.p[1] - it.q[1]) > 20) vlsRaw.push([it.p[0], Math.min(it.p[1], it.q[1]), Math.max(it.p[1], it.q[1]), d.width || 0, !!d.stem]);
+      for (const d of pg.drawings) if (d.type === 's') for (const it of d.items) if (it.op === 'l' && Math.abs(it.p[0] - it.q[0]) < 0.1 && Math.abs(it.p[1] - it.q[1]) > 20) vlsRaw.push([it.p[0], Math.min(it.p[1], it.q[1]), Math.max(it.p[1], it.q[1]), d.width || 0, !!d.stem, !!it.cut]);
       VLS_EXTRA.set(pg, vlsExtra = { layout, list: vlsRaw.filter(v => !vls.some(w => w[0] === v[0] && w[1] === v[1] && w[2] === v[2])) });
     }
     const sysOf = i => (i == null ? -1 : layout.sysOf[i]);
@@ -1282,7 +1314,8 @@ export function parseScore(pages, opts = {}) {
       // 이 오선 맨 윗줄에서 시작해 아래 오선 안에서 끝나고, 같은 자리 다른 토막이 아래 오선 맨 아랫줄까지 이어짐
       const gsBar = v => !v[4] && Math.abs(v[1] - st.top) < 0.6 && v[2] > st.bottom + 3 && staves.some((o, oi) => oi !== si && o.top > st.bottom && v[2] >= o.top - 0.5 && v[2] < o.bottom
         && vls.some(w => w !== v && !w[4] && Math.abs(w[0] - v[0]) < 0.3 && w[1] <= v[2] + 0.5 && w[1] > v[1] && Math.abs(w[2] - o.bottom) < 1.5));
-      const isBar = v => gsBar(v) || !v[4] && !touchesHead(v) && ((Math.abs(v[1] - st.top) < 0.6 && Math.abs(v[2] - st.bottom) < 0.6) || shortBar(v))
+      // 322번: ScoreWorks가 만든 고른 악기 PDF는 총보의 긴 마디선을 띠 끝에서 자름(v[5]) — 오선을 위아래로 다 덮으면 마디선
+      const isBar = v => gsBar(v) || (v[5] && !v[4] && !touchesHead(v) && v[1] <= st.top + 1.2 && v[2] >= st.bottom - 1.2) || !v[4] && !touchesHead(v) && ((Math.abs(v[1] - st.top) < 0.6 && Math.abs(v[2] - st.bottom) < 0.6) || shortBar(v))
         || (!v[4] && v[1] <= st.top + 1.2 && v[2] >= st.bottom - 1.2 && v[2] - v[1] > (st.bottom - st.top) + 20   // !v[4]: Encore 글자 기둥(두 오선에 걸친 화음)은 마디선이 아니다 (소나기 총보 신디 101마디)
           // 마디선은 어떤 오선의 맨 윗줄에서 시작해 어떤 오선의 맨 아랫줄에서 끝난다 (두 오선에 걸친 화음 기둥은 위·아래로 삐져나옴)
           && staves.some(o => Math.abs(v[1] - o.top) < 1.5 || (o.oneLine && v[1] <= o.mid + 1.5 && v[1] >= o.mid - 9)) && staves.some(o => Math.abs(v[2] - o.bottom) < 1.5 || (o.oneLine && v[2] >= o.mid - 1.5 && v[2] <= o.mid + 9) || vls.some(w => w !== v && Math.abs(w[0] - v[0]) < 0.3 && w[1] <= v[2] + 0.5 && Math.abs(w[2] - o.bottom) < 1.5))
@@ -3232,7 +3265,7 @@ export async function loadScore(pdfjs, data, onPage) {
   lines.forEach((l, i) => { const n = lines[i + 1]; if (n && l.name && n.name === l.name && !(lines[i - 1] && lines[i - 1].name === l.name)) { l.label = l.name + ' (윗줄)'; n.label = n.name + ' (아랫줄)'; } });
   // 이름 없는 오선이 이름 있는 선율 오선 바로 아래에 붙어 있으면 같은 악기의 아랫줄 (큰보표에 이름을 하나만 쓴 경우: '가야금1' 등)
   lines.forEach((l, i) => { const p = lines[i - 1]; if (!l.name && p && p.name && !/\(윗줄\)|\(아랫줄\)/.test(p.label) && l.clef === 'pitched' && p.clef === 'pitched') { p.label = p.name + ' (윗줄)'; l.label = p.name + ' (아랫줄)'; } });
-  return { doc, pages, layouts, lines: isFull ? lines : [], isFull, title, titleBroken, partName, numPages: doc.numPages, maestroCount: musicCount, glyphStats, creator };
+  return { doc, pages, layouts, lines: isFull ? lines : [], isFull, title, titleBroken, partName, numPages: doc.numPages, maestroCount: musicCount, glyphStats, creator, swClip: !!pages.swClip };
 }
 
 // 한 줄(파트보면 null)을 해석한다
@@ -3589,7 +3622,7 @@ function findRehearsal(score, bars, geo) {
     const L = score.layouts && score.layouts[g.page]; if (!L || !L.staves || !L.staves[g.staff]) return;
     const sys = L.systems && L.systems.find(s => s.includes(g.staff)); const top = sys ? L.staves[sys[0]].top : L.staves[g.staff].top;
     const w = g.x1 - g.x0;
-    const hit = boxesOf(g.page).find(r => r.y1 <= top + 3 && r.y0 >= top - 50 && r.x0 >= g.x0 - 12 && r.x0 <= g.x0 + Math.max(10, w * 0.3));
+    const hit = boxesOf(g.page).find(r => r.y1 <= top + 3 && r.y0 >= top - (score.swClip ? 80 : 50) && r.x0 >= g.x0 - 12 && r.x0 <= g.x0 + Math.max(10, w * 0.3));   // 322번: 고른 악기 PDF는 표시 띠를 띠 위에 붙여 조금 더 멂
     if (!hit) return;
     // 네모 칸에 넣은 마디 번호(그 마디 번호와 같은 숫자)는 연습 번호가 아니다 — 마디 번호로 바로 갈 수 있으므로 빼서 목록을 짧게
     if (/^\d+$/.test(hit.text) && Math.abs(+hit.text - b.number) <= 1) return;

@@ -37,7 +37,7 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   let L = await p.evaluate(() => window.__prn.lay());
   const it0 = L.pages[0][0];
   ok('첫 쪽 맨 위 = 원본 제목 부분', it0.head && it0.T === 0 && it0.hh > 40, JSON.stringify(it0));
-  const strips = L.pages.flat().filter(x => !x.head);
+  const strips = L.pages.flat().filter(x => !x.head && !x.mark);   // mark(322번): 단 맨 위 표시 띠
   const fams = [...new Set(strips.map(x => x.fam))];
   ok('띠는 관악·타악', fams.includes('wind') && fams.includes('perc'), fams.join(','));
   const mm = v => v * 72 / 25.4;
@@ -47,7 +47,7 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   const pp = strips.filter((x, i) => i && x.fam === 'perc' && strips[i - 1].fam === 'perc');
   ok('같은 묶음(장구→북)은 공백 없음', pp.length && pp.every(x => x.gap === 0), pp.length);
   // 단 사이: 한 쪽 안에서 타악 다음 관악(새 단)은 앞 띠 끝 + 10mm
-  const sysGap = []; L.pages.forEach(pg => pg.forEach((x, i) => { if (i && !x.head && x.fam === 'wind' && pg[i - 1].fam === 'perc') sysGap.push(+(x.T - pg[i - 1].T - pg[i - 1].hh).toFixed(1)); }));
+  const sysGap = []; L.pages.forEach(pg => pg.forEach((x, i) => { if (!i || x.head || x.fam !== 'wind') return; const st = pg[i - 1].mark ? pg[i - 1] : x, pv = pg[pg.indexOf(st) - 1]; if (pv && pv.fam === 'perc') sysGap.push(+(st.T - pv.T - pv.hh).toFixed(1)); }));
   ok('단 사이 공백(기본 10mm)', sysGap.length && sysGap.every(g => Math.abs(g - mm(10)) < 0.2), JSON.stringify(sysGap.slice(0, 4)));
   ok('쪽 아래 여백 안에 들어감', L.pages.every(pg => pg.every(x => x.T + x.hh <= L.H - 36 + 0.01 || pg.length === 1)), L.pages.length + '쪽');
   // 화면: 카드 수 = 쪽 수, 띠가 그려짐
@@ -96,6 +96,14 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   ok('PDF 첫 쪽에 원본 제목 글자', title && tx.includes(title), title);
   ok('PDF에 원본 악기 이름(대금·장구·대고)', /대\s*금/.test(tx) && /장\s*구/.test(tx) && /대\s*고/.test(tx));
   ok('고르지 않은 악기 이름은 없음(가야금)', !/가\s*야\s*금/.test(tx) || !/가\s*야\s*금/.test(src1));
+  // 322번 마디 번호: 줄 첫 마디(기본) → 모든 마디 → 안 함. 단 첫 띠의 표시 띠(빠르기 등)
+  const nums = async v => { if (v) { await p.selectOption('#prnNum', v); await p.waitForTimeout(400); await p.waitForFunction(() => document.querySelectorAll('#svWrap .sv-prn-page').length > 0 && window.__prn.lay(), null, { timeout: 30000 }); await p.waitForTimeout(800); }
+    const L = await p.evaluate(() => window.__prn.lay()); return L.pages.flat().reduce((a, x) => a + (x.nums || 0), 0); };
+  const nSys = await nums(null), nAll = await nums('all'), nNone = await nums('none');
+  ok('322 마디 번호: 줄 첫 마디 < 모든 마디, 안 함 = 0', nSys > 0 && nAll > nSys && nNone === 0, `${nSys} / ${nAll} / ${nNone}`);
+  ok('322 설정 기억(hapju-print num)', await p.evaluate(() => JSON.parse(localStorage.getItem('hapju-print')).num === 'none'));
+  if (process.env.MARKS) { const L = await p.evaluate(() => window.__prn.lay()); const mk = L.pages.flat().filter(x => x.mark).length; ok('322 단 맨 위 표시 띠', mk >= +process.env.MARKS, mk + ' 가린 원본 번호 ' + L.pages.flat().reduce((a, x) => a + (x.wouts || 0), 0)); }
+  await nums('sys');
   // 끄기
   await p.click('#prnOff'); await p.waitForTimeout(800);
   ok('끄기 기억(hapju-print.pdf = false)', await p.evaluate(() => JSON.parse(localStorage.getItem('hapju-print')).pdf === false));

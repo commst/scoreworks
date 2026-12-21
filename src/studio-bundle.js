@@ -213,7 +213,9 @@ onmessage = async (ev) => {
       svgHtml5: true,
       svgRemoveXlink: true,
       justificationMaxVertical: 0,
-      spacingSystem: Math.max(0, Math.min(48, Math.round((p.sys || 0) / (0.9 * (p.size || 100) / 100))))
+      spacingSystem: Math.max(0, Math.min(48, Math.round((p.sys || 0) / (0.9 * (p.size || 100) / 100)))),
+      mnumInterval: p.num === "all" ? 1 : 0
+      // 322번 (Verovio는 앞서 준 설정을 기억하므로 늘 적음) 마디 번호: 모든 마디(줄 첫 마디는 Verovio 기본, 안 함은 MusicXML measure-numbering none)
     };
   }
   function optsOf(o) {
