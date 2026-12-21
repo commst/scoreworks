@@ -118,7 +118,8 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   // 인쇄 모양(원본): 대금만
   await p.click('#svPartBtn'); await p.waitForTimeout(200);
   await p.evaluate(() => { const l = [...document.querySelectorAll('#svPartPop label')].find(x => /^대금/.test(x.textContent.trim())); l.querySelector('input').click(); }); await p.waitForTimeout(300);
-  await p.click('#svPrnBtn'); await p.waitForFunction(() => document.querySelectorAll('#svWrap .sv-prn-page').length > 0 && window.__prn.lay(), null, { timeout: 30000 }); await p.waitForTimeout(1200);
+  if (!(await p.evaluate(() => /끄기/.test(document.getElementById('svPrnBtn').textContent)))) await p.click('#svPrnBtn'); else await p.keyboard.press('Escape');   // 325번: 원본 악보는 고르면 바로 인쇄 모양
+  await p.waitForFunction(() => document.querySelectorAll('#svWrap .sv-prn-page').length > 0 && window.__prn.lay(), null, { timeout: 30000 }); await p.waitForTimeout(1200);
   ok('인쇄 모양 화면에 쪽지', await p.evaluate(n => window.__memo.tags().includes('pdf:' + n), n1));
   await p.evaluate(() => { const a = document.querySelector('audio'); if (a) a.pause(); });
   await p.evaluate(() => window.__prn.make().then(r => { window.__pdfB = r.bytes; }));
@@ -129,7 +130,8 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   await p.evaluate(() => { const c = document.getElementById('prnMemo'); c.checked = false; c.dispatchEvent(new Event('change')); }); await p.waitForTimeout(1500);
   ok('메모 넣기 끄면 쪽지 없음', await p.evaluate(() => !document.querySelector('#svWrap .sv-memo')));
   await p.evaluate(() => { const c = document.getElementById('prnMemo'); c.checked = true; c.dispatchEvent(new Event('change')); }); await p.waitForTimeout(800);
-  await p.evaluate(() => document.getElementById('viewRec').click());
+  await p.evaluate(() => document.getElementById('viewRec').click()); await p.waitForTimeout(800);
+  await p.evaluate(() => window.__prn.set(true));   // 325번: 인식 악보 인쇄 모양은 따로 켬
   await p.waitForFunction(() => document.querySelector('#recWrap .rec-prn-page svg'), null, { timeout: 60000 }).catch(() => {}); await p.waitForTimeout(800);
   ok('인식 악보 인쇄 모양에 메모 글', await p.evaluate(() => /조금 빠르게/.test(document.getElementById('recWrap').textContent) && /홍길동/.test(document.getElementById('recWrap').textContent)));
   if (process.env.SHOT2) { await p.evaluate(() => { document.getElementById('recWrap').scrollTop = 0; }); await p.waitForTimeout(300); await p.screenshot({ path: process.env.SHOT2 }); }

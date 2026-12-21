@@ -1,6 +1,7 @@
 const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리(샘플·pdf.js·Verovio·저장소) — 맥 등은 SW_ROOT로 바꿈
 // 312번 시험: 고른 악기만 원본 악보 그대로 PDF로 — '보기'에서 대금·장구·대고(북) 고르기 → 인쇄 모양(흰 쪽 카드) → 묶음 사이 공백(관악 | 타악),
 // 단 사이 공백, 첫 쪽 맨 위 제목 부분, 공백 바꾸기, PDF로 저장(쪽 수·제목·악기 이름 글자), 띠 누르기(재생 위치), 끄기
+// 325번: 원본 악보에서 악기를 고르면 단추 없이 바로 인쇄 모양 · 재생하면 노란 칸·빨간 선이 인쇄 모양 띠 안에서 따라감 · 끄면 기억(다음에 골라도 띠) · 다시 켬
 // NODE_PATH=$NPM_TOOLS/node_modules node test/pwprint.cjs [접두어] [PDF 저장 경로]
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'), cp = require('child_process');
 const pre = process.argv[2] || 'e8f58449', SM = __SWR + '/samples/', t = '/tmp/pick-' + pre + '.pdf', OUT = process.argv[3] || '/tmp/pwprint-out.pdf';
@@ -27,10 +28,11 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   const want = (process.env.PICK ? process.env.PICK.split(',').map(x => new RegExp(x)) : [/^대금/, /^장구/, /^대고/]).map(re => names.find(n => re.test(n)));
   ok('대금·장구·대고 줄 있음', want.every(Boolean), JSON.stringify(want) + ' / ' + names.join(','));
   for (const n of want) { await p.evaluate(n => { const l = [...document.querySelectorAll('#svPartPop label')].find(x => x.textContent.trim() === n); l.querySelector('input').click(); }, n); await p.waitForTimeout(300); }
-  await p.click('#svPrnBtn'); await p.waitForTimeout(400);
+  // 325번: 고르기만 해도 인쇄 모양(단추는 '끄기')
   await p.waitForFunction(() => document.querySelectorAll('#svWrap .sv-prn-page').length > 0 && window.__prn.lay(), null, { timeout: 30000 });
   await p.waitForTimeout(1500);
   if (process.env.SHOT0) await p.screenshot({ path: process.env.SHOT0 });
+  ok('고르자마자 인쇄 모양(단추 = 끄기)', await p.evaluate(() => { const b = document.getElementById('svPrnBtn'); return !!b && /끄기/.test(b.textContent) && b.classList.contains('primary'); }));
   ok('인쇄 모양 줄 보임', await p.evaluate(() => !document.getElementById('svPrnBar').hidden));
   let L = await p.evaluate(() => window.__prn.lay());
   const it0 = L.pages[0][0];
@@ -70,6 +72,15 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   ok('마디 칸 자리가 인쇄 모양 띠 안', br.w > 10 && br.inPrn, JSON.stringify(br));
   await p.mouse.click(br.x, br.y); await p.waitForTimeout(800); if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT });
   ok('띠를 누르면 그 마디부터 재생(이 악보는 빠르기 묻기)', await p.evaluate(() => { const a = document.querySelector('audio'); return (a && !a.paused) || /템포|빠르기/.test(document.getElementById('dock').textContent); }));
+  // 325번: 재생하면 노란 칸·빨간 선이 인쇄 모양 띠 안에서 따라감(빠르기 묻기 창이 떠 있으면 닫고 재생)
+  await p.evaluate(() => { const sb = document.getElementById('sheetBack'); if (sb && getComputedStyle(sb).display !== 'none') sb.click(); if (window.__layOpen) window.__layOpen(false); });
+  await p.waitForTimeout(300);
+  await p.evaluate(() => { for (const r of window.__st.tempoRows) if (!(r.bpm > 0)) r.bpm = 80; window.__st.dirty = true; const m = document.getElementById('msg'); if (m && !m.hidden) m.click(); });   // 이 악보는 빠르기를 못 읽음 → 80으로
+  if (!(await p.evaluate(() => window.__st.playing))) await p.click('#playBtn');
+  await p.waitForFunction(() => window.__st.playing && window.__st.rendered && !/카운트/.test(document.getElementById('nowText').textContent), null, { timeout: 120000 }).catch(() => {});   // 카운트인 뒤
+  await p.waitForTimeout(1500);
+  const fol = await p.evaluate(() => { const hl = document.querySelector('#svWrap .sv-hl:not([hidden])'), cu = document.querySelector('#svWrap .sv-cur:not([hidden])'); return { hl: !!(hl && hl.closest('.sv-prn-page .sv-strip:not(.sv-prn-head)')), cur: !!(cu && cu.closest('.sv-prn-page .sv-strip:not(.sv-prn-head)')), playing: window.__st.playing, hls: [...document.querySelectorAll('.sv-hl')].map(e => (e.hidden ? 'H:' : 'V:') + (e.parentNode && e.parentNode.className)), curs: [...document.querySelectorAll('.sv-cur')].map(e => (e.hidden ? 'H:' : 'V:') + (e.parentNode && e.parentNode.className)), t: document.getElementById('nowText').textContent }; });
+  ok('재생 중 노란 칸·빨간 선이 인쇄 모양 띠 안', fol.hl && fol.cur, JSON.stringify(fol));
   await p.evaluate(() => { const a = document.querySelector('audio'); if (a) a.pause(); const sb = document.getElementById('sheetBack'); if (sb && getComputedStyle(sb).display !== 'none') sb.click(); if (window.__layOpen) window.__layOpen(false); });
   await p.waitForTimeout(500);
   // PDF 저장
@@ -87,7 +98,15 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   ok('고르지 않은 악기 이름은 없음(가야금)', !/가\s*야\s*금/.test(tx) || !/가\s*야\s*금/.test(src1));
   // 끄기
   await p.click('#prnOff'); await p.waitForTimeout(800);
+  ok('끄기 기억(hapju-print.pdf = false)', await p.evaluate(() => JSON.parse(localStorage.getItem('hapju-print')).pdf === false));
   ok('끄면 예전 띠 보기로', await p.evaluate(() => !document.querySelector('#svWrap .sv-prn-page') && document.getElementById('svPrnBar').hidden && document.querySelectorAll('#svWrap .sv-strip').length > 0));
+  // 끈 채로 악기를 바꿔 골라도 띠 · 단추로 다시 켜면 인쇄 모양
+  await p.click('#svPartBtn'); await p.waitForTimeout(200);
+  await p.evaluate(n => { const l = [...document.querySelectorAll('#svPartPop label')].find(x => x.textContent.trim() === n); l.querySelector('input').click(); }, want[2]); await p.waitForTimeout(1200);
+  ok('끈 뒤 다시 골라도 띠', await p.evaluate(() => !document.querySelector('#svWrap .sv-prn-page') && document.querySelectorAll('#svWrap .sv-strip').length > 0));
+  await p.click('#svPrnBtn');
+  await p.waitForFunction(() => document.querySelectorAll('#svWrap .sv-prn-page').length > 0, null, { timeout: 30000 }).catch(() => {});
+  ok('단추로 다시 켜면 인쇄 모양·기억', await p.evaluate(() => document.querySelectorAll('#svWrap .sv-prn-page').length > 0 && JSON.parse(localStorage.getItem('hapju-print')).pdf === true));
   ok('페이지 오류 없음', !errs.length, errs.join(' | '));
   console.log(fail ? `FAIL ${fail}` : 'ALL OK'); await b.close(); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

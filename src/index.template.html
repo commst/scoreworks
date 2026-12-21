@@ -1799,7 +1799,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
       <dd>PDF 말고 <b>MusicXML</b>(.musicxml, .xml, 압축된 .mxl) 파일도 총보·파트보·악보 추가 칸에 그대로 올릴 수 있습니다. 뮤즈스코어·도리코·시벨리우스·피날레에서 '내보내기 → MusicXML'로 만든 파일입니다. 음 높이·길이·빠르기·셈여림·도돌이표·연습 번호가 파일에 그대로 들어 있어 PDF처럼 잘못 읽는 일이 없습니다. 파트(악기)마다 한 줄이고, 피아노처럼 오선이 둘인 파트는 윗줄·아랫줄로 나뉩니다. 쪽 그림이 없어 원본 PDF로는 볼 수 없고 인식 악보(오선보)로 봅니다. PDF와 섞어 올려도 됩니다.</dd>
       <dt>원본 악보 · 인식 악보 · 나란히 보기 · 정간보 보기</dt>
       <dd>악보 칸 위의 [원본 악보 · 인식 악보 · 나란히 보기 · 정간보 보기]로 볼 것을 고릅니다(악보를 아래로 내려도 이 단추 줄은 위에 붙어 있습니다). <b>파트보를 여러 개 올렸을 때</b> 원본 악보·나란히 보기는 파트보 PDF를 하나씩 봅니다 — '총보 전체'면 맨 위 파트보('보기' 옆에 '원본: 대금 파트보'처럼 이름), '보기'에서 파트보를 하나 고르면 그 PDF. 여러 악기를 함께 보려면 인식 악보를 쓰세요. <b>인식 악보</b>는 프로그램이 읽어 낸 내용(내보낼 MusicXML과 같은 것)을 깨끗한 오선보로 그려 보여 주고, <b>나란히 보기</b>는 원본 PDF와 인식 악보를 함께 놓아(컴퓨터는 좌우, 세로로 긴 화면은 위아래) 틀리게 읽은 곳을 눈으로 견줄 수 있게 합니다. 한쪽을 넘기면 다른 쪽도 같은 마디로 따라옵니다. 나란히 보기의 인식 악보는 원본 PDF와 같은 자리에서 줄을 바꿔 그리고, 아주 빽빽한 단은 너무 작아지지 않게 옆으로 넓혀 그리므로 옆으로 밀어 봅니다. <b>정간보 보기</b>는 읽어 낸 내용을 한 악기씩 정간보로 보여 줍니다(한 줄 = 한 마디, 오른쪽부터 읽음, 악기는 '보기'에서 'OO만'으로 고름). 선율은 율명, 장구는 구음(덩·쿵·덕), 다른 타악은 치는 자리마다 갱(꽹과리)·징·궁(북)·박·챙(자바라)이고, 여러 악기가 섞인 줄은 ●입니다.
-        두 보기 모두 재생하면 지금 마디(노란 칸)·빨간 선·소리 나는 음표를 따라가고, 마디를 누르면 그 마디부터 재생합니다. [연습 | ✎ 편집]·'OO만' 보기·크기 −/+도 함께 씁니다. 원본 악보에서 '보기'로 악기를 고르면 그 오선만 잘라 이어 보여 주고, 띠마다 왼쪽에 악기 이름을 적습니다. <b>고른 악기만 PDF로</b>: '보기'에서 악기를 고른 뒤 [📄 고른 악기 PDF로 만들기]를 누르면 악보 칸이 PDF 쪽 모양(흰 종이)으로 바뀝니다 — 원본 악보 그대로(첫 쪽 맨 위 곡 제목, 원본의 악기 이름) 고른 악기만 이어 붙이고, 악기 묶음(관악·현악·타악)이 바뀌는 곳과 단 사이에 공백을 둡니다. 위 '인쇄 모양' 줄에서 '묶음 사이'·'단 사이' 공백(mm)을 바꾸고 [PDF로 저장]. 예: 타악 총보 = 타악기를 모두 고르기. <b>인식 악보</b> 보기에서 같은 단추를 누르면 고른 악기만 인식 악보로 A4 쪽에 다시 그려(곡 제목·악기 이름·쪽 번호) 보여 주고, '단 사이'·'오선 크기'를 바꿔 [PDF로 저장]합니다. 휴대폰은 처음에 첫 줄 하나만 보여 줍니다('보기'에서 '총보 전체'로 바꿀 수 있음).
+        두 보기 모두 재생하면 지금 마디(노란 칸)·빨간 선·소리 나는 음표를 따라가고, 마디를 누르면 그 마디부터 재생합니다. [연습 | ✎ 편집]·'OO만' 보기·크기 −/+도 함께 씁니다. 원본 악보에서 '보기'로 악기를 고르면 처음부터 <b>인쇄 모양</b>(PDF 쪽 모양, 흰 종이)으로 보여 주고 그 모양 그대로 재생합니다. 띠로 이어 보려면 [✕ 끄기](이 기기에 기억 — 그때는 고른 오선만 잘라 이어 보여 주고 띠마다 왼쪽에 악기 이름을 적음, '보기' 창 [📄 고른 악기 PDF로 만들기]로 다시 켬, 휴대폰은 처음엔 띠). <b>고른 악기만 PDF로</b>: 인쇄 모양은 원본 악보 그대로(첫 쪽 맨 위 곡 제목, 원본의 악기 이름) 고른 악기만 이어 붙이고, 악기 묶음(관악·현악·타악)이 바뀌는 곳과 단 사이에 공백을 둡니다. 위 '인쇄 모양' 줄에서 '묶음 사이'·'단 사이' 공백(mm)을 바꾸고 [PDF로 저장]. 예: 타악 총보 = 타악기를 모두 고르기. <b>인식 악보</b> 보기에서 같은 단추를 누르면 고른 악기만 인식 악보로 A4 쪽에 다시 그려(곡 제목·악기 이름·쪽 번호) 보여 주고, '단 사이'·'오선 크기'를 바꿔 [PDF로 저장]합니다. 휴대폰은 처음에 첫 줄 하나만 보여 줍니다('보기'에서 '총보 전체'로 바꿀 수 있음).
         MusicXML로 올린 악보처럼 쪽 그림이 없는 악보도 인식 악보로 볼 수 있습니다. 인식 악보를 처음 열 때 악보 그리기 도구(약 2MB)를 한 번 받습니다.</dd>
       <dt>1. 올리기</dt>
       <dd>새 악보를 올리거나 같은 악보를 다시 올리면 앞 악보의 정보를 모두 지우고 새로 읽습니다(저장해 둔 이 악보의 설정·음 수정은 다시 불러옴). 읽을 수 없는 악보(스캔 PDF·손상된 파일)는 이유를 보여 주고 첫 화면으로 돌아갑니다. 읽는 동안에는 화면 위쪽 가운데에 <b>진행 막대</b>가 떠서 지금 하는 일(쪽 읽기 → 악기 줄 읽기 → 화면에 그리기)과 몇 %인지 보여 주고, 다 읽으면 저절로 사라집니다.
@@ -1826,7 +1826,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
       <dt>파트보로 총보 만들기 (총보 PDF가 없을 때)</dt>
       <dd>총보 없이 파트보 PDF만 있을 때 파트보를 모아 총보를 만듭니다. ① 첫 화면 [파트보 올리기](악보를 연 뒤에는 [악보 파일] → [파트보 추가])로 파트보를 올립니다. <b>올린 순서가 총보의 악기 순서</b>이니, 순서를 정하려면 위에 올 악기부터 하나씩 올리세요(여러 개를 한꺼번에 고르면 파일 고르기 창의 차례대로 들어갑니다. 순서를 바꾸려면 ✕로 빼고 다시 올림). ② 다 읽으면 파트마다 연습 번호·박자 바뀜·D.S.·Fine 같은 표시를 견줘 마디를 자동으로 맞춥니다(여러 마디 쉼표 숫자를 잘못 읽어 뒤가 밀린 파트는 쉬는 마디를 늘리거나 줄여 맞춤 — 음 있는 마디는 그대로). 반복을 펼쳐 적은 파트보가 섞여 있으면, 두 번 적힌 음이 같을 때 도돌이표로 접어 맞춥니다. 결과는 악보 파일 창 파트보 칸에 '마디 맞추기: …'로 나옵니다. ③ 파트보 칸의 <b>[마디 맞추기 확인]</b>(확인할 곳이 있으면 '(확인할 곳 n)')을 누르면 파트 × 구간 표가 나옵니다(✓ 맞음, 자동 = 자동으로 맞춤, ? = 확인할 곳, 쉼 = 쉬는 구간). 칸을 누르면 그 구간을 파트마다 <b>원본 조각으로 위아래 나란히</b> 보여 주고(세로로 같은 칸이 같은 마디, ◀ 앞으로·뒤로 ▶), 어긋난 곳은 조각을 눌러 고른 뒤 [이 마디 앞에 쉬는 마디 넣기]·[이 쉬는 마디 빼기]로 맞춥니다. 손으로 고친 것은 이 기기에만 기억되고, [이 파트 손으로 고친 것 지우기]로 되돌립니다. ④ <b>MusicXML</b>: [저장] 칸 [MusicXML 저장] — 켠 파트가 올린 순서대로 들어가고 줄·쪽 나눔은 뮤즈스코어·피날레가 총보에 맞게 다시 나눕니다(곡 제목은 파트보에 적힌 제목, 곡 제목 칸에서 바꿀 수 있음). ⑤ <b>총보 PDF</b>: 악보 칸 [인식 악보]에서 '보기'를 '총보 전체'로 두고 '보기' 창 맨 위 [📄 총보 PDF로 만들기] → 위 '인쇄 모양' 줄에서 '단 사이'·'오선 크기'를 맞추고 [PDF로 저장](A4, 파일 이름 '곡_총보.pdf', 켠 파트 모두).</dd>
       <dt>총보에서 파트보 뽑기 (고른 악기만 PDF로)</dt>
-      <dd>총보 PDF에서 한 악기(또는 몇 악기)만 뽑아 파트보·타악 총보를 만듭니다. ① 악보 칸 <b>[원본 악보]</b>에서 '보기'를 눌러 뽑을 악기를 체크합니다(파트보 하나면 한 악기만, 타악 총보면 타악기를 모두). ② '보기' 창 맨 위 <b>[📄 고른 악기 PDF로 만들기]</b>를 누르면 악보 칸이 PDF 쪽 모양(흰 종이)으로 바뀝니다 — 원본 악보 그대로(원본의 악기 이름, 첫 쪽 맨 위 곡 제목) 고른 악기 오선만 이어 붙인 모양입니다. ③ 위 '인쇄 모양' 줄에서 '묶음 사이'(관악·현악·타악이 바뀌는 곳)·'단 사이' 공백(mm)을 맞추고 <b>[PDF로 저장]</b>(파일 이름 '곡_악기.pdf'). 다 봤으면 [✕ 끄기]. <b>깨끗하게 다시 그린 파트보</b>가 필요하면 [인식 악보]에서 같은 방법으로 — 고른 악기만 A4 쪽에 다시 그리고 '단 사이'·'오선 크기'를 바꿔 저장합니다(쪽마다 고해상도 그림). <b>이어 편집할 파트보</b>는 [악기] 칸에서 그 줄만 켜고 [저장] 칸 [MusicXML 저장] — 몇 악기만 켜면 파트보처럼 A4·보통 크기 오선으로 담겨 뮤즈스코어·피날레에서 열립니다. 원본 그대로 뽑기는 총보에서만 됩니다(파트보 여러 개를 올렸을 때는 인식 악보로).</dd>
+      <dd>총보 PDF에서 한 악기(또는 몇 악기)만 뽑아 파트보·타악 총보를 만듭니다. ① 악보 칸 <b>[원본 악보]</b>에서 '보기'를 눌러 뽑을 악기를 체크합니다(파트보 하나면 한 악기만, 타악 총보면 타악기를 모두). ② 고르면 악보 칸이 바로 PDF 쪽 모양(흰 종이)으로 바뀝니다(띠로 보이게 꺼 두었으면 '보기' 창 맨 위 <b>[📄 고른 악기 PDF로 만들기]</b>) — 원본 악보 그대로(원본의 악기 이름, 첫 쪽 맨 위 곡 제목) 고른 악기 오선만 이어 붙인 모양입니다. ③ 위 '인쇄 모양' 줄에서 '묶음 사이'(관악·현악·타악이 바뀌는 곳)·'단 사이' 공백(mm)을 맞추고 <b>[PDF로 저장]</b>(파일 이름 '곡_악기.pdf'). 다 봤으면 [✕ 끄기]. <b>깨끗하게 다시 그린 파트보</b>가 필요하면 [인식 악보]에서 같은 방법으로 — 고른 악기만 A4 쪽에 다시 그리고 '단 사이'·'오선 크기'를 바꿔 저장합니다(쪽마다 고해상도 그림). <b>이어 편집할 파트보</b>는 [악기] 칸에서 그 줄만 켜고 [저장] 칸 [MusicXML 저장] — 몇 악기만 켜면 파트보처럼 A4·보통 크기 오선으로 담겨 뮤즈스코어·피날레에서 열립니다. 원본 그대로 뽑기는 총보에서만 됩니다(파트보 여러 개를 올렸을 때는 인식 악보로).</dd>
       <dt>알아 둘 점</dt>
       <dd>가야금·거문고·양금·대금·소금·피리·대피리·태평소·생황·해금·아쟁·피아노와 장구·꽹과리·징·바라와 심벌·하이햇·베이스드럼·스네어드럼은 녹음한 소리를 씁니다(북·북 테는 합성음, 북은 녹음도 고를 수 있음). 긴 음에는 녹음한 농현·요성을 넣을 수 있고(줄마다 켜고 끄기), 추성·퇴성 같은 시김새는 악보 기호를 읽지 못해 나오지 않습니다. 녹음 소리는 앱과 따로, 켠 악기 것만 처음 한 번 받아 두며(장구·타악 녹음은 앱을 열 때) 새 판이 나와도 다시 받지 않습니다. 받지 못하면 합성음으로 연주하고 알려 줍니다. 음높이는 음자리표·조표·임시표로 읽습니다. 트레몰로·굴림은 되풀이해 치는 소리로, 셈여림 꺾쇠를 따라 커지고 작아집니다.</dd>
       <dt>문제점 신고하기</dt>
@@ -2300,7 +2300,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
           <label title="단(여러 마디를 한 줄로 묶은 것)과 단 사이 공백">단 사이 <input type="range" id="prnSys" min="0" max="30" step="1"> <span id="prnSysV"></span></label>
           <label id="prnSizeL" title="인식 악보: 종이에 그릴 오선 크기(크게 하면 한 쪽에 마디가 덜 들어감)" hidden>오선 크기 <input type="range" id="prnSize" min="50" max="150" step="5"> <span id="prnSizeV"></span></label>
           <label class="chk" title="마디 메모를 악보 위 작은 글씨로 함께 넣습니다(화면 모양과 PDF 모두)"><input type="checkbox" id="prnMemo"> 메모 넣기</label>
-          <button type="button" class="btn primary" id="prnSave" title="보이는 모양 그대로 PDF 파일로 저장합니다(원본 악보의 글자·선을 그대로 옮겨 인쇄해도 또렷함)">PDF로 저장</button> <button type="button" class="btn" id="prnOff" title="인쇄 모양을 끄고 예전 보기로">✕ 끄기</button></div>
+          <button type="button" class="btn primary" id="prnSave" title="보이는 모양 그대로 PDF 파일로 저장합니다(원본 악보의 글자·선을 그대로 옮겨 인쇄해도 또렷함)">PDF로 저장</button> <button type="button" class="btn" id="prnOff" title="인쇄 모양을 끄고 고른 악기 오선만 띠로 이어 봅니다(원본 악보는 다음에 악기를 골라도 띠로 — '보기' 창 [📄 고른 악기 PDF로 만들기]로 다시 켬)">✕ 끄기</button></div>
         <div class="sv-info" id="svInfo" hidden></div>
         <div class="sv-panes" id="svPanes">
           <div class="sv-wrap" id="svWrap" tabindex="0" role="region" aria-label="악보 쪽"></div>
@@ -2377,7 +2377,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 21일</h3>
-      <h4>기능 업데이트 <small>1</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>2</small></h4><ul class="hlist">
+        <li><details><summary>원본 악보에서 악기를 고르면 바로 인쇄 모양으로</summary><p>원본 악보 보기에서 '보기'로 악기를 고르면 띠로 이어 붙인 모양 대신 처음부터 <b>인쇄 모양</b>(고른 악기만 원본 그대로 담은 흰 PDF 쪽)으로 보여 줍니다. 이 모양 그대로 재생하면 노란 칸·빨간 선이 따라가고, 악보를 누르면 그 마디부터 재생합니다. 예전 띠 모양이 좋으면 위 '인쇄 모양' 줄의 [✕ 끄기](또는 '보기' 창의 [📄 인쇄 모양 끄기])를 누르세요 — 이 기기에 기억되어 다음에도 띠로 보이고, [📄 고른 악기 PDF로 만들기]로 다시 켭니다. 휴대폰은 화면이 작아 처음엔 띠로 보여 줍니다.</p></details></li>
         <li><details><summary>마디 메모: 마우스 옆 📝로 그 자리에 쓰기, 글 일부만 색·크기</summary><p>악보 위에서 마우스를 잠깐 멈추면 옆에 <b>📝</b>가 뜨고, 누르면 그 자리에 바로 메모를 씁니다(Enter로 마침, Shift+Enter 줄바꿈). 새 메모의 색·크기는 도구줄 <b>[📝 메모 ▾]</b>의 <b>메모 설정</b>에서 정합니다. 써 둔 메모의 글을 누르면 그 자리에서 고치고, 글을 끌어 고르면 위에 뜨는 서식 줄로 <b>고른 부분만</b> 색·크기를 바꿉니다. 메모를 옮길 때는 왼쪽 📝 손잡이를 끕니다. 휴대폰·태블릿은 [📝 메모 ▾] → [✏️ 메모 쓰기]를 켜고 악보를 누르세요. 가운데 뜨던 메모 창은 없어졌습니다.</p></details></li>
       </ul>
   </section>
@@ -3604,7 +3605,7 @@ var MEMO = { key: 'hapju-memo:', max: 200, at: '', last: '', colors: [['#222222'
   xml: (() => { try { return localStorage.getItem('hapju-xmlmemo') === '1'; } catch (e) { return false; } })(),
   hover: (() => { try { return localStorage.getItem('hapju-memohover') !== '0'; } catch (e) { return true; } })(), mode: false, ed: null, justEnded: 0 };   // 321번: hover 마우스 옆 📝, mode 메모 쓰기 모드, ed 쓰는 중인 메모
 try { MEMO.last = localStorage.getItem('hapju-memocolor') || ''; MEMO.lastS = localStorage.getItem('hapju-memosize') || '2'; } catch (e) {}
-var PRN = (function () { let o = {}; try { o = JSON.parse(localStorage.getItem('hapju-print') || '{}') || {}; } catch (e) {} const n = (v, d) => (isFinite(+v) && +v >= 0 && +v <= 40 ? +v : d); return { on: false, memo: o.memo !== false, grp: n(o.grp, 6), sys: n(o.sys, 10), size: isFinite(+o.size) && +o.size >= 50 && +o.size <= 150 ? +o.size : 90, lay: null, recSrc: '' }; })();   // size(313번): 인식 악보 오선 크기 %
+var PRN = (function () { let o = {}; try { o = JSON.parse(localStorage.getItem('hapju-print') || '{}') || {}; } catch (e) {} const n = (v, d) => (isFinite(+v) && +v >= 0 && +v <= 40 ? +v : d); const narrow = !!(window.matchMedia && matchMedia('(max-width: 599px)').matches); return { on: false, pdf: typeof o.pdf === 'boolean' ? o.pdf : !narrow, memo: o.memo !== false, grp: n(o.grp, 6), sys: n(o.sys, 10), size: isFinite(+o.size) && +o.size >= 50 && +o.size <= 150 ? +o.size : 90, lay: null, recSrc: '' }; })();   // size(313번): 인식 악보 오선 크기 %. pdf(325번 사용자 12-21): 원본 악보에서 악기를 고르면 처음부터 인쇄 모양으로(기억, 휴대폰은 처음엔 끔 — 쪽이 작아 띠가 나음)
 // 인식 악보 상태(213번) — 시작할 때 setView가 쓰므로 여기서 선언(113번: 선언 전 접근 = 앱 전체 멈춤)
 const PAL = { mode: 'sel', dur: '1/4', dot: false, tri: false, voice: 'R', chord: false, el: null, ghost: null };   // 음표판(222번)
 const OVL = { c: null, items: {}, raf: 0 };   // 283번 끌기 미리 보기 캔버스 — 앞에 둠(113번 규칙)
@@ -3755,10 +3756,7 @@ function svPartPopFill() {
   const one = svCompPdf();   // 306번: 파트보 여러 개 + 원본 악보 → 하나만(동그라미 단추)
   if (!one && state.score && (svSrcEff() === 'rec' || !state.score.isComposite)) {   // 312번: 고른 악기만 원본 그대로 PDF로 · 313번: 인식 악보도(A4 쪽으로 다시 그려)
     const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'btn pp-prn' + (prnOn() ? ' primary' : ''); pb.id = 'svPrnBtn';
-    pb.textContent = prnOn() ? '📄 인쇄 모양 끄기' : prnCompAll() ? '📄 총보 PDF로 만들기' : '📄 고른 악기 PDF로 만들기';
-    pb.title = svSrcEff() === 'rec' ? '고른 악기만 인식 악보로 A4 쪽에 다시 그려(곡 제목·악기 이름 포함) PDF로 저장합니다. 악보 칸에 PDF 모양이 그대로 보입니다' : '고른 악기만 원본 악보 그대로(악기 이름·곡 제목 포함) 이어 붙여 PDF로 저장합니다. 악보 칸에 PDF 모양이 그대로 보입니다';
-    pb.disabled = (!ks.length && !prnCompAll()) || (svSrcEff() !== 'pdf' && svSrcEff() !== 'rec');
-    if (pb.disabled) pb.title = !ks.length ? '먼저 아래에서 악기를 고르세요' : '원본 악보·인식 악보 보기에서 쓸 수 있습니다';
+    prnBtnSync(pb, ks);
     pb.addEventListener('click', () => prnSet(!prnOn())); pop.appendChild(pb);   // 창 맨 위(악기 목록이 길면 아래는 굴려야 보임)
   }
   for (const k of svPartOpts) {
@@ -3766,7 +3764,17 @@ function svPartPopFill() {
     cb.addEventListener('change', () => svPartApply(one ? (cb.checked ? [k] : []) : svPartOpts.filter(x => x === k ? cb.checked : (svSelKeys() || []).includes(x))));
     lb.appendChild(cb); lb.appendChild(document.createTextNode(svPartName(k))); pop.appendChild(lb);
   }
-  const h = document.createElement('div'); h.className = 'pp-hint'; h.textContent = one ? '원본 악보는 파트보를 하나씩 봅니다. 여러 악기를 함께 보려면 인식 악보에서 고르세요' : '여러 개를 고르면 고른 악기 오선만 이어서 보여 줍니다'; pop.appendChild(h);
+  const h = document.createElement('div'); h.className = 'pp-hint'; h.textContent = one ? '원본 악보는 파트보를 하나씩 봅니다. 여러 악기를 함께 보려면 인식 악보에서 고르세요' : svSrcEff() === 'pdf' && PRN.pdf ? '악기를 고르면 원본 그대로 인쇄 모양(PDF 쪽)으로 보여 주고, 그대로 재생합니다' : '여러 개를 고르면 고른 악기 오선만 이어서 보여 줍니다'; pop.appendChild(h);
+}
+// '보기' 창 맨 위 인쇄 모양 단추의 글·흐림·풀이(창을 열 때·악기를 고를 때)
+function prnBtnSync(pb, ks) {
+  const src = svSrcEff(), on = prnOn();
+  pb.classList.toggle('primary', on);
+  pb.textContent = on ? (src === 'pdf' ? '📄 인쇄 모양 끄기(띠로 이어 보기)' : '📄 인쇄 모양 끄기') : prnCompAll() ? '📄 총보 PDF로 만들기' : '📄 고른 악기 PDF로 만들기';
+  pb.disabled = !on && ((!ks.length && !prnCompAll()) || (src !== 'pdf' && src !== 'rec'));
+  pb.title = pb.disabled ? (!ks.length ? '먼저 아래에서 악기를 고르세요' : '원본 악보·인식 악보 보기에서 쓸 수 있습니다')
+    : on && src === 'pdf' ? '인쇄 모양을 끄고 고른 악기 오선만 띠로 이어 봅니다(다음에 악기를 골라도 띠로 — 이 단추로 다시 켬)'
+    : src === 'rec' ? '고른 악기만 인식 악보로 A4 쪽에 다시 그려(곡 제목·악기 이름 포함) PDF로 저장합니다. 악보 칸에 PDF 모양이 그대로 보입니다' : '고른 악기만 원본 악보 그대로(악기 이름·곡 제목 포함) 이어 붙여 PDF로 저장합니다. 악보 칸에 PDF 모양이 그대로 보입니다(다음에 악기를 고르면 처음부터 이 모양)';
 }
 // 고른 열쇠 목록으로 보기를 바꿈(0개 = 총보 전체, 1개 = 'OO만', 2개 이상 = 여러 줄 띠)
 function svPartApply(ks) {
@@ -3775,7 +3783,7 @@ function svPartApply(ks) {
   $('svPartSel').value = svPart || ''; svPartBtnText();
   const pop = $('svPartPop'); if (!pop.hidden) for (const cb of pop.querySelectorAll('input')) cb.checked = ks.includes(cb.dataset.key);
   const all = pop.querySelector('.pp-all'); if (all) all.classList.toggle('primary', !ks.length);
-  const pb = pop.querySelector('#svPrnBtn'); if (pb && !prnOn()) { pb.textContent = prnCompAll() ? '📄 총보 PDF로 만들기' : '📄 고른 악기 PDF로 만들기'; pb.disabled = (!ks.length && !prnCompAll()) || (svSrcEff() !== 'pdf' && svSrcEff() !== 'rec'); pb.title = pb.disabled ? (!ks.length ? '먼저 아래에서 악기를 고르세요' : '원본 악보·인식 악보 보기에서 쓸 수 있습니다') : svSrcEff() === 'rec' ? '고른 악기만 인식 악보로 A4 쪽에 다시 그려(곡 제목·악기 이름 포함) PDF로 저장합니다. 악보 칸에 PDF 모양이 그대로 보입니다' : '고른 악기만 원본 악보 그대로(악기 이름·곡 제목 포함) 이어 붙여 PDF로 저장합니다. 악보 칸에 PDF 모양이 그대로 보입니다'; }   // 313번: 창을 연 채로 고르면 PDF 단추도 바로 켜짐
+  const pb = pop.querySelector('#svPrnBtn'); if (pb) prnBtnSync(pb, ks);   // 313번: 창을 연 채로 고르면 PDF 단추도 바로 켜짐. 325번: 원본 악보는 고르자마자 인쇄 모양이 되므로 '끄기'로
   const k = svCurrent; svKey = null; buildScoreView(); if (k >= 0) { svCurrent = -1; svShow(k, true); }
 }
 function svPartPopSet(on) { const pop = $('svPartPop'); if (on) svPartPopFill(); pop.hidden = !on; $('svPartBtn').setAttribute('aria-expanded', String(on)); if (on) popFit(pop); }
@@ -3986,7 +3994,7 @@ const PRN_MM = 72 / 25.4, PRN_MT = 36, PRN_MB = 36;
 function prnCompAll() { return !!(state.score && state.score.isComposite && viewMode === 'score' && svSrcEff() === 'rec' && !svSelKeys() && exportLines().length > 1); }
 function prnAvail() { if (!state.score || viewMode !== 'score') return false; const s = svSrcEff(); return s === 'rec' ? !!svSelKeys() || prnCompAll() : !!(s === 'pdf' && !state.score.isComposite && svPartRes()); }
 function prnRec() { return svSrcEff() === 'rec'; }   // 313번: 인식 악보 인쇄 모양(Verovio A4 쪽)
-function prnOn() { return PRN.on && prnAvail(); }
+function prnOn() { return (svSrcEff() === 'pdf' ? PRN.pdf : PRN.on) && prnAvail(); }   // 325번: 원본 악보는 기억한 PRN.pdf(악기를 고르면 바로 인쇄 모양), 인식 악보는 그때그때(PRN.on)
 function prnFam(key) { const l = state.lineList.find(x => cfgKey(x.id) === key); return familyOf(l, state.lineCfg[key]); }
 function prnLayout(G, vps, pages, strips, tx) {
   const vpOf = pi => vps[pages.indexOf(pi)] || { width: 595, height: 842 };
@@ -4107,8 +4115,8 @@ function prnBarSync() {
     $('prnMemo').checked = PRN.memo; $('prnGrp').value = PRN.grp; $('prnSys').value = PRN.sys; $('prnSize').value = PRN.size; $('prnGrpV').textContent = PRN.grp + 'mm'; $('prnSysV').textContent = PRN.sys + 'mm'; $('prnSizeV').textContent = PRN.size + '%'; const ks = svSelKeys() || []; $('prnWho').textContent = ks.map(svPartName).join(', ');
   }
 }
-function prnSet(on) { PRN.on = !!on; svPartPopSet(false); const k = svCurrent; svKey = null; buildScoreView(); if (k >= 0) { svCurrent = -1; svShow(k, true); } }
-function prnSaveCfg() { try { localStorage.setItem('hapju-print', JSON.stringify({ grp: PRN.grp, sys: PRN.sys, size: PRN.size, memo: PRN.memo })); } catch (e) {} }
+function prnSet(on) { if (svSrcEff() === 'pdf') { PRN.pdf = !!on; prnSaveCfg(); } else PRN.on = !!on; svPartPopSet(false); const k = svCurrent; svKey = null; buildScoreView(); if (k >= 0) { svCurrent = -1; svShow(k, true); } }
+function prnSaveCfg() { try { localStorage.setItem('hapju-print', JSON.stringify({ grp: PRN.grp, sys: PRN.sys, size: PRN.size, memo: PRN.memo, pdf: PRN.pdf })); } catch (e) {} }
 { let t = 0;
   for (const [id, f] of [['prnGrp', 'grp'], ['prnSys', 'sys'], ['prnSize', 'size']]) $(id).addEventListener('input', () => {
     PRN[f] = +$(id).value; $(id + 'V').textContent = PRN[f] + (f === 'size' ? '%' : 'mm'); prnSaveCfg();
