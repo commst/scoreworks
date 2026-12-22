@@ -9,7 +9,17 @@ const PDFLIB = (process.env.PDFLIB || __SWR + '/work/pdflib/node_modules/pdf-lib
 const VRV = __SWR + '/work/vrv/node_modules/verovio/dist/', HTML = 'file://' + path.resolve(process.env.HTML || __dirname + '/../dist/index.html');
 const Lb = require(__SWR + '/work/pdflib/node_modules/pdf-lib');
 let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'ok   ' : 'FAIL ') + n + (x ? ' ' + x : '')); };
-const annots = async f => { const d = await Lb.PDFDocument.load(fs.readFileSync(f)); let n = 0, oc = 0; for (const pg of d.getPages()) { const A = pg.node.Annots(); if (!A) continue; for (let i = 0; i < A.size(); i++) { const a = A.lookup(i); if (a.get(Lb.PDFName.of('SWMemo'))) { n++; if (a.get(Lb.PDFName.of('OC'))) oc++; } } } const info = d.getInfoDict().lookup(Lb.PDFName.of('ScoreWorksMemos')); return { n, oc, pages: d.getPageCount(), info: info ? JSON.parse(info.decodeText()) : null }; };
+const annots = async f => {   // 335번: 메모는 쪽 그림(SWMemo 흐름 안 Do 수), 주석(말풍선)은 없어야
+  const zlib = require('zlib'), d = await Lb.PDFDocument.load(fs.readFileSync(f)); let n = 0, oc = 0, an = 0, cs = 0;
+  for (const pg of d.getPages()) {
+    const A = pg.node.Annots(); if (A) for (let i = 0; i < A.size(); i++) { const a = A.lookup(i); if (a.get(Lb.PDFName.of('SWMemo'))) an++; }
+    const C = pg.node.lookup(Lb.PDFName.of('Contents')); cs += C instanceof Lb.PDFArray ? C.size() : 1;
+    const mk = pg.node.lookup(Lb.PDFName.of('SWMemo')); if (!(mk instanceof Lb.PDFArray)) continue;
+    const st = mk.lookup(2); let by = Buffer.from(st.getContents()); if (st.dict.get(Lb.PDFName.of('Filter'))) by = zlib.inflateSync(by);
+    const t = by.toString('latin1'); n += (t.match(/ Do\b/g) || []).length; if (/\/OC \/SWMemoOC BDC/.test(t)) oc += (t.match(/ Do\b/g) || []).length;
+  }
+  const info = d.getInfoDict().lookup(Lb.PDFName.of('ScoreWorksMemos')); return { n, oc, an, cs, pages: d.getPageCount(), info: info ? JSON.parse(info.decodeText()) : null };
+};
 (async () => {
   const b = await chromium.launch();
   const page = async c0 => {
@@ -36,7 +46,8 @@ const annots = async f => { const d = await Lb.PDFDocument.load(fs.readFileSync(
   const r = await p.evaluate(() => window.__memo.pdf());
   fs.writeFileSync(OUT, Buffer.from(r.bytes));
   let A = await annots(OUT);
-  ok('메모 셋 모두 PDF에(층 OC 붙음)', r.count === 3 && A.n === 3 && A.oc === 3, JSON.stringify({ count: r.count, A: { n: A.n, oc: A.oc } }));
+  ok('메모 셋 모두 PDF 쪽 그림으로(층 OC 안), 주석(말풍선) 없음', r.count === 3 && A.n === 3 && A.oc === 3 && A.an === 0, JSON.stringify({ count: r.count, A }));
+  const cs1 = A.cs;
   ok('쪽 수 그대로(연 PDF 전체)', A.pages === (await Lb.PDFDocument.load(fs.readFileSync(t))).getPageCount(), String(A.pages));
   ok('PDF 정보에 메모 자료', A.info && A.info.format === 'scoreworks-memos' && Object.values(A.info.memos).length === 3);
   ok('파일 이름 _메모.pdf', /_메모\.pdf$/.test(r.name), r.name);
@@ -50,7 +61,7 @@ const annots = async f => { const d = await Lb.PDFDocument.load(fs.readFileSync(
   ok('쪽지로 고치고 지울 수 있음', await q.evaluate(() => { const id = window.__memo.list().find(m => m.n === 9).id; window.__memo.set(9, '', null, { id }); window.__memo.set(1, '아주 빠르게', null, { id: window.__memo.list().find(m => m.t === '조금 빠르게').id }); return window.__memo.list().map(m => m.t).sort().join('|') === '아주 빠르게|홍길동'; }));
   const r2 = await q.evaluate(() => window.__memo.pdf()); fs.writeFileSync(OUT2, Buffer.from(r2.bytes));
   A = await annots(OUT2);
-  ok('다시 저장하면 지운 메모 그림이 남지 않음', A.n === 2 && r2.count === 2 && Object.values(A.info.memos).length === 2, JSON.stringify({ n: A.n }));
+  ok('다시 저장하면 지운 메모 그림이 남지 않음(흐름도 쌓이지 않음)', A.n === 2 && r2.count === 2 && Object.values(A.info.memos).length === 2 && A.cs <= cs1, JSON.stringify({ n: A.n, cs: A.cs, cs1 }));
   ok('다시 저장해도 이름이 _메모_메모가 아님', !/_메모_메모/.test(r2.name), r2.name);
   // 3) 다시 연 기기에서 새로 고침 → 이 기기 메모(고친 것)가 남음
   // 같은 탭에서 그 PDF를 다시 고르기(file:// 시험에서는 탭을 새로 읽으면 가끔 저장소가 늦게 보여서 — 시험만의 일)

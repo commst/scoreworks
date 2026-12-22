@@ -1965,6 +1965,12 @@
 - 남은 것: 꺾쇠(< >)는 아직 경계에서 끊김
 - 시험: 새 test/pwxtie.cjs(월광 총보 모든 줄 — 시작·끝 붙임줄 41·이음줄 20, 제자리·누르기 안 받음·크기 바꿔도 한 겹, 휴대폰), pwrec·pwside·pwed·pwed2·pwpal·pwdnd·pwyul·pwnomap·pwboot ALL OK
 
+## 2026-12-22 (335) · 메모 넣은 PDF에 노란 말풍선이 보이던 것
+- 사용자 제보(12-22, 그림): 메모를 넣어 저장한 PDF를 엣지로 열면 메모 왼쪽 위에 노란 말풍선 — '인쇄할 때 저런 게 나오면 안 돼'
+- 원인: 330번은 메모를 도장(Stamp) 주석으로 넣고 Contents(글)도 담아, PDF 보기 프로그램이 댓글 표시(말풍선)를 그림(인쇄에도 나올 수 있음)
+- 고친 것: 주석 대신 쪽 그림 — 메모 그림(PNG XObject)을 'ScoreWorks 메모' 층으로 감싼 내용 흐름(BDC /OC /SWMemoOC … EMC)으로 쪽 끝에 붙이고 앞뒤 q/Q로 원래 내용과 뗌. 붙인 흐름 3개는 쪽 사전 SWMemo에 적어 다시 저장할 때 뺌(memoPdfStrip — 예전 SWMemo 주석도 뺌 → 이미 저장한 PDF는 다시 저장하면 말풍선 없어짐). 앱에서는 층을 감춰(pdfRP) 그대로 고칠 수 있는 쪽지만. 인쇄 모양(prnMake)은 원본을 옮기기 전에 memoPdfStrip으로 메모 그림을 빼 겹치지 않음
+- 시험: pwmemopdf.cjs — 메모 셋 모두 쪽 그림(층 안)·주석 없음, 다시 저장하면 지운 메모 그림이 남지 않고 흐름도 쌓이지 않음 등 23가지 통과. pwprint·pwboot. pdftoppm으로 그린 쪽에서 메모 자리 확인
+
 ## 2026-12-22 (334) · 고른 악기 PDF를 ScoreWorks로 열면 마디 번호가 안 보이던 것
 - 사용자 제보(12-22): 미락흘 총보에서 Cymbals·windbell·징 파트보를 만들었는데 PDF를 브라우저로 열면 마디 번호가 보이지만 ScoreWorks 안에서는 안 보임
 - 원인: 323번이 마디 번호를 pdf-lib 기본 글꼴(Helvetica — PDF에 글꼴이 들어가지 않음)로 적음. ScoreWorks는 PDF를 글꼴 없이(disableFontFace, 기본 글꼴 자료 없음) 그려 그 글자가 그려지지 않음. 인쇄 모양 화면의 번호도 7pt로 작고 오선(한 줄 오선은 줄 바로 위)에 붙어 잘 안 보였음
