@@ -61,6 +61,7 @@
 - **327(12-21)**: 인식 악보도 악기를 고르면 바로 인쇄 모양(같은 PRN.pdf), 쪽 카드를 REC.chunks(prn: true)로 → 재생 따라가기·누르기. 편집 중에는 보통 인식 악보(setSvEdit이 다시 그림). 329에서 사용설명서 그림·PDF 다시 만듦(09_tempo_missing은 샘플 3193c459가 작업 공간에 없어 예전 그림)
 - **322~324(12-21)**: 총보에서 만든 파트보(고른 악기 PDF) 보완 — 322 빠르기·연습 번호·큰 박자표(원본 `prnSysMarks` 표시 띠, 인식 `recMoveTop`), 323 마디 번호 옵션(`PRN.num`), 324 다시 열기(해석기: Creator가 ScoreWorks인 PDF만 clip을 따름·잘린 마디선 `cut`, PDF 정보 `ScoreWorks`에 악기 설정 → `swPartApply`, 인식 악보 PDF는 MusicXML 첨부). 시험 pwprint(`MARKS=`)·pwprintrec·pwpartreopen. snap check 차이 0
 - **325(12-21)**: 원본 악보에서 악기를 고르면 바로 인쇄 모양(`PRN.pdf`, hapju-print.pdf, 휴대폰은 처음엔 끔). 인식 악보 인쇄 모양은 아직 보기 전용이라 저절로 켜지 않음(재생 따라가기를 넣으려면 쪽 카드마다 마디 범위를 REC.chunks처럼 — 수십 줄). 322~324는 같은 날 다른 작업(파트보 보완)이 씀
+- **333(12-22, 단원 신고)**: 파트보 칸 오선 여럿 파일 줄 모두(`partLinesOf`, 수정 'p'→'0' `partEditsMigrate`, 설정 `fp:p`는 첫 줄, 마디 맞추기는 PDF마다 맨 앞 줄로). 해석기: 마디선 자리 세로 물결선(`wavyCols`·`softCand`·`softBarsOk` — 단 마디 수가 인쇄 번호보다 꼭 후보 수만큼 모자랄 때만 다시 읽음), 바로 뒤 % 마디는 박자 근거, `alignCrossStaff` 짧은(숨은 쉼표) 짝 오선은 긴 쪽 길이로. golden 다시 씀(월광 가야금 파트보·월광 총보만 바뀜). 시험 test/pwparts333.cjs
 - **332(12-22)**: [💾 PDF에 메모 저장] 덮어쓰기(FH 손잡이 — 올리기 라벨 마우스 누름은 showOpenFilePicker, 끌어 놓기 getAsFileSystemHandle; 없으면 저장 창; 미지원은 내려받기) + [다른 이름으로 저장]
 - **331(12-22)**: 파트보 열기로 연 파트보 하나도 메모 넣은 PDF 저장(memoOnePart)
 - **330(12-22)**: 메모 넣은 PDF 저장(memoPdfMake) — Stamp 주석+OCG 'ScoreWorks 메모'(앱에서는 pdfRP로 감춤)+정보 ScoreWorksMemos. 다시 저장하면 SWMemo 주석 빼고 새로. 합친 파트보·MusicXML은 안 됨. 시험 pwmemopdf.cjs

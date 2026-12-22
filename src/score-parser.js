@@ -980,6 +980,22 @@ function findTempoMarks(glyphs) {
 
 // 쪽마다 줄(악기)과 상관없는 준비 작업. 총보에서 여러 줄을 읽을 때 쪽마다 한 번만 한다.
 const PAGE_PREP = new WeakMap(), VLS_EXTRA = new WeakMap(), SEG_GLISS = new WeakMap();
+// 333번: 세로 물결선(아르페지오 글자 g를 세로로 쌓은 기둥) — 쪽마다 한 번. { x: 가운데, x0, y0: 위 끝, y1: 아래 끝 }
+const WAVY_COLS = new WeakMap();
+function wavyCols(pg) {
+  let out = WAVY_COLS.get(pg); if (out) return out;
+  out = [];
+  const gs = pg.glyphs.filter(g => g.code === 103 && isMaestro(g)).sort((a, b) => a.ox - b.ox || a.oy - b.oy), cols = [];
+  for (const g of gs) { const c = cols.find(c => Math.abs(c[0].ox - g.ox) < 0.3); if (c) c.push(g); else cols.push([g]); }
+  for (const c of cols) {
+    c.sort((a, b) => a.oy - b.oy);
+    let run = [c[0]];
+    const flush = () => { if (run.length >= 4) { const sp = (run[run.length - 1].oy - run[0].oy) / (run.length - 1); out.push({ x: (run[0].x0 + run[0].x1) / 2, x0: run[0].x0, y0: run[0].oy - sp, y1: run[run.length - 1].oy }); } };
+    for (let i = 1; i < c.length; i++) { if (c[i].oy - c[i - 1].oy < 7) run.push(c[i]); else { flush(); run = [c[i]]; } }
+    flush();
+  }
+  WAVY_COLS.set(pg, out); return out;
+}
 function pagePrep(pg, layout, pi) {
   // 읽는 도중 '썼음(used)' 표시를 다는 목록(템포 표시·글자 묶음·선)은 줄마다 새로 복사해 준다
   const fresh = v => ({ ...v, pageMarks: v.pageMarks.map(o => ({ ...o })), runs: v.runs.map(o => ({ ...o })), segs: v.segs.map(o => ({ ...o })) });
@@ -1211,6 +1227,7 @@ export function parseScore(pages, opts = {}) {
   let pendingSlur = null;   // 299번: 단 끝까지 가는 이음줄의 시작 음 — 다음 단 첫머리에서 들어오는 곡선의 끝 음과 잇는다(MusicXML 내보내기용)
   let scanned = 0, maestroCount = 0;
   const marks = [];       // 셈여림·템포 변화 (마디 인덱스 + 마디 안 위치)
+  const softCand = [];    // 333번: 마디선일 수도 있는 세로 물결선
   const codaSigns = [];
   const lineState = { clef: 30, key: {}, pitched: false };   // 음높이용: 직전 단의 음자리표와 조표
   let curTs = null; const sysState = new Map();
@@ -1325,6 +1342,19 @@ export function parseScore(pages, opts = {}) {
       // 같은 자리에 두 번 그린 마디선(한컴 PDF 등)은 하나로: 겹세로줄로 잘못 읽어 마디마다 '구간 시작'이 되던 문제
       // 기둥이 마디선 끝에 맞닿아 하나로 이어 읽힌 경우를 위해 잇지 않은 긴 세로선도 후보로 (같은 자리 중복은 아래에서 하나로)
       const bars = [...vls, ...vlsExtra.list].filter(isBar).sort((a, b) => a[0] - b[0]).filter((v, i, arr) => !(i > 0 && Math.abs(v[0] - arr[i - 1][0]) < 0.5 && Math.abs((v[3] || 0) - (arr[i - 1][3] || 0)) < 0.3));
+      // 333번: 마디선 없이 큰보표 두 오선을 가로지르는 세로 물결선(아르페지오)만 있는 곳 — 월광 가야금 파트보 5|6·7|8마디(물결선 바로 뒤 온음표).
+      // 마디 가운데의 진짜 아르페지오와 모양이 같으므로 후보(softCand)로만 적고, 그 단의 인쇄된 마디 번호가 꼭 그만큼 모자랄 때만(analyzeLine이 opts.softBars로 다시 읽음) 마디선으로 본다.
+      // 마디선 바로 뒤(15pt 안)의 물결선, 앞에 이 오선의 음·쉼표가 없는 물결선(단 첫머리)은 마디 첫 화음의 아르페지오라 후보가 아님
+      for (const c of wavyCols(pg)) {
+        if (c.y0 > st.bottom + 2 || c.y1 < st.top - 2 || c.x < st.x0 + 20 || c.x > st.x1 - 8) continue;
+        if (!staves.some((o, oi) => oi !== si && sysOf(oi) === sysOf(si) && c.y0 < o.bottom && c.y1 > o.top)) continue;
+        const prev = bars.filter(v => v[0] < c.x - 0.5).reduce((a, v) => Math.max(a, v[0]), st.x0);
+        if (c.x - prev < 15 || bars.some(v => Math.abs(v[0] - c.x) < 4)) continue;
+        if (!sgOf(si).some(g => [HEAD_FILLED, HEAD_HALF, HEAD_WHOLE, REST_Q, REST_8, REST_16, REST_32, REST_HALF, REST_WHOLE].includes(g.code) && g.x0 > prev && g.x1 < c.x0)) continue;
+        const key = pi + '|' + c.x.toFixed(1);
+        if (opts.softBars && opts.softBars.has(key)) bars.push([c.x, st.top, st.bottom]); else softCand.push({ page: pi, staff: si, x: c.x, key });
+      }
+      bars.sort((a, b) => a[0] - b[0]);
       const groups = [];
       for (const v of bars) {
         const lg = groups[groups.length - 1];
@@ -2276,7 +2306,7 @@ export function parseScore(pages, opts = {}) {
   }
   for (const c of codaSigns) if (!measures[c.mi].toCoda && !measures[c.mi].codaStart) { measures[c.mi].codaStart = true; addLabel(measures[c.mi], 'Coda'); }
 
-  return { measures, systemNumbers, scanned, maestroCount, marks, sysState };
+  return { measures, systemNumbers, scanned, maestroCount, marks, sysState, softCand };
 
   // ---- 한 단의 악상기호 읽기 ----
   function readMarks(st, si, sm, base) {
@@ -2924,7 +2954,8 @@ export function resolveBars(measures, systemNumbers = []) {
           barLen = L;
           // 새 박자로 볼지: 더 길거나, 다음 마디도 같은 길이일 때만
           const nxt = measures.slice(mi + 1).find(x => x.kind === 'normal' && x.notes.length);
-          const nextAgrees = nxt && !nxt.timesig && Object.values(voiceSums(nxt)).some(([p, q]) => p.eq(L) || q.eq(L));
+          // 333번: 바로 다음 마디가 이 마디를 되풀이하는 같은 마디 되풀이(%)면 같은 길이 — 월광 가야금 파트보 9|10마디(12/8, 박자표 없이 ‖: 화음 마디 + %)
+          const nextAgrees = (measures[mi + 1] && measures[mi + 1].kind === 'repeat1' && !measures[mi + 1].timesig) || (nxt && !nxt.timesig && Object.values(voiceSums(nxt)).some(([p, q]) => p.eq(L) || q.eq(L)));
           // 악보에 박자표가 적혀 있으면 두 성부가 모두 같고 다음 마디도 같을 때만 바꾼다
           // 박자표가 적힌 악보에서 짧아지는 쪽은 바꾸지 않는다: 짧아진 박자라면 박자표가 적혀 있었을 것이고, 대개 쉼표를 못 읽은 것
           const adopt = tsExplicit ? (strong && nextAgrees && L.gt(tsLen)) : ((strong && (L.gt(tsLen) || nextAgrees)) || (L.gt(tsLen) && nextAgrees));
@@ -3303,8 +3334,23 @@ function blankLeadPages(score) {
   if (!has(score.pages[k])) k = 0;   // 음표를 하나도 못 읽는 악보(지원하지 않는 글꼴)는 건드리지 않는다
   return (score._blankLead = k);
 }
+// 333번: 세로 물결선 후보(parseScore softCand) 중 마디선으로 볼 것 — 그 단의 마디 수가 인쇄된 마디 번호(이 단 첫 번호 ~ 다음 단 첫 번호)보다
+// 꼭 후보 수만큼 모자랄 때만(여러 마디 쉼표가 든 단은 빼고). 없으면 null
+function softBarsOk(res) {
+  const C = res.softCand; if (!C || !C.length) return null;
+  const ms = res.measures, mOf = c => ms.findIndex(m => m.page === c.page && m.staff === c.staff && m.x0 < c.x && c.x < m.x1);
+  const sn = res.systemNumbers.slice().sort((a, b) => a[0] - b[0]), ok = new Set();
+  for (let i = 0; i + 1 < sn.length; i++) {
+    const [a, pa] = sn[i], [b, pb] = sn[i + 1];
+    if (b <= a || ms.slice(a, b).some(m => m.kind === 'multirest' || m.blankLead)) continue;
+    const cs = C.filter(c => { const k = mOf(c); return k >= a && k < b; });
+    if (cs.length && (b - a) + cs.length === pb - pa) for (const c of cs) ok.add(c.key);
+  }
+  return ok.size ? ok : null;
+}
 export function analyzeLine(score, line = null) {
-  const res = parseScore(score.pages, line == null ? {} : { line, layouts: score.layouts });
+  let res = parseScore(score.pages, line == null ? {} : { line, layouts: score.layouts });
+  { const soft = softBarsOk(res); if (soft) res = parseScore(score.pages, { ...(line == null ? {} : { line, layouts: score.layouts }), softBars: soft }); }
   const blank = blankLeadPages(score);
   if (blank) for (const m of res.measures) if (m.page != null && m.page < blank && !(m.notes && m.notes.length)) m.blankLead = true;
   const bars = res.measures.length ? resolveBars(res.measures, res.systemNumbers) : [];
@@ -3450,8 +3496,15 @@ export function alignCrossStaff(res, partner) {
   };
   let changed = 0;
   const bars = res.bars.map(b => {
-    const o = byNum.get(b.number); if (!o || !b.events.length || !o.events.length || !b.barLen || !o.barLen || !b.barLen.eq(o.barLen)) return b;
-    const L = b.barLen; if (!endOf(b).lt(L) || !endOf(o).lt(L)) return b;
+    const o = byNum.get(b.number); if (!o || !b.events.length || !o.events.length || !b.barLen || !o.barLen) return b;
+    // 333번: 숨은 쉼표로 박자를 못 읽은 오선(박자표 없이 음만 드문드문 — 월광 가야금 파트보 아랫줄 19·21마디 12/8)이 짝 오선보다 짧으면 긴 쪽 길이로 맞춰 읽음
+    let grow = false;
+    if (!b.barLen.eq(o.barLen)) {
+      const [S, Lg] = b.barLen.lt(o.barLen) ? [b, o] : [o, b];
+      if (S.timesigChange || !S.warnings.some(w => /쉼표 일부 숨김/.test(w)) || Lg.warnings.some(w => /박자보다 김|길이를 넘음/.test(w))) return b;
+      grow = S === b;
+    }
+    const L = frMax(b.barLen, o.barLen); if (!endOf(b).lt(L) || !endOf(o).lt(L)) return b;
     const A = slots(b), B = slots(o); if (!A || !B) return b;
     const all = [...A.map(s => ({ ...s, mine: true })), ...B.map(s => ({ ...s, mine: false }))].sort((p, q) => p.x - q.x);
     for (let i = 1; i < all.length; i++) if (all[i].x - all[i - 1].x < 3) return b;   // 같은 때 치는 두 오선(번갈아 치는 것이 아님)
@@ -3465,7 +3518,7 @@ export function alignCrossStaff(res, partner) {
     changed++;
     const events = b.events.map(e => map.has(e) ? { ...e, t: map.get(e) } : e).sort((p, q) => p.t.v - q.t.v);
     const warnings = b.warnings.filter(w => !/쉼표 일부 숨김/.test(w)).concat(['큰보표 두 오선을 번갈아 치는 음: 가로 자리로 시각을 다시 읽음']);
-    return { ...b, events, warnings };
+    return grow ? { ...b, barLen: L, events, warnings } : { ...b, events, warnings };
   });
   return changed ? { ...res, bars } : res;
 }
