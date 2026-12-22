@@ -13,7 +13,7 @@ const annots = async f => { const d = await Lb.PDFDocument.load(fs.readFileSync(
 (async () => {
   const b = await chromium.launch();
   const page = async c0 => {
-    const ctx = c0 || await b.newContext({ viewport: { width: 1440, height: 900 } }), p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.on('dialog', d => d.accept());
+    const ctx = c0 || await b.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true }), p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); p.on('dialog', d => d.accept());
     await p.addInitScript(() => { try { localStorage.setItem('hapju-tips-edit', '1'); } catch (e) {} });
     await p.route('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/**', r => { const f = r.request().url().split('pdfjs-dist@4.10.38/')[1].replace('.min.mjs', '.mjs'); r.fulfill({ path: __SWR + '/web/node_modules/pdfjs-dist/' + f, contentType: 'text/javascript' }); });
     await p.route('https://cdn.jsdelivr.net/npm/verovio@*/dist/**', r => { const f = r.request().url().split('/dist/')[1]; r.fulfill({ path: VRV + f, contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } }); });
@@ -58,6 +58,57 @@ const annots = async f => { const d = await Lb.PDFDocument.load(fs.readFileSync(
   await q2.waitForFunction(() => /읽었습니다/.test(document.getElementById('fileInfo').textContent), null, { timeout: 120000 }); await q2.waitForTimeout(1500);
   const L3 = await q2.evaluate(() => window.__memo.list().map(m => m.t).sort().join('|'));
   ok('같은 기기에서 다시 열면 고친 메모(이 기기 것이 더 새것)', L3 === '아주 빠르게|홍길동', L3);
+  // 332번(사용자 12-22): [💾 PDF에 메모 저장] — 연 파일 손잡이가 있으면 그 파일에(임시에 다 쓰고 바꿔 끼움), 실패하면 원본 그대로, 없으면 저장 창, 안 되는 브라우저는 내려받기
+  {
+    const w = await page(); await load(w, t);
+    await w.evaluate(() => {
+      window.__fake = (name, bad) => ({ name, kind: 'file', queryPermission: async () => 'prompt', requestPermission: async () => { window.__perm = (window.__perm || 0) + 1; return 'granted'; },
+        createWritable: async () => ({ write: async b => { if (bad) throw new Error('디스크 가득'); window.__wr = { name, n: b.length || b.byteLength }; }, close: async () => { window.__closed = name; }, abort: async () => { window.__aborted = name; } }) });
+      window.showSaveFilePicker = async o => { window.__sug = o.suggestedName; return window.__fake(o.suggestedName); };
+      window.__memo.set(window.__st.bars[0].number, '덮어쓰기');
+    });
+    const size0 = fs.statSync(t).size, nm = 'pick-' + pre + '.pdf';
+    await w.evaluate(([n, s]) => window.__memo.fh(n, s, window.__fake(n)), [nm, size0]);
+    await w.click('#svMemo'); await w.waitForTimeout(200);
+    ok('[💾 PDF에 메모 저장]·[다른 이름으로 저장] 단추', await w.evaluate(() => document.getElementById('memoPdfBtn').textContent === '💾 PDF에 메모 저장' && !!document.getElementById('memoPdfAsBtn')));
+    await w.click('#memoPdfBtn'); await w.waitForFunction(() => window.__closed, null, { timeout: 30000 }).catch(() => {});
+    ok('연 파일에 바로 저장(권한 묻고, 저장 창 없이)', await w.evaluate(n => window.__closed === n && window.__perm === 1 && !window.__sug && window.__wr.n > 1000 && window.__memoPdfLast.how === 'over', nm), await w.evaluate(() => JSON.stringify([window.__closed, window.__perm, window.__sug, window.__memoPdfLast])));
+    // 실패: 원본 그대로(abort), 안내
+    await w.evaluate(([n, s]) => { window.__closed = null; window.__memo.fh(n, s, window.__fake(n, true)); }, [nm, size0]);
+    await w.click('#svMemo').catch(() => {}); await w.waitForTimeout(200); if (await w.isHidden('#memoPdfBtn')) { await w.click('#svMemo'); await w.waitForTimeout(200); }
+    await w.click('#memoPdfBtn'); await w.waitForTimeout(3000);
+    ok('쓰다가 실패하면 바꿔 끼우지 않음(원본 그대로)·안내', await w.evaluate(n => window.__aborted === n && !window.__closed && /원래 파일은 그대로/.test(document.getElementById('msg').textContent), nm), await w.evaluate(() => document.getElementById('msg').textContent));
+    // 다른 이름으로 저장: 저장 창에 이름_메모.pdf
+    await w.evaluate(() => { window.__closed = null; const m = document.getElementById('msg'); if (m && !m.hidden) m.click(); });
+    if (await w.isHidden('#memoPdfAsBtn')) { await w.click('#svMemo'); await w.waitForTimeout(200); }
+    await w.click('#memoPdfAsBtn'); await w.waitForFunction(() => window.__closed, null, { timeout: 30000 }).catch(() => {});
+    ok('다른 이름으로 저장 → 저장 창에 이름_메모.pdf', await w.evaluate(() => /_메모\.pdf$/.test(window.__sug || '') && window.__closed === window.__sug), await w.evaluate(() => window.__sug));
+    // 손잡이도 저장 창도 없는 브라우저 → 내려받기
+    await w.evaluate(() => { delete window.showSaveFilePicker; window.showSaveFilePicker = undefined; window.__memo.fh('x', 0, null); });
+    const dl = w.waitForEvent('download', { timeout: 30000 }).catch(() => null);
+    await w.evaluate(([n, s]) => window.__memo.fh(n, s, undefined), [nm, size0]);
+    if (await w.isHidden('#memoPdfBtn')) { await w.click('#svMemo'); await w.waitForTimeout(200); }
+    await w.click('#memoPdfBtn'); const d = await dl;
+    ok('지원 안 하는 브라우저는 새 파일로 내려받음', !!d && await w.evaluate(() => window.__memoPdfLast.how === 'download' && /_메모\.pdf$/.test(window.__memoPdfLast.name)), await w.evaluate(() => JSON.stringify(window.__memoPdfLast)));
+    p.errs.push(...w.errs);
+  }
+  {   // 실제 흐름: [총보 추가]를 마우스로 누르면 파일 고르는 창(손잡이) → 메모 → [PDF에 메모 저장]은 저장 창 없이 그 파일에
+    const v = await page(); await v.goto(HTML); await v.waitForTimeout(800);
+    await v.evaluate(() => { const i = document.createElement('input'); i.type = 'file'; i.id = 'tmpIn'; document.body.append(i); });
+    await v.setInputFiles('#tmpIn', t);
+    await v.evaluate(() => { const f = document.getElementById('tmpIn').files[0];
+      window.showOpenFilePicker = async () => { window.__opened = 1; return [{ name: f.name, kind: 'file', getFile: async () => f, queryPermission: async () => 'granted', requestPermission: async () => 'granted', createWritable: async () => ({ write: async b => { window.__wr = b.length; }, close: async () => { window.__closed = f.name; }, abort: async () => {} }) }]; };
+      window.showSaveFilePicker = async () => { window.__sug = 1; throw new Error('저장 창이 뜨면 안 됨'); }; });
+    await v.click('#filesBtn').catch(() => {}); await v.waitForTimeout(400);
+    await v.click('#pdfInputLabel');
+    await v.waitForFunction(() => /읽었습니다/.test(document.getElementById('fileInfo').textContent), null, { timeout: 120000 }).catch(() => {});
+    ok('[총보 추가]를 누르면 파일 고르는 창(손잡이)으로 열림', await v.evaluate(() => window.__opened === 1 && /읽었습니다/.test(document.getElementById('fileInfo').textContent)));
+    await v.waitForTimeout(800); await v.evaluate(() => { const m = document.getElementById('msg'); if (m && !m.hidden) m.click(); }); await v.click('#viewScore'); await v.waitForTimeout(1200);
+    await v.evaluate(() => window.__memo.set(window.__st.bars[0].number, '바로 저장'));
+    await v.click('#svMemo'); await v.waitForTimeout(200); await v.click('#memoPdfBtn'); await v.waitForFunction(() => window.__closed, null, { timeout: 30000 }).catch(() => {});
+    ok('그 파일에 바로 저장(저장 창 없음)', await v.evaluate(() => !!window.__closed && !window.__sug && window.__wr > 1000), await v.evaluate(() => JSON.stringify([window.__closed, window.__sug, document.getElementById('msg').textContent])));
+    p.errs.push(...v.errs);
+  }
   // 331번(사용자 12-22): '파트보 열기'로 연 파트보 하나에서도 저장(합친 악보로 보고 막았음), 다시 파트보 열기로 열면 메모
   const PART = '/tmp/pick-memopart.pdf', PART2 = '/tmp/pick-memopart2.pdf'; fs.copyFileSync(SM + fs.readdirSync(SM).find(f => f.startsWith(process.env.PART || '047aeebe')), PART);
   const loadPart = async (x, f) => {
