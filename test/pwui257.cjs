@@ -17,7 +17,7 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   // ② 라벨
   ok('② [총보 추가] 라벨이 Tab으로 감', await p.evaluate(() => document.getElementById('pdfInputLabel').tabIndex === 0));
   ok('⑥ 단계 번호 aria-hidden', await p.evaluate(() => [...document.querySelectorAll('.sn, .hs-n')].every(e => e.getAttribute('aria-hidden') === 'true')));
-  await p.click('#demoBtn'); await p.waitForTimeout(800);
+  await p.evaluate(() => window.__demo()); await p.waitForTimeout(800);
   // ④
   const d = await p.evaluate(() => ['exportXmlBtn', 'exportMidiBtn', 'svEdit'].map(id => document.getElementById(id).disabled));
   ok('④ 예시 장단: MusicXML·MIDI 저장·편집 흐림', d.every(Boolean), JSON.stringify(d));

@@ -1793,7 +1793,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
     <p class="hint up-note">총보를 올리면 파트보 목록이, 파트보를 올리면 총보가 비워집니다. 파일은 여러 개를 한꺼번에 고를 수 있고(총보 칸에 여러 개를 고르면 줄이 가장 많은 것을 총보로, 나머지는 추가한 악보로 씁니다), 목록의 ✕로 뺄 수 있습니다. 장구 파트보 하나만 올려도 장단 연습이 됩니다.</p>
     
   </section>
-      <div class="lv-demo"><button class="btn primary" id="resumeBtn" type="button" hidden>지난번 악보 다시 열기</button><button class="btn" id="demoBtn" type="button">예시 장단으로 먼저 들어 보기</button></div>
+      <div class="lv-demo"><button class="btn primary" id="resumeBtn" type="button" hidden>지난번 악보 다시 열기</button></div>
     </div>
   </div>
 
@@ -2386,7 +2386,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 22일</h3>
-      <h4>기능 업데이트 <small>3</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>4</small></h4><ul class="hlist">
+        <li><details><summary>첫 화면의 '예시 장단으로 먼저 들어 보기' 단추를 뺌</summary><p>첫 화면 아래의 [예시 장단으로 먼저 들어 보기] 단추를 없앴습니다. 악보 PDF(또는 MusicXML)를 올려서 써 주세요.</p></details></li>
         <li><details><summary>재생 시간은 1마디를 0:00부터</summary><p>연주 막대의 시간이 카운트인 시간까지 세어 1마디가 0:06처럼 보였습니다. 이제 1마디가 0:00에서 시작하고, 전체 길이도 카운트인을 뺀 곡 길이로 보입니다. 카운트인 동안은 '카운트인'이라고 나옵니다.</p></details></li>
         <li><details><summary>연 PDF에 메모를 바로 저장(컴퓨터 크롬·엣지)</summary><p>[📝 메모 ▾] → [💾 PDF에 메모 저장]을 누르면 따로 새 파일을 만들지 않고 연 PDF 파일에 메모를 바로 저장합니다. 처음 한 번 브라우저가 파일을 고쳐도 되는지 묻습니다. 저장하다 실패해도 원래 파일은 그대로입니다. 원래 PDF를 남기고 싶으면 [다른 이름으로 저장]을 누르세요. 휴대폰·사파리·파이어폭스는 지금처럼 새 파일(이름_메모.pdf)로 내려받습니다.</p></details></li>
         <li><details><summary>메모 넣은 PDF 저장: 다시 열면(다른 기기도) 메모를 고치고 지울 수 있음</summary><p>[📝 메모 ▾] → [💾 메모 넣은 PDF 저장]으로 연 PDF 전체(모든 쪽·모든 악기)에 메모를 넣어 새 PDF(이름_메모.pdf)로 저장합니다. 다른 PDF 보기·인쇄에서도 메모가 보이고, 이 PDF를 ScoreWorks에서 다시 열면 다른 기기에서도 메모가 쪽지로 나와 고치고 지울 수 있습니다. 다시 저장하면 지운 메모는 PDF에서도 빠집니다. 원래 PDF는 바뀌지 않습니다.</p></details></li>
@@ -17991,7 +17992,8 @@ $('sideMode').addEventListener('change', () => { LAY.mode = $('sideMode').value 
 layApply(false);
 
 // 첫 화면(악보를 아직 안 올림)과 악보 파일 창
-let demoChosen = false;
+let demoChosen = false;   // 339번: 첫 화면 [예시 장단으로 먼저 들어 보기] 단추는 뺌 — 시험만 window.__demo()로 예시 장단에 들어감
+window.__demo = () => { demoChosen = true; updateTopbar(); };
 function hasRealScore() { return !!(loadingNew || state.score || (state.parts && state.parts.length) || (state.sourceScores && state.sourceScores.length)); }
 function updateTopbar() {
   const real = hasRealScore();
@@ -18071,7 +18073,6 @@ $('loadView').addEventListener('click', ev => { if (ev.target === $('loadView') 
 $('helpBtn').addEventListener('click', () => setHelpView(true));
 $('helpClose').addEventListener('click', () => setHelpView(false));
 $('helpView').addEventListener('click', ev => { if (ev.target === $('helpView')) setHelpView(false); });
-$('demoBtn').addEventListener('click', () => { demoChosen = true; updateTopbar(); });
 document.addEventListener('keydown', ev => {
   if (ev.key !== 'Escape') return;
   if (document.querySelector('.edit-back')) return;   // 음 고치기·이력 창이 먼저
@@ -19122,7 +19123,7 @@ $('histBtn').addEventListener('click', openHistory); $('histBtn2').addEventListe
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-22 21:15';
+const APP_VERSION = '2026-12-22 21:25';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();

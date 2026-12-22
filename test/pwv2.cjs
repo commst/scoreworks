@@ -15,7 +15,7 @@ const ok = (c, m) => { console.log((c ? 'ok  ' : 'FAIL') + ' ' + m); if (!c) pro
   const narrow = VP.width <= 900;
   ok(await p.evaluate(() => document.body.classList.contains('welcome')), 'starts on welcome screen');
   ok(!(await p.isVisible('#dock')), 'dock hidden on welcome');
-  await p.click('#demoBtn'); await p.waitForTimeout(200);
+  await p.evaluate(() => window.__demo()); await p.waitForTimeout(200);
   ok(await p.isVisible('#playBtn'), 'demo: play visible');
   // 재생 → 정지
   await p.click('#playBtn'); await p.waitForTimeout(2500);

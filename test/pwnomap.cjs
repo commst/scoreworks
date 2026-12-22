@@ -17,7 +17,7 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   await p.goto(HTML); await p.waitForTimeout(800);
   const drawn = () => p.waitForFunction(() => { const s = window.__recState(); return s.chunks.length && s.chunks[s.chunks.length - 1][1] >= s.nbars && s.chunks.every(c => c[2] === c[1] - c[0]); }, null, { timeout: 120000 });
   ok('첫 올리기 화면에서는 악보 그리기 도구를 받지 않음', (await p.evaluate(() => window.__recState().chunks.length)) === 0);
-  await p.evaluate(() => document.getElementById('demoBtn').click()); await p.waitForTimeout(300);
+  await p.evaluate(() => window.__demo()); await p.waitForTimeout(300);
   ok('마디맵 단추·칸 없음', await p.evaluate(() => !document.getElementById('viewMap') && !document.querySelector('.b') && document.getElementById('bars').hidden));
   ok("예전 저장값 'map'이어도 악보 보기", await p.evaluate(() => !document.getElementById('scoreView').hidden && document.body.classList.contains('sv-mode')));
   await drawn(); ok('예시 장단: 인식 악보', (await p.evaluate(() => window.__recState().src)) === 'rec');

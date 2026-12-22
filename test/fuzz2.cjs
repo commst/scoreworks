@@ -15,7 +15,7 @@ let s = seed; const rnd = () => { s = (s * 1103515245 + 12345) % 2147483648; ret
   await p.route('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/**', r => r.fulfill({ path: __SWR + '/web/node_modules/pdfjs-dist/' + r.request().url().split('pdfjs-dist@4.10.38/')[1].replace('.min.mjs', '.mjs'), contentType: 'text/javascript' }));
   await p.route('https://fonts.googleapis.com/**', r => r.fulfill({ body: '', contentType: 'text/css' }));
   await p.goto('file://' + __SWR + '/web/deploy-hapju/index.html'); await p.waitForTimeout(800);
-  if (rnd() < 0.5) await p.click('#demoBtn').catch(() => {});
+  if (rnd() < 0.5) await p.evaluate(() => window.__demo()).catch(() => {});
   const log = [];
   let pdfs = ['b3a31a97', 'd95ddafe', '59ee4663', '5b2e1f54', '52cfd0bf', '1fe03d65', 'a05c32d0', '9e386483', '20983efb'].filter(p => all.some(f => f.startsWith(p)));
   const partsOf = L => { const h = L.filter(p => all.some(f => f.startsWith(p))), alt = ['eeacfd93', '5572839c', '082ee014', '8d480304', '22dd0425'].filter(p => all.some(f => f.startsWith(p))); const c = h.length ? h : alt; return c[ri(c.length)]; };   // 파트보 샘플이 없으면 있는 것으로
@@ -33,7 +33,7 @@ let s = seed; const rnd = () => { s = (s * 1103515245 + 12345) % 2147483648; ret
     ['dockSpd', async () => p.click(rnd() < 0.5 ? '#dockSpdUp' : '#dockSpdDown', { timeout: 1000 }), 2],
     ['dockLoop', async () => p.click('#dockLoop', { timeout: 1000 }), 1],
     ['space', async () => { await p.keyboard.press('Space'); await p.waitForTimeout(ri(800)); }, 2],
-    ['demo', async () => p.click('#demoBtn', { timeout: 800 }), 1],
+    ['demo', async () => p.evaluate(() => window.__demo()), 1],
     ['loadFull', async () => { await p.setInputFiles('#pdfInput', pick(pdfs[ri(pdfs.length)])); await p.waitForFunction(() => /마디를 읽었습니다|읽지 못|예시/.test(document.querySelector('#fileInfo').textContent), null, { timeout: 120000 }); }, 2],
     ['loadParts', async () => { const k = 1 + ri(2), fs2 = []; for (let i = 0; i < k; i++) fs2.push(pick(partsOf(['d95ddafe', '59ee4663', '9128e77f', 'bfb7e6f7', '26dd8f21']))); await p.setInputFiles('#partsInput', fs2); await p.waitForTimeout(4000); }, 1],
     ['addExtra', async () => { await p.setInputFiles('#extraInput', pick(partsOf(['d95ddafe', '26dd8f21']))); await p.waitForTimeout(3000); }, 1],
