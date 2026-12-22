@@ -2381,6 +2381,9 @@ body, button, input, select, textarea { font-family: var(--font-body); }
       <h4>기능 업데이트 <small>1</small></h4><ul class="hlist">
         <li><details><summary>메모 넣은 PDF 저장: 다시 열면(다른 기기도) 메모를 고치고 지울 수 있음</summary><p>[📝 메모 ▾] → [💾 메모 넣은 PDF 저장]으로 연 PDF 전체(모든 쪽·모든 악기)에 메모를 넣어 새 PDF(이름_메모.pdf)로 저장합니다. 다른 PDF 보기·인쇄에서도 메모가 보이고, 이 PDF를 ScoreWorks에서 다시 열면 다른 기기에서도 메모가 쪽지로 나와 고치고 지울 수 있습니다. 다시 저장하면 지운 메모는 PDF에서도 빠집니다. 원래 PDF는 바뀌지 않습니다.</p></details></li>
       </ul>
+      <details class="hbug"><summary>버그 수정 <small>1건</small></summary><ul class="hlist">
+        <li><details><summary>파트보 열기로 연 파트보에서 메모 넣은 PDF 저장이 안 되던 것</summary><p>'파트보 열기'로 파트보 하나를 열면 여러 파트보를 합친 악보로 보고 "파트보 하나씩 열어 주세요"라며 막았습니다. 이제 파트보 하나면 저장되고, 저장한 PDF를 파트보 열기로 다시 열어도 메모를 고치고 지울 수 있습니다. 써 둔 메모는 그대로 남습니다.</p></details></li>
+      </ul></details>
   </section>
   <section class="hday"><h3>12월 21일</h3>
       <h4>기능 업데이트 <small>6</small></h4><ul class="hlist">
@@ -6766,7 +6769,7 @@ function memoClean(o) {
 function memoLoad(key) {
   memoEndEdit(false); state.memos = {}; MEMO.at = ''; if (!key) return;
   try { const o = JSON.parse(localStorage.getItem(MEMO.key + key) || 'null'); if (o && o.memos) { state.memos = memoClean(o.memos); MEMO.at = o.at || ''; } } catch (e) {}
-  const P = state.score && state.score.swMemos;
+  const P = state.score && (state.score.swMemos || (memoOnePart() || {}).swMemos);   // 331번: 파트보 열기로 연 파트보 하나도
   if (P && (P.at || '') > MEMO.at) { state.memos = memoClean(P.memos); MEMO.at = P.at || new Date().toISOString(); memoStore(); }
 }
 function memoStore() {
@@ -7180,6 +7183,7 @@ async function prnMemoDraw(out, lay, G) {
 // 메모는 쪽마다 '도장(Stamp) 주석' 그림으로 넣음(다른 PDF 보기·인쇄에서 보임). 주석은 'ScoreWorks 메모' 층(OCG)에 두어 이 앱에서 그 PDF를 열 때는 감추고
 // (그 자리에 고칠 수 있는 쪽지를 그림), 메모 자료(JSON)는 PDF 정보 'ScoreWorksMemos'에 담음. 다시 저장하면 앞서 넣은 메모 주석(SWMemo 표시)은 빼고 새로 넣음 — 지운 메모 그림이 남지 않음
 const MEMO_OCG = 'ScoreWorks 메모';
+function memoOnePart() { const S = state.score; return S && S.isComposite && state.parts.length === 1 && state.parts[0].sc && state.parts[0].sc.doc ? state.parts[0].sc : null; }
 function memoPdfGeo(k, G) {   // 원본 PDF 쪽 좌표(pt, 위에서 아래) — 단 맨 위 오선 기준(svMemoGeo와 같은 비율)
   const g = G && G.geo[k]; if (!g) return null;
   const L = G.sc.layouts[g.page]; if (!L || !L.staves[g.staff]) return null;
@@ -7187,7 +7191,8 @@ function memoPdfGeo(k, G) {   // 원본 PDF 쪽 좌표(pt, 위에서 아래) —
   return { page: g.page, x0: g.x0, w: Math.max(1, g.x1 - g.x0), y: st.top, sh: Math.max(4, st.bottom - st.top) };
 }
 async function memoPdfMake() {
-  const G = state.scoreGeo, sc = state.score;
+  let G = state.scoreGeo, sc = state.score;
+  const one = memoOnePart(); if (one) { sc = one; G = [state.compGeoDef, state.scoreGeo].find(x => x && x.sc === one) || null; }   // 331번: '파트보 열기'로 연 파트보 하나(합친 악보 꼴이지만 PDF는 하나)
   if (!sc || sc.isComposite || !G || !G.sc || !G.sc.doc || G.sc !== sc) throw new Error(sc && sc.isComposite ? '파트보 여러 개를 합친 악보는 아직 메모 넣은 PDF로 저장하지 못합니다(파트보 하나씩 열어 주세요)' : '원본 PDF 악보를 열었을 때만 저장할 수 있습니다');
   memoEndEdit(true);
   const Lb = await prnLib(), out = await Lb.PDFDocument.load(await G.sc.doc.getData(), { ignoreEncryption: true, updateMetadata: false });

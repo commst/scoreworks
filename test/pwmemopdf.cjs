@@ -58,6 +58,26 @@ const annots = async f => { const d = await Lb.PDFDocument.load(fs.readFileSync(
   await q2.waitForFunction(() => /읽었습니다/.test(document.getElementById('fileInfo').textContent), null, { timeout: 120000 }); await q2.waitForTimeout(1500);
   const L3 = await q2.evaluate(() => window.__memo.list().map(m => m.t).sort().join('|'));
   ok('같은 기기에서 다시 열면 고친 메모(이 기기 것이 더 새것)', L3 === '아주 빠르게|홍길동', L3);
+  // 331번(사용자 12-22): '파트보 열기'로 연 파트보 하나에서도 저장(합친 악보로 보고 막았음), 다시 파트보 열기로 열면 메모
+  const PART = '/tmp/pick-memopart.pdf', PART2 = '/tmp/pick-memopart2.pdf'; fs.copyFileSync(SM + fs.readdirSync(SM).find(f => f.startsWith(process.env.PART || '047aeebe')), PART);
+  const loadPart = async (x, f) => {
+    await x.goto(HTML); await x.waitForTimeout(800); await x.setInputFiles('#partsInput', f);
+    await x.waitForFunction(() => window.__st && (window.__st.parts || []).length === 1 && document.getElementById('viewScore'), null, { timeout: 120000 }); await x.waitForTimeout(2500);
+    await x.evaluate(() => { const m = document.getElementById('msg'); if (m && !m.hidden) m.click(); }); await x.click('#viewScore'); await x.waitForTimeout(1500);
+  };
+  const r3p = await page(); await loadPart(r3p, PART);
+  const nP = await r3p.evaluate(() => { const n = window.__st.bars[1].number; window.__memo.set(n, '징 크게', '#d32f2f'); return n; });
+  const r3 = await r3p.evaluate(() => window.__memo.pdf().then(r => r, e => ({ err: String(e && e.message || e) })));
+  ok('파트보 열기로 연 파트보 하나도 메모 넣은 PDF 저장', !r3.err && r3.count === 1, r3.err || String(r3.count));
+  if (!r3.err) {
+    fs.writeFileSync(PART2, Buffer.from(r3.bytes)); A = await annots(PART2);
+    ok('파트보: 메모 그림·자료', A.n === 1 && A.info && Object.values(A.info.memos).length === 1);
+    const r4p = await page(); await loadPart(r4p, PART2); await r4p.waitForFunction(() => window.__memo.list().length > 0, null, { timeout: 8000 }).catch(() => {});
+    ok('파트보 열기로 다시 열면(다른 기기) 메모', await r4p.evaluate(() => window.__memo.list().map(m => m.n + ':' + m.t).join('|')) === nP + ':징 크게', await r4p.evaluate(() => JSON.stringify(window.__memo.list())));
+    ok('파트보: 앱에서는 그림 감춤', await r4p.evaluate(() => { const d = window.__st.parts[0].sc.doc; return !!d._swOc; }));
+    p.errs.push(...r4p.errs);
+  }
+  p.errs.push(...r3p.errs);
   ok('페이지 오류 없음', !p.errs.length && !q.errs.length, [...p.errs, ...q.errs].slice(0, 3).join(' | '));
   await b.close(); console.log(fail ? `FAIL ${fail}` : 'ALL OK'); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
