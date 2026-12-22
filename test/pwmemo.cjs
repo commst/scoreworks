@@ -112,6 +112,7 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   ok('인식 악보 위 쪽지(옮긴 자리)', await p.evaluate(n => { const e = document.querySelector(`#recWrap .sv-memo[data-bar="${n}"]`); return !!e && e.classList.contains('moved'); }, n1));
   await p.evaluate(() => document.getElementById('viewScore').click()); await p.waitForTimeout(800);
   // 다시 열기
+  await p.waitForTimeout(6000);   // 저장소에 다 쓰기 전에(크롬은 몇 초 모아 씀) 곧바로 다시 열면 앞 내용이 읽힘(시험만의 일)
   await load(); await p.waitForFunction(() => window.__memo.list().length > 0, null, { timeout: 8000 }).catch(() => {});
   M = await L();
   ok('다시 열어도 메모 남음', M.length === 3 && M.find(m => m.n === n12).r.length === 2, JSON.stringify(M.map(m => m.n)));
