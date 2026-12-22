@@ -2390,7 +2390,10 @@ body, button, input, select, textarea { font-family: var(--font-body); }
         <li><details><summary>연 PDF에 메모를 바로 저장(컴퓨터 크롬·엣지)</summary><p>[📝 메모 ▾] → [💾 PDF에 메모 저장]을 누르면 따로 새 파일을 만들지 않고 연 PDF 파일에 메모를 바로 저장합니다. 처음 한 번 브라우저가 파일을 고쳐도 되는지 묻습니다. 저장하다 실패해도 원래 파일은 그대로입니다. 원래 PDF를 남기고 싶으면 [다른 이름으로 저장]을 누르세요. 휴대폰·사파리·파이어폭스는 지금처럼 새 파일(이름_메모.pdf)로 내려받습니다.</p></details></li>
         <li><details><summary>메모 넣은 PDF 저장: 다시 열면(다른 기기도) 메모를 고치고 지울 수 있음</summary><p>[📝 메모 ▾] → [💾 메모 넣은 PDF 저장]으로 연 PDF 전체(모든 쪽·모든 악기)에 메모를 넣어 새 PDF(이름_메모.pdf)로 저장합니다. 다른 PDF 보기·인쇄에서도 메모가 보이고, 이 PDF를 ScoreWorks에서 다시 열면 다른 기기에서도 메모가 쪽지로 나와 고치고 지울 수 있습니다. 다시 저장하면 지운 메모는 PDF에서도 빠집니다. 원래 PDF는 바뀌지 않습니다.</p></details></li>
       </ul>
-      <details class="hbug"><summary>버그 수정 <small>4건</small></summary><ul class="hlist">
+      <details class="hbug"><summary>버그 수정 <small>7건</small></summary><ul class="hlist">
+        <li><details><summary>편집: 타악 음을 누르면 다른 줄 음이 골라지던 것</summary><p>편집 중 인식 악보에서 장구·꽹과리 같은 타악 음을 누르면, 고른 음을 보이게 화면이 살짝 굴러간 뒤 그 자리에 온 다른 줄의 음이 다시 골라졌습니다. 이제 누른 타악 음이 그대로 골라집니다. 음 머리가 서로 겹친 곳을 누르면 누른 자리에 더 가까운 음을 고릅니다.</p></details></li>
+        <li><details><summary>편집: 원본 악보에서 고른 음이 음표판 뒤에 가리던 것</summary><p>원본 악보 보기에서 총보처럼 한 단이 화면보다 길면 고른 음(파란 동그라미)이 아래 음표판 뒤에 가려 보이지 않을 때가 있었습니다. 이제 고른 음이 보이는 곳까지 악보를 굴립니다.</p></details></li>
+        <li><details><summary>파일로 연 화면에서 문제점 신고가 보내지지 않던 것</summary><p>웹 주소가 아니라 내려받은 파일로 연 화면에서 [문제점 신고하기]로 첨부와 함께 보내면 멈추던 것을 고쳤습니다.</p></details></li>
         <li><details><summary>메모를 넣어 저장한 PDF에 노란 말풍선이 보이던 것</summary><p>메모를 넣어 저장한 PDF를 엣지 등으로 열거나 인쇄하면 메모 옆에 노란 말풍선(댓글 표시)이 함께 나왔습니다. 이제 메모를 쪽 그림으로 넣어 말풍선이 없습니다. 이미 저장한 PDF는 ScoreWorks에서 열어 다시 저장하면 말풍선이 없어집니다.</p></details></li>
         <li><details><summary>고른 악기 PDF를 ScoreWorks에서 열면 마디 번호가 안 보이던 것</summary><p>총보에서 고른 악기로 만든 PDF는 브라우저에서는 마디 번호가 보이지만, ScoreWorks로 다시 열면 번호만 빠졌습니다(번호를 PDF에 들어가지 않는 글꼴로 적었기 때문). 이제 번호를 선 모양으로 그려 어디서 열어도 보이고, 조금 더 크고 오선에서 떨어지게 적습니다. 예전에 만든 PDF는 다시 만들어 주세요.</p></details></li>
         <li><details><summary>파트보 칸에 올린 가야금·양금·피아노 등의 아랫줄이 빠지던 것, 월광 가야금 7·8마디</summary><p>가야금처럼 오선 둘(높은음자리표·낮은음자리표)로 된 파트보를 파트보 칸에 올리면 윗오선만 읽어 편집 화면·재생·MusicXML에 아랫줄이 없었습니다. 피리·태평소 합본, 여러 줄 타악 파트보도 첫 줄만 나왔습니다. 이제 총보 칸으로 연 것처럼 줄을 모두 읽고, 큰보표는 '가야금 (윗줄)'·'(아랫줄)'로 나와 인식 악보에서도 대보표로 보입니다. 월광 가야금 파트보는 마디선 대신 물결선(아르페지오)만 있는 7·8마디를 한 마디로 읽어 9마디(반복 시작)에 8이 붙던 것도 고쳤습니다(9마디부터 12/8).</p></details></li>
@@ -12231,11 +12234,13 @@ function edParse(id) {
 // 누른 자리에서 가장 가까운 음(머리 가운데까지 20px 안)
 function edNoteAt(ev) {
   const c = REC.chunks.find(q => q.el === ev.currentTarget); if (!c) return null;
-  let best = null, bd = 20;
+  let best = null, bd = 20, bc = Infinity;
   for (const el of c.el.querySelectorAll('g.note[data-id^="n"]')) {
     const h = el.querySelector('.notehead') || el, b = h.getBoundingClientRect(); if (!b.width && !b.height) continue;
     const dx = ev.clientX < b.left ? b.left - ev.clientX : ev.clientX > b.right ? ev.clientX - b.right : 0, dy = ev.clientY < b.top ? b.top - ev.clientY : ev.clientY > b.bottom ? ev.clientY - b.bottom : 0, d = Math.hypot(dx, dy);
-    if (d < bd) { bd = d; best = el.getAttribute('data-id'); }
+    // 336번: 머리 상자가 겹치면(빽빽한 총보에서 위 줄 덧줄 음과 아래 타악 음 등) 누른 자리가 상자 가운데에 더 가까운 음 — 예전에는 먼저 그린 음이 골라졌음
+    const cd = Math.hypot(ev.clientX - (b.left + b.right) / 2, ev.clientY - (b.top + b.bottom) / 2);
+    if (d < bd - 0.01 || (d < bd + 0.01 && cd < bc)) { bd = d; bc = cd; best = el.getAttribute('data-id'); }
   }
   const s = best && edParse(best); return s ? s.id : null;
 }
@@ -12287,6 +12292,8 @@ function edRevealPdf(k) {
   const wbr = wrap.getBoundingClientRect(), pal = PAL.el && !PAL.el.hidden ? PAL.el.getBoundingClientRect() : null, dockH = $('scoreView').classList.contains('sv-full') ? 0 : (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dockh')) || 0), visB = Math.min(wbr.bottom, innerHeight - dockH, pal && pal.left < wbr.right && pal.right > wbr.left ? pal.top : Infinity), cover = Math.max(0, wbr.bottom - visB);   // 음표판(222번)·연주 막대·화면 밖에 가리는 아래쪽
   if (y < wrap.scrollTop + 10 || yb > wrap.scrollTop + wrap.clientHeight - 10 - cover) { REC.sync = performance.now() + 700; wrap.scrollTop = Math.max(0, y - wrap.clientHeight * 0.25); }   // 나란히 함께 넘기기가 인식 악보를 끌고 가지 않게
   { const tb = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tbh')) || 56, sy = wrap.getBoundingClientRect().top + (y - wrap.scrollTop); if (sy > visB - 30 || sy < tb) window.scrollBy(0, sy - (tb + (visB - tb) * 0.35)); }   // 악보 칸 자체가 화면 아래로 밀려 있으면 쪽을 굴려 보이게(222번)
+  // 336번: 단이 화면보다 길면(총보) 단 위쪽만 맞춰져 고른 음이 아래 음표판 뒤에 가렸음 — 파란 동그라미 자리가 안 보이면 그 자리를 보이게
+  if (ED.sel && ED.sel.k === k) { edPdfRing(); const rg = ED.rings[0]; if (rg && rg.offsetParent) { const rr = rg.getBoundingClientRect(), wr = wrap.getBoundingClientRect(), pl = PAL.el && !PAL.el.hidden ? PAL.el.getBoundingClientRect() : null, vb = Math.min(wr.bottom, innerHeight - dockH, pl && pl.left < rr.right && pl.right > rr.left ? pl.top : Infinity) - 12; if (rr.height && (rr.bottom > vb || rr.top < wr.top + 8)) { REC.sync = performance.now() + 700; wrap.scrollTop += rr.top - (wr.top + Math.max(40, (vb - wr.top) * 0.35)); } } }
   setTimeout(edPdfRing, 300);
 }
 // 인식 악보 표시: 고친 음 보라(ed-mod), 고른 음 파랑(ed-sel)
@@ -12456,7 +12463,7 @@ function edDragDown(ev) {
   if (ED.rng) { ED.rng = null; rngMark(); }
   if (!ED.sel || ED.sel.id !== id) edSelect(id);
   edHear();   // 310번
-  const c = edCtx(); if (!c || c.s.tie || !c.ce.midis || !c.ce.midis.length) return false;
+  const c = edCtx(); if (!c || c.s.tie || !c.ce.midis || !c.ce.midis.length) { ED.downAt = Date.now(); return false; }   // 336번: 끌 수 없는 음(타악·붙임줄 뒤 음)도 누를 때 골랐으면 뒤이은 click은 무시 — 고른 음을 보이게 화면이 굴러간 뒤 click이 다른 줄 음을 다시 골랐음
   const els = REC.idx.get(id) || [], h = els[0] && (els[0].querySelector('.notehead') || els[0]), hb = h && h.getBoundingClientRect();
   const half = Math.max(3, (hb && hb.height ? hb.height : 10) / 2);
   ED.drag = { id, x0: ev.clientX, y0: ev.clientY, half, steps: 0, dx: 0, move: false, P: null, els, el: ev.currentTarget, pid: ev.pointerId, midis: c.ce.midis.slice(), kf: c.re.kf || 0, tip: null, dur: c.ce.dur, key: c.key };
@@ -13586,7 +13593,7 @@ document.addEventListener('keydown', ev => {
   else done = false;
   if (done) { ev.preventDefault(); ev.stopImmediatePropagation(); }
 }, true);
-window.__ed = { select: id => edSelect(id), silent: key => state.bars.map((b, k) => { const bi = kbBarIdx(key, k); return bi >= 0 && barSilent(state.lineRes[key].bars[bi]) ? k : -1; }).filter(k => k >= 0), stPt: (key, k) => { const S = recStaffOf(key, k); if (!S) return null; const r = S.m.getBoundingClientRect(); return [r.left + r.width * 0.5, (S.top + S.bot) / 2]; }, ptgt: () => ED.ptgt && { key: ED.ptgt.key, k: ED.ptgt.k }, keys: () => Object.keys(state.lineRes).join(','), lvl: k => state.bars[k] ? state.bars[k].events.filter(e => String(e.line) === '0').map(e => +(e.lvl || 0).toFixed(2)) : null, barLen: (key, k) => { const b = state.lineRes[key] && state.lineRes[key].bars[k]; return b ? String(b.barLen) : null; }, sel: () => ED.sel && { ...ED.sel }, ctx: () => { const c = edCtx(); return c && { key: c.key, bi: c.bi, number: c.nb.number, now: c.ce.midis, dur: String(c.ce.dur), orig: c.re.midis, rec: c.rec }; }, verdict: () => ED.verdict && ED.verdict.v, judge: () => edJudge(), ids: () => [...REC.idx.keys()], barOk: () => { const c = edCtx(); return !!c && barOk(c.key, c.bi); }, diff: () => diffIdx.map(f => [f.key, f.number, f.n, f.memo]), evs: (key, k) => { const b = state.lineRes[key] && state.lineRes[key].bars[k]; return b ? b.events.map(e => [String(e.t), String(e.dur), e.voice, e.midis || null, e.pos == null ? null : e.pos, !!e.edited, !!e.tie]) : null; }, xml: () => { const x = buildMusicXml(); return x.length; }, xmlFile: () => buildMusicXml(), pos: (x, y) => { const e = document.elementFromPoint(x, y), ch = e && e.closest('.rec-chunk'); if (!ch) return 'no chunk'; const P = recPosAt({ currentTarget: ch, clientX: x, clientY: y }, palDur()); return P && { k: P.k, key: P.key, t: String(P.t), pitch: P.pitch }; }, pal: () => ({ ...PAL, el: !!PAL.el && !PAL.el.hidden, ghost: null }), pdfAt: (x, y) => { const el = document.elementFromPoint(x, y), d = el && el.closest('.sv-page'); if (!d) return 'no page'; const pi = +(d.dataset.panel != null ? d.dataset.panel : d.dataset.page); return edPdfNoteAt(pi, d, { clientX: x, clientY: y }); } };   // 시험용
+window.__ed = { select: id => edSelect(id), silent: key => state.bars.map((b, k) => { const bi = kbBarIdx(key, k); return bi >= 0 && barSilent(state.lineRes[key].bars[bi]) ? k : -1; }).filter(k => k >= 0), stPt: (key, k) => { const S = recStaffOf(key, k); if (!S) return null; const r = S.m.getBoundingClientRect(); return [r.left + r.width * 0.5, (S.top + S.bot) / 2]; }, ptgt: () => ED.ptgt && { key: ED.ptgt.key, k: ED.ptgt.k }, keys: () => Object.keys(state.lineRes).join(','), lvl: k => state.bars[k] ? state.bars[k].events.filter(e => String(e.line) === '0').map(e => +(e.lvl || 0).toFixed(2)) : null, barLen: (key, k) => { const b = state.lineRes[key] && state.lineRes[key].bars[k]; return b ? String(b.barLen) : null; }, sel: () => ED.sel && { ...ED.sel }, ctx: () => { const c = edCtx(); return c && { key: c.key, bi: c.bi, number: c.nb.number, now: c.ce.midis, dur: String(c.ce.dur), orig: c.re.midis, rec: c.rec }; }, verdict: () => ED.verdict && ED.verdict.v, judge: () => edJudge(), ids: () => [...REC.idx.keys()], undoN: () => undoStack.length, noteAt: (x, y) => { const e = document.elementFromPoint(x, y), ch = e && e.closest('.rec-chunk'); return ch ? edNoteAt({ currentTarget: ch, clientX: x, clientY: y }) : 'no chunk ' + (e && e.tagName + '.' + e.className); }, edSnap: () => JSON.stringify([...editStore]), barOk: () => { const c = edCtx(); return !!c && barOk(c.key, c.bi); }, diff: () => diffIdx.map(f => [f.key, f.number, f.n, f.memo]), evs: (key, k) => { const b = state.lineRes[key] && state.lineRes[key].bars[k]; return b ? b.events.map(e => [String(e.t), String(e.dur), e.voice, e.midis || null, e.pos == null ? null : e.pos, !!e.edited, !!e.tie]) : null; }, xml: () => { const x = buildMusicXml(); return x.length; }, xmlFile: () => buildMusicXml(), pos: (x, y) => { const e = document.elementFromPoint(x, y), ch = e && e.closest('.rec-chunk'); if (!ch) return 'no chunk'; const P = recPosAt({ currentTarget: ch, clientX: x, clientY: y }, palDur()); return P && { k: P.k, key: P.key, t: String(P.t), pitch: P.pitch }; }, pal: () => ({ ...PAL, el: !!PAL.el && !PAL.el.hidden, ghost: null }), pdfAt: (x, y) => { const el = document.elementFromPoint(x, y), d = el && el.closest('.sv-page'); if (!d) return 'no page'; const pi = +(d.dataset.panel != null ? d.dataset.panel : d.dataset.page); return edPdfNoteAt(pi, d, { clientX: x, clientY: y }); } };   // 시험용
 window.__recSys = () => { const G = svGeo(); return REC.chunks.flatMap(c => [...c.el.querySelectorAll('g.system')].map(sy => [...sy.querySelectorAll('g.measure')].map(m => { const k = c.from + c.ms.indexOf(m), g = G && G.geo[k]; return g ? g.page + '.' + g.staff : '?'; }))); };   // 시험용(221번): 인식 악보 단마다 마디의 PDF 쪽.단
 window.__recSrcs = () => REC.chunks.map(c => c.src);   // 속도 재기용(229번)
 window.__recWedges = () => ({ n: (REC.parts || []).reduce((n, P) => n + P.ms.reduce((k, m) => k + m.getElementsByTagName('wedge').length, 0), 0), chunks: REC.chunks.map(c => recXWedgeList(c).map(w => w.kind + ':' + w.mi)) });   // 274번 시험
@@ -18953,7 +18960,7 @@ function reportPostForm(fields, file, fname) {
     const nm = 'repFrame' + Date.now(), ifr = document.createElement('iframe'); ifr.name = nm; ifr.title = '제보 전송'; ifr.style.display = 'none'; ifr.setAttribute('aria-hidden', 'true');
     const fm = document.createElement('form'); fm.method = 'POST'; fm.action = 'https://formsubmit.co/' + REPORT_TO; fm.enctype = 'multipart/form-data'; fm.target = nm; fm.style.display = 'none';
     const web = /^https?:$/.test(location.protocol), tag = 'sent=' + Date.now();
-    const next = new URL('version.json?' + tag, web ? location.href : APP_URL).href;
+    const next = new URL('version.json?' + tag, web ? location.href : 'https://commst.github.io/scoreworks/').href;   // 336번: APP_URL은 시작 검사 스크립트 안에만 있어 파일로 연 화면에서 신고 보내기가 ReferenceError로 멈췄음
     for (const [k, v] of Object.entries(Object.assign({}, fields, { _next: next }))) { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; fm.append(i); }
     const fi = document.createElement('input'); fi.type = 'file'; fi.name = 'attachment';
     try { const dt = new DataTransfer(); dt.items.add(new File([file], fname, { type: file.type || 'application/octet-stream' })); fi.files = dt.files; } catch (e) { resolve('nofile'); return; }
@@ -19077,7 +19084,7 @@ $('histBtn').addEventListener('click', openHistory); $('histBtn2').addEventListe
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-22 11:47';
+const APP_VERSION = '2026-12-22 17:34';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();

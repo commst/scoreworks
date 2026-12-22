@@ -506,7 +506,7 @@ python3 tools/gen_outline_templates.py <fonts 폴더> src/outline-templates.js
 | `node test/regrn.mjs <이전 score-parser.js> 악보.pdf …` | 마디 번호로 맞대는 회귀 검사: 빈 마디→음(FILL), 음→빈 마디, 음이 바뀜(경고 변화별), 마디가 생김·없어짐. 마디 수가 바뀌는 수정에 |
 | `node test/dumpbars.mjs <폴더> 악보.pdf …`, `test/cmp/` | 총보↔파트보 대조: 마디 서명 뽑기 → 줄 짝짓기·마디 정렬 → 다른 마디 분류·그림 대조 (자세한 것은 test/cmp/README.md) |
 | `S=<출력 폴더> node test/vis.mjs <샘플 접두어> [개수]` | 다시 읽은 마디를 PDF에서 잘라 그림으로(눈으로 대조) |
-| `node test/pwv2.cjs <html> desktop\|tablet\|phone`, `fuzz2.cjs`, `pwedit.cjs <html>` 등 | 화면 자동 시험(Playwright). 한글 파일 이름은 올라가지 않아 샘플을 `/tmp/pick-<접두어>.pdf`로 복사해 씀. pwv2는 `PRE=<접두어>`로 다른 샘플 |
+| `node test/pwv2.cjs <html> desktop\|tablet\|phone`, `fuzz2.cjs`, `fuzzed.cjs [씨앗] [횟수] [접두어]`(편집 무작위, `CHECK=undo`·`CHECK=1`), `pwedit.cjs <html>` 등 | 화면 자동 시험(Playwright). 한글 파일 이름은 올라가지 않아 샘플을 `/tmp/pick-<접두어>.pdf`로 복사해 씀. pwv2는 `PRE=<접두어>`로 다른 샘플 |
 | `python3 test/levelref.py /tmp/levelref.musicxml` → `node test/levelstems.mjs <html> /tmp/levelref.musicxml <폴더>` → `python3 test/levelmeas.py <폴더>` | 악기 기본 음량 측정(곡과 상관없는 시험 악보로 악기·타악 소리마다 크기, 157번). 기본 음량(LV·GAIN)을 바꾸면 이것으로 확인 |
 | `node test/stems.mjs <html> <접두어> <폴더>` → `test/frontier/*.py` | 줄마다(크기 맞추기 없이) WAV를 받아 실제 연주 음원과 악기별 크기·대역·울림 비교 (test/frontier/README.md) |
 | `node test/pwsvscroll.cjs [html] [phone]` | 악보로 보기 스크롤 시험(187번): 소나기 총보를 일시정지한 채 끝까지·처음까지 스크롤해 보이는 쪽에 그림이 있는지(쪽 그림 지우기는 보이는 쪽을 빼고) |
