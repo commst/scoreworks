@@ -2382,7 +2382,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
         <li><details><summary>연 PDF에 메모를 바로 저장(컴퓨터 크롬·엣지)</summary><p>[📝 메모 ▾] → [💾 PDF에 메모 저장]을 누르면 따로 새 파일을 만들지 않고 연 PDF 파일에 메모를 바로 저장합니다. 처음 한 번 브라우저가 파일을 고쳐도 되는지 묻습니다. 저장하다 실패해도 원래 파일은 그대로입니다. 원래 PDF를 남기고 싶으면 [다른 이름으로 저장]을 누르세요. 휴대폰·사파리·파이어폭스는 지금처럼 새 파일(이름_메모.pdf)로 내려받습니다.</p></details></li>
         <li><details><summary>메모 넣은 PDF 저장: 다시 열면(다른 기기도) 메모를 고치고 지울 수 있음</summary><p>[📝 메모 ▾] → [💾 메모 넣은 PDF 저장]으로 연 PDF 전체(모든 쪽·모든 악기)에 메모를 넣어 새 PDF(이름_메모.pdf)로 저장합니다. 다른 PDF 보기·인쇄에서도 메모가 보이고, 이 PDF를 ScoreWorks에서 다시 열면 다른 기기에서도 메모가 쪽지로 나와 고치고 지울 수 있습니다. 다시 저장하면 지운 메모는 PDF에서도 빠집니다. 원래 PDF는 바뀌지 않습니다.</p></details></li>
       </ul>
-      <details class="hbug"><summary>버그 수정 <small>2건</small></summary><ul class="hlist">
+      <details class="hbug"><summary>버그 수정 <small>3건</small></summary><ul class="hlist">
+        <li><details><summary>고른 악기 PDF를 ScoreWorks에서 열면 마디 번호가 안 보이던 것</summary><p>총보에서 고른 악기로 만든 PDF는 브라우저에서는 마디 번호가 보이지만, ScoreWorks로 다시 열면 번호만 빠졌습니다(번호를 PDF에 들어가지 않는 글꼴로 적었기 때문). 이제 번호를 선 모양으로 그려 어디서 열어도 보이고, 조금 더 크고 오선에서 떨어지게 적습니다. 예전에 만든 PDF는 다시 만들어 주세요.</p></details></li>
         <li><details><summary>파트보 칸에 올린 가야금·양금·피아노 등의 아랫줄이 빠지던 것, 월광 가야금 7·8마디</summary><p>가야금처럼 오선 둘(높은음자리표·낮은음자리표)로 된 파트보를 파트보 칸에 올리면 윗오선만 읽어 편집 화면·재생·MusicXML에 아랫줄이 없었습니다. 피리·태평소 합본, 여러 줄 타악 파트보도 첫 줄만 나왔습니다. 이제 총보 칸으로 연 것처럼 줄을 모두 읽고, 큰보표는 '가야금 (윗줄)'·'(아랫줄)'로 나와 인식 악보에서도 대보표로 보입니다. 월광 가야금 파트보는 마디선 대신 물결선(아르페지오)만 있는 7·8마디를 한 마디로 읽어 9마디(반복 시작)에 8이 붙던 것도 고쳤습니다(9마디부터 12/8).</p></details></li>
         <li><details><summary>파트보 열기로 연 파트보에서 메모 넣은 PDF 저장이 안 되던 것</summary><p>'파트보 열기'로 파트보 하나를 열면 여러 파트보를 합친 악보로 보고 "파트보 하나씩 열어 주세요"라며 막았습니다. 이제 파트보 하나면 저장되고, 저장한 PDF를 파트보 열기로 다시 열어도 메모를 고치고 지울 수 있습니다. 써 둔 메모는 그대로 남습니다.</p></details></li>
       </ul></details>
@@ -4161,14 +4162,18 @@ function prnMarksApply(G, strips) {
     if (PRN.num === 'none') return;
     const L = G.sc.layouts[sp.page], st = L && L.staves[sp.staff]; if (!st) return;
     const geo = (sp.key && state.lineRes[sp.key] && state.lineRes[sp.key].geo) || G.geo, nums = [];
-    geo.forEach((g, k) => { if (!g || g.page !== sp.page || g.staff !== sp.staff || !state.bars[k]) return; const first = !nums.length; if (PRN.num === 'sys' && !first) return; nums.push({ x: first ? st.x0 + 1 : g.x0 + 1.5, y: st.top - 3, n: String(state.bars[k].number) }); });
+    geo.forEach((g, k) => { if (!g || g.page !== sp.page || g.staff !== sp.staff || !state.bars[k]) return; const first = !nums.length; if (PRN.num === 'sys' && !first) return; nums.push({ x: first ? st.x0 + 1 : g.x0 + 1.5, y: st.top - (st.oneLine || st.bottom - st.top < 4 ? 8 : 4), n: String(state.bars[k].number) }); });
     if (nums.length) sp.nums = nums;
   });
 }
-const PRN_NUM_PT = 7;   // 새 마디 번호 글자 크기(원본 쪽 점 단위)
+const PRN_NUM_PT = 9;   // 새 마디 번호 글자 크기(원본 쪽 점 단위)
+// 334번: 마디 번호 숫자 모양(DejaVu Sans 0~9 윤곽, 2048 단위·아래로 +, 기준선 0) — PDF 글꼴(Helvetica)로 적으면 글꼴이 PDF에 들어가지 않아
+// ScoreWorks(pdf.js, 글꼴 끔)로 다시 열면 번호가 그려지지 않았음 → 화면·PDF 모두 같은 윤곽(선)으로 그림
+const PRN_DIG = {"0":["M651 -1360Q495 -1360 416 -1206Q338 -1053 338 -745Q338 -438 416 -284Q495 -131 651 -131Q808 -131 886 -284Q965 -438 965 -745Q965 -1053 886 -1206Q808 -1360 651 -1360ZM651 -1520Q902 -1520 1034 -1322Q1167 -1123 1167 -745Q1167 -368 1034 -170Q902 29 651 29Q400 29 268 -170Q135 -368 135 -745Q135 -1123 268 -1322Q400 -1520 651 -1520Z",1303],"1":["M254 -170H584V-1309L225 -1237V-1421L582 -1493H784V-170H1114V0H254Z",1303],"2":["M393 -170H1098V0H150V-170Q265 -289 464 -490Q662 -690 713 -748Q810 -857 848 -932Q887 -1008 887 -1081Q887 -1200 804 -1275Q720 -1350 586 -1350Q491 -1350 386 -1317Q280 -1284 160 -1217V-1421Q282 -1470 388 -1495Q494 -1520 582 -1520Q814 -1520 952 -1404Q1090 -1288 1090 -1094Q1090 -1002 1056 -920Q1021 -837 930 -725Q905 -696 771 -558Q637 -419 393 -170Z",1303],"3":["M831 -805Q976 -774 1058 -676Q1139 -578 1139 -434Q1139 -213 987 -92Q835 29 555 29Q461 29 362 10Q262 -8 156 -45V-240Q240 -191 340 -166Q440 -141 549 -141Q739 -141 838 -216Q938 -291 938 -434Q938 -566 846 -640Q753 -715 588 -715H414V-881H596Q745 -881 824 -940Q903 -1000 903 -1112Q903 -1227 822 -1288Q740 -1350 588 -1350Q505 -1350 410 -1332Q315 -1314 201 -1276V-1456Q316 -1488 416 -1504Q517 -1520 606 -1520Q836 -1520 970 -1416Q1104 -1311 1104 -1133Q1104 -1009 1033 -924Q962 -838 831 -805Z",1303],"4":["M774 -1317 264 -520H774ZM721 -1493H975V-520H1188V-352H975V0H774V-352H100V-547Z",1303],"5":["M221 -1493H1014V-1323H406V-957Q450 -972 494 -980Q538 -987 582 -987Q832 -987 978 -850Q1124 -713 1124 -479Q1124 -238 974 -104Q824 29 551 29Q457 29 360 13Q262 -3 158 -35V-238Q248 -189 344 -165Q440 -141 547 -141Q720 -141 821 -232Q922 -323 922 -479Q922 -635 821 -726Q720 -817 547 -817Q466 -817 386 -799Q305 -781 221 -743Z",1303],"6":["M676 -827Q540 -827 460 -734Q381 -641 381 -479Q381 -318 460 -224Q540 -131 676 -131Q812 -131 892 -224Q971 -318 971 -479Q971 -641 892 -734Q812 -827 676 -827ZM1077 -1460V-1276Q1001 -1312 924 -1331Q846 -1350 770 -1350Q570 -1350 464 -1215Q359 -1080 344 -807Q403 -894 492 -940Q581 -987 688 -987Q913 -987 1044 -850Q1174 -714 1174 -479Q1174 -249 1038 -110Q902 29 676 29Q417 29 280 -170Q143 -368 143 -745Q143 -1099 311 -1310Q479 -1520 762 -1520Q838 -1520 916 -1505Q993 -1490 1077 -1460Z",1303],"7":["M168 -1493H1128V-1407L586 0H375L885 -1323H168Z",1303],"8":["M651 -709Q507 -709 424 -632Q342 -555 342 -420Q342 -285 424 -208Q507 -131 651 -131Q795 -131 878 -208Q961 -286 961 -420Q961 -555 878 -632Q796 -709 651 -709ZM449 -795Q319 -827 246 -916Q174 -1005 174 -1133Q174 -1312 302 -1416Q429 -1520 651 -1520Q874 -1520 1001 -1416Q1128 -1312 1128 -1133Q1128 -1005 1056 -916Q983 -827 854 -795Q1000 -761 1082 -662Q1163 -563 1163 -420Q1163 -203 1030 -87Q898 29 651 29Q404 29 272 -87Q139 -203 139 -420Q139 -563 221 -662Q303 -761 449 -795ZM375 -1114Q375 -998 448 -933Q520 -868 651 -868Q781 -868 854 -933Q928 -998 928 -1114Q928 -1230 854 -1295Q781 -1360 651 -1360Q520 -1360 448 -1295Q375 -1230 375 -1114Z",1303],"9":["M225 -31V-215Q301 -179 379 -160Q457 -141 532 -141Q732 -141 838 -276Q943 -410 958 -684Q900 -598 811 -552Q722 -506 614 -506Q390 -506 260 -642Q129 -777 129 -1012Q129 -1242 265 -1381Q401 -1520 627 -1520Q886 -1520 1022 -1322Q1159 -1123 1159 -745Q1159 -392 992 -182Q824 29 541 29Q465 29 387 14Q309 -1 225 -31ZM627 -664Q763 -664 842 -757Q922 -850 922 -1012Q922 -1173 842 -1266Q763 -1360 627 -1360Q491 -1360 412 -1266Q332 -1173 332 -1012Q332 -850 412 -757Q491 -664 627 -664Z",1303]};
+function prnNumDraw(cx, n, x, y, pt) { const k = pt / 2048; cx.save(); cx.translate(x, y); cx.scale(k, k); for (const ch of n) { const g = PRN_DIG[ch]; if (!g) continue; cx.fill(new Path2D(g[0])); cx.translate(g[1], 0); } cx.restore(); }
 function prnPaintExtra(cx, P, s) {
   if (P.wouts) { cx.fillStyle = '#fff'; for (const r of P.wouts) cx.fillRect((r.x0 - P.ox) * s, (r.y0 - P.oy) * s, (r.x1 - r.x0) * s, (r.y1 - r.y0) * s); }
-  if (P.nums) { cx.fillStyle = '#000'; cx.font = `${PRN_NUM_PT * s}px Helvetica, Arial, sans-serif`; cx.textBaseline = 'alphabetic'; for (const q of P.nums) cx.fillText(q.n, (q.x - P.ox) * s, (q.y - P.oy) * s); }
+  if (P.nums) { cx.fillStyle = '#000'; for (const q of P.nums) prnNumDraw(cx, q.n, (q.x - P.ox) * s, (q.y - P.oy) * s, PRN_NUM_PT * s); }
 }
 async function prnBuild(G, vps, pages, strips) {
   const wrap = $('svWrap'); if (!strips.length) return; const myKey = svKey;
@@ -4245,7 +4250,7 @@ async function prnMake() {
   const G = svPartRes(), lay = PRN.lay; if (!prnOn() || !G || !lay || lay.key !== svKey) throw new Error('인쇄 모양이 아직 준비되지 않았습니다');
   const Lb = await prnLib();
   const src = await Lb.PDFDocument.load(await G.sc.doc.getData(), { ignoreEncryption: true });
-  const out = await Lb.PDFDocument.create(), emb = new Map(); let numFont = null;
+  const out = await Lb.PDFDocument.create(), emb = new Map();
   for (const pi of [...new Set(lay.pages.flat().map(it => it.page))]) {
     const pg = await G.sc.doc.getPage(pi + 1), v = pg.view;
     if ((pg.rotate || 0) % 360) throw new Error(`원본 ${pi + 1}쪽이 돌려 놓은 쪽이라 PDF로 옮기지 못합니다`);
@@ -4261,7 +4266,7 @@ async function prnMake() {
       p.drawPage(E.e, { x: 0, y: top - (E.h - it.y0) * k, xScale: k, yScale: k });
       p.pushOperators(Lb.popGraphicsState());
       for (const r of it.wouts || []) p.drawRectangle({ x: r.x0 * k, y: top - (r.y1 - it.y0) * k, width: (r.x1 - r.x0) * k, height: (r.y1 - r.y0) * k, color: Lb.rgb(1, 1, 1) });   // 322번: 원본 마디 번호 가림
-      if (it.nums && it.nums.length) { if (!numFont) numFont = await out.embedFont(Lb.StandardFonts.Helvetica); for (const q of it.nums) p.drawText(q.n, { x: q.x * k, y: top - (q.y - it.y0) * k, size: PRN_NUM_PT * k, font: numFont, color: Lb.rgb(0, 0, 0) }); }
+      for (const q of it.nums || []) { let dx = 0; const sc = PRN_NUM_PT * k / 2048; for (const ch of q.n) { const g = PRN_DIG[ch]; if (!g) continue; p.drawSvgPath(g[0], { x: q.x * k + dx * sc, y: top - (q.y - it.y0) * k, scale: sc, color: Lb.rgb(0, 0, 0), borderWidth: 0 }); dx += g[1]; } }   // 334번: 글꼴 대신 윤곽
     }
   }
   if (PRN.memo) await prnMemoDraw(out, lay, G);   // 319번 마디 메모

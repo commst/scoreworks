@@ -96,6 +96,7 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   ok('PDF 첫 쪽에 원본 제목 글자', title && tx.includes(title), title);
   ok('PDF에 원본 악기 이름(대금·장구·대고)', /대\s*금/.test(tx) && /장\s*구/.test(tx) && /대\s*고/.test(tx));
   ok('고르지 않은 악기 이름은 없음(가야금)', !/가\s*야\s*금/.test(tx) || !/가\s*야\s*금/.test(src1));
+  ok('334 마디 번호를 글꼴로 적지 않음(Helvetica 없음 — ScoreWorks로 다시 열어도 보이게)', !/Helvetica/.test(cp.execSync(`pdffonts "${OUT}"`).toString()));
   // 322번 마디 번호: 줄 첫 마디(기본) → 모든 마디 → 안 함. 단 첫 띠의 표시 띠(빠르기 등)
   const nums = async v => { if (v) { await p.selectOption('#prnNum', v); await p.waitForTimeout(400); await p.waitForFunction(() => document.querySelectorAll('#svWrap .sv-prn-page').length > 0 && window.__prn.lay(), null, { timeout: 30000 }); await p.waitForTimeout(800); }
     const L = await p.evaluate(() => window.__prn.lay()); return L.pages.flat().reduce((a, x) => a + (x.nums || 0), 0); };
