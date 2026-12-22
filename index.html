@@ -2079,7 +2079,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
             <dt>반복할 때마다 빠르게</dt>
             <dd>어려운 대목을 느리게 시작해 점점 빠르게 익힐 때 씁니다. 켜면 구간 계속 반복도 함께 켜지고, 처음에는 연습 속도의 '처음 %'(기본 70%)로 연주하다가 한 바퀴 돌 때마다 '한 번에 +%'(기본 5%)씩 빨라져 연습 속도(100%)에 이르면 그 빠르기로 계속 반복합니다. 음 높이는 그대로입니다. 아래 연주 막대에 지금 몇 번째 반복인지, 몇 %인지 보입니다. 정지(⏹)하면 처음 %로 돌아갑니다.</dd>
             <dt>카운트인</dt>
-            <dd>연주 시작 전에 한 마디 동안 박에 맞춰 "똑, 딱, 딱, 딱" 클릭을 들려줍니다. 첫 박은 높은 소리입니다. 같이 칠 때 들어갈 타이밍을 잡는 용도입니다.
+            <dd>연주 시작 전에 한 마디 동안 박에 맞춰 "똑, 딱, 딱, 딱" 클릭을 들려줍니다. 첫 박은 높은 소리입니다. 같이 칠 때 들어갈 타이밍을 잡는 용도입니다. 연주 막대의 시간은 카운트인을 빼고 1마디를 0:00으로 셉니다.
               <span class="eg">12/8, ♩.=84 → 점4분 4번 클릭 후 연주 시작</span></dd>
             <dt>메트로놈</dt>
             <dd>연주하는 동안 내내 박마다 클릭을 깔아 줍니다. 마디 첫 박은 더 높은 소리입니다. 박은 템포 구간의 기준 음표 단위로 칩니다. 빠르기가 흔들리지 않게 연습할 때 켜세요. 클릭은 악기 소리가 적은 높은 대역의 짧은 '틱' 소리이고 음악과 따로 크기를 맞춰 묻히지 않습니다. 그래도 작으면 <b>메트로놈·카운트인 크기</b>를 '크게'·'아주 크게'로.</dd>
@@ -2386,7 +2386,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 22일</h3>
-      <h4>기능 업데이트 <small>2</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>3</small></h4><ul class="hlist">
+        <li><details><summary>재생 시간은 1마디를 0:00부터</summary><p>연주 막대의 시간이 카운트인 시간까지 세어 1마디가 0:06처럼 보였습니다. 이제 1마디가 0:00에서 시작하고, 전체 길이도 카운트인을 뺀 곡 길이로 보입니다. 카운트인 동안은 '카운트인'이라고 나옵니다.</p></details></li>
         <li><details><summary>연 PDF에 메모를 바로 저장(컴퓨터 크롬·엣지)</summary><p>[📝 메모 ▾] → [💾 PDF에 메모 저장]을 누르면 따로 새 파일을 만들지 않고 연 PDF 파일에 메모를 바로 저장합니다. 처음 한 번 브라우저가 파일을 고쳐도 되는지 묻습니다. 저장하다 실패해도 원래 파일은 그대로입니다. 원래 PDF를 남기고 싶으면 [다른 이름으로 저장]을 누르세요. 휴대폰·사파리·파이어폭스는 지금처럼 새 파일(이름_메모.pdf)로 내려받습니다.</p></details></li>
         <li><details><summary>메모 넣은 PDF 저장: 다시 열면(다른 기기도) 메모를 고치고 지울 수 있음</summary><p>[📝 메모 ▾] → [💾 메모 넣은 PDF 저장]으로 연 PDF 전체(모든 쪽·모든 악기)에 메모를 넣어 새 PDF(이름_메모.pdf)로 저장합니다. 다른 PDF 보기·인쇄에서도 메모가 보이고, 이 PDF를 ScoreWorks에서 다시 열면 다른 기기에서도 메모가 쪽지로 나와 고치고 지울 수 있습니다. 다시 저장하면 지운 메모는 PDF에서도 빠집니다. 원래 PDF는 바뀌지 않습니다.</p></details></li>
       </ul>
@@ -15198,6 +15199,8 @@ new MutationObserver(() => { $('miniNow').innerHTML = $('nowText').innerHTML; })
 new MutationObserver(() => { $('miniFill').style.width = $('trackFill').style.width; }).observe($('trackFill'), { attributes: true, attributeFilter: ['style'] });
 if ('IntersectionObserver' in window) new IntersectionObserver(es => { for (const e of es) $('mini').hidden = e.isIntersecting || !document.querySelector('#bars .b'); }).observe(document.querySelector('.transport'));
 function fmt(s) { s = Math.max(0, s); return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`; }
+// 337번: 보이는 재생 시각은 첫 마디(카운트인·앞 0.3초 뒤)를 0:00으로 — 예전에는 카운트인까지 세어 1마디가 0:06처럼 보였음. 진행 막대 길이·자리는 그대로 소리 전체
+const songT = (plan, t) => Math.max(0, t - ((plan && plan.t0) || 0)), songTotal = plan => Math.max(0, plan.total - (plan.t0 || 0));
 
 // 아이폰: 버튼을 누른 그 순간에 소리 요소를 한 번 깨워 둬야 나중에 재생된다 (무음 스위치와 상관없이 들림)
 const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQAAAAA=';
@@ -15327,10 +15330,10 @@ function tick() {
   if (!state.playing) return;   // 검사기 [▶ 이 마디]가 마디 끝에서 멈춤(svShow → pause) — '일시정지' 글을 덮어쓰지 않게
   if (viewMode === 'score') svNotesAt(t);
   // 화면은 글자가 바뀔 때만 다시 쓴다 (1초에 60번 다시 그리지 않게)
-  const html = (cur ? `<b class="num">${n}</b>마디${restTxt} <span class="num" style="color:var(--muted)">· ${fmt(t / spdRate())} / ${fmt(plan.total / spdRate())}</span>` : '<b>카운트인</b>') + rampTxt;
+  const html = (cur ? `<b class="num">${n}</b>마디${restTxt} <span class="num" style="color:var(--muted)">· ${fmt(songT(plan, t) / spdRate())} / ${fmt(songTotal(plan) / spdRate())}</span>` : '<b>카운트인</b>') + rampTxt;
   if (html !== tick.html) { $('nowText').innerHTML = html; tick.html = html; }
   const w = Math.min(100, t / plan.total * 100).toFixed(1) + '%';
-  if (!trackDrag && w !== tick.w) { $('trackFill').style.width = w; $('trackKnob').style.left = w; tick.w = w; const tr = $('track'); tr.setAttribute('aria-valuenow', Math.round(parseFloat(w))); tr.setAttribute('aria-valuetext', cur ? `${n}마디 · ${fmt(t / spdRate())}` : '카운트인'); }
+  if (!trackDrag && w !== tick.w) { $('trackFill').style.width = w; $('trackKnob').style.left = w; tick.w = w; const tr = $('track'); tr.setAttribute('aria-valuenow', Math.round(parseFloat(w))); tr.setAttribute('aria-valuetext', cur ? `${n}마디 · ${fmt(songT(plan, t) / spdRate())}` : '카운트인'); }
   if (n !== lastNow) {
     document.querySelectorAll('.b.now').forEach(e => e.classList.remove('now'));
     if (n) { const el = document.querySelector(`.b[data-n="${n}"]`); if (el) el.classList.add('now'); }
@@ -15364,7 +15367,7 @@ function trackShow(f) {
   const tip = $('trackTip'), r = state.rendered;
   if (!r) { tip.hidden = true; return; }   // 아직 소리를 만들기 전: 손을 떼면 만든 뒤 그 자리로
   const t = f * r.plan.total, b = barAtT(r.plan, t);
-  tip.textContent = (b ? `${b.number}마디` : '카운트인') + ` · ${fmt(t / spdRate())}`;
+  tip.textContent = b ? `${b.number}마디 · ${fmt(songT(r.plan, t) / spdRate())}` : '카운트인';
   tip.hidden = false;
   const tw = $('track').getBoundingClientRect().width, half = tip.offsetWidth / 2;
   tip.style.left = (tw > 2 * half ? Math.max(half, Math.min(tw - half, f * tw)) : tw / 2) + 'px';
@@ -19084,7 +19087,7 @@ $('histBtn').addEventListener('click', openHistory); $('histBtn2').addEventListe
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-22 17:34';
+const APP_VERSION = '2026-12-22 20:30';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();

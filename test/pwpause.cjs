@@ -23,8 +23,9 @@ const fs = require('fs'); const SM = __SWR + '/samples/'; const pick = p => { co
   await p.click('#barsStopBtn'); await p.waitForTimeout(200); console.log('stop', await now()); await p.click('#playBtn'); await p.waitForTimeout(1200); console.log('after stop play', await now());
   await p.click('#playBtn');
   // 악기 켜고 끄기 중 → 일시정지 → 이어서
-  await p.click('#playBtn'); await p.waitForTimeout(1500); await p.locator('.lcard').nth(1).locator('.seg button').first().click(); await p.waitForTimeout(300); const pl = await now();
+  await p.click('#playBtn'); await p.waitForTimeout(1500); await p.locator('.lcard').nth(1).locator('.seg button').last().click(); await p.waitForTimeout(300); const pl = await now();   // 337번: 줄 카드 단추가 [선율|타악|끄기]가 되어 첫 단추(이미 켠 선율)는 아무것도 바꾸지 않았음 — [끄기]로 줄을 끔
   await p.click('#playBtn'); await p.waitForFunction(() => /\d+마디 ·|카운트인/.test(document.querySelector('#nowText').textContent) && !/일시정지|만드는/.test(document.querySelector('#nowText').textContent), null, { timeout: 120000 }); await p.waitForTimeout(500);
-  console.log('line toggle', pl, '| resumed', await now());
+  const rl = await now(); console.log('line toggle', pl, '| resumed', rl);
+  if (!/일시정지/.test(pl) || !/\d+마디 ·|카운트인/.test(rl)) { console.log('FAIL line toggle should pause, then resume'); process.exitCode = 1; }
   console.log('errs', errs.join(';')); await b.close();
 })();

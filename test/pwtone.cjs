@@ -118,13 +118,13 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
   await p.evaluate(() => { const o = { master: {}, inst: {}, perc: {} }; for (const c of document.querySelectorAll('.tone-card')) if (c.dataset.kind !== 'master') o[c.dataset.kind][c.dataset.id] = { vol: 50 }; localStorage.setItem('hapju-tone', JSON.stringify(o)); window.__toneO = o; });
   await p.waitForTimeout(1200); await p.evaluate(() => localStorage.setItem('hapju-tone', JSON.stringify(window.__toneO)));   // 앱이 늦게 저장하는 값(되돌리기 등)이 덮어쓰지 않게
   await p.reload(); await p.waitForFunction(() => window.__appReady === 'ok');
-  await p.waitForFunction(() => document.querySelectorAll('#lineList .lcard').length >= 1 && window.__st.score, null, { timeout: 150000 }).catch(() => {}); await p.waitForTimeout(1500);
+  await p.waitForFunction(() => window.__st.score && window.__st.bars.length > 8 && /마디를 읽었습니다/.test(document.getElementById('fileInfo').textContent) && !/읽는 중/.test(document.getElementById('tbSongName').textContent + document.getElementById('fileInfo').textContent), null, { timeout: 150000 }).catch(() => {}); await p.waitForTimeout(1500);   // 337번: 같은 탭 다시 읽기는 몇 초 걸림 — 예전에는 다 읽기 전에(예시 장단 8마디) 재생해 소리 크기를 잘못 견줬음
   if (!(await p.evaluate(() => !!window.__st.score))) { await p.setInputFiles('#pdfInput', t); await p.waitForFunction(() => document.querySelectorAll('#lineList .lcard').length >= 1 && /읽었습니다/.test(document.getElementById('fileInfo').textContent), null, { timeout: 150000 }); await p.waitForTimeout(1200); }
   ok((await p.$$eval('.tone-card.changed', e => e.length)) === 28, name + ' 다시 열어도 저장한 값이 남음(28개 바뀜)');
   const R1 = await render();
   ok(R0.rms > 0.002 && Math.abs(R1.rms / R0.rms - 0.316) < 0.03 && R1.n === R0.n, name + ' 재생 소리: 모든 악기 50% → 약 0.32배 (' + (R1.rms / R0.rms).toFixed(3) + ', 처음 rms ' + R0.rms.toFixed(4) + ')');
   await p.evaluate(() => { localStorage.setItem('hapju-tone', JSON.stringify({ master: { hi: -6 }, inst: {}, perc: {} })); });
-  await p.reload(); await p.waitForFunction(() => window.__appReady === 'ok'); await p.waitForFunction(() => window.__st.score, null, { timeout: 150000 }).catch(() => {}); await p.waitForTimeout(1500);
+  await p.reload(); await p.waitForFunction(() => window.__appReady === 'ok'); await p.waitForFunction(() => window.__st.score && window.__st.bars.length > 8 && /마디를 읽었습니다/.test(document.getElementById('fileInfo').textContent) && !/읽는 중/.test(document.getElementById('tbSongName').textContent + document.getElementById('fileInfo').textContent), null, { timeout: 150000 }).catch(() => {}); await p.waitForTimeout(1500);
   if (!(await p.evaluate(() => !!window.__st.score))) { await p.setInputFiles('#pdfInput', t); await p.waitForFunction(() => document.querySelectorAll('#lineList .lcard').length >= 1 && /읽었습니다/.test(document.getElementById('fileInfo').textContent), null, { timeout: 150000 }); await p.waitForTimeout(1200); }
   const R2 = await render();
   ok(R2.hf / R0.hf < 0.8, name + ' 재생 소리: 전체 높은음 −6dB → 높은 대역 줄어듦 (' + (R2.hf / R0.hf).toFixed(2) + ', rms ' + (R2.rms / R0.rms).toFixed(3) + ', 저장값 ' + await p.evaluate(() => localStorage.getItem('hapju-tone')) + ')');

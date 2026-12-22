@@ -3,6 +3,15 @@ const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리(�
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path');
 const SM = __SWR + '/samples/', cp = pre => { const t = '/tmp/pick-' + pre + '.pdf'; fs.copyFileSync(SM + fs.readdirSync(SM).find(f => f.startsWith(pre)), t); return t; };
 const html = path.resolve(process.argv[2] || path.join(__dirname, '../dist/index.html'));
+// 337번: 그림만 있는(음표를 읽을 수 없는) PDF·깨진 PDF가 없으면 만듦 — 예전에는 /tmp에 미리 있어야 해서 새 작업 공간에서 멈췄음
+if (!fs.existsSync('/tmp/pick-scan.pdf')) {
+  const objs = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>', '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R >>'];
+  const st = '0.5 g 50 50 495 742 re f'; objs.push(`<< /Length ${st.length} >>\nstream\n${st}\nendstream`);
+  let out = '%PDF-1.4\n'; const off = []; objs.forEach((o, i) => { off.push(out.length); out += `${i + 1} 0 obj\n${o}\nendobj\n`; });
+  const x = out.length; out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n` + off.map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('') + `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF\n`;
+  fs.writeFileSync('/tmp/pick-scan.pdf', out);
+}
+if (!fs.existsSync('/tmp/pick-broken.pdf')) fs.writeFileSync('/tmp/pick-broken.pdf', '%PDF-1.4\n이것은 깨진 PDF입니다 ' + 'x'.repeat(500));
 let fail = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fail++; };
 (async () => { const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1600, height: 1000 } });
   const p = await ctx.newPage(); await p.addInitScript(() => { try { if (localStorage.getItem('hapju-warnopen') == null) localStorage.setItem('hapju-warnopen', '1'); } catch (e) {} }); const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept());

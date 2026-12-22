@@ -3,8 +3,9 @@ const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리(�
 // 219번: 마디맵(217번에 지움)의 마디 칸 ✎ 대신 마디 미리보기와 같은 __openEditor(마디 번호)로 창을 열고, '✎ 마디'는 state.bars의 edited로 봄
 const { chromium, devices } = require((process.env.NPM_TOOLS || '/opt/npm-tools') + '/node_modules/playwright');
 const fs = require('fs');
-const FILE = process.argv[2], MODE = process.argv[3] || 'desktop';
-const pdf = __SWR + '/samples/' + fs.readdirSync(__SWR + '/samples').find(f => f.startsWith('b3a31a97'));
+const FILE = require('path').resolve(process.argv[2] || __dirname + '/../dist/index.html'), MODE = process.argv[3] || 'desktop';   // 337번: 상대 경로도 받음
+const OUT = '/tmp/pwedit-out'; fs.mkdirSync(OUT, { recursive: true });   // 337번: 내보낸 수정 파일·그림은 저장소 밖에(예전 test/u1은 없음)
+const pdf = '/tmp/pick-b3a31a97.pdf'; fs.copyFileSync(__SWR + '/samples/' + fs.readdirSync(__SWR + '/samples').find(f => f.startsWith('b3a31a97')), pdf);   // 337번: 한글 파일 이름은 setInputFiles가 못 올려 악보가 열리지 않았음
 (async () => {
   const browser = await chromium.launch();
   const ctx = await browser.newContext(MODE === 'mobile' ? { ...devices['iPhone 13'], acceptDownloads: true } : { viewport: { width: 1280, height: 900 }, acceptDownloads: true });
@@ -15,7 +16,7 @@ const pdf = __SWR + '/samples/' + fs.readdirSync(__SWR + '/samples').find(f => f
     await page.route('https://fonts.googleapis.com/**', r => r.fulfill({ body: '', contentType: 'text/css' }));
     await page.goto('file://' + FILE + '#allpanes');
     await page.setInputFiles('#pdfInput', pdf);
-    await page.waitForFunction(() => document.querySelectorAll('.lcard').length > 1, null, { timeout: 120000 }); await page.waitForTimeout(800);   // 예시 장단 카드 하나만 있을 때는 아직 읽는 중
+    await page.waitForFunction(() => document.querySelectorAll('.lcard').length > 1 && /마디를 읽었습니다/.test(document.getElementById('fileInfo').textContent), null, { timeout: 120000 }); await page.waitForTimeout(800);   // 예시 장단 카드 하나만 있을 때는 아직 읽는 중. 337번: 253번부터 줄을 나눠 읽어 카드가 먼저 생김 — 다 읽었다는 글까지 기다림
     const names = await page.$$eval('.lcard .lname', e => e.map(x => x.textContent));
     const i = names.findIndex(n => /^대금/.test(n)); const b = page.locator('.lcard').nth(i).locator('.seg button').first();
     if (await b.getAttribute('aria-pressed') !== 'true') { await b.click(); await page.waitForTimeout(500); }
@@ -44,14 +45,14 @@ const pdf = __SWR + '/samples/' + fs.readdirSync(__SWR + '/samples').find(f => f
   log('bar marked edited', await barEdited(page, 8), '|', await page.textContent('#editStatus'));
   // 내보내기
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#editExport')]);
-  const ex = JSON.parse(fs.readFileSync(await dl.path(), 'utf8')); fs.writeFileSync(__dirname + '/u1/edits_export.json', JSON.stringify(ex));
+  const ex = JSON.parse(fs.readFileSync(await dl.path(), 'utf8')); fs.writeFileSync(OUT + '/edits_export.json', JSON.stringify(ex));
   log('export', ex.format, ex.scores.length, JSON.stringify(ex.scores[0].lines).slice(0, 160));
   // Ctrl+Z 두 번 → 수정 없음
   await page.keyboard.press('Control+z'); await page.keyboard.press('Control+z'); await page.waitForTimeout(300);
   log('after 2x undo', await page.textContent('#editStatus'));
   await page.keyboard.press('Control+z'); // 더 없음
   // 다시 실행 취소한 상태에서 가져오기
-  await page.setInputFiles('#editImport', __dirname + '/u1/edits_export.json'); await page.waitForTimeout(500);
+  await page.setInputFiles('#editImport', OUT + '/edits_export.json'); await page.waitForTimeout(500);
   log('after import', await page.textContent('#editStatus'), '| msg', await page.textContent('#msg'));
   // 새로 열어도 자동 적용 (같은 브라우저 저장소)
   await page.close(); page = await ctx.newPage(); await setup(page);
@@ -64,7 +65,7 @@ const pdf = __SWR + '/samples/' + fs.readdirSync(__SWR + '/samples').find(f => f
   await page.click('#editClearAll'); await page.waitForTimeout(300);
   log('after clear', await page.textContent('#editStatus'));
   log('scroll', await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth].join('/')));
-  await openBar(page, 3); await page.waitForSelector('.edit-dlg'); await page.screenshot({ path: __dirname + '/u1/edit_' + (MODE === 'mobile' ? 'mobile' : 'desktop') + '.png' });
+  await openBar(page, 3); await page.waitForSelector('.edit-dlg'); await page.screenshot({ path: OUT + '/edit_' + (MODE === 'mobile' ? 'mobile' : 'desktop') + '.png' });
   log(errs.length ? 'ERRORS ' + errs.join(' | ') : 'no errors');
   await browser.close();
 })();
