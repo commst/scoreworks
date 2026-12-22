@@ -2391,7 +2391,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
         <li><details><summary>연 PDF에 메모를 바로 저장(컴퓨터 크롬·엣지)</summary><p>[📝 메모 ▾] → [💾 PDF에 메모 저장]을 누르면 따로 새 파일을 만들지 않고 연 PDF 파일에 메모를 바로 저장합니다. 처음 한 번 브라우저가 파일을 고쳐도 되는지 묻습니다. 저장하다 실패해도 원래 파일은 그대로입니다. 원래 PDF를 남기고 싶으면 [다른 이름으로 저장]을 누르세요. 휴대폰·사파리·파이어폭스는 지금처럼 새 파일(이름_메모.pdf)로 내려받습니다.</p></details></li>
         <li><details><summary>메모 넣은 PDF 저장: 다시 열면(다른 기기도) 메모를 고치고 지울 수 있음</summary><p>[📝 메모 ▾] → [💾 메모 넣은 PDF 저장]으로 연 PDF 전체(모든 쪽·모든 악기)에 메모를 넣어 새 PDF(이름_메모.pdf)로 저장합니다. 다른 PDF 보기·인쇄에서도 메모가 보이고, 이 PDF를 ScoreWorks에서 다시 열면 다른 기기에서도 메모가 쪽지로 나와 고치고 지울 수 있습니다. 다시 저장하면 지운 메모는 PDF에서도 빠집니다. 원래 PDF는 바뀌지 않습니다.</p></details></li>
       </ul>
-      <details class="hbug"><summary>버그 수정 <small>7건</small></summary><ul class="hlist">
+      <details class="hbug"><summary>버그 수정 <small>8건</small></summary><ul class="hlist">
+        <li><details><summary>총보에서 만든 파트보 PDF가 열 때 오래 걸리던 것</summary><p>원본 악보로 만든 고른 악기 PDF 안에 원본의 배경 그림(워터마크)과 글꼴이 쪽마다 따로 복사되어, 다시 열 때 같은 그림을 수십 번 풀어야 했습니다(프론티어 3쪽 파트보 약 14초). 이제 같은 그림·글꼴은 하나만 담아 1~2초에 열리고 파일도 작아집니다. 예전에 만든 파트보는 다시 만들면 빨라집니다.</p></details></li>
         <li><details><summary>편집: 타악 음을 누르면 다른 줄 음이 골라지던 것</summary><p>편집 중 인식 악보에서 장구·꽹과리 같은 타악 음을 누르면, 고른 음을 보이게 화면이 살짝 굴러간 뒤 그 자리에 온 다른 줄의 음이 다시 골라졌습니다. 이제 누른 타악 음이 그대로 골라집니다. 음 머리가 서로 겹친 곳을 누르면 누른 자리에 더 가까운 음을 고릅니다.</p></details></li>
         <li><details><summary>편집: 원본 악보에서 고른 음이 음표판 뒤에 가리던 것</summary><p>원본 악보 보기에서 총보처럼 한 단이 화면보다 길면 고른 음(파란 동그라미)이 아래 음표판 뒤에 가려 보이지 않을 때가 있었습니다. 이제 고른 음이 보이는 곳까지 악보를 굴립니다.</p></details></li>
         <li><details><summary>파일로 연 화면에서 문제점 신고가 보내지지 않던 것</summary><p>웹 주소가 아니라 내려받은 파일로 연 화면에서 [문제점 신고하기]로 첨부와 함께 보내면 멈추던 것을 고쳤습니다.</p></details></li>
@@ -11226,12 +11227,46 @@ function prnPartInfo(ks) {
   const keys = ks && ks.length ? ks : exportLines().map(x => x.key);
   return { format: 'scoreworks-part', v: 1, title: state.title || '', lines: keys.map(k => { const c = state.lineCfg[k] || {}, o = { name: svPartName(k) }; for (const f of CFG_FIELDS) if (c[f] !== undefined) o[f] = c[f]; return o; }) };
 }
+// 338번(사용자 12-22): embedPage는 원본 쪽마다 그림·글꼴을 따로 복사함 → 원본 여러 쪽이 함께 쓰던 워터마크 그림(쪽 크기 고해상도)이 파트보 안에 27벌, 글꼴 58→570개.
+// 다시 열 때 pdf.js가 같은 그림을 매번 풀어 3쪽 파트보가 14초 걸렸음. 내용이 똑같은 개체(그림·글꼴·사전)를 하나로 합침(쪽·쪽 묶음·문서 뿌리는 그대로)
+function pdfDedupe(Lb, out) {
+  const ctx = out.context, { PDFRef, PDFDict, PDFArray, PDFRawStream, PDFName } = Lb;
+  const fixed = new Set(Object.values(ctx.trailerInfo || {}).filter(v => v instanceof PDFRef).map(String));
+  const keep = (ref, o) => { if (fixed.has(String(ref))) return true; const t = o.get(PDFName.of('Type')); return !!t && /^\/(Page|Pages|Catalog)$/.test(String(t)); };
+  const bh = b => { let h1 = 0x811c9dc5, h2 = 0; for (let i = 0; i < b.length; i++) { h1 = Math.imul(h1 ^ b[i], 16777619); h2 = (h2 * 31 + b[i]) | 0; } return b.length + ':' + (h1 >>> 0) + ':' + (h2 >>> 0); };
+  const same = (a, b) => { if (a === b) return true; if (a.length !== b.length) return false; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; };
+  const hs = new Map(); let n = 0;
+  for (let round = 0; round < 16; round++) {   // 그림 투명 마스크 → 그림 → 그림 담은 틀 → 자원 사전 … 차례로 같아지므로 몇 번 되풀이
+    const seen = new Map(), dup = new Map();
+    for (const [ref, o] of ctx.enumerateIndirectObjects()) {
+      let k;
+      if (o instanceof PDFRawStream) { const rs = String(ref); if (!hs.has(rs)) hs.set(rs, bh(o.contents)); k = 'S' + hs.get(rs) + o.dict.toString(); }
+      else if (o instanceof PDFDict && !keep(ref, o)) k = 'D' + o.toString();
+      else continue;
+      const c = seen.get(k);
+      if (!c) seen.set(k, [ref, o]);
+      else if (!(o instanceof PDFRawStream) || same(c[1].contents, o.contents)) dup.set(String(ref), [ref, c[0]]);
+    }
+    if (!dup.size) break;
+    const fix = v => { const d = v instanceof PDFRef && dup.get(String(v)); return d ? d[1] : null; };
+    const walk = o => {
+      if (o instanceof PDFDict) { for (const [k, v] of o.entries()) { const r = fix(v); if (r) o.set(k, r); else walk(v); } }
+      else if (o instanceof PDFArray) { for (let i = 0; i < o.size(); i++) { const v = o.get(i), r = fix(v); if (r) o.set(i, r); else walk(v); } }
+      else if (o && o.dict instanceof PDFDict) walk(o.dict);
+    };
+    for (const [, o] of ctx.enumerateIndirectObjects()) walk(o);
+    for (const [ref] of dup.values()) ctx.delete(ref);
+    n += dup.size;
+  }
+  return n;
+}
 async function prnFinish(out, pages) {
   const pn = k => [...new Set(svPartName(k).split(/\s*\/\s*/).filter(Boolean))].join('/');   // '대금 / 대금' → '대금'
   const ks = svSelKeys() || [], nm = !ks.length ? '총보' : ks.length > 4 ? `${pn(ks[0])} 외 ${ks.length - 1}` : ks.map(pn).join('·');   // 316번: 파트보 합친 총보 전체
   try { out.setTitle(`${state.title || '악보'} — ${nm}`); out.setCreator('ScoreWorks Studio'); } catch (e) {}
   // 322번: 다시 열 때 쓰라고 고른 악기의 설정(악기·소리·옥타브 등)을 PDF 정보에 담고, 인식 악보 PDF(그림)는 MusicXML도 함께 넣음
   try { const Lb = window.PDFLib; out.getInfoDict().set(Lb.PDFName.of('ScoreWorks'), Lb.PDFHexString.fromText(JSON.stringify(prnPartInfo(ks)))); } catch (e) { console.warn('PDF 설정 담기', e); }
+  try { pdfDedupe(window.PDFLib, out); } catch (e) { console.warn('PDF 같은 개체 합치기', e); }   // 338번
   if (prnRec() && PRN.recSrc) try { const x = PRN.recSrc.slice(PRN.recSrc.indexOf('\n') + 1); await out.attach(new TextEncoder().encode(x), 'scoreworks.musicxml', { mimeType: 'application/vnd.recordare.musicxml+xml', description: 'ScoreWorks' }); } catch (e) { console.warn('PDF MusicXML 넣기', e); }
   return { bytes: await out.save(), name: `${fileBase()}_${nm.replace(/[\\/:*?"<>|]/g, '_')}.pdf`, pages };
 }
@@ -19087,7 +19122,7 @@ $('histBtn').addEventListener('click', openHistory); $('histBtn2').addEventListe
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-22 20:30';
+const APP_VERSION = '2026-12-22 21:15';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();
