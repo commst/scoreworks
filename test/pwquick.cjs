@@ -29,7 +29,8 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   ok('같은 폭', s.widths.length === 1, s.widths.join(',')); ok('한 줄 단추 수', s.cols >= 4, String(s.cols)); ok('한 줄·가운데(넘치면 …)', s.oneLine && !s.clip.length, s.clip.join(','));
   const vis = await p.isVisible('#quickLines'); ok('카드 보임', vis);
   await p.locator('#quickLines').scrollIntoViewIfNeeded().catch(() => {}); await p.locator('#quickLines').screenshot({ path: `/tmp/quick-${phone ? 'phone' : 'desk'}.png` }).catch(() => {});
-  const off = await p.evaluate(() => [...document.querySelectorAll('#quickGrid .qbtn')].findIndex(b => b.getAttribute('aria-pressed') === 'false'));
+  let off = await p.evaluate(() => [...document.querySelectorAll('#quickGrid .qbtn')].findIndex(b => b.getAttribute('aria-pressed') === 'false'));
+  if (off < 0) { await p.locator('#quickGrid .qbtn').first().click(); await p.waitForTimeout(400); s = await st(); off = 0; }   // 360번: 처음부터 모든 줄이 켜진 악보(이 환경의 프론티어 19/19)면 하나를 꺼 두고 시작
   await p.locator('#quickGrid .qbtn').nth(off).click(); await p.waitForTimeout(400); let s2 = await st();
   ok('누르면 켜짐(스위치도)', s2.on === s.on + 1 && s2.sw === s.sw + 1, `${s2.on}/${s2.sw}`);
   await p.locator('#quickGrid .qbtn').nth(off).click(); await p.waitForTimeout(400); s2 = await st();
