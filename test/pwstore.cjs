@@ -4,6 +4,7 @@ const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리 �
 //  ② 저장이 실패하면 까닭을 나눠 알림: 저장 공간이 꽉 참(쓴 양이 많을 때) / 사생활 보호 모드 등
 //  ③ 다른 창(탭)이 같은 악보를 고치면(storage 이벤트) 한 번만 알림
 //  ④ 화면: 넓은 화면은 보기 단추 위 손잡이 자리(tgl-pad)가 없고, 휴대폰 띠 보기의 'n쪽'은 숨김, 마디 정보 줄은 옆으로 밀림
+//  ⑤ 342번: 휴대폰에서 원본 악보로 악기 하나를 고르면 다시 그린(인식) 악보로 바뀜, [원본]으로 돌아가면 다음부터 안 바뀜
 // NODE_PATH=$NPM_TOOLS/node_modules node test/pwstore.cjs [dist/index.html]
 const { chromium, devices } = require('playwright'); const fs = require('fs'), path = require('path');
 const pre = '52271c34', SM = __SWR + '/samples/', t = '/tmp/pick-' + pre + '.pdf';
@@ -80,9 +81,22 @@ const msg = p => p.evaluate(() => { const m = document.getElementById('msg'); re
   const P = await page(b, { ...devices['iPhone 13'], deviceScaleFactor: 1 }), q = P.p;
   const h = await q.evaluate(() => ({ pad: document.getElementById('vsBar').classList.contains('tgl-pad') }));
   ok('휴대폰: 손잡이가 보기 단추와 겹쳐 자리를 둠', h.pad);
-  await q.evaluate(() => document.getElementById('svPartBtn').click()); await q.waitForTimeout(200);
-  await q.evaluate(() => { const l = [...document.querySelectorAll('#svPartPop label')].find(l => /대금/.test(l.textContent)) || document.querySelectorAll('#svPartPop label')[1]; l.querySelector('input').click(); });
-  await q.waitForTimeout(1500);
+  const pickOne = async re => { await q.evaluate(() => { if (document.getElementById('svPartPop').hidden) document.getElementById('svPartBtn').click(); }); await q.waitForTimeout(200);
+    await q.evaluate(() => { const a = document.querySelector('#svPartPop .pp-all'); if (a) a.click(); }); await q.waitForTimeout(600);
+    await q.evaluate(() => { if (document.getElementById('svPartPop').hidden) document.getElementById('svPartBtn').click(); }); await q.waitForTimeout(200);
+    await q.evaluate(re => { const l = [...document.querySelectorAll('#svPartPop label')].find(l => new RegExp(re).test(l.textContent)); l.querySelector('input').click(); }, re);
+    await q.waitForTimeout(1500); };
+  const src = () => q.evaluate(() => ({ rec: document.getElementById('viewRec').getAttribute('aria-pressed') === 'true', pdf: document.getElementById('viewScore').getAttribute('aria-pressed') === 'true', part: document.getElementById('svPartBtn').textContent.trim(), ls: localStorage.getItem('hapju-phonerec') }));
+  await q.evaluate(() => document.getElementById('viewScore').click()); await q.waitForTimeout(800);
+  await pickOne('대금');
+  const a = await src(), am = await msg(q);
+  ok('342 휴대폰 원본에서 악기 하나 → 다시 그린 악보로', a.rec && /대금/.test(a.part) && /다시 그린 악보/.test(am), JSON.stringify(a) + ' ' + am);
+  await q.evaluate(() => { document.getElementById('msg').hidden = true; document.getElementById('viewScore').click(); }); await q.waitForTimeout(1500);
+  const c = await src();
+  ok('342 [원본]으로 돌아가면 원본 + 다음부터 안 바꿈', c.pdf && /대금/.test(c.part) && c.ls === '0', JSON.stringify(c));
+  await pickOne('해금|피리|가야금');
+  const d = await src();
+  ok('342 그 뒤 다른 악기를 골라도 원본 그대로', d.pdf && /만/.test(d.part) && !/대금/.test(d.part), JSON.stringify(d));
   const st = await q.evaluate(() => { const n = document.querySelector('.sv-strip .sv-pno'); const i = document.querySelector('.sv-info'); return { strip: !!document.querySelector('.sv-strip'), pno: n ? getComputedStyle(n).display : 'none', ox: i ? getComputedStyle(i).overflowX : '' }; });
   ok('휴대폰 띠 보기: n쪽 숨김', !st.strip || st.pno === 'none', JSON.stringify(st));
   ok('휴대폰: 마디 정보 줄은 옆으로 밀림', st.ox === 'auto', JSON.stringify(st));

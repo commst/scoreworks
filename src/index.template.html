@@ -698,6 +698,9 @@ body.sv-lock #mini { display: none; }
 /* 마디 정보 줄(223번) */
 .sv-info { display: flex; align-items: center; gap: 6px; min-height: 32px; padding: 3px 8px; margin: 0 0 6px; border-radius: 10px; background: var(--chip); font-size: 13px; overflow: hidden; white-space: nowrap; width: 0; min-width: 100%; box-sizing: border-box; }   /* 248번: 긴 글(경고 칩)이 화면 폭을 넓히지 않게 — width 0 + min-width 100% */
 .sv-info[hidden] { display: none; }
+/* 343번: 편집 중에는 위쪽 요약 칩·편집 안내·마디 정보 줄을 접어 악보를 넓게(노트북 1280×800에서 악보가 약 150px만 보였음) — [ⓘ 안내]로 펴기 */
+body.ed-mode.ed-fold .stage #summary, body.ed-mode.ed-fold #svEditHint, body.ed-mode.ed-fold #svInfo, body.ed-mode.ed-fold .stage .bars-panel > details.help { display: none !important; }
+.sv-tools .sv-edfold[aria-pressed="true"] { background: var(--chip); }
 /* 341번: 좁은 화면에서 마디 정보 줄이 잘려 [상세]·메모가 안 보였음 — 옆으로 밀어 보고, [상세]는 오른쪽 끝에 붙임 */
 @media (max-width: 600px) { .sv-info { overflow-x: auto; scrollbar-width: none; } .sv-info::-webkit-scrollbar { display: none; } .sv-info .si-more { position: sticky; right: 0; box-shadow: -8px 0 8px var(--chip); } }
 .sv-info .si-num { font-size: 14px; margin-right: 2px; }
@@ -2307,6 +2310,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
           <span class="zoom">크기 <button type="button" id="svZoomOut" aria-label="작게">−</button><span id="svZoomVal">100%</span><button type="button" id="svZoomIn" aria-label="크게">+</button></span>
           <label class="chk sv-follow" title="연주하는 동안 다음 단·다음 쪽으로 넘어가면 악보 칸이 따라 내려갑니다. 끄면 직접 넘겨 볼 수 있습니다"><input type="checkbox" id="svFollow" checked><span class="sv-follow-l">연주 위치 </span>따라가기</label>
           <button type="button" class="btn sv-more" id="svMore" aria-expanded="false" aria-controls="scoreView" title="음표 따라가기·빨간 선·숨은 쉼표·마디 정보 같은 보기 설정을 펼치고 접습니다">보기 설정 ▾</button>
+          <button type="button" class="btn sv-edfold" id="svEdFold" hidden aria-pressed="false" title="편집 중에는 요약 칩·편집 안내·마디 정보 줄을 접어 악보를 넓게 봅니다. 눌러 펴거나 다시 접습니다">ⓘ 안내</button>
           <div class="sv-pop" id="svPop" role="group" aria-label="보기 설정">
             <label class="chk" title="재생하는 동안 지금 소리 나는 음표 머리를 악기 갈래 색으로 칠하며 따라갑니다(켠 줄, 'OO만' 보기면 그 줄)"><input type="checkbox" id="svNotes" checked>음표 따라가기</label>
             <label class="chk" title="빨간 선을 음표 자리를 따라 움직입니다. 끄면 마디 안에서 시간에 맞춰 고른 빠르기로 움직여 메트로놈 박과 맞습니다(음표 간격이 고르지 않은 악보에서 선이 멈칫하거나 휙 넘어가지 않음)"><input type="checkbox" id="svCurNotes">빨간 선 음표 따라</label>
@@ -2398,7 +2402,9 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 24일</h3>
-      <h4>기능 업데이트 <small>1</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>3</small></h4><ul class="hlist">
+        <li><details><summary>편집할 때 악보를 더 넓게</summary><p>편집을 켜면 악보 위 요약 칩·편집 안내·마디 정보 줄을 접어 악보가 두 배쯤 넓게 보입니다(노트북 화면에서 오선 한 줄 → 두세 줄). 도구 줄의 [ⓘ 안내]를 누르면 다시 펴집니다.</p></details></li>
+        <li><details><summary>휴대폰에서 악기 하나를 고르면 다시 그린 악보로 크게</summary><p>휴대폰에서 원본 악보로 악기 하나만 고르면 악보가 너무 작아 읽기 어려웠습니다. 이제 다시 그린(인식) 악보로 바꿔 크게 보여 줍니다. 원본 악보가 필요하면 [원본]을 누르세요. 한 번 원본으로 돌아가면 다음부터는 바꾸지 않습니다.</p></details></li>
         <li><details><summary>이 기기에 저장된 악보 보기·지우기</summary><p>[저장] 탭 맨 아래 '이 기기에 저장된 악보'를 열면 악보마다 이 브라우저에 남은 설정·음 수정·메모가 이름·날짜·크기와 함께 보이고, [지우기]로 안 쓰는 악보를 지울 수 있습니다. 저장 공간이 꽉 차 저장하지 못하면 그렇게 알려 줍니다.</p></details></li>
       </ul>
       <details class="hbug"><summary>버그 수정 <small>7건</small></summary><ul class="hlist">
@@ -3758,6 +3764,7 @@ for (const [id, v] of [['viewRec', 'rec'], ['viewSide', 'side']]) $(id).addEvent
 for (const [id, mode] of [['viewScore2', 'score'], ['viewMap2', 'score']]) $(id).addEventListener('click', () => { setView(mode); $('tBars').closest('section').scrollIntoView({ block: 'start', behavior: 'smooth' }); });
 $('viewScore').addEventListener('click', () => {
   if (!svHasPdf() && state.bars.length) { const t = state.score ? '원본은 PDF 악보를 올렸을 때만 볼 수 있어요 — 인식 악보로 보여 드립니다' : '예시 장단에는 악보 그림이 없어요 — 인식 악보로 보여 드립니다'; if (!nearTip($('viewScore'), t, true, true)) showMsg(t + '.'); }   // 293번: 맨 위 알림 대신 누른 탭 아래 말풍선
+  if (PHONE_REC.auto && svSrcEff() !== 'pdf' && svPart) { PHONE_REC.auto = false; try { localStorage.setItem('hapju-phonerec', '0'); } catch (e) {} }   // 341번: 바꿔 준 뒤 원본으로 돌아가면 다음부터 안 바꿈
   const was = viewMode === 'score', k = svCurrent; if (svSrc !== 'pdf') svKey = null; setView('score', svHasPdf() ? 'pdf' : undefined); if (k >= 0) { svCurrent = -1; svShow(k, true); } svSwitchScroll(was); });
 $('svFollow').addEventListener('change', saveViewPref);
 $('svCurNotes').addEventListener('change', saveViewPref);
@@ -3838,6 +3845,16 @@ function prnBtnSync(pb, ks) {
     : on && svSelKeys() ? '인쇄 모양을 끄고 고른 악기만 보통 인식 악보로 봅니다(다음에 악기를 골라도 — 이 단추로 다시 켬)'
     : src === 'rec' ? '고른 악기만 인식 악보로 A4 쪽에 다시 그려(곡 제목·악기 이름 포함) PDF로 저장합니다. 악보 칸에 PDF 모양이 그대로 보입니다' + (prnCompAll() ? '' : '(다음에 악기를 고르면 처음부터 이 모양)') : '고른 악기만 원본 악보 그대로(악기 이름·곡 제목 포함) 이어 붙여 PDF로 저장합니다. 악보 칸에 PDF 모양이 그대로 보입니다(다음에 악기를 고르면 처음부터 이 모양)';
 }
+// 341번(버그 ②): 휴대폰에서 원본 악보로 악기 하나만 고르면 띠가 화면 폭(약 390px)에 맞춰 줄어 읽을 수 없었음 →
+// 다시 그린(인식) 악보로 바꿔 크게 보여 줌. 그 뒤 [원본]을 누르면 다음부터 바꾸지 않음(이 기기에 'hapju-phonerec' = '0')
+var PHONE_REC = { auto: false };
+function phoneRecSwitch() {
+  if (!SV_PHONE || viewMode !== 'score' || svSrcEff() !== 'pdf' || svEditing || MEMO.mode || !svPart || !state.score) return false;
+  try { if (localStorage.getItem('hapju-phonerec') === '0') return false; } catch (e) {}
+  svPartPopSet(false); PHONE_REC.auto = true; $('viewRec').click();
+  showMsg('휴대폰에서는 악기 하나를 고르면 다시 그린 악보로 크게 보여 드립니다. 원본 악보가 필요하면 [원본]을 누르세요(다음부터는 바꾸지 않습니다).');
+  return true;
+}
 // 고른 열쇠 목록으로 보기를 바꿈(0개 = 총보 전체, 1개 = 'OO만', 2개 이상 = 여러 줄 띠)
 function svPartApply(ks) {
   if (ks.length === svPartOpts.length && ks.length > 1) ks = [];
@@ -3846,13 +3863,14 @@ function svPartApply(ks) {
   const pop = $('svPartPop'); if (!pop.hidden) for (const cb of pop.querySelectorAll('input')) cb.checked = ks.includes(cb.dataset.key);
   const all = pop.querySelector('.pp-all'); if (all) all.classList.toggle('primary', !ks.length);
   const pb = pop.querySelector('#svPrnBtn'); if (pb) prnBtnSync(pb, ks);   // 313번: 창을 연 채로 고르면 PDF 단추도 바로 켜짐. 325번: 원본 악보는 고르자마자 인쇄 모양이 되므로 '끄기'로
+  if (phoneRecSwitch()) return;
   const k = svCurrent; svKey = null; buildScoreView(); if (k >= 0) { svCurrent = -1; svShow(k, true); }
 }
 function svPartPopSet(on) { const pop = $('svPartPop'); if (on) svPartPopFill(); pop.hidden = !on; $('svPartBtn').setAttribute('aria-expanded', String(on)); if (on) popFit(pop); }
 $('svPartBtn').addEventListener('click', ev => { ev.preventDefault(); svPartPopSet($('svPartPop').hidden); });
 document.addEventListener('pointerdown', ev => { if (!$('svPartPop').hidden && !ev.target.closest('.sv-part')) svPartPopSet(false); });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('svPartPop').hidden) svPartPopSet(false); });
-$('svPartSel').addEventListener('change', () => { svPart = $('svPartSel').value || null; svParts = []; svPartBtnText(); const k = svCurrent; svKey = null; buildScoreView(); if (k >= 0) { svCurrent = -1; svShow(k, true); } });
+$('svPartSel').addEventListener('change', () => { svPart = $('svPartSel').value || null; svParts = []; svPartBtnText(); if (phoneRecSwitch()) return; const k = svCurrent; svKey = null; buildScoreView(); if (k >= 0) { svCurrent = -1; svShow(k, true); } });
 $('svPlay').addEventListener('click', () => togglePlay());
 // 전체화면 아래 연주 막대: 기본 연주 막대의 단추를 그대로 눌러 같은 동작을 하고, 표시(재생 모양·지금 마디·진행·속도·마디 수)는 따라 그린다(190번)
 $('svfStop').addEventListener('click', () => $('barsStopBtn').click());
@@ -4742,10 +4760,15 @@ function recEhlMirror(k) {   // 인식 악보 쪽
 // 264번: 휴대폰(화면 짧은 변 600px 미만 + 손가락 화면)에서는 음 편집을 막음 — 태블릿·PC에서만. PC 창을 좁혀도 막지 않음(화면 크기로 판단). 함수라 시작 중 어디서 불러도 됨(113번 규칙)
 function edPhone() { try { return Math.min(screen.width, screen.height) < 600 && matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } }
 const ED_PHONE_MSG = '휴대폰에서는 음 편집을 할 수 없습니다. 태블릿이나 컴퓨터에서 고쳐 주세요(보기·재생·연습은 그대로 됩니다).';
+// 343번: 편집 중 위쪽 접기 — 처음엔 접음, [ⓘ 안내]로 편 것은 이 기기에 기억('hapju-edfold' = '0')
+function edFoldOn() { try { return localStorage.getItem('hapju-edfold') !== '0'; } catch (e) { return true; } }
+function edFoldApply() { const f = svEditing && edFoldOn(); document.body.classList.toggle('ed-fold', f); $('svEdFold').setAttribute('aria-pressed', String(svEditing && !f)); $('svEdFold').textContent = f ? 'ⓘ 안내' : 'ⓘ 안내 접기'; }
+$('svEdFold').addEventListener('click', () => { try { localStorage.setItem('hapju-edfold', edFoldOn() ? '0' : '1'); } catch (e) {} edFoldApply(); });
 function setSvEdit(on) {
   if (on && edPhone()) { showMsg(ED_PHONE_MSG); return; }
   svEditing = on; $('svEdit').setAttribute('aria-pressed', String(on)); $('svPractice').setAttribute('aria-pressed', String(!on)); $('svEditHint').hidden = !on;
   $('scoreView').classList.toggle('sv-editing', on); document.body.classList.toggle('ed-mode', on);
+  $('svEdFold').hidden = !on; edFoldApply();   // 343번
   if (!on && svEhl) svEhl.hidden = true;
   if (!on) { svEhlMirror(-1); recEhlMirror(-1); }
   if (!on) ED.ptgt = null;
