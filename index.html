@@ -2385,6 +2385,11 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 
 <template id="histTpl">
+  <section class="hday"><h3>12월 24일</h3>
+      <details class="hbug"><summary>버그 수정 <small>1건</small></summary><ul class="hlist">
+        <li><details><summary>고른 악기 PDF가 깨져 나오던 것(12월 22일부터)</summary><p>원본 악보에서 고른 악기로 만든 PDF(파트보로 만든 총보 PDF도)를 크롬·엣지로 열면 음자리표·음표가 엉뚱한 글자로 보이고, ScoreWorks로 다시 열면 음이 대부분 빠졌습니다. 12월 22일 판에서 PDF 크기를 줄이는 처리가 순서를 잘못 탔기 때문입니다. 이제 바르게 나옵니다. 12월 22일부터 만든 고른 악기 PDF는 다시 만들어 주세요.</p></details></li>
+      </ul></details>
+  </section>
   <section class="hday"><h3>12월 22일</h3>
       <h4>기능 업데이트 <small>4</small></h4><ul class="hlist">
         <li><details><summary>첫 화면의 '예시 장단으로 먼저 들어 보기' 단추를 뺌</summary><p>첫 화면 아래의 [예시 장단으로 먼저 들어 보기] 단추를 없앴습니다. 악보 PDF(또는 MusicXML)를 올려서 써 주세요.</p></details></li>
@@ -11267,7 +11272,9 @@ async function prnFinish(out, pages) {
   try { out.setTitle(`${state.title || '악보'} — ${nm}`); out.setCreator('ScoreWorks Studio'); } catch (e) {}
   // 322번: 다시 열 때 쓰라고 고른 악기의 설정(악기·소리·옥타브 등)을 PDF 정보에 담고, 인식 악보 PDF(그림)는 MusicXML도 함께 넣음
   try { const Lb = window.PDFLib; out.getInfoDict().set(Lb.PDFName.of('ScoreWorks'), Lb.PDFHexString.fromText(JSON.stringify(prnPartInfo(ks)))); } catch (e) { console.warn('PDF 설정 담기', e); }
-  try { pdfDedupe(window.PDFLib, out); } catch (e) { console.warn('PDF 같은 개체 합치기', e); }   // 338번
+  // 340번: 합치기는 쪽 붙이기(flush) 뒤에 — embedPage는 저장(flush) 때에야 쪽 틀을 만들고 그때 들고 있던 쪽 사본(문맥 밖)의 자원 참조를 씀.
+  // 앞에서 합치면 그 사본이 지운 개체를 가리켜 글꼴이 빠짐(크롬 PDF 보기에서 기호가 엉뚱한 글자, ScoreWorks로 다시 열면 음 대부분이 빠짐)
+  try { await out.flush(); pdfDedupe(window.PDFLib, out); } catch (e) { console.warn('PDF 같은 개체 합치기', e); }   // 338번
   if (prnRec() && PRN.recSrc) try { const x = PRN.recSrc.slice(PRN.recSrc.indexOf('\n') + 1); await out.attach(new TextEncoder().encode(x), 'scoreworks.musicxml', { mimeType: 'application/vnd.recordare.musicxml+xml', description: 'ScoreWorks' }); } catch (e) { console.warn('PDF MusicXML 넣기', e); }
   return { bytes: await out.save(), name: `${fileBase()}_${nm.replace(/[\\/:*?"<>|]/g, '_')}.pdf`, pages };
 }
@@ -19123,7 +19130,7 @@ $('histBtn').addEventListener('click', openHistory); $('histBtn2').addEventListe
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-22 21:25';
+const APP_VERSION = '2026-12-24 09:21';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();

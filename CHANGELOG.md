@@ -1965,6 +1965,13 @@
 - 남은 것: 꺾쇠(< >)는 아직 경계에서 끊김
 - 시험: 새 test/pwxtie.cjs(월광 총보 모든 줄 — 시작·끝 붙임줄 41·이음줄 20, 제자리·누르기 안 받음·크기 바꿔도 한 겹, 휴대폰), pwrec·pwside·pwed·pwed2·pwpal·pwdnd·pwyul·pwnomap·pwboot ALL OK
 
+## 2026-12-24 (340) · 고른 악기 PDF가 깨져 나오던 것(338번 회귀)
+- 전체 점검(사용자 12-24 '모든 기능 꼼꼼히 분석해 보고')에서 찾음. 338번(12-22) 뒤로 원본 악보 '고른 악기 PDF'(파트보로 만든 총보 PDF도 — 둘 다 `prnFinish`)가 크롬·엣지(PDFium)에서 음자리표·음표가 엉뚱한 글자로, poppler에서는 음표 머리가 빠져 보였고, ScoreWorks로 다시 열면 남도아리랑 대금이 음 569개 → 65개로 읽힘. 337번 판으로 같은 파트보를 만들면 정상(개체 참조 277개 중 지운 개체를 가리키는 것 0개 ↔ 지금 판 182개)
+- 원인: `pdfDedupe`를 `out.save()` 전에 불렀는데, pdf-lib `embedPage`는 원본 쪽 사본(문맥에 등록 안 된 PDFPageLeaf)을 들고 있다가 저장(flush) 때 쪽 틀(Form XObject)을 만들며 그 사본의 Resources를 씀 → 합치기가 고친 참조를 못 보고 지운 개체를 가리킴. 338번 시험(신고 파일에 node로 같은 처리)은 이미 저장된 PDF에 했기 때문에 문제가 안 보였음
+- 고친 것: `prnFinish`에서 `await out.flush()` 뒤에 `pdfDedupe`. 합친 개체 수·크기는 그대로(node 시험: 379개 합침, 509KB)
+- 시험: pwprint에 'PDF 읽기 오류 없음'(pdftotext 오류 글 0) 검사를 더함 — 예전 pwprint는 poppler 오류 7,685줄이 나와도 통과했음. pwmemo는 이 오류 글이 1MB를 넘어 도중에 멈췄었음. pwprint·pwmemo·pwpartreopen·pwboot, PDFium으로 그려 보기, ScoreWorks로 다시 열어 음 수 확인
+- 12-22~12-24에 만든 고른 악기 PDF는 다시 만들어야 함(앱 안 업데이트 이력에 안내)
+
 ## 2026-12-22 (339) · 첫 화면 '예시 장단으로 먼저 들어 보기' 단추 뺌
 - 사용자(12-22): '예시장단으로 먼저 들어보기 기능은 삭제해줘'
 - 고친 것: 첫 화면 `.lv-demo`의 `#demoBtn`과 그 click 처리(demoChosen = true) 뺌. [지난번 악보 다시 열기](#resumeBtn)는 그대로. 악보를 모두 빼면 예시 장단 상태로 돌아가는 내부 처리(exampleBars·resetEmpty)는 그대로 둠 — 첫 화면만 보이고 겉으로는 안 보임. 사용설명서 manual.html 1장의 '악보 없이 먼저 들어 보기' 상자 뺌(그림 01_welcome에는 단추가 없어 그대로, PDF는 다음에 다시 만들 때 함께). 앱 이력·README 첫 화면 글 고침
