@@ -762,6 +762,11 @@ body.ed-mode.ed-fold .stage #summary, body.ed-mode.ed-fold #svEditHint, body.ed-
 .summary .wnum { padding: 0 6px; margin: 1px 2px; font-weight: 700; }
 .b.flash { animation: bflash 1.8s ease-out; }
 .sv-flash { position: absolute; pointer-events: none; z-index: 4; border-radius: 4px; opacity: 0; }
+/* 356번(기능 ④): 악보에서 구간 고르기 — 첫 마디(A) 표시, 고르는 중 단추 */
+.sv-abmark { position: absolute; pointer-events: none; z-index: 4; border: 3px solid #e0a100; border-radius: 4px; background: rgba(224, 161, 0, .16); }
+.sv-abmark::before { content: 'A'; position: absolute; left: -3px; top: -19px; padding: 0 6px; border-radius: 4px; background: #e0a100; color: #fff; font: 700 12px/16px var(--font-body); }
+.sv-ab { white-space: nowrap; }
+.sv-ab[aria-pressed="true"] { background: #e0a100; border-color: #e0a100; color: #fff; }
 .sv-flash.on { animation: svflash 2.4s ease-out forwards; }
 @keyframes svflash { 0%, 50% { opacity: 1; box-shadow: 0 0 0 3px var(--warn); background: color-mix(in srgb, var(--warn) 18%, transparent); } 100% { opacity: 0; box-shadow: 0 0 0 3px var(--warn); } }
 @keyframes bflash { 0%, 35% { box-shadow: 0 0 0 3px var(--warn); border-color: var(--warn); } 100% { box-shadow: 0 0 0 0 transparent; } }
@@ -2195,7 +2200,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
             <dt>도돌이표대로 반복</dt>
             <dd>켜면 악보의 도돌이표, 1·2번 괄호, D.S.·코다를 따라 실제 연주 순서대로 칩니다. 끄면 반복 없이 처음부터 끝까지 한 번씩 지나갑니다(1·2번 괄호는 마지막 괄호만).</dd>
             <dt>구간 계속 반복</dt>
-            <dd>정한 범위를 끝까지 연주하면 처음으로 돌아가 멈출 때까지 계속 반복합니다. 같은 가락을 여러 번 따라 칠 때 씁니다. 재생에만 적용되고 wav 파일은 한 번 분량으로 저장됩니다. 카운트인을 켜 두면 반복할 때마다 카운트인도 다시 나옵니다.</dd>
+            <dd>악보 위 <b>[⟲ 구간 고르기]</b>를 누르고 악보에서 첫 마디(A, 노란 테두리)와 끝 마디(B)를 차례로 누르면 그 구간이 정해지고 구간 반복이 켜집니다(재생 중이면 A부터 바로, 같은 마디를 두 번 누르면 그 한 마디, 취소는 Esc). PC는 마디를 누른 뒤 Shift를 누른 채 다른 마디를 눌러도 됩니다. 정한 범위를 끝까지 연주하면 처음으로 돌아가 멈출 때까지 계속 반복합니다. 같은 가락을 여러 번 따라 칠 때 씁니다. 재생에만 적용되고 wav 파일은 한 번 분량으로 저장됩니다. 카운트인을 켜 두면 반복할 때마다 카운트인도 다시 나옵니다.</dd>
             <dt>연습 번호</dt>
             <dd>악보에 네모 칸으로 적힌 연습 번호(A, B, C …, 2악장 등)를 찾아 마디 칸 아래에 단추로 보여 줍니다(작은 숫자는 마디 번호). 단추를 누르면 그 마디부터 재생합니다. 옆 상자에서 '다음 번호 전까지 구간으로'를 고르면 누른 번호부터 다음 번호 앞까지를 연주 범위로 정하고 재생합니다(구간 계속 반복과 함께 쓰면 그 대목만 반복 연습). 네모 칸에 넣은 마디 번호는 연습 번호로 치지 않습니다. 연습 번호를 못 찾은 악보에서는 이 줄이 보이지 않습니다.</dd>
             <dt>반복할 때마다 빠르게</dt>
@@ -2429,6 +2434,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
           <span class="sv-modes sv-mode-sw" id="svModes" role="group" aria-label="모드"><button type="button" class="btn" id="svPractice" aria-pressed="true" title="연습: 마디를 누르면 그 마디부터 재생합니다">연습</button><button type="button" class="btn" id="svEdit" aria-pressed="false" title="편집: 다시 그린 악보에서 음을 눌러 고르고 검사기에서 높이·길이를 수정합니다. 원본 PDF에서 마디를 누르면 그 마디의 음 목록 창이 열립니다">✎ 편집</button></span>
           <span class="zoom" title="악보 크기"><span class="zoom-l">크기</span> <button type="button" id="svZoomOut" aria-label="작게">−</button><span id="svZoomVal">100%</span><button type="button" id="svZoomIn" aria-label="크게">+</button></span>
           <label class="chk sv-follow" title="연주하는 동안 다음 단·다음 쪽으로 넘어가면 악보 칸이 따라 내려갑니다. 끄면 직접 넘겨 볼 수 있습니다"><input type="checkbox" id="svFollow" checked><span class="sv-follow-l">연주 위치 </span>따라가기</label>
+          <button type="button" class="btn sv-ab" id="abPick" aria-pressed="false" title="악보에서 처음 마디(A)와 끝 마디(B)를 차례로 누르면 그 구간을 되풀이합니다. PC는 마디를 누른 뒤 Shift를 누른 채 다른 마디를 눌러도 됩니다">⟲ 구간 고르기</button>
           <button type="button" class="btn sv-more" id="svMore" aria-expanded="false" aria-controls="scoreView" title="음표 따라가기·빨간 선·숨은 쉼표·마디 정보 같은 보기 설정을 펼치고 접습니다">보기 설정 ▾</button>
           <button type="button" class="btn sv-edfold" id="svEdFold" hidden aria-pressed="false" title="편집 중에는 요약 칩·편집 안내·마디 정보 줄을 접어 악보를 넓게 봅니다. 눌러 펴거나 다시 접습니다">ⓘ 안내</button>
           <div class="sv-pop" id="svPop" role="group" aria-label="보기 설정">
@@ -2520,7 +2526,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 24일</h3>
-      <h4>기능 업데이트 <small>14</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>15</small></h4><ul class="hlist">
+        <li><details><summary>악보에서 두 마디를 눌러 구간 반복(A–B)</summary><p>악보 위 [⟲ 구간 고르기]를 누르고 악보에서 첫 마디와 끝 마디를 차례로 누르면 그 사이를 되풀이합니다. 마디 번호를 칸에 적지 않아도 됩니다. 재생 중이면 첫 마디부터 바로 되풀이하고, PC는 마디를 누른 뒤 Shift+누르기로도 됩니다.</p></details></li>
         <li><details><summary>'내 악기' 한 번 정하기, [🎧 내 줄 빼고 반주]</summary><p>[악기] 칸 맨 위에서 내 악기(대금·해금·장구 등, 필요하면 '2번 줄')를 한 번 정해 두면 이 기기에 기억합니다. 어느 악보든 열면 내 줄을 찾아 그 줄만 크게 보여 주고, 연주 막대의 [🎧 내 줄 빼고 반주]를 누르면 내 줄만 빼고 반주를 들려줍니다. [보기] 창의 [★ 내 줄만]으로 언제든 내 줄 보기로 돌아옵니다.</p></details></li>
         <li><details><summary>최근 연 악보 목록</summary><p>첫 화면과 [악보 파일] 창에 최근에 연 악보가 8개까지 목록으로 나옵니다. 누르면 파일을 다시 찾지 않고 바로 열립니다(연주회 곡 여러 개를 오갈 때). ✕는 목록에서만 뺍니다.</p></details></li>
         <li><details><summary>화면 꺼짐 막기, 잠금 화면·이어폰으로 재생</summary><p>휴대폰·태블릿을 보면대에 두고 연습할 때 화면이 저절로 꺼지지 않습니다([보기 설정 ▾] '화면 켜 두기' — 악보 보는 동안·재생 중만·끔). 잠금 화면과 이어폰·블루투스 단추로 재생·일시정지하고, 앞·뒤 단추로 마디를 옮깁니다.</p></details></li>
@@ -10471,11 +10478,40 @@ $('tchgAdd').addEventListener('click', () => {
 // ---------- 마디를 눌러 빠르기·rit. 넣기 ----------
 // [마디 골라 넣기]를 누르면 다음에 누르는 마디(마디맵·악보로 보기)가 재생 대신 '넣을 자리'가 된다. Esc·단추 다시 누르기로 취소
 let pickMode = null;
+// 356번(기능 ④): 악보에서 두 마디를 눌러 A–B 반복 — [⟲ 구간 고르기] → 첫 마디(A, 노란 테두리) → 끝 마디(B) = 구간(마디 ○부터 ○까지) + 구간 반복 켬
+// 재생 중이었으면 A부터 바로 되풀이. PC는 마디를 누른 뒤(AB.last) Shift+누르기로도
+var AB = { a: null, last: null };
+let abMarkEls = [];
+function abMarkClear() { for (const e of abMarkEls) e.remove(); abMarkEls = []; }
+function abMark(k) {
+  abMarkClear(); if (k < 0) return;
+  const mk = () => { const el = document.createElement('div'); el.className = 'sv-abmark'; abMarkEls.push(el); return el; };
+  const eff = svSrcEff();
+  try {
+    if (eff !== 'pdf' && eff !== 'jg') { const r = recRect(k); if (r) { const el = mk(); r.c.el.appendChild(el); Object.assign(el.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px' }); } }
+    if (eff !== 'rec' && eff !== 'jg') { const r = svRect(k), P = svPanelOf(r); if (r && P && P.w) { const el = mk(); P.el.appendChild(el); Object.assign(el.style, { left: svPct(r.x0, P.ox, P.w), top: svPct(r.y0, P.oy, P.h), width: ((r.x1 - r.x0) / P.w * 100) + '%', height: ((r.y1 - r.y0) / P.h * 100) + '%' }); } }
+    if (eff === 'jg' && JG.cols && JG.cols[k]) JG.cols[k].appendChild(mk());
+  } catch (e) {}
+}
+function abApply(a, b) {
+  const was = state.playing;
+  if (was) stop(true);
+  $('from').value = a; $('to').value = b;
+  if (!$('optLoop').checked) $('optLoop').click();
+  changed(); updateOut(); if (saveLinked) syncSaveFromPlay(); scheduleAutoSave(); dockMoreSync();
+  showMsg(`${a === b ? a + '마디' : a + '~' + b + '마디'}를 되풀이합니다${was ? '' : '. [▶]을 누르면 시작'}. 그만하려면 [⟲ 구간 반복]을 끄거나 [전곡]을 누르세요.`);
+  if (was && !tempoBlocked()) { unlockAudio(); play(0); }
+}
 function setPick(kind) {
   pickMode = kind || null;
   document.body.classList.toggle('picking', !!pickMode);
-  $('tempoPick').setAttribute('aria-pressed', String(pickMode === 'tempo')); $('ritPick').setAttribute('aria-pressed', String(pickMode === 'rit'));
-  if (pickMode) {
+  $('tempoPick').setAttribute('aria-pressed', String(pickMode === 'tempo')); $('ritPick').setAttribute('aria-pressed', String(pickMode === 'rit')); $('abPick').setAttribute('aria-pressed', String(pickMode === 'ab'));
+  if (pickMode !== 'ab') { AB.a = null; abMarkClear(); }
+  if (pickMode === 'ab') {
+    if (!state.bars.length) { setPick(null); return; }
+    showMsg('되풀이할 구간의 첫 마디(A)를 악보에서 누르세요. (취소: Esc 또는 [⟲ 구간 고르기]를 다시 누르기)');
+    if (window.matchMedia('(max-width: 900px)').matches) setSheet(false);
+  } else if (pickMode) {
     if (!state.bars.length) { pickMode = null; document.body.classList.remove('picking'); $('tempoPick').setAttribute('aria-pressed', 'false'); $('ritPick').setAttribute('aria-pressed', 'false'); showMsg('마디가 없습니다. 악기를 하나 이상 켜 주세요.'); return; }
     showMsg(`${pickMode === 'tempo' ? '빠르기 구간' : 'rit.'}을 넣을 마디를 악보나 마디맵에서 누르세요. (취소: Esc 또는 [마디 골라 넣기]를 다시 누르기)`);
     if (window.matchMedia('(max-width: 900px)').matches) setSheet(false);   // 휴대폰: 설정 서랍을 내려 악보가 보이게
@@ -10484,6 +10520,10 @@ function setPick(kind) {
 // 마디를 눌렀을 때: 고르는 중이면 그 마디에 넣고 true (재생하지 않음)
 function pickBar(n) {
   if (!pickMode) return false;
+  if (pickMode === 'ab') {   // 356번: 첫 마디(A) → 끝 마디(B)
+    if (AB.a == null) { AB.a = n; abMark(state.bars.findIndex(b => b.number === n)); showMsg(`A: ${n}마디. 이제 끝 마디(B)를 누르세요. (같은 마디를 또 누르면 그 한 마디만)`); return true; }
+    const a = Math.min(AB.a, n), b = Math.max(AB.a, n); setPick(null); abApply(a, b); return true;
+  }
   const kind = pickMode; setPick(null); showMsg('');
   if (kind === 'tempo') insertTempoAt(n); else insertRitAt(n);
   return true;
@@ -10511,6 +10551,8 @@ function insertRitAt(n) {
 $('tempoPick').addEventListener('click', () => setPick(pickMode === 'tempo' ? null : 'tempo'));
 $('ritPick').addEventListener('click', () => setPick(pickMode === 'rit' ? null : 'rit'));
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && pickMode) { setPick(null); showMsg(''); } });
+$('abPick').addEventListener('click', () => { if (pickMode === 'ab') { setPick(null); showMsg(''); return; } if (!state.score) { showMsg('악보 PDF를 올리면 악보에서 구간을 고를 수 있습니다.'); return; } setPick('ab'); });
+window.__ab = () => ({ pick: pickMode, a: AB.a, last: AB.last, from: +$('from').value, to: +$('to').value, loop: $('optLoop').checked, marks: abMarkEls.filter(e => e.isConnected).length });
 
 // ---------- 화면: 마디 지도 ----------
 let barTipEl = null, barTipHideTimer = 0, barTipAnchor = null;
@@ -11584,7 +11626,7 @@ function prnRecChunks(wrap, N) {
   for (const card of wrap.querySelectorAll('.rec-prn-page')) {
     const ms = [...card.querySelectorAll('g.measure')];
     REC.chunks.push({ from: k0, to: k0 + ms.length, src: '', el: card, ms, prn: true }); k0 += ms.length;
-    card.addEventListener('click', ev => svBarAction(recHit(ev)));
+    card.addEventListener('click', ev => svBarAction(recHit(ev), ev));
     card.addEventListener('mousemove', ev => svTipHover(recHit(ev), 'rec')); card.addEventListener('mouseleave', () => svTipLeave());
   }
   if (k0 !== N) { console.warn('인쇄 모양 마디 수', k0, N); REC.chunks = []; return; }   // 마디를 맞출 수 없으면 예전처럼 보기만
@@ -11863,13 +11905,15 @@ function svHit(pi, el, ev) {
 }
 function svClick(pi, el, ev) {
   if (svEditing && state.score && Date.now() - svLongAt >= 800) { const id = edPdfNoteAt(pi, el, ev); if (id) { edSelect(id); edHear(); return; } }   // 편집 모드: 원본 PDF의 음표 머리를 눌러 고름(220번)
-  svBarAction(svHit(pi, el, ev));
+  svBarAction(svHit(pi, el, ev), ev);
 }
 // 악보(원본·인식)에서 마디를 눌렀을 때: 마디 골라 넣기 · 음 고치기 창 · 그 마디부터 재생
-function svBarAction(best) {
+function svBarAction(best, ev) {
   if (Date.now() - svLongAt < 800) return;   // 길게 눌러 미리보기를 연 뒤 손을 뗀 것은 재생하지 않음
   if (best < 0 || !state.bars[best]) return;
   if (pickBar(state.bars[best].number)) return;
+  if (ev && ev.shiftKey && !svEditing && AB.last != null && state.score) { const n = state.bars[best].number; abApply(Math.min(AB.last, n), Math.max(AB.last, n)); return; }   // 356번: PC — 마디를 누른 뒤 Shift+누르기 = 그 사이 되풀이
+  if (!svEditing) AB.last = state.bars[best].number;
   if (svEditing) {   // 음 고치기: 마디맵의 ✎ 수정과 같은 창
     if (!state.score) { showMsg('예시 장단은 고칠 수 없습니다. 악보 PDF를 올리면 마디마다 음을 고칠 수 있습니다.'); return; }
     if (state.playing) pause();
@@ -12499,7 +12543,7 @@ function recClick(ev) {
   if (Date.now() - ED.dragEnd < 400 || Date.now() - (ED.downAt || 0) < 700) return;   // 끌어서 높이를 바꾼 뒤·누르며 음을 고른 뒤의 click은 무시(220·230번)
   if (svEditing && state.score && palClick(ev)) return;   // 음표판 넣기·지우기 모드(222번)
   if (svEditing && state.score && Date.now() - svLongAt >= 800) { const id = edNoteAt(ev); if (id) { if ((ev.shiftKey || PAL.rng) && ED.sel && ED.sel.id !== id && rngExtend(id)) return; if (ED.rng) { ED.rng = null; rngMark(); } edSelect(id); edHear(); return; } if (pasteTgtAt(ev)) return; }   // 270번: 복사해 둔 것이 있으면 빈 마디를 눌러 붙일 자리로   // 266번: Shift(태블릿은 [범위])면 범위   // 편집 모드: 누른 음을 고름(219번)
-  svBarAction(recHit(ev));
+  svBarAction(recHit(ev), ev);
 }
 function recHover(ev) {
   if (!svEditing) { recOnNote(null); return; }
@@ -14005,7 +14049,7 @@ function svBarClientRect(k, where) {
   return { left: L, top: T, right: L + W, bottom: T + H, width: W, height: H };
 }
 window.__svBarRect = (k, where) => svBarClientRect(k, where);
-window.__barClick = n => svBarAction(state.bars.findIndex(b => b.number === n));   // 시험용(219번): 악보에서 그 마디를 누른 것과 같음   // 시험·사용설명서 그림용(218번)
+window.__barClick = (n, ev) => svBarAction(state.bars.findIndex(b => b.number === n), ev);   // 시험용(219번): 악보에서 그 마디를 누른 것과 같음   // 시험·사용설명서 그림용(218번)
 function svTipHover(k, where) {
   if (picking()) return;
   if (svTipPref === 'strip') { if (k >= 0 && k !== svInfoK) svInfoShow(k); return; }   // 223번: 악보 위에는 띄우지 않고 정보 줄만
@@ -16095,7 +16139,7 @@ const DOCKMORE = { y: null, moved: false };
 function dockMoreSync() {
   const lab = $('dockMoreLab'); if (!lab) return; const open = $('dock').classList.contains('dm-open'), loop = $('optLoop').checked;
   const mm = typeof mineMuted === 'function' && state.score && mineMuted();
-  lab.textContent = open ? '접기' : loop ? `${mm ? '🎧 반주만 · ' : ''}⟲ ${$('from').value}~${$('to').value}마디 반복 중` : mm ? '🎧 반주만 듣는 중 · 구간 · 마디 이동' : '구간 · 마디 이동 · 연습 번호';
+  lab.textContent = open ? '접기' : loop ? `${mm ? '🎧 반주만 · ' : ''}⟲ ${$('from').value === $('to').value ? $('from').value : $('from').value + '~' + $('to').value}마디 반복 중` : mm ? '🎧 반주만 듣는 중 · 구간 · 마디 이동' : '구간 · 마디 이동 · 연습 번호';
 }
 function dockMoreSet(on, save) {
   $('dock').classList.toggle('dm-open', !!on); $('dockMore').setAttribute('aria-expanded', String(!!on));
@@ -16657,6 +16701,7 @@ function clearScoreUi() {
   try { closeEditor(); } catch (e) {}
   document.querySelectorAll('.edit-back').forEach(e => e.remove());   // MusicXML 확인 창 등 앞 악보의 창
   undoStack.length = 0;
+  if (pickMode) setPick(null); AB.last = null;   // 356번: 앞 악보에서 고르던 구간
   svPart = null; svParts = []; svCurrent = -1; svOverData = null; svKey = null;
   const ov = $('svOver'); if (ov && ov.checked) ov.checked = false;
   if (svEditing) setSvEdit(false);   // 258번: 단추 click() 대신 — 예시 장단에서 [편집]을 흐리게(disabled) 하면 click()은 아무 일도 하지 않음
@@ -19627,7 +19672,7 @@ $('histBtn').addEventListener('click', openHistory); $('histBtn2').addEventListe
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-24 14:44';
+const APP_VERSION = '2026-12-24 14:54';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();
