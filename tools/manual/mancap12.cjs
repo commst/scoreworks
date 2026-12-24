@@ -180,7 +180,7 @@ const stop = p => p.evaluate(() => { const s = window.__st; if (s && s.playing) 
     await p.context().close();
   }
   // ── 2. 빠르기를 못 읽은 악보(Flowers of K) ──
-  if (want('09_tempo_missing')) {
+  if (want('09_tempo_missing') && fs.readdirSync(SM).some(f => f.startsWith('3193c459'))) {   // 샘플이 없는 작업 공간이면 예전 그림 그대로
     p = await setup(b, 1280, 800); await load(p, '3193c459', 'Flowers-of-K-score');
     await p.click('#playBtn'); await p.waitForTimeout(1200); await shot(p, '09_tempo_missing'); await p.context().close();
   }
