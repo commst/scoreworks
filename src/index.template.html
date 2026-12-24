@@ -1322,6 +1322,19 @@ body.sv-mode .stage .bars-panel { row-gap: 10px; }
 .dock-speed b { min-width: 46px; text-align: center; }
 .dock-lab { color: var(--dock-soft); font-size: 13px; }
 .dock-metro { flex: none; white-space: nowrap; }
+/* 355번(기능 ③): '내 악기' 한 번 정하기 — 악기 칸 위 줄, 줄 카드 '내 줄' 표, 연주 막대 [내 줄 빼고 반주], 보기 창 [★ 내 줄만] */
+.dock-mine { flex: none; white-space: nowrap; }
+.dock-mine .dmi-s { display: none; }
+@media (max-width: 1365px) { .dock-mine .dmi-l { display: none; } .dock-mine .dmi-s { display: inline; } }   /* 1280 폭에서 연주 막대가 두 줄로 넘어가지 않게 */
+@media (min-width: 901px) and (max-width: 1279px) { .dock-row.has-mine .dmt-l { display: none; } .dock-row.has-mine .transport { flex-basis: 220px; } }   /* 태블릿 가로(1024~1180): [반주만]이 보이면 메트로놈은 ♩만 */
+.mine-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 2px 0 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); }
+.mine-row .mine-l { font-weight: 700; font-size: 14px; }
+.mine-row select { width: auto; min-width: 0; }
+.mine-row .mine-v { font-size: 13.5px; }
+.mine-row .mine-found { flex-basis: 100%; margin: 0; }
+.mine-row.flash { outline: 3px solid var(--accent); outline-offset: 2px; }
+.mine-tag { flex: none; padding: 1px 7px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font: 700 11px/1.5 var(--font-body); }
+.pp-mine { width: 100%; margin-top: 4px; }
 .view-switch .vs-n { display: none; }
 /* 349번(화면 ⑤): 설정 칸의 긴 설명은 첫 문장만 — 나머지는 [ⓘ 자세히]로 펴기 */
 .hint:not(.open) > .hint-more { display: none; }
@@ -1423,12 +1436,13 @@ body.welcome .stage .vs-bar { position: static; }
   .dock-speed { order: 1; margin-left: auto; }   /* 211번: 속도는 재생 줄 오른쪽(폭이 모자라면 아래로) — 연주 막대 한 줄 줄임 */
   #dockLoop { order: 3; } .dock-jump { order: 4; }   /* 휴대폰: 구간·반복 한 줄, 마디 이동·속도 한 줄 */
   .dock-metro { display: none; }
+  .dock-mine { order: 3; }   /* 355번: 휴대폰은 서랍 안(구간 반복 옆) */
   /* 348번(화면 ④): 휴대폰·태블릿 연주 막대는 재생 줄·설정 탭만 늘 보이고, 연습 번호·구간·구간 반복·마디 이동은 위로 밀어 여는 서랍(#dockMore) */
   .dock-more { display: flex; align-items: center; justify-content: center; gap: 6px; position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); max-width: calc(100% - 24px); height: 24px; padding: 0 14px; border: 0; border-radius: 12px 12px 0 0; background: var(--dock); color: #ffffff; font-size: 12.5px; font-weight: 600; white-space: nowrap; touch-action: none; box-shadow: 0 -3px 8px rgba(20, 30, 60, .14); }
   .dock-more .dm-lab { overflow: hidden; text-overflow: ellipsis; }
   .dock-more::before { content: ''; position: absolute; inset: -10px -8px 0; }
   .dock.dm-open .dock-more .dm-ar { transform: rotate(180deg); }
-  .dock:not(.dm-open) .reh-row, .dock:not(.dm-open) .dock-range, .dock:not(.dm-open) #dockLoop, .dock:not(.dm-open) .dock-jump { display: none !important; }
+  .dock:not(.dm-open) .reh-row, .dock:not(.dm-open) .dock-range, .dock:not(.dm-open) #dockLoop, .dock:not(.dm-open) .dock-jump, .dock:not(.dm-open) .dock-mine { display: none !important; }
   .dock.dm-open .reh-row { flex-wrap: wrap; overflow: visible; }
   .dock.dm-open .reh-btns { flex-wrap: wrap; max-height: 70px; overflow-y: auto; }
   .tb-song { max-width: none; flex: 1; }
@@ -1902,7 +1916,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
       <dt>2. 줄마다 역할 정하기</dt>
       <dd><b>선율</b>은 음높이까지 읽어 고른 악기 소리로 가락을 연주하고, <b>타악</b>은 리듬만 읽어 장구·북 같은 소리로 칩니다. <b>끄기</b>는 듣지 않습니다.
         <span class="eg">가야금 연습 → 가야금 줄: 선율 / 장구 줄: 타악 / 나머지: 끄기</span>
-        <span class="eg">내 파트 빼고 반주 → 내 줄: 끄기 / 다른 선율 줄과 장구·북 줄: 켜기</span></dd>
+        <span class="eg">내 파트 빼고 반주 → 내 줄: 끄기 / 다른 선율 줄과 장구·북 줄: 켜기</span>
+        <b>내 악기</b>: [악기] 칸 맨 위에서 내 악기(예: 대금, 번호가 있으면 '2번 줄')를 한 번 정해 두면 이 기기에 기억합니다. 어느 악보든 열 때 줄 이름으로 내 줄을 찾아 그 줄만 크게 보여 주고(끌 수 있음), 줄 카드에 '내 줄' 표가 붙고, 아래 연주 막대에 <b>[🎧 내 줄 빼고 반주]</b>가 생깁니다(누르면 내 줄만 음소거, 다시 누르면 함께). 휴대폰은 연주 막대 서랍 안에 있습니다.</dd>
       <dt>3. 소리 · 음량 · 옥타브</dt>
       <dd>줄마다 악기 소리를 고르고 음량 막대로 크기를 맞춥니다. 장구는 작게 깔고 내 악기는 크게 하는 식입니다. 음량은 0~200%, 들리는 크기 기준입니다(200%는 두 배로 크게, 50%는 절반). 타악 줄은 윗성부·아랫성부 소리를 따로 고르고, <b>S</b>(솔로)·<b>M</b>(음소거)으로 한 줄만 듣거나 잠깐 뺄 수 있습니다. 선율 줄의 <b>옥타브</b>는 악보보다 한두 옥타브 높이거나 낮춰 낼 때 씁니다(대금·소금처럼 악보와 실제 소리 높이가 다른 악기).</dd>
       <dt>4. 템포 · 재생</dt>
@@ -1941,6 +1956,13 @@ body, button, input, select, textarea { font-family: var(--font-body); }
     <div class="ttl-row">
       <h2 class="step-h" id="tLines"><span class="sn" aria-hidden="true">2</span>악기 선택</h2>
       <span class="hint" id="linesCount"></span>
+    </div>
+    <div class="mine-row" id="mineRow" role="group" aria-labelledby="mineLab">
+      <span class="mine-l" id="mineLab">내 악기</span>
+      <select id="mineInst" aria-label="내 악기"><option value="">정하지 않음</option></select>
+      <select id="mineNum" aria-label="내 악기 번호"><option value="0">모든 줄</option><option value="1">1번 줄</option><option value="2">2번 줄</option><option value="3">3번 줄</option><option value="4">4번 줄</option></select>
+      <label class="chk mine-v"><input type="checkbox" id="mineView"> 악보를 열면 내 줄만 보기</label>
+      <p class="hint mine-found" id="mineFound">한 번 정해 두면 어느 악보든 내 줄을 찾아 크게 보여 주고, 연주 막대에 [🎧 내 줄 빼고 반주] 단추가 생깁니다(이 기기에 기억).</p>
     </div>
     <div class="row" id="lineFilters">
       <span class="hint">줄 그림을 보고 역할을 정하세요. 이름은 악보에서 읽은 그대로입니다.</span>
@@ -2443,7 +2465,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
           <dd>컴퓨터는 마디 위에 마우스를 잠깐 두면, 휴대폰·태블릿은 마디를 길게 누르면 그 마디의 미리보기가 뜹니다. 위에는 마디 번호·박자·빠르기·반복·✎ 고침·⚠ 확인 필요 표시가, 아래에는 켠 악기마다 음이 나옵니다.
             <b>[타임라인]</b>은 박 눈금 위에 음을 막대로(선율은 높은 음일수록 위, 타악은 윗·아랫성부 점), <b>[상세]</b>는 음 이름과 '몇 박 · 몇분음표'를 글로 보여 줍니다. 아래 단추로 <b>[▶ 이 마디부터 재생]</b>, <b>[✎ 수정]</b>, <b>[빠르기 넣기]</b>, <b>[rit. 넣기]</b>를 합니다.</dd>
           <dt>내 파트만 보기</dt>
-          <dd>위쪽의 <b>보기</b> 단추를 누르면 켠 줄 목록이 열립니다. 하나를 체크하면 그 악기만('대금만'), 여러 개를 체크하면 고른 악기들만 함께('대금·해금') 보여 줍니다(원본 PDF는 그 오선만 단마다 잘라 이어서, 다시 그린 악보는 그 파트만 다시 그려서). [총보 전체]로 돌아옵니다. 크기를 키우면 내 파트를 크게 볼 수 있습니다.</dd>
+          <dd>위쪽의 <b>보기</b> 단추를 누르면 켠 줄 목록이 열립니다. [악기] 칸에서 <b>내 악기</b>를 정해 두면 악보를 열 때 저절로 내 줄만 보이고, 이 목록 맨 위 <b>[★ 내 줄만]</b>으로 언제든 돌아옵니다. 하나를 체크하면 그 악기만('대금만'), 여러 개를 체크하면 고른 악기들만 함께('대금·해금') 보여 줍니다(원본 PDF는 그 오선만 단마다 잘라 이어서, 다시 그린 악보는 그 파트만 다시 그려서). [총보 전체]로 돌아옵니다. 크기를 키우면 내 파트를 크게 볼 수 있습니다.</dd>
           <dt>음 수정 (✎)</dt>
           <dd>악보 칸 위 <b>[연습 | ✎ 편집]</b>에서 <b>편집</b>을 켜면(컴퓨터는 나란히 보기로) 마디를 눌러도 재생하지 않고 고칩니다. <b>다시 그린 악보에서 음을 누르면</b> 그 음이 파랗게 골라지고 원본 PDF의 같은 머리에 파란 동그라미, 오른쪽(휴대폰은 아래)에 <b>검사기</b>가 열립니다 — 높이(♭·♯·↓8·↑8), 길이(온~32분·점·잇단), 붙임줄, ◀ 앞 음·뒤 음 ▶, <b>[▶ 이 마디]</b>(고친 대로 그 마디만 듣기), ↺ 되돌리기. 고친 음은 보라색이고, 원본 PDF 음표와 견줘 <b>'악보대로'</b> 또는 <b>'악보와 다르게'</b>(메모 칸)가 저절로 붙습니다(♯·♭은 견주지 않음). 컴퓨터 자판: ← → 음 이동, ↑ ↓ 반음, Ctrl+↑↓ 옥타브, 1~6 길이, . 점, Space 이 마디 듣기, Esc 닫기. 원본 PDF의 <b>음표 머리를 눌러도</b> 그 음을 고르고, 마우스·펜으로는 다시 그린 악보의 <b>음 머리를 위아래로 끌어</b> 높이를 바꿉니다(반 칸마다 한 음, 음 위에 마우스를 올리면 손 모양이 되고 그 음이 파랗게 바뀜). 일부러 PDF와 다르게 고친 음은 겹쳐 보기에서 <b>주황 점선 ✎</b>로 보이고 확인할 곳에서 빠집니다 — 도구줄 <b>[✎ 악보와 다르게 n]</b>에서 모아 봅니다. 검사기의 <b>[✓ 이 마디 맞음]</b>은 그 악기 그 마디를 확인했다고 표시합니다(겹쳐 보기에 초록 ✓, 확인할 곳에서 빠짐). 편집 중에는 음을 누르거나 높이를 바꾸거나(↑↓·♭♯·끌기) 자판으로 넣거나 앞·뒤 음으로 옮기면 <b>그 음 하나만 짧게 소리</b>가 납니다(줄에 정한 악기 소리 — 음표판 <b>🔊 소리</b>로 켜고 끔, 이 기기에 기억). 편집 중에는 아래에 <b>음표판</b>이 나옵니다 — [✚ 음표 넣기]를 누르고 길이·성부를 고른 뒤 다시 그린 악보 오선 위를 누르면 그 박·높이에 음이 들어가고(미리 보기, 같은 성부의 겹친 음은 덮어씀, [화음]이면 같은 박 음에 더함), [⌫ 지우기]는 누르는 음을 지웁니다. 음표판은 늘 보이는 <b>도구 · 길이 · 높이(↓8 ♭ ♮ ♯ ↑8) · 되돌리기(🗑 ↶ 되돌리기 · 마디 모두 되돌리기)</b> 한 줄과, 끝의 <b>[더 ▾]</b>를 누르면 펼쳐지는 <b>잇기·성부(⌒ 성부 ⇅ 윗/아랫성부 화음) · 꾸밈 · 마디 · 복사</b>로 되어 있고(자판은 접혀 있어도 늘 됨, 검사기 <b>[⌨️ 단축키]</b>나 <b>?</b> 자판으로 모든 단축키를 봄)([↶ 되돌리기]는 방금 한 편집을 하나씩 — 더 되돌릴 것이 없으면 알려 줌, [마디 모두 되돌리기]는 고른 음이 있는 악기의 그 마디 수정을 한 번에 — 다시 살리려면 ↶), 고른 음의 높이·길이·붙임줄은 음표판으로 바꿉니다(검사기는 음 정보·판정·메모·구음, 화음의 음마다 높이와 잇단음표 같은 다른 길이만). 자판 N·R·H·Delete·Esc. 전체화면에서도 음표판·검사기를 씁니다. 원본 PDF에서 음표가 없는 곳을 누르거나 마디 미리보기의 <b>[✎ 수정]</b>을 누르면 그 마디의 모든 음을 한 창에서 고칩니다(아쟁 주법·타악 소리도). 선율 음은 ♭·♯(반음), ↓8·↑8(옥타브)로 높이를, 목록에서 음 길이를 고르고, 타악은 길이만 고릅니다. 길이를 바꾸면 같은 성부의 뒤 음들이 따라 밀립니다. 다시 그린 악보는 고친 마디가 바로 다시 그려집니다.
             고친 내용은 이 기기에 바로 저장되어 같은 악보 PDF를 다시 올리면 자동으로 적용됩니다. 음마다 [↺ 되돌리기], 마디마다 [이 마디 모두 되돌리기], 악보 전체는 [수정 모두 되돌리기]로 되돌리고, 방금 한 수정은 Ctrl+Z로 취소합니다.
@@ -2481,7 +2503,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
         </div></div>
       <button class="dock-btn" id="dockLoop" type="button" aria-pressed="false">⟲ 구간 반복</button>
       <div class="dock-speed" role="group" aria-label="연습 속도"><span class="dock-lab">속도</span><button class="dock-btn sq" id="dockSpdDown" type="button" aria-label="느리게">−</button><b class="num" id="dockSpd">100%</b><button class="dock-btn sq" id="dockSpdUp" type="button" aria-label="빠르게">+</button></div>
-      <button class="dock-btn dock-metro" id="dockMetro" type="button" aria-pressed="false" title="메트로놈 켜기·끄기([연주] 칸 '메트로놈'과 같음). 음원 저장은 [저장] 칸에">♩ 메트로놈</button>
+      <button class="dock-btn dock-mine" id="dockMine" type="button" aria-pressed="false" hidden title="내 악기 줄 소리만 빼고 나머지(반주)를 들려줍니다. 다시 누르면 함께 들립니다">🎧 <span class="dmi-l">내 줄 빼고 반주</span><span class="dmi-s">반주만</span></button>
+      <button class="dock-btn dock-metro" id="dockMetro" type="button" aria-pressed="false" aria-label="메트로놈" title="메트로놈 켜기·끄기([연주] 칸 '메트로놈'과 같음). 음원 저장은 [저장] 칸에">♩<span class="dmt-l"> 메트로놈</span></button>
     </div>
   </div>
 </div>
@@ -2489,7 +2512,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 24일</h3>
-      <h4>기능 업데이트 <small>13</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>14</small></h4><ul class="hlist">
+        <li><details><summary>'내 악기' 한 번 정하기, [🎧 내 줄 빼고 반주]</summary><p>[악기] 칸 맨 위에서 내 악기(대금·해금·장구 등, 필요하면 '2번 줄')를 한 번 정해 두면 이 기기에 기억합니다. 어느 악보든 열면 내 줄을 찾아 그 줄만 크게 보여 주고, 연주 막대의 [🎧 내 줄 빼고 반주]를 누르면 내 줄만 빼고 반주를 들려줍니다. [보기] 창의 [★ 내 줄만]으로 언제든 내 줄 보기로 돌아옵니다.</p></details></li>
         <li><details><summary>최근 연 악보 목록</summary><p>첫 화면과 [악보 파일] 창에 최근에 연 악보가 8개까지 목록으로 나옵니다. 누르면 파일을 다시 찾지 않고 바로 열립니다(연주회 곡 여러 개를 오갈 때). ✕는 목록에서만 뺍니다.</p></details></li>
         <li><details><summary>화면 꺼짐 막기, 잠금 화면·이어폰으로 재생</summary><p>휴대폰·태블릿을 보면대에 두고 연습할 때 화면이 저절로 꺼지지 않습니다([보기 설정 ▾] '화면 켜 두기' — 악보 보는 동안·재생 중만·끔). 잠금 화면과 이어폰·블루투스 단추로 재생·일시정지하고, 앞·뒤 단추로 마디를 옮깁니다.</p></details></li>
         <li><details><summary>편집 음표판을 한 줄로, 단축키는 [⌨️ 단축키] 창</summary><p>편집할 때 음표판은 자주 쓰는 도구·길이·높이·되돌리기 한 줄만 보이고, 끝의 [더 ▾]를 누르면 붙임줄·성부·꾸밈표·셈여림·박자·조표·복사 단추가 펼쳐집니다(한 번 펴 두면 기억). 검사기 아래 긴 단축키 글은 [⌨️ 단축키] 단추(또는 ? 키)로 여는 표로 바꿨습니다.</p></details></li>
@@ -3902,6 +3926,10 @@ function renderPartSel() {
   svCompSync();
   let opts = state.score && state.scoreGeo ? state.lineIds.map(id => cfgKey(id)).filter(k => { const r = state.lineRes[k]; return r && r.geo && r.bars.length === state.bars.length; }) : [];
   if (viewMode === 'score' && svSrcEff() !== 'pdf') { const on = exportLines().map(l => l.key); opts = on.length > 1 || svPart ? on : []; }   // 다시 그린 악보: 켠 줄 모두(쪽 그림 없어도)
+  if (MINE && MINE.inst && MINE.view && state.score && opts.length) {   // 355번: 악보를 열면(이 악보 처음 한 번) 내 줄만 보기
+    const fp = state.score.fp || state.score.title || '';
+    if (MINE.done !== fp) { MINE.done = fp; const ks = opts.filter(mineMatch); if (ks.length && ks.length < opts.length) { svPart = ks.length === 1 ? ks[0] : null; svParts = ks.length > 1 ? ks : []; if (svPart) setTimeout(phoneRecSwitch, 0); } }
+  }
   if (svPart && !opts.includes(svPart)) svPart = null;
   if (svParts.length) { svParts = svParts.filter(k => opts.includes(k)); if (svParts.length === 1) { svPart = svParts[0]; svParts = []; } else if (svParts.length && svParts.length === opts.length) svParts = []; }
   const want = [''].concat(opts.map(k => k + ':' + lineLabel(state.lineIds.find(i => cfgKey(i) === k)))).join('|');
@@ -3928,7 +3956,11 @@ function svPartPopFill() {
   const pop = $('svPartPop'), ks = svSelKeys() || []; pop.textContent = '';
   const all = document.createElement('button'); all.type = 'button'; all.className = 'btn pp-all' + (ks.length ? '' : ' primary'); all.textContent = '총보 전체'; all.addEventListener('click', () => svPartApply([]));
   pop.appendChild(all);
-  const one = svCompPdf();   // 306번: 파트보 여러 개 + 원본 악보 → 하나만(동그라미 단추)
+  const one = svCompPdf();
+  { const mk = MINE.inst ? svPartOpts.filter(mineMatch) : [];   // 355번: 내 줄만(한 번에)
+    if (mk.length && mk.length < svPartOpts.length) { const mb = document.createElement('button'); mb.type = 'button'; const pick = one ? [mk[0]] : mk;
+      mb.className = 'btn pp-mine' + (ks.length === pick.length && pick.every(k => ks.includes(k)) ? ' primary' : ''); mb.textContent = `★ 내 줄만 (${pick.map(svPartName).join(', ')})`;
+      mb.addEventListener('click', () => svPartApply(pick)); pop.appendChild(mb); } }   // 306번: 파트보 여러 개 + 원본 악보 → 하나만(동그라미 단추)
   if (!one && state.score && (svSrcEff() === 'rec' || !state.score.isComposite)) {   // 312번: 고른 악기만 원본 그대로 PDF로 · 313번: 다시 그린 악보도(A4 쪽으로 다시 그려)
     const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'btn pp-prn' + (prnOn() ? ' primary' : ''); pb.id = 'svPrnBtn';
     prnBtnSync(pb, ks);
@@ -3978,6 +4010,81 @@ $('svPartBtn').addEventListener('click', ev => { ev.preventDefault(); svPartPopS
 document.addEventListener('pointerdown', ev => { if (!$('svPartPop').hidden && !ev.target.closest('.sv-part')) svPartPopSet(false); });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('svPartPop').hidden) svPartPopSet(false); });
 $('svPartSel').addEventListener('change', () => { svPart = $('svPartSel').value || null; svParts = []; svPartBtnText(); if (phoneRecSwitch()) return; const k = svCurrent; svKey = null; buildScoreView(); if (k >= 0) { svCurrent = -1; svShow(k, true); } });
+// 355번(기능 ③): '내 악기' 한 번 정하기 — 이 기기에 기억(hapju-mine). 어느 악보든 열면 그 줄만 보기(view), 연주 막대 [내 줄 빼고 반주](음소거 한 번에)
+// 줄 이름(고친 이름·읽은 이름, 파트보 묶음은 파일 이름도)으로 악기를 알아보고, 번호(1~4, Ⅰ~Ⅳ)를 정했으면 그 번호 줄과 번호 없는 줄만
+var MINE = { inst: '', num: 0, view: true, done: '' };
+try { const o = JSON.parse(localStorage.getItem('hapju-mine') || 'null'); if (o && typeof o === 'object') { MINE.inst = String(o.inst || ''); MINE.num = +o.num || 0; MINE.view = o.view !== false; } } catch (e) {}
+const MINE_LIST = [['daegeum', '대금'], ['sogeum', '소금'], ['piri', '피리'], ['daepiri', '대피리'], ['taepyeongso', '태평소'], ['saenghwang', '생황'], ['haegeum', '해금'], ['ajaeng', '아쟁(모두)'], ['soajaeng', '소아쟁'], ['daeajaeng', '대아쟁'],
+  ['gayageum', '가야금'], ['geomungo', '거문고'], ['yanggeum', '양금'], ['piano', '건반(피아노·신디)'], ['janggu', '장구'], ['buk', '북·모듬북'], ['kkwaenggwari', '꽹과리'], ['jing', '징'], ['perc', '타악(그 밖)']];
+function mineName() { const x = MINE_LIST.find(m => m[0] === MINE.inst); return x ? x[1].replace(/\(.*\)/, '') + (MINE.num ? ' ' + MINE.num : '') : ''; }
+function mineKinds(name) {
+  const s = String(name || ''), out = [];
+  if (!s) return out;
+  if (/장구|장고/.test(s)) out.push('janggu');
+  if (/꽹|쇠/.test(s)) out.push('kkwaenggwari');
+  if (/징/.test(s)) out.push('jing');
+  if (/북|대고|buk/i.test(s)) out.push('buk');
+  if (/타악|perc|팀파|timp|심벌|cym|바라|제금|드럼|drum|스네어|snare|트라이앵글|triang|탬버린|tamb|차임|chime|봉고|bongo|[젬잼]\s*[베배]|카바사|마라카스|쉐이커|셰이커|gong|탐탐/i.test(s)) out.push('perc');
+  if (!/contra|bass|cello|viol|첼로|베이스|비올라|바이올린/i.test(s)) { const g = guessInstrument(s); if (g && g !== 'timpani') out.push(g); }   // 서양 현악을 아쟁·해금 소리로 내는 것은 내 악기로 치지 않음
+  if (/소아쟁/.test(s)) out.push('soajaeng'); if (/대아쟁/.test(s)) out.push('daeajaeng');
+  return out;
+}
+function mineNums(name) {
+  const s = String(name || ''), out = new Set();
+  for (const m of s.matchAll(/\d+/g)) if (m[0].length === 1 && +m[0] >= 1 && +m[0] <= 4) out.add(+m[0]);   // '25현'·'2024' 같은 수는 번호가 아님
+  const R = { 'Ⅰ': 1, 'Ⅱ': 2, 'Ⅲ': 3, 'Ⅳ': 4, 'ⅰ': 1, 'ⅱ': 2, 'ⅲ': 3, 'ⅳ': 4 };
+  for (const ch of s) if (R[ch]) out.add(R[ch]);
+  for (const m of s.matchAll(/(?:^|[^A-Za-z])(IV|I{1,3})(?=$|[^A-Za-z])/g)) out.add({ I: 1, II: 2, III: 3, IV: 4 }[m[1]]);
+  return out;
+}
+function mineMatch(key) {
+  if (!MINE || !MINE.inst) return false;
+  const l = state.lineList.find(x => cfgKey(x.id) === key); if (!l) return false;
+  let names = [dispName(l), l.label, l.sourceScore && l.sourceScore.partName].filter(Boolean), kinds = [].concat(...names.map(mineKinds));   // 이름마다 따로('현' 한 글자 = 25현 가야금)
+  if (!kinds.length && (l.sourceScore || (state.sourceScores && state.sourceScores.length > 1)) && l.sourceFileName) { names = [String(l.sourceFileName).replace(/\.pdf$/i, '')]; kinds = mineKinds(names[0]); }
+  if (!kinds.includes(MINE.inst)) return false;
+  if (!MINE.num) return true;
+  const ns = mineNums(names.join(' ')); return !ns.size || ns.has(MINE.num);
+}
+function mineAllKeys() { return MINE.inst ? state.lineList.map(l => cfgKey(l.id)).filter(mineMatch) : []; }
+function mineOnKeys() { return MINE.inst ? exportLines().map(l => l.key).filter(mineMatch) : []; }
+function mineMuted() { const ks = mineOnKeys(); return ks.length > 0 && ks.every(k => state.mute.has(k)); }
+function mineSave() { try { localStorage.setItem('hapju-mine', JSON.stringify({ inst: MINE.inst, num: MINE.num, view: MINE.view })); } catch (e) {} }
+function mineSync() {
+  const b = $('dockMine'), f = $('mineFound');
+  if (b) { b.hidden = !state.score || !MINE.inst || !mineOnKeys().length; b.parentElement.classList.toggle('has-mine', !b.hidden); const m = !!state.score && mineMuted(); /* 단추는 내 악기를 정했고 이 악보에 켠 내 줄이 있을 때만 */ b.setAttribute('aria-pressed', String(m)); b.classList.toggle('on', m);
+    b.title = !MINE.inst ? '먼저 [악기] 칸 맨 위에서 내 악기를 정하세요' : m ? `내 줄(${mineName()})도 함께 듣기` : `내 줄(${mineName()}) 소리만 빼고 반주를 들려줍니다. 다시 누르면 함께 들립니다`; }
+  if (f) {
+    if (!MINE.inst) f.textContent = '한 번 정해 두면 어느 악보든 내 줄을 찾아 크게 보여 주고, 연주 막대에 [🎧 내 줄 빼고 반주] 단추가 생깁니다(이 기기에 기억).';
+    else if (!state.score) f.textContent = `악보를 열면 ${mineName()} 줄을 찾습니다.`;
+    else { const all = mineAllKeys(), on = mineOnKeys(); f.textContent = !all.length ? `이 악보에서 ${mineName()} 줄을 찾지 못했습니다(줄 이름으로 찾음 — 이름이 다르면 줄 카드에서 이름을 고쳐 주세요).`
+      : `이 악보의 내 줄: ${all.map(dispNameOf).join(', ')}` + (on.length < all.length ? ' (꺼진 줄은 켜야 보이고 들립니다)' : ''); }
+  }
+}
+function mineApplyNow() {   // 설정을 바꾸면 지금 연 악보에도 바로
+  if (!state.score) return;
+  MINE.done = state.score.fp || state.score.title || '';
+  if (!MINE.inst || !MINE.view || viewMode !== 'score') return;
+  renderPartSel(); const ks = svPartOpts.filter(mineMatch);
+  if (ks.length && ks.length < svPartOpts.length) svPartApply(svCompPdf() ? [ks[0]] : ks);
+}
+function mineToggleMute() {
+  if (!MINE.inst) { showTab('inst', true); const r = $('mineRow'); r.classList.add('flash'); setTimeout(() => r.classList.remove('flash'), 1600); setTimeout(() => { try { $('mineInst').focus(); } catch (e) {} }, 300);
+    showMsg('먼저 내 악기를 정해 주세요([악기] 칸 맨 위). 한 번 정하면 어느 악보든 내 줄만 빼고 반주를 들을 수 있습니다.'); return; }
+  const ks = mineOnKeys();
+  if (!ks.length) { showMsg(`이 악보의 켠 줄 가운데 내 악기(${mineName()}) 줄을 찾지 못했습니다. [악기] 칸에서 내 악기·번호를 확인하거나 그 줄을 켜 주세요.`); return; }
+  const on = !mineMuted();
+  for (const k of ks) { if (on) { state.mute.add(k); state.solo.delete(k); } else state.mute.delete(k); }
+  soloChanged();
+}
+{ const sel = $('mineInst'); for (const [k, v] of MINE_LIST) sel.appendChild(new Option(v, k));
+  sel.value = MINE.inst; $('mineNum').value = String(MINE.num); $('mineView').checked = MINE.view;
+  $('mineNum').disabled = !MINE.inst; $('mineView').disabled = !MINE.inst;
+  const upd = () => { MINE.inst = sel.value; MINE.num = +$('mineNum').value || 0; MINE.view = $('mineView').checked; $('mineNum').disabled = $('mineView').disabled = !MINE.inst; mineSave(); renderLineList(); mineApplyNow(); dockMoreSync(); };
+  sel.addEventListener('change', upd); $('mineNum').addEventListener('change', upd); $('mineView').addEventListener('change', upd);
+  $('dockMine').addEventListener('click', mineToggleMute); }
+window.__mineFn = { kinds: mineKinds, nums: n => [...mineNums(n)] };
+window.__mine = () => ({ inst: MINE.inst, num: MINE.num, view: MINE.view, all: mineAllKeys(), on: mineOnKeys(), muted: !!state.score && mineMuted(), svPart, svParts: svParts.slice() });
 $('svPlay').addEventListener('click', () => togglePlay());
 // 전체화면 아래 연주 막대: 기본 연주 막대의 단추를 그대로 눌러 같은 동작을 하고, 표시(재생 모양·지금 마디·진행·속도·마디 수)는 따라 그린다(190번)
 $('svfStop').addEventListener('click', () => $('barsStopBtn').click());
@@ -9044,7 +9151,8 @@ document.addEventListener('click', ev => { const b = ev.target && ev.target.clos
 const DOCKMORE = { y: null, moved: false };
 function dockMoreSync() {
   const lab = $('dockMoreLab'); if (!lab) return; const open = $('dock').classList.contains('dm-open'), loop = $('optLoop').checked;
-  lab.textContent = open ? '접기' : loop ? `⟲ ${$('from').value}~${$('to').value}마디 반복 중` : '구간 · 마디 이동 · 연습 번호';
+  const mm = typeof mineMuted === 'function' && state.score && mineMuted();
+  lab.textContent = open ? '접기' : loop ? `${mm ? '🎧 반주만 · ' : ''}⟲ ${$('from').value}~${$('to').value}마디 반복 중` : mm ? '🎧 반주만 듣는 중 · 구간 · 마디 이동' : '구간 · 마디 이동 · 연습 번호';
 }
 function dockMoreSet(on, save) {
   $('dock').classList.toggle('dm-open', !!on); $('dockMore').setAttribute('aria-expanded', String(!!on));
@@ -10215,6 +10323,7 @@ function renderLineList() {
     const top = document.createElement('div'); top.className = 'top';
     top.innerHTML = `<button type="button" class="lfold" aria-expanded="${openLines.has(key)}"><span class="no">${idx + 1}번</span><span class="fam-tag">${FAM_NAME[fam]}</span><span class="lname"></span><span class="lchev" aria-hidden="true"></span></button><span class="lmeta"></span>`;
     top.querySelector('.lname').textContent = dispName(l) || `${idx + 1}번째 줄`;
+    if (MINE.inst && mineMatch(key)) { const t = document.createElement('span'); t.className = 'mine-tag'; t.textContent = '내 줄'; t.title = '[내 악기]로 정한 줄'; top.querySelector('.lname').after(t); }
     if (c.rename && l.label && c.rename !== l.label) top.querySelector('.lname').title = `악보에서 읽은 이름: ${l.label}`;
     top.querySelector('.lfold').addEventListener('click', () => { if (openLines.has(key)) openLines.delete(key); else openLines.add(key); renderLineList(); });
     const sw = document.createElement('button'); sw.type = 'button'; sw.className = 'lsw'; sw.setAttribute('role', 'switch'); sw.setAttribute('aria-checked', String(c.role !== 'off'));
@@ -10322,7 +10431,7 @@ function renderLineList() {
   { const onKeys = state.lineList.filter(l => state.lineCfg[cfgKey(l.id)].role !== 'off').map(l => cfgKey(l.id));
     const allOpen = onKeys.length > 0 && onKeys.every(k => openLines.has(k)), eb = $('expandAll');
     eb.hidden = !onKeys.length || state.lineList.length < 2; eb.textContent = allOpen ? '▴ 모두 접기' : '▾ 켠 악기 설정 모두 펼치기'; eb.setAttribute('aria-pressed', String(allOpen)); }
-  renderQuickLines();
+  renderQuickLines(); mineSync();
   $('linesCount').textContent = `${state.lineIds.length}줄 켬 · 선율 ${state.lineList.filter(l => state.lineCfg[cfgKey(l.id)].role === 'melody').length}`;
   drawPreviews().catch(e => console.warn('미리보기', e));
 }
@@ -10342,7 +10451,7 @@ function lineChanged() {
   if (!state.score) { changed(); return; }   // 악보를 올리기 전의 예시 장단
   applySelection();
 }
-function soloChanged() { changed(); renderLineList(); saveSummary(); }
+function soloChanged() { changed(); renderLineList(); saveSummary(); dockMoreSync(); }
 $('soloClear').addEventListener('click', () => { state.solo.clear(); state.mute.clear(); soloChanged(); });
 $('allOn').addEventListener('click', () => { for (const l of state.lineList) { const c = state.lineCfg[cfgKey(l.id)]; c.role = c.pitched && !PERC_NAME.test(l.label || '') ? 'melody' : 'perc'; if (c.role === 'melody') ensureInst(c); } lineChanged(); renderLineList(); });   // 높은음자리표로 적은 북·심벌 등 타악 줄은 타악으로
 $('expandAll').addEventListener('click', () => {
