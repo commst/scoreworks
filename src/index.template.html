@@ -2407,7 +2407,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
         <li><details><summary>휴대폰에서 악기 하나를 고르면 다시 그린 악보로 크게</summary><p>휴대폰에서 원본 악보로 악기 하나만 고르면 악보가 너무 작아 읽기 어려웠습니다. 이제 다시 그린(인식) 악보로 바꿔 크게 보여 줍니다. 원본 악보가 필요하면 [원본]을 누르세요. 한 번 원본으로 돌아가면 다음부터는 바꾸지 않습니다.</p></details></li>
         <li><details><summary>이 기기에 저장된 악보 보기·지우기</summary><p>[저장] 탭 맨 아래 '이 기기에 저장된 악보'를 열면 악보마다 이 브라우저에 남은 설정·음 수정·메모가 이름·날짜·크기와 함께 보이고, [지우기]로 안 쓰는 악보를 지울 수 있습니다. 저장 공간이 꽉 차 저장하지 못하면 그렇게 알려 줍니다.</p></details></li>
       </ul>
-      <details class="hbug"><summary>버그 수정 <small>7건</small></summary><ul class="hlist">
+      <details class="hbug"><summary>버그 수정 <small>8건</small></summary><ul class="hlist">
+        <li><details><summary>인식 악보에서 연주 지시 글이 마디 번호와 겹치던 것</summary><p>'너무 빠르지 않게'처럼 오선 위에 적힌 글이 마디 번호·다른 글과 겹쳐 읽기 어려웠습니다. 이제 겹치면 위로 띄워 그립니다.</p></details></li>
         <li><details><summary>저장 공간이 꽉 찼을 때도 '사생활 보호 모드'라고만 나오던 것</summary><p>이제 공간이 꽉 찬 것인지, 사생활 보호 모드처럼 저장을 막은 것인지 나눠 알려 줍니다.</p></details></li>
         <li><details><summary>같은 악보를 두 창에서 고치면 말없이 덮어쓰던 것</summary><p>다른 창(탭)에서 같은 악보를 고치면 한 번 알려 줍니다. 한 창에서만 고치거나 새로 고쳐 다시 여세요.</p></details></li>
         <li><details><summary>넓은 화면에서 보기 단추 위가 비어 있던 것</summary><p>위 손잡이와 겹치지 않을 때는 빈 띠를 줄여 악보가 조금 더 보입니다.</p></details></li>
@@ -4413,6 +4414,7 @@ async function prnRecBuild(keep) {
     wrap.appendChild(card);
   }
   try { recLyricFit(wrap); } catch (e) {}
+  try { recDirFit(wrap, true); } catch (e) {}   // 344번: 인쇄 쪽은 높이를 못 늘리므로 글만 올림
   prnRecChunks(wrap, N);
   PRN.recSrc = sig; PRN.lay = { rec: true, W: PRN_A4[0], H: PRN_A4[1], pages: E.pages, key: sig };
   document.documentElement.dataset.recDone = String(tok);
@@ -5033,13 +5035,62 @@ function recLyricFit(root) {
     }
   }
 }
+// 344번(버그 ④): 인식 악보에서 오선 위 연주 지시 글(한글)이 마디 번호·연습 번호·옥타브 선·다른 지시 글과 겹침(연변목가 2마디, 휴대폰 '빨8라지지').
+// Verovio는 마디 번호를 피하지 않고 한글 글자 크기를 조금 작게 어림함 → 그린 뒤 단마다 오선 위 글(g.dir)을 오선에 가까운 것부터 겹친 만큼 위로 올리고,
+// 올린 글이 위 단(첫 단은 곡 제목)에 닿으면 그 단부터 아래를 모두 내려 자리를 만든 뒤 그림 높이를 늘림. 늘린 높이(화면 px)를 돌려줌. fixed: 높이를 못 늘리는 그림(인쇄 쪽)
+function recDirFit(root, fixed) {
+  let addPx = 0; if (!root) return 0;
+  const bx = g => { try { const b = g.getBBox(); return b.width && b.height ? { x0: b.x, x1: b.x + b.width, y0: b.y, y1: b.y + b.height } : null; } catch (e) { return null; } };
+  for (const svg of root.querySelectorAll('svg.definition-scale')) {
+    if (svg.getAttribute('data-dirfit')) continue; svg.setAttribute('data-dirfit', '1');
+    const sysL = [...svg.querySelectorAll('g.system')]; if (!sysL.length || !svg.querySelector('g.dir')) continue;
+    const above = [...svg.querySelectorAll('g.pgHead')].map(bx).filter(Boolean);   // 첫 단 위: 곡 제목·작곡자
+    let S = 0;
+    for (const sys of sysL) {
+      const tops = [...sys.querySelectorAll('g.staff')].map(st => { const l = st.querySelector(':scope > path'); try { return l ? l.getBBox().y : null; } catch (e) { return null; } }).filter(v => v != null).sort((a, b) => a - b);   // 오선 맨 윗줄(높이 0인 선)
+      const obst = []; for (const g of sys.querySelectorAll('g.mNum, g.reh, g.octave, g.ending')) { const b = bx(g); if (b) obst.push(b); }
+      const mv = []; if (tops.length) for (const g of sys.querySelectorAll('g.dir')) { const b = bx(g); if (!b) continue; const c = (b.y0 + b.y1) / 2; if (tops.some(t => t > c)) mv.push({ g, b }); }   // 아래에 오선이 있는 글 = 오선 위 글
+      mv.sort((a, b) => b.b.y1 - a.b.y1);
+      let lift = 0, newTop = Infinity;
+      for (const it of mv) {
+        const h = it.b.y1 - it.b.y0, pad = h * 0.12; let dy = 0;
+        for (let k = 0; k < 12; k++) {
+          const y0 = it.b.y0 - dy, y1 = it.b.y1 - dy;
+          const hit = obst.find(o => o.x0 < it.b.x1 - pad && o.x1 > it.b.x0 + pad && o.y0 < y1 - pad * 0.5 && o.y1 > y0 + pad * 0.5);
+          if (!hit) break; dy += y1 - hit.y0 + pad;
+        }
+        if (dy > h * 4) dy = 0;   // 너무 멀리 올려야 하면 그대로(다른 까닭의 겹침)
+        if (dy > 0) { it.g.setAttribute('transform', `translate(0 ${-Math.round(dy)})`); lift = Math.max(lift, dy); newTop = Math.min(newTop, it.b.y0 - dy); }
+        obst.push({ x0: it.b.x0, x1: it.b.x1, y0: it.b.y0 - dy, y1: it.b.y1 - dy });
+      }
+      // 올린 글이 위(곡 제목·앞 단)에 닿으면 이 단부터 내림 — 올린 만큼까지만
+      if (lift > 0 && !fixed) {
+        let lim = -Infinity; for (const a of above) lim = Math.max(lim, a.y1);
+        const need = Math.min(lift, Math.max(0, lim + lift * 0.15 - (newTop + S)));
+        if (need > 0) S += need;
+      }
+      if (S) sys.setAttribute('transform', `translate(0 ${Math.round(S)})`);
+      const sb = bx(sys); if (sb) above.length = 0, above.push({ x0: sb.x0, x1: sb.x1, y0: sb.y0 + S, y1: sb.y1 + S });
+    }
+    if (S > 0) {   // 그림 높이 늘리기(안쪽 viewBox 단위 → 바깥 px)
+      const vb = (svg.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number), out = svg.parentNode && svg.parentNode.closest ? svg.parentNode.closest('svg') : null;
+      if (vb.length === 4 && out) {
+        const ovb = (out.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number), k = ovb.length === 4 && vb[2] ? ovb[2] / vb[2] : 0;
+        if (k) { const add = S * k; svg.setAttribute('viewBox', `${vb[0]} ${vb[1]} ${vb[2]} ${vb[3] + S}`); out.setAttribute('viewBox', `${ovb[0]} ${ovb[1]} ${ovb[2]} ${ovb[3] + add}`);
+          const oh = parseFloat(out.getAttribute('height')); if (oh) out.setAttribute('height', (oh + add) + (String(out.getAttribute('height')).endsWith('px') ? 'px' : ''));
+          addPx += add * (out.getBoundingClientRect().width / (ovb[2] || 1) || 1); }
+      }
+    }
+  }
+  return addPx;
+}
 function recAfterDraw(only) {
   REC.curC = null;
   const cs = only && only.length && REC.idx ? only : REC.chunks;
   // 296번: 담아 둔 마디 칸(recRectOf)·재생 선 자리를 다시 재게(율명 맞추기 등으로 그림이 바뀜). 298번: 고친 조각만 다시 그렸으면 그 조각만
   // (마디 칸은 조각 상자 안 좌표라 다른 조각은 그대로 — 예전에는 음 하나 고칠 때마다 모든 마디를 다시 재 태블릿에서 약 1.1초)
   if (cs === REC.chunks) REC.rgen++; else for (const c of cs) c.rg = (c.rg || 0) + 1;
-  for (const c of cs) { recLyricFit(c.el); recXTies(c); }
+  for (const c of cs) { recLyricFit(c.el); try { const a = recDirFit(c.el); if (a && c.el.style.height) c.el.style.height = (parseFloat(c.el.style.height) + a) + 'px'; } catch (e) {} recXTies(c); }   // 344번
   if (cs === REC.chunks) REC.idx = new Map();
   else for (const k of [...REC.idx.keys()]) { const bi = +k.split('_')[2]; if (cs.some(c => bi >= c.from && bi < c.to)) REC.idx.delete(k); }
   for (const c of cs) for (const el of c.el.querySelectorAll('g.note[data-id^="n"]')) {
