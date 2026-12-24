@@ -74,6 +74,22 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   if (!phone) await p.keyboard.press('Escape'); else await p.click('#edPal button[title^="음을 눌러 고르기"]');
   await p.waitForTimeout(300);
   ok('④ Esc → 고르기 모드', (await p.evaluate(() => window.__ed.pal())).mode === 'sel');
+  // 352번: 음표판은 한 줄 + [더 ▾] — 성부·꾸밈·마디·복사 묶음은 처음엔 접힘, 누르면 펴지고 기억
+  { const st = await p.evaluate(() => { const el = document.getElementById('edPal'), ex = [...el.querySelectorAll('.pal-grp.pal-extra')]; return { n: ex.length, hid: ex.every(g => !g.checkVisibility()), more: !!el.querySelector('.pal-more-b'), h: el.offsetHeight }; });
+    ok('⑦ 음표판 처음엔 한 줄(묶음 4개 접힘)', st.n === 4 && st.hid && st.more && (phone || st.h < 80), JSON.stringify(st)); }
+  await p.click('#edPal .pal-more-b'); await p.waitForTimeout(300);
+  ok('⑦ [더 ▾] → 묶음이 보이고 기억', await p.evaluate(() => [...document.querySelectorAll('#edPal .pal-grp.pal-extra')].every(g => g.checkVisibility()) && localStorage.getItem('hapju-palmore') === '1'));
+  if (!phone) {   // 352번: [⌨ 단축키] 창 — 검사기 단추·? 자판, Esc로 닫힘
+    await p.click('.ed-insp .ei-keys-b'); await p.waitForTimeout(200);
+    const kd = await p.evaluate(() => { const d = document.querySelector('.keys-dlg'); return d ? { rows: d.querySelectorAll('.keys-tb tr').length, kbd: d.querySelectorAll('kbd').length } : null; });
+    ok('⑦ [⌨ 단축키] 창', kd && kd.rows >= 25 && kd.kbd >= 25, JSON.stringify(kd));
+    await p.keyboard.press('Escape'); await p.waitForTimeout(150);
+    const sel0 = await p.evaluate(() => !!document.querySelector('.ed-insp'));
+    ok('⑦ Esc → 창만 닫힘(고른 음 그대로)', await p.evaluate(() => !document.querySelector('.keys-dlg')) && sel0);
+    await p.keyboard.press('Shift+Slash'); await p.waitForTimeout(200);
+    ok('⑦ ? 자판 → 단축키 창', await p.evaluate(() => !!document.querySelector('.keys-dlg')));
+    await p.click('.keys-dlg .hist-foot .btn'); await p.waitForTimeout(150);
+  }
   await p.click('#edPal button[title="고른 음을 다른 성부로"]'); await p.waitForTimeout(1000);
   const s4 = await p.evaluate(() => window.__ed.sel());
   ok('  성부 바꾸기 → 아랫성부', s4 && s4.v === 'L', JSON.stringify(s4));
