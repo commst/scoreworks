@@ -1,6 +1,6 @@
 const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리(샘플·pdf.js·Verovio·저장소) — 맥 등은 SW_ROOT로 바꿈
 // 악보로 보기 [⚠ 경고 n] 시험(197번): NODE_PATH=/opt/npm-tools/node_modules node test/pwwarnsheet.cjs [접두어]
-//  휴대폰: 악보로 보기에서 단추가 보이고 누르면 경고 창(모든 경고 마디, 붉은 줄), [마디로]를 누르면 창이 닫힘. 컴퓨터: 단추 숨김(목록이 그대로 보임)
+//  휴대폰: 악보로 보기에서 단추가 보이고 누르면 경고 창(모든 경고 마디, 붉은 줄), [마디로]를 누르면 창이 닫힘. 컴퓨터: 345번부터 휴대폰처럼 목록 숨김, [검토] 창에 [⚠ 경고]
 const { chromium, devices } = require('playwright'); const fs = require('fs');
 const pre = process.argv[2] || '2bc31eef', SM = __SWR + '/samples/', t = '/tmp/pick-' + pre + '.pdf';
 fs.copyFileSync(SM + fs.readdirSync(SM).find(f => f.startsWith(pre)), t);
@@ -31,7 +31,7 @@ const open = async (b, opt) => { const p = await (await b.newContext(opt)).newPa
     ok('페이지 오류 없음', !errs.length, errs.join(' | ')); }
   { const { p } = await open(b, { viewport: { width: 1366, height: 900 } });
     await p.evaluate(() => { const v = [...document.querySelectorAll('button')].find(x => /악보로 보기/.test(x.textContent) && x.offsetParent); if (v) v.click(); }); await p.waitForTimeout(1500);
-    ok('컴퓨터: 단추 숨김, 목록 보임', !(await p.isVisible('#svWarn')) && await p.isVisible('#warnList'));
+    ok('컴퓨터: 경고 목록도 숨김(345번 — [검토 ▾] 창으로)', !(await p.isVisible('#warnList')));
     await p.click('#svRev'); await p.waitForTimeout(300); await p.screenshot({ path: '/tmp/revpop-pc.png' });
     ok('컴퓨터: [검토] 창에 경고·겹쳐 보기', await p.isVisible('#svWarn') && await p.isVisible('#svOver'));
     await p.keyboard.press('Escape'); await p.waitForTimeout(200); ok('Esc로 닫힘', !(await p.isVisible('#svRevPop'))); }

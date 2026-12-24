@@ -11,7 +11,7 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   await p.goto('file://' + require('path').resolve(process.env.HTML || __dirname + '/../dist/index.html') + '#allpanes'); await p.setInputFiles('#pdfInput', t);
   await p.waitForFunction(() => document.querySelectorAll('#lineList .lcard').length >= 1 && /읽었습니다/.test(document.getElementById('fileInfo').textContent), null, { timeout: 120000 });
   await p.click('#allOn'); await p.waitForTimeout(2500);
-  const more = await p.$('#warnList .wmore'); if (more) { await more.click(); await p.waitForTimeout(300); }
+  const more = await p.$('#warnList .wmore'); if (more) { await more.evaluate(e => e.click()); await p.waitForTimeout(300); }   // 345번부터 경고 목록은 감춰 둠
   const r = await p.evaluate(bn => { const rows = [...document.querySelectorAll('#warnList .msg')]; const row = rows.find(x => x.textContent.includes(bn + '마디'));
     return { row: row ? row.textContent.slice(0, 200) : null, bad: row ? row.classList.contains('bad') : false, color: row && row.querySelector('.wlen') ? getComputedStyle(row.querySelector('.wlen')).color : '',
       nBad: rows.filter(x => x.classList.contains('bad')).length, nAll: rows.length, sumBad: !![...document.querySelectorAll('.summary .wnum.bad')].find(k => k.textContent === bn) }; }, bar);

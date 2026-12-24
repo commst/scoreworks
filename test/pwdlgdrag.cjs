@@ -12,7 +12,7 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   await p.route('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/**', r => { const f = r.request().url().split('pdfjs-dist@4.10.38/')[1].replace('.min.mjs', '.mjs'); r.fulfill({ path: __SWR + '/web/node_modules/pdfjs-dist/' + f, contentType: 'text/javascript' }); });
   await p.goto(HTML); await p.waitForTimeout(800);
   const open = () => p.evaluate(() => !!document.querySelector('.edit-back .rep-dlg'));
-  await p.click('#reportBtn'); await p.waitForTimeout(400);
+  await p.click('#helpBtn'); await p.waitForTimeout(300); await p.click('#reportBtn3'); await p.waitForTimeout(400);   // 347번: 신고는 사용법 창 머리
   ok('신고 창 열림', await open());
   await p.fill('#repBody', '시험 글 — 끌어도 남아야 함'); await p.waitForTimeout(100);
   const ta = await p.evaluate(() => { const r = document.getElementById('repBody').getBoundingClientRect(); return [r.left + 20, r.top + 10]; });

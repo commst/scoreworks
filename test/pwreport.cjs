@@ -22,18 +22,21 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
   await p.route('https://commst.github.io/scoreworks/**', r => { const f = r.request().url().split('/scoreworks/')[1].split('?')[0] || 'index.html'; const fp = __SWR + '/scoreplay/' + f; return fs.existsSync(fp) ? r.fulfill({ path: fp }) : r.fulfill({ status: 404, body: '' }); });
   await p.goto('https://commst.github.io/scoreworks/'); await p.waitForTimeout(800);
   const vis = id => p.evaluate(id => { const e = document.getElementById(id); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; }, id);
-  // 위 막대: 넓은 화면에서는 [사용설명서 받기] 오른쪽에 간격을 두고, 좁은 화면에서는 숨김(첫 화면·사용법 창에 있음)
+  // 위 막대(347번): 모든 폭에서 [악보 파일]·[? 사용법] 둘만 — 신고·이력·설명서는 사용법 창 머리
   const wide = vp.width > 900;
-  ok((await vis('reportBtn')) === wide, name + ' 위 막대 단추 ' + (wide ? '보임' : '숨김'));
-  if (wide) { const g = await p.evaluate(() => { const a = document.getElementById('manualBtn').getBoundingClientRect(), c = document.getElementById('reportBtn').getBoundingClientRect(); return [c.left - a.right, Math.abs(c.top - a.top)]; }); ok(g[0] >= 12 && g[1] < 2, name + ' [사용설명서 받기] 옆에 간격 ' + g.join(',')); }
+  ok(!(await p.$('#reportBtn')) && !(await p.$('#manualBtn')) && !(await p.$('.topbar #histBtn')), name + ' 위 막대에 신고·설명서·이력 단추 없음');
   ok(await p.evaluate(() => { const t = document.getElementById('topbar'); return t.scrollWidth <= t.clientWidth + 1 && [...t.children].every(c => { const r = c.getBoundingClientRect(); return r.width === 0 || r.right <= innerWidth + 1; }); }), name + ' 위 막대가 넘치지 않음');
   ok(!(await p.$('#reportBtn2')) && !(await p.$('#histBtn3')) && !(await p.$('#manualBtn2')), name + ' 첫 화면 소개의 단추 줄 없음');
   if (wide) { const ws = await p.$$eval('.topbar .tb-btn', bs => bs.filter(b => b.getBoundingClientRect().width > 0).map(b => [b.id, Math.round(b.getBoundingClientRect().width)]));
-    ok(ws.map(x => x[0]).join() === 'histBtn,helpBtn,manualBtn,reportBtn' && new Set(ws.map(x => x[1])).size === 1, name + ' 첫 화면 위 막대 단추 순서·같은 너비 ' + JSON.stringify(ws));
-    ok(await p.$eval('#reportBtn', e => { const c = getComputedStyle(e).color.match(/\d+/g).map(Number); return c[0] > c[1] + 60 && c[0] > c[2] + 60; }), name + ' 신고 단추 빨간 글씨');
-    ok((await p.textContent('#helpBtn .ll')).trim() === '프로그램 사용법' && /사용법/.test(await p.evaluate(() => [...document.querySelectorAll('#helpBtn span')].filter(e => e.offsetWidth).map(e => e.textContent).join(''))) && (await p.getAttribute('#helpBtn', 'title')) === '프로그램 사용법', name + ' 사용법 단추(넓으면 \'프로그램 사용법\', 좁으면 \'사용법\', 마우스를 올리면 전체 이름)'); }
+    ok(/^(filesBtn,)?helpBtn$/.test(ws.map(x => x[0]).join()) && new Set(ws.map(x => x[1])).size === 1, name + ' 위 막대 단추 [악보 파일]·[? 사용법] 같은 너비 ' + JSON.stringify(ws)); }
+  if (wide) ok((await p.textContent('#helpBtn .ll')).trim() === '프로그램 사용법' && /사용법/.test(await p.evaluate(() => [...document.querySelectorAll('#helpBtn span')].filter(e => e.offsetWidth).map(e => e.textContent).join(''))) && /사용설명서.*이력.*신고/.test(await p.getAttribute('#helpBtn', 'title')), name + " 사용법 단추(넓으면 '프로그램 사용법', 좁으면 '사용법', 설명에 설명서·이력·신고)");
+  await p.click('#helpBtn'); await p.waitForTimeout(300);
+  ok(await vis('reportBtn3') && await vis('histBtn') && await vis('manualBtn3'), name + ' 사용법 창 머리에 설명서·이력·신고');
+  ok(await p.$eval('#reportBtn3', e => { const c = getComputedStyle(e).color.match(/\d+/g).map(Number); return c[0] > c[1] + 60 && c[0] > c[2] + 60; }), name + ' 신고 단추 빨간 글씨');
+  ok(await p.evaluate(() => { const h = document.querySelector('#helpView .lv-head'); return [...h.querySelectorAll('.btn')].every(b => { const r = b.getBoundingClientRect(); return r.right <= innerWidth + 1 && r.left >= -1; }); }), name + ' 사용법 창 머리 단추가 화면 안');
+  await p.click('#histBtn'); await p.waitForTimeout(300); ok(!!(await p.$('.hist-dlg')) && await p.isVisible('.hist-dlg'), name + ' 사용법 창 [업데이트 이력] → 이력 창'); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
   // 예시 장단(악보 없음)에서 열기: 곡명·마디 빈 칸
-  if (wide) await p.click('#reportBtn'); else { await p.click('#helpBtn'); await p.waitForTimeout(300); await p.evaluate(() => document.getElementById('reportBtn3').click()); } await p.waitForTimeout(300);
+  if (!(await vis('reportBtn3'))) { await p.click('#helpBtn'); await p.waitForTimeout(300); } await p.evaluate(() => document.getElementById('reportBtn3').click()); await p.waitForTimeout(300);
   ok(await p.evaluate(() => !!document.querySelector('.rep-dlg') && document.getElementById('repSong').value === '' && document.getElementById('repBar').value === '' && document.querySelector('input[name=repKind]:checked').value === '문제'), name + ' 창 열림·빈 칸·분류 기본 문제');
   ok(await p.evaluate(() => { const d = document.querySelector('.rep-dlg').getBoundingClientRect(); return d.left >= -1 && d.right <= innerWidth + 1 && d.top >= -1; }), name + ' 창이 화면 안');
   await p.keyboard.press('Escape'); await p.waitForTimeout(200);

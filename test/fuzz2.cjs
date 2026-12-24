@@ -64,7 +64,7 @@ let s = seed; const rnd = () => { s = (s * 1103515245 + 12345) % 2147483648; ret
     ['edit', async () => { const l = await vis('#bars .b .b-edit'); if (l) { await l.click({ timeout: 2000, force: true }); await p.waitForTimeout(200); const bt = await vis('.edit-dlg .ed-pitch button'); if (bt) await bt.click({ timeout: 2000 }); const sel = await vis('.edit-dlg select'); if (sel) { const o = await sel.locator('option').evaluateAll(x => x.map(y => y.value)); await sel.selectOption(o[ri(o.length)]); } if (rnd() < 0.5) await p.keyboard.press('Escape'); else { const c = await vis('.edit-dlg .btn'); if (c) await c.click({ timeout: 2000 }); } } }, 2],
     ['undo', async () => { await p.keyboard.press('Control+z'); }, 1],
     ['save', async () => { await p.selectOption('#saveFormat', 'wav'); const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }).catch(() => null), p.click('#saveBtn', { timeout: 2000 })]); await p.waitForTimeout(300); }, 1],
-    ['saveOpt', async () => { await p.fill('#sFrom', String(ri(50))); await p.dispatchEvent('#sFrom', 'change'); await p.fill('#sSpeed', String([0, 30, 100, 200][ri(4)])); await p.dispatchEvent('#sSpeed', 'change'); }, 1],
+    ['saveOpt', async () => { await p.evaluate(() => { const d = document.getElementById('saveDiff'); if (d) d.open = true; }); await p.fill('#sFrom', String(ri(50))); await p.dispatchEvent('#sFrom', 'change'); await p.fill('#sSpeed', String([0, 30, 100, 200][ri(4)])); await p.dispatchEvent('#sSpeed', 'change'); }, 1],
     ['setLoad', async () => p.click('#setLoadNow', { timeout: 1000 }), 1],
     ['setClear', async () => p.click('#setClear', { timeout: 1000 }), 1],
     ['setExportImport', async () => { const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 5000 }).catch(() => null), p.click('#setExport', { timeout: 1000 })]); if (dl) { const f = await dl.path(); await p.setInputFiles('#setImport', f); await p.waitForTimeout(500); } }, 1],
@@ -77,7 +77,7 @@ let s = seed; const rnd = () => { s = (s * 1103515245 + 12345) % 2147483648; ret
     ['soundChk', async () => { await p.evaluate(() => { document.getElementById('soundBox').open = true; }).catch(() => {}); await p.click(rnd() < 0.5 ? '#sStereo' : '#sArtic', { timeout: 1000 }); }, 1],
     ['tune', async () => { await p.evaluate(() => { document.getElementById('soundBox').open = true; }).catch(() => {}); await p.fill('#sTune', String([0, 400, 440, 442, 500][ri(5)])); await p.dispatchEvent('#sTune', 'change'); }, 1],
     ['pan', async () => { const l = await vis('.lcard input[id^=pan-]:not([disabled])'); if (l) await l.evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); }, String(ri(201) - 100)); }, 1],
-    ['hist', async () => { await p.click('#histBtn', { timeout: 2000 }); await p.keyboard.press('Escape'); }, 1],
+    ['hist', async () => { await p.evaluate(() => document.getElementById('histBtn').click()); await p.keyboard.press('Escape'); }, 1],
     ['vol', async () => { const l = await vis('.lcard input[type=range]'); if (l) { await l.evaluate((e, v) => { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, String(ri(151))); } }, 2],
     ['track', async () => { const bx = await p.locator('#track').boundingBox(); if (bx) await p.mouse.click(bx.x + rnd() * bx.width, bx.y + 3); }, 1],
   ];

@@ -27,7 +27,7 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
       await p.setViewportSize({ width: w, height: 800 }); await p.waitForTimeout(350);
       const r = await probe();
       ok(`${label} ${w}px: 화면 밖으로 나간 것 없음`, r.sw <= r.vw + 1 && !r.wide.length, r.wide.slice(0, 4).join(' | '));
-      if (label !== 'welcome' && w > 600 && w <= 900) ok(`  ${w}px 위 막대 이력·설명서·신고 보임`, await p.evaluate(() => ['histBtn', 'manualBtn', 'reportBtn'].every(id => { const e = document.getElementById(id); return e && e.offsetWidth > 0; })));
+      if (label !== 'welcome') ok(`  ${w}px 위 막대 [악보]·[사용법] 보임(347번 — 이력·설명서·신고는 사용법 창)`, await p.evaluate(() => ['filesBtn', 'helpBtn'].every(id => { const e = document.getElementById(id); return e && e.offsetWidth > 0; })));
     }
   };
   await sweep('welcome');

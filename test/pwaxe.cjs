@@ -25,7 +25,7 @@ const AXE = fs.readFileSync(__SWR + '/work/axetmp/node_modules/axe-core/axe.min.
   await p.click('#helpBtn'); await p.waitForTimeout(200); await run('help'); await p.keyboard.press('Escape');
   await p.click('#viewScore'); await p.waitForTimeout(1500); await run('score');
   await p.click('#viewMap'); await p.waitForTimeout(300); await p.locator('#bars .b[data-n="21"]').hover(); await p.waitForTimeout(300); await p.locator('#bars .b[data-n="21"] .b-edit').click({ force: true }); await p.waitForTimeout(400); await run('edit'); await p.keyboard.press('Escape');
-  await p.click('#histBtn').catch(() => p.click('#helpBtn').then(() => p.click('#histBtn2'))); await p.waitForTimeout(300); await run('history'); await p.keyboard.press('Escape');
+  await p.click('#helpBtn'); await p.waitForTimeout(200); await p.click('#histBtn');   // 347번: 이력은 사용법 창 머리 await p.waitForTimeout(300); await run('history'); await p.keyboard.press('Escape');
   await p.context().close();
  }
  for (const [k, v] of Object.entries(all)) { console.log(`[${v.impact}] ${k}: ${v.help} | ${[...v.where].join(' ')}`); v.ex.forEach(e => console.log('     ' + e.slice(0, 220))); }

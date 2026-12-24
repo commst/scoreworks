@@ -33,13 +33,13 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   ok('기본 색 기억', await p.evaluate(() => localStorage.getItem('hapju-memocolor') === '#d32f2f'));
   await p.mouse.click(5, 300); await p.waitForTimeout(200);
   ok('바깥 누르면 메뉴 닫힘', await p.evaluate(() => document.getElementById('memoPop').hidden));
-  // 정보 줄 [📝 메모] → 그 자리에서 쓰기
+  // 정보 줄 [상세 ▸] → [📝 메모 쓰기] → 그 자리에서 쓰기(346번에 정보 줄 [📝 메모]를 뺌)
   await p.evaluate(() => { const r = window.__svBarRect(0, 'pdf'), w = document.getElementById('svWrap'); w.scrollTop += r.top - w.getBoundingClientRect().top - 150; });
   await p.waitForTimeout(400);
   const q0 = await p.evaluate(() => { const q = window.__svBarRect(0, 'pdf'); return { x: (q.left + q.right) / 2, y: (q.top + q.bottom) / 2 }; });
   await p.mouse.move(q0.x, q0.y); await p.waitForTimeout(500);
   const n1 = parseInt(await p.evaluate(() => document.querySelector('#svInfo .si-num').textContent));
-  await p.click('#svInfo .si-memo'); await p.waitForTimeout(400);
+  await p.click('#svInfo .si-more'); await p.waitForTimeout(300); await p.click('.bt-memo-b'); await p.waitForTimeout(400);
   ok('정보 줄 [📝 메모] → 그 자리에서 쓰기', await p.evaluate(n => window.__memo.editing() === n && !!document.querySelector('#svWrap .sv-memo.editing') && !!document.querySelector('.memo-fmt'), n1), String(n1));
   await p.keyboard.type('조금 빠르게'); await p.keyboard.press('Enter'); await p.waitForTimeout(400);
   let M = await L();
@@ -180,7 +180,7 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   ok('메모 셋 저장, 앞 메모 글 그대로', await p.evaluate(() => window.__memo.list().map(m => m.t).sort().join('') === 'ABC'), JSON.stringify(await L()));
   // 정보 줄 [📝 …] — 메모가 있는 마디도 누르면 새 메모(있던 것 아래)
   q = await bp(0); await p.mouse.move(q.l + q.w * 0.5, q.t + 140); await p.waitForTimeout(500);
-  await p.click('#svInfo .si-memo'); await p.waitForTimeout(500);
+  await p.click('#svInfo .si-more'); await p.waitForTimeout(300); await p.click('.bt-memo-b'); await p.waitForTimeout(500);
   const eD = await p.evaluate(() => [window.__memo.editing(), window.__memo.editId()]);
   ok('정보 줄 [📝] → 메모가 있어도 새 메모', eD[0] === eA[0] && eD[1] !== eA[1] && eD[1] !== eB[1], JSON.stringify(eD));
   await p.keyboard.type('D'); await p.keyboard.press('Enter'); await p.waitForTimeout(400);

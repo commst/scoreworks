@@ -26,12 +26,18 @@ const ok = (c, m) => { console.log((c ? 'ok  ' : 'FAIL') + ' ' + m); if (!c) pro
   await p.click('#dockSpdDown'); await p.click('#dockSpdDown');
   ok((await p.inputValue('#speed')) === '90' && (await p.textContent('#dockSpd')) === '90%', 'speed − → 90');
   await p.click('#dockSpdUp'); ok((await p.inputValue('#speed')) === '95', 'speed + → 95');
+  // 348번: 휴대폰·태블릿은 구간 반복·구간·마디 이동이 연주 막대 서랍 안(접힘이 처음)
+  if (narrow) { ok(!(await p.isVisible('#dockLoop')) && await p.isVisible('#dockMore'), 'dock drawer: loop hidden until opened');
+    await p.click('#dockMore'); await p.waitForTimeout(300); ok(await p.isVisible('#dockLoop') && await p.isVisible('#from') && (await p.getAttribute('#dockMore', 'aria-expanded')) === 'true', 'dock drawer opens'); }
+  else ok(!(await p.isVisible('#dockMore')), 'desktop: no dock drawer handle');
   // 구간 반복
   await p.click('#dockLoop'); ok(await p.isChecked('#optLoop') && (await p.getAttribute('#dockLoop', 'aria-pressed')) === 'true', 'loop toggle on');
   await p.click('#dockLoop'); ok(!(await p.isChecked('#optLoop')), 'loop toggle off');
+  if (narrow) { await p.click('#dockLoop'); await p.click('#dockMore'); await p.waitForTimeout(300); ok(!(await p.isVisible('#dockLoop')) && /반복 중/.test(await p.textContent('#dockMore')), 'dock drawer closes, handle shows loop: ' + (await p.textContent('#dockMore')));
+    await p.click('#dockMore'); await p.waitForTimeout(300); await p.click('#dockLoop'); await p.click('#dockMore'); await p.waitForTimeout(200); }
   // 악보 올리기 (파일 창)
   await p.click('#filesBtn'); await p.waitForTimeout(200);
-  ok(await p.isVisible('#pdfInput + *, label[for=pdfInput]'), 'files dialog shows upload');
+  ok(await p.isVisible('#pdfInputLabel'), 'files dialog shows upload');   // 예전 선택자는 숨은 첫 화면 단추를 먼저 집었음
   await p.setInputFiles('#pdfInput', pick(process.env.PRE || '44e95fb3'));
   await p.waitForFunction(() => document.querySelectorAll('#lineList .lcard').length > 1, null, { timeout: 60000 });
   ok(/Flower/.test(await p.textContent('#tbSongName')), 'topbar song: ' + await p.textContent('#tbSongName') + ' ' + await p.textContent('#tbSongInfo'));
@@ -50,7 +56,7 @@ const ok = (c, m) => { console.log((c ? 'ok  ' : 'FAIL') + ' ' + m); if (!c) pro
     ok(!(await p.evaluate(() => document.body.classList.contains('sheet-open'))), 'same tab closes sheet');
   }
   // 음원 저장 단추 → 저장 탭 (넓은 화면)
-  if (!narrow) { await p.click('#saveJump'); await p.waitForTimeout(300); ok(await p.isVisible('#saveBtn'), 'saveJump opens save tab'); }
+  if (!narrow) { const m0 = await p.isChecked('#optMetro'); await p.click('#dockMetro'); await p.waitForTimeout(200); ok(await p.isChecked('#optMetro') !== m0 && (await p.getAttribute('#dockMetro', 'aria-pressed')) === String(!m0), 'dock [메트로놈] toggles optMetro (346)'); await p.click('#dockMetro'); await p.waitForTimeout(200); }
   // 빠르기 빈칸이면 빠르기 탭으로
   if (narrow) await p.click('.dtab[data-tab="tempo"]'); else await p.click('#tab-tempo');
   await p.waitForTimeout(250);

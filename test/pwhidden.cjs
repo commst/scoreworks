@@ -12,7 +12,7 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   await p.goto('file://' + require('path').resolve(process.env.HTML || __dirname + '/../dist/index.html') + '#allpanes'); await p.setInputFiles('#pdfInput', t);
   await p.waitForFunction(() => document.querySelectorAll('#lineList .lcard').length >= 1 && /읽었습니다/.test(document.getElementById('fileInfo').textContent), null, { timeout: 120000 });
   await p.click('#allOn'); await p.waitForTimeout(2500);
-  const more = await p.$('#warnList .wmore'); if (more) { await more.click(); await p.waitForTimeout(300); }
+  const more = await p.$('#warnList .wmore'); if (more) { await more.evaluate(e => e.click()); await p.waitForTimeout(300); }   // 345번부터 경고 목록은 감춰 둠(내용은 [검토 ▾])
   const w = await p.evaluate(bn => { const row = [...document.querySelectorAll('#warnList .msg')].find(x => x.textContent.startsWith(bn + '마디')); return row ? { bad: row.classList.contains('bad'), txt: row.textContent.slice(0, 120) } : null; }, bar);
   ok('숨은 쉼표 경고 마디는 붉지 않음', w && !w.bad, w && w.txt);
   await p.evaluate(() => { const v = [...document.querySelectorAll('button')].find(x => /악보로 보기/.test(x.textContent) && x.offsetParent); if (v) v.click(); }); await p.waitForTimeout(1500);

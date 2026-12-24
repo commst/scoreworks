@@ -142,9 +142,9 @@ const stop = p => p.evaluate(() => { const s = window.__st; if (s && s.playing) 
       await p.evaluate(() => { const r = document.getElementById('optRamp'); if (r.checked) r.click(); }); await p.selectOption('#rehMode', 'play').catch(() => {}); await p.click('#rangeAll').catch(() => {}); await p.waitForTimeout(400);
     }
     // 업데이트 이력, 신고
-    if (want('19_history')) { await p.click('#histBtn'); await p.waitForTimeout(400); await p.click('.hist-dlg .hlist summary >> nth=0').catch(() => {}); await p.waitForTimeout(300); await shot(p, '19_history'); await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
+    if (want('19_history')) { await p.evaluate(() => document.getElementById('histBtn').click()); await p.waitForTimeout(400); await p.click('.hist-dlg .hlist summary >> nth=0').catch(() => {}); await p.waitForTimeout(300); await shot(p, '19_history'); await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
     if (want('28_report')) {
-      await p.click('#reportBtn'); await p.waitForTimeout(400);
+      await p.evaluate(() => document.getElementById('reportBtn3').click()); await p.waitForTimeout(400);   // 347번: 신고는 사용법 창 머리
       await p.fill('#repBar', '35'); await p.fill('#repBody', '가야금 윗줄 35마디 셋째 음이 악보보다 한 음 높게 들립니다.');
       await p.evaluate(() => { const a = document.getElementById('repAttach'); if (a) a.click(); }); await p.waitForTimeout(300);
       await el(p, '.rep-dlg', '28_report', 8); await p.keyboard.press('Escape'); await p.waitForTimeout(300);
