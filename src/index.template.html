@@ -1342,6 +1342,19 @@ body.welcome .lv-inner { max-width: 1120px; margin: 0 auto; display: grid; gap: 
 body.welcome .load-view .lv-head { display: none; }
 body.welcome .lv-demo { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
 body.welcome .lv-demo .btn { padding: 10px 18px; }
+/* 354번(기능 ②): 최근 연 악보 — 첫 화면과 [악보 파일] 창 */
+.lv-recent { margin: 0 0 14px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.lv-recent[hidden] { display: none; }
+.lv-recent h3 { margin: 0 0 8px; font-size: 15px; }
+.rc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.rc-list li { display: flex; align-items: center; gap: 6px; }
+.rc-list .rc-open { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left; padding: 7px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--btn-bg); color: var(--ink); font: inherit; cursor: pointer; }
+.rc-list .rc-open:hover { border-color: var(--accent); }
+.rc-list .rc-t { font-weight: 600; font-size: 14.5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rc-list .rc-s { font-size: 12px; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rc-list .rc-x { flex: none; width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 9px; background: transparent; color: var(--muted); font-size: 15px; cursor: pointer; }
+.rc-list .rc-x:hover { color: var(--ink); border-color: var(--ink); }
+.lv-recent .rc-note { margin: 8px 0 0; font-size: 12px; }
 body:not(.welcome) .load-view .hero { display: none; }
 body.files-open .load-view, body.help-open .help-view { display: block; position: fixed; inset: 0; z-index: 70; overflow: auto; overscroll-behavior: contain; background: var(--scrim); padding: max(16px, 4vh) 12px 24px; }
 body.files-open .lv-inner, body.help-open .hv-inner { max-width: 900px; margin: 0 auto; background: var(--card); border-radius: 16px; padding: 16px 18px 20px; box-shadow: 0 16px 48px rgba(30, 36, 51, .28); display: grid; gap: 14px; }
@@ -1799,6 +1812,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
       <li><span class="hs-n" aria-hidden="true">3</span><span><b>고치고 내보내기</b>틀린 음은 [✎ 편집]을 켜고 음을 눌러 아래 음표판으로 고칩니다. 다 되면 [저장]에서 MusicXML·MP3로.</span></li>
     </ol>
   </section>
+      <section class="lv-recent" id="lvRecent" aria-labelledby="lvRecentH" hidden><h3 id="lvRecentH">최근 연 악보</h3><ul class="rc-list" id="recentList"></ul><p class="hint rc-note">이 기기(브라우저)에 최근 {n}개까지 기억합니다. ✕는 목록에서만 뺍니다.</p></section>
       <section class="step" aria-labelledby="stepLoad">
     <h2 class="step-h" id="stepLoad"><span class="sn" aria-hidden="true">1</span>악보 올리기</h2>
     <div class="song-rename" id="songRename" hidden>
@@ -1897,7 +1911,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
       <dd><b>[연주]</b> 칸 맨 아래 <b>[음색 · 기본 음량 ▸]</b>를 펴서 악기마다 기본 음량과 음색(낮은음·가운데·높은음, −6~+6dB)을 정합니다. 곡과 상관없이 이 기기에서 여는 모든 곡에 적용되므로, 어느 곡에서나 늘 크거나 작게 들리는 악기, 내 스피커·이어폰에서 날카롭거나 먹먹한 악기를 한 번만 맞춰 두면 됩니다. 맨 위 <b>전체</b>는 모든 소리를 섞은 뒤의 음색입니다. <b>[▶ 들어보기]</b>로 바꾼 소리를 바로 들어 보고, <b>[기본값으로]</b>(그 악기만)·<b>[모두 기본값으로]</b>로 되돌립니다. 곡마다 다른 크기는 [악기] 탭의 음량 막대로 맞추세요(둘은 곱해집니다).
         <span class="eg">휴대폰 스피커에서 북이 안 들림 → 북: 가운데 +4dB / 태평소가 늘 따가움 → 태평소: 높은음 −3dB, 음량 80%</span></dd>
       <dt>곡 제목 · 악보 파일</dt>
-      <dd>위 막대의 곡 이름(또는 [악보])을 누르면 악보 파일 창이 열립니다. 올린 파일을 보고 ✕로 빼거나 더 올리고, 맨 위 <b>곡 제목</b> 칸에서 제목을 고칩니다(위 막대·음원·MusicXML·MIDI 파일 이름에 쓰임, 비우면 악보에서 읽은 제목). 휴대폰이 메모리 때문에 페이지를 다시 열어 악보가 사라지면 저절로 다시 불러오고, 새로 연 화면에서는 첫 화면의 <b>지난번 악보 다시 열기</b>를 누르세요.</dd>
+      <dd>위 막대의 곡 이름(또는 [악보])을 누르면 악보 파일 창이 열립니다. 창 위쪽 <b>최근 연 악보</b>(첫 화면에도)에서 전에 연 곡을 파일을 찾지 않고 바로 엽니다(이 기기에 최근 8개, ✕는 목록에서만 뺌). 올린 파일을 보고 ✕로 빼거나 더 올리고, 맨 위 <b>곡 제목</b> 칸에서 제목을 고칩니다(위 막대·음원·MusicXML·MIDI 파일 이름에 쓰임, 비우면 악보에서 읽은 제목). 휴대폰이 메모리 때문에 페이지를 다시 열어 악보가 사라지면 저절로 다시 불러오고, 새로 연 화면에서는 첫 화면의 <b>지난번 악보 다시 열기</b>를 누르세요.</dd>
       <dt>설정 저장 · 불러오기</dt>
       <dd>템포 표, 연습 속도, 줄마다 켜기·끄기·악기 소리·음량·옥타브, 재생·음원 저장 옵션은 바꿀 때마다 그 악보에 묶여 이 브라우저에 자동 저장되고, 같은 악보를 다시 열면 자동으로 불러옵니다(파일 이름이 달라도 내용이 같으면 같은 악보). <b>이 악보의 설정</b> 칸에서 자동 저장·자동 불러오기를 끄거나, 직접 저장·불러오기, 파일로 내보내 다른 기기로 옮길 수 있습니다. 그 아래 <b>공유 설정</b>은 관리자가 저장소에 올려 둔 그 악보의 설정(악기 이름·소리·음량, 빠르기 표, 음 수정)을 받는 기능입니다. 같은 악보를 열면 자동으로 찾아, 이 기기에 저장한 설정이 없거나 저장소 것이 더 최신이면 "불러와 적용할까요?"라고 물어보고, [예]를 누르면 적용합니다([아니오]는 그대로 둠). [음색] 탭의 값은 곡 설정이 아니라 이 기기 설정이라 파일·공유 설정에 들어가지 않습니다.</dd>
       <dt>MusicXML로 내보내 악보 프로그램에서 고치기</dt>
@@ -2475,7 +2489,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 24일</h3>
-      <h4>기능 업데이트 <small>12</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>13</small></h4><ul class="hlist">
+        <li><details><summary>최근 연 악보 목록</summary><p>첫 화면과 [악보 파일] 창에 최근에 연 악보가 8개까지 목록으로 나옵니다. 누르면 파일을 다시 찾지 않고 바로 열립니다(연주회 곡 여러 개를 오갈 때). ✕는 목록에서만 뺍니다.</p></details></li>
         <li><details><summary>화면 꺼짐 막기, 잠금 화면·이어폰으로 재생</summary><p>휴대폰·태블릿을 보면대에 두고 연습할 때 화면이 저절로 꺼지지 않습니다([보기 설정 ▾] '화면 켜 두기' — 악보 보는 동안·재생 중만·끔). 잠금 화면과 이어폰·블루투스 단추로 재생·일시정지하고, 앞·뒤 단추로 마디를 옮깁니다.</p></details></li>
         <li><details><summary>편집 음표판을 한 줄로, 단축키는 [⌨️ 단축키] 창</summary><p>편집할 때 음표판은 자주 쓰는 도구·길이·높이·되돌리기 한 줄만 보이고, 끝의 [더 ▾]를 누르면 붙임줄·성부·꾸밈표·셈여림·박자·조표·복사 단추가 펼쳐집니다(한 번 펴 두면 기억). 검사기 아래 긴 단축키 글은 [⌨️ 단축키] 단추(또는 ? 키)로 여는 표로 바꿨습니다.</p></details></li>
         <li><details><summary>정간보는 [더 보기 ▾] 안, 음색은 [연주] 칸 아래로</summary><p>보기 단추는 원본 악보·다시 그린 악보·나란히 보기 셋만 두고, 정간보 보기는 그 옆 [더 보기 ▾]를 눌러 고릅니다. 설정 칸은 넷(악기·빠르기·연주·저장)으로 줄이고, 예전 [음색] 칸은 [연주] 칸 맨 아래 '음색 · 기본 음량 ▸'를 펴서 씁니다(값은 그대로).</p></details></li>
@@ -11456,7 +11471,7 @@ function setSongTitle(v, quiet) {
   const nv = String(v || '').trim().slice(0, 60);
   state.title = nv && nv !== state.titleRead ? nv : state.titleRead;
   renderSongTitle();
-  if (!quiet) { try { updateTopbar(); } catch (e) {} scheduleAutoSave(); }
+  if (!quiet) { try { updateTopbar(); } catch (e) {} scheduleAutoSave(); try { if (state.score && sessSig) sessSave(); } catch (e) {} }   // 354번: 최근 연 악보의 제목도
 }
 function renderSongTitle() {
   const box = $('songRename'); if (!box) return;
@@ -11503,7 +11518,7 @@ document.addEventListener('keydown', ev => {
   if (ev.shiftKey && (i <= 0)) { ev.preventDefault(); f[f.length - 1].focus(); }
   else if (!ev.shiftKey && (i < 0 || i === f.length - 1)) { ev.preventDefault(); f[0].focus(); }
 });
-$('filesBtn').addEventListener('click', () => setFiles(true));
+$('filesBtn').addEventListener('click', () => { setFiles(true); recentRender(); });   // 354번: 최근 연 악보 새로
 $('tbSong').addEventListener('click', () => setFiles(true));
 $('filesClose').addEventListener('click', () => setFiles(false));
 $('loadView').addEventListener('click', ev => { if (ev.target === $('loadView') && document.body.classList.contains('files-open')) setFiles(false); });
@@ -12615,44 +12630,93 @@ function sessFiles() {
   return { mode: 'full', files: [state.mainFile].concat((state.extras || []).map(x => x.file)) };
 }
 function sessSave() { if (sessBusy) return; clearTimeout(sessTimer); sessTimer = setTimeout(sessSaveNow, 400); }
+// 354번(기능 ②): 최근 연 악보 — 파일은 'r:<sig>'에, 목록은 'recent'(새 것이 앞, 최대 RECENT_MAX개·합쳐 RECENT_BYTES), 'last'는 가장 최근 것을 가리킴({ref})
+const RECENT_MAX = 8, RECENT_BYTES = 300 * 1024 * 1024;
+async function recentUpdate(fn) {   // fn(목록) → 새 목록. 빠진 항목의 파일도 지움
+  const db = await sessDb();
+  try {
+    return await new Promise((res, rej) => {
+      const t = db.transaction('s', 'readwrite'), st = t.objectStore('s'); let out = [];
+      const g = st.get('recent');
+      g.onsuccess = () => { const old = Array.isArray(g.result) ? g.result : [], nu = fn(old.slice()); for (const o of old) if (!nu.some(x => x.key === o.key)) st.delete(o.key); st.put(nu, 'recent'); out = nu; };
+      t.oncomplete = () => res(out); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('abort'));
+    });
+  } finally { db.close(); }
+}
+const recentTrim = l => { const o = []; let sum = 0; for (const x of l) { if (o.length >= RECENT_MAX || (o.length && sum + (x.size || 0) > RECENT_BYTES)) continue; o.push(x); sum += x.size || 0; } return o; };
 async function sessSaveNow() {
   const cur = sessFiles(); if (!cur || !cur.files.length || cur.files.some(f => !f)) return;
   const sig = cur.mode + '|' + cur.files.map(f => f.name + ':' + f.size).join('|');
-  if (sig === sessSig) { sessFlag(true); return; }
+  if (sig === sessSig) { sessFlag(true); recentMeta(sig); return; }
   try {
-    const items = [];
-    for (const f of cur.files) items.push({ name: f.name, type: f.type || '', data: await f.arrayBuffer() });
+    const items = []; let size = 0;
+    for (const f of cur.files) { const data = await f.arrayBuffer(); size += data.byteLength; items.push({ name: f.name, type: f.type || '', data }); }
     if (!sessFiles()) return;   // 그사이 모두 뺌
-    await sessTx('readwrite', st => st.put({ mode: cur.mode, items, title: state.title || '', saved: Date.now() }, 'last'));
-    sessSig = sig; sessFlag(true);
+    const key = 'r:' + sig, now = Date.now(), title = state.title || '';
+    const put = () => sessTx('readwrite', st => { st.put({ mode: cur.mode, items, title, saved: now }, key); return st.put({ ref: key, mode: cur.mode, title, saved: now }, 'last'); });
+    try { await put(); } catch (e) { await recentUpdate(l => l.slice(0, 1)).catch(() => {}); await put(); }   // 공간이 모자라면 오래된 것을 지우고 한 번 더
+    await recentUpdate(l => recentTrim([{ key, mode: cur.mode, title, names: items.map(i => i.name), size, saved: now }].concat(l.filter(x => x.key !== key))));
+    sessSig = sig; sessFlag(true); recentRender();
   } catch (e) { console.warn('악보 파일 기억', e); }
 }
-function sessClear() {
-  if (sessBusy) return;
-  clearTimeout(sessTimer); sessSig = ''; sessFlag(false);
-  sessTx('readwrite', st => st.delete('last')).catch(() => {});
-  const b = $('resumeBtn'); if (b) b.hidden = true;
+// 제목을 고쳤거나 다시 연 때: 목록의 제목·때만 새로(파일은 그대로)
+function recentMeta(sig) { clearTimeout(recentMeta.t); recentMeta.t = setTimeout(() => { if (!state.score || sessSig !== sig) return;   /* 그사이 악보를 모두 뺐으면(sessClear) 'last'를 되살리지 않음 */ const key = 'r:' + sig, title = state.title || ''; recentUpdate(l => { const i = l.findIndex(x => x.key === key); if (i < 0) return l; const x = { ...l[i], title, saved: Date.now() }; return [x].concat(l.filter((_, j) => j !== i)); }).then(() => sessTx('readwrite', st => st.put({ ref: key, mode: key.slice(2).split('|')[0], title, saved: Date.now() }, 'last'))).then(recentRender).catch(() => {}); }, 300); }
+async function recentRender() {
+  const box = $('lvRecent'), ul = $('recentList'); if (!box || !ul) return;
+  let L = []; try { L = (await sessTx('readonly', st => st.get('recent'))) || []; } catch (e) {}
+  const rb = $('resumeBtn'), skip = new Set(['r:' + sessSig]); if (rb && !rb.hidden && rb.dataset.key) skip.add(rb.dataset.key);
+  L = L.filter(x => !(state.score && skip.has(x.key)) && !(rb && !rb.hidden && x.key === rb.dataset.key));
+  ul.textContent = '';
+  for (const x of L) {
+    const li = document.createElement('li'), b = tipNode('button', 'rc-open'); b.type = 'button'; b.dataset.key = x.key;
+    const nm = x.title || (x.names && x.names[0]) || '악보';
+    b.append(tipNode('span', 'rc-t', nm), tipNode('span', 'rc-s', `${x.mode === 'parts' ? '파트보 ' + (x.names || []).length + '개' : (x.names || []).length > 1 ? '총보 + 악보 ' + (x.names.length - 1) + '개' : '총보'} · ${(x.names || []).join(', ')} · ${fmtTime(x.saved)}`));
+    b.title = (x.names || []).join('\n') + `\n${((x.size || 0) / 1048576).toFixed(1)}MB`;
+    b.addEventListener('click', () => recentOpen(x.key));
+    const del = tipNode('button', 'rc-x', '✕'); del.type = 'button'; del.title = '목록에서 빼기(파일은 그대로)'; del.setAttribute('aria-label', nm + ' 목록에서 빼기');
+    del.addEventListener('click', async () => { await recentUpdate(l => l.filter(y => y.key !== x.key)).catch(() => {}); try { const v = await sessTx('readonly', st => st.get('last')); if (v && v.ref === x.key) await sessTx('readwrite', st => st.delete('last')); } catch (e) {} recentRender(); });
+    li.append(b, del); ul.append(li);
+  }
+  box.hidden = !L.length;
+  const note = box.querySelector('.rc-note'); if (note) note.textContent = `이 기기(브라우저)에 최근 ${RECENT_MAX}개까지 기억합니다. ✕는 목록에서만 뺍니다.`;
 }
-async function sessOpen(v, auto) {
+async function recentOpen(key) {
+  let v = null; try { v = await sessTx('readonly', st => st.get(key)); } catch (e) {}
+  if (!v || !v.items || !v.items.length) { showMsg('이 악보 파일을 이 기기에서 찾지 못했습니다. 파일을 다시 골라 주세요.'); await recentUpdate(l => l.filter(y => y.key !== key)).catch(() => {}); recentRender(); return; }
+  setFiles(false); const rb = $('resumeBtn'); if (rb) rb.hidden = true;
+  await sessOpen(v, false, key);
+}
+window.__recent = () => sessTx('readonly', st => st.get('recent')).then(l => (l || []).map(x => x.title || x.names[0]));
+function sessClear(key) {
+  if (sessBusy) return;
+  clearTimeout(sessTimer); clearTimeout(recentMeta.t); sessSig = ''; sessFlag(false);
+  sessTx('readwrite', st => st.delete('last')).catch(() => {});   // 354번: 파일은 '최근 연 악보'에 남음(다시 읽지 못한 것만 key로 지움)
+  if (key) recentUpdate(l => l.filter(y => y.key !== key)).catch(() => {});
+  const b = $('resumeBtn'); if (b) b.hidden = true;
+  setTimeout(recentRender, 50);
+}
+async function sessOpen(v, auto, key) {
   const files = v.items.map(it => new File([it.data], it.name, { type: it.type || '' }));
   sessBusy = true; sessSig = v.mode + '|' + files.map(f => f.name + ':' + f.size).join('|');
   try { if (v.mode === 'parts') await loadPartPdfs(files); else await loadFullPdf(files); }
   catch (e) { console.warn('지난 악보 다시 열기', e); }
   finally { sessBusy = false; }
-  if (!state.score) { sessClear(); return; }   // 다시 읽지 못한 파일은 다음에 또 시도하지 않게
-  if (state.score) { sessFlag(true); if (auto) showMsg('화면이 다시 열려 보던 악보(' + (v.title || files[0].name) + ')를 다시 불러왔습니다. 설정은 저장한 대로입니다.'); }
+  if (!state.score) { sessClear(key); return; }   // 다시 읽지 못한 파일은 다음에 또 시도하지 않게
+  if (state.score) { sessFlag(true); if (key) recentMeta(sessSig); else { sessSig = ''; sessSave(); } /* 354번: 예전 방식으로 기억한 것은 최근 목록으로 옮겨 다시 기억 */ if (auto) showMsg('화면이 다시 열려 보던 악보(' + (v.title || files[0].name) + ')를 다시 불러왔습니다. 설정은 저장한 대로입니다.'); }
 }
 async function sessBoot() {
-  let v; try { v = await sessTx('readonly', st => st.get('last')); } catch (e) { return; }
-  if (!v || !v.items || !v.items.length || state.score) return;
+  let v, key = null; try { v = await sessTx('readonly', st => st.get('last')); if (v && v.ref) { key = v.ref; v = await sessTx('readonly', st => st.get(key)); } } catch (e) { return; }   // 354번: 'last'는 최근 목록 항목을 가리킴(예전 것은 파일을 바로 담음)
+  if (!v || !v.items || !v.items.length || state.score) { recentRender(); return; }
   let live = false; try { live = sessionStorage.getItem(SESS_FLAG) === '1'; } catch (e) {}
-  if (live) { sessOpen(v, true); return; }
+  if (live) { sessOpen(v, true, key); return; }
   const b = $('resumeBtn'); if (!b) return;
+  b.dataset.key = key || '';
   const name = v.title || v.items[0].name;
   b.textContent = '지난번 악보 다시 열기: ' + (name.length > 28 ? name.slice(0, 27) + '…' : name);
   b.title = v.items.map(it => it.name).join(', ');
   b.hidden = false;
-  b.onclick = () => { b.hidden = true; sessOpen(v, false); };
+  b.onclick = () => { b.hidden = true; sessOpen(v, false, key); };
+  recentRender();
 }
 setTimeout(() => loadPerc(), 300);   // 277번: 가벼운 판 — 장구·타악 녹음을 미리 받아 둠
 window.__appReady = 'ok'; { const bm = $('bootMsg'); if (bm) bm.hidden = true; }

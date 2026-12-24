@@ -64,6 +64,7 @@
 - **325(12-21)**: 원본 악보에서 악기를 고르면 바로 인쇄 모양(`PRN.pdf`, hapju-print.pdf, 휴대폰은 처음엔 끔). 인식 악보 인쇄 모양은 아직 보기 전용이라 저절로 켜지 않음(재생 따라가기를 넣으려면 쪽 카드마다 마디 범위를 REC.chunks처럼 — 수십 줄). 322~324는 같은 날 다른 작업(파트보 보완)이 씀
 - **333(12-22, 단원 신고)**: 파트보 칸 오선 여럿 파일 줄 모두(`partLinesOf`, 수정 'p'→'0' `partEditsMigrate`, 설정 `fp:p`는 첫 줄, 마디 맞추기는 PDF마다 맨 앞 줄로). 해석기: 마디선 자리 세로 물결선(`wavyCols`·`softCand`·`softBarsOk` — 단 마디 수가 인쇄 번호보다 꼭 후보 수만큼 모자랄 때만 다시 읽음), 바로 뒤 % 마디는 박자 근거, `alignCrossStaff` 짧은(숨은 쉼표) 짝 오선은 긴 쪽 길이로. golden 다시 씀(월광 가야금 파트보·월광 총보만 바뀜). 시험 test/pwparts333.cjs
 - **보고서 추천안 진행(사용자 12-24 '기능 추가 4·10번 빼고 나머지는 추천안대로, 버그부터')**: 순서 버그 ①~④ → 화면 ①~⑦ → 기능 ①~⑦(⑦ 재생 중 켜고 끄기는 설계 먼저 보여 줌) → 사용설명서 그림. 단위마다 main 배포. 보고서 https://claude.ai/artifact/4ZF8KubeGp5hWXmD6ZY2rU
+- **354(12-24, 기능 ②)**: 최근 연 악보 `#lvRecent`(`recentRender`·`recentOpen`·`recentUpdate`, IndexedDB `recent`·`r:<sig>`, `last={ref}`). 시험 pwrecent(배포본을 commst.github.io 주소로)
 - **353(12-24, 기능 ①)**: 화면 켜 두기 `wakeSync`(WAKE 전역은 audio 옆, `#wakeMode` hapju-wake, 휴대폰 기본 score·컴퓨터 play, setPlayIcon·updateTopbar·visibilitychange에서), Media Session `msSync`·action handler(앞뒤 = jumpBars). 시험 pwwake(가짜 wakeLock)
 - **352(12-24, 화면 ⑦)**: 음표판 한 줄(도구·길이·높이·되돌리기) + [더 ▾](`PAL.more`, `hapju-palmore`, `.pal-extra` 묶음 4개). 시험에서 꾸밈·마디·복사 단추는 `hapju-palmore=1`로 시작. 검사기 [⌨️ 단축키](`openKeysDlg`, `ED_KEYS`, 편집 중 ?)
 - **351(12-24, 화면 ⑥-2)**: 정간보 보기는 [더 보기 ▾](#viewMore → #viewMorePop 안 #viewJg — 시험은 #viewMore 먼저), [음색] 칸 없앰 → [연주] 칸 맨 아래 접힌 #toneBox(#tonePanel). 설정 칸 넷, hapju.tab=tone·showTab('tone')은 연주 칸으로
