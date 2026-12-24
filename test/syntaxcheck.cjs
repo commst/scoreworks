@@ -5,7 +5,8 @@
 let acorn; try { acorn = require('acorn'); } catch (e) { try { acorn = require((process.env.NPM_TOOLS || '/opt/npm-tools') + '/node_modules/acorn'); } catch (e2) { console.log('syntaxcheck: acorn 없음 — 건너뜀'); process.exit(0); } }
 const fs = require('fs');
 const [file, ver = '2020'] = process.argv.slice(2);
-const html = fs.readFileSync(file, 'utf8'); const re = /<script([^>]*)>([\s\S]*?)<\/script>/g; let m, bad = 0;
+const raw = fs.readFileSync(file, 'utf8'), html = /\.m?js$/.test(file) ? '<script>' + raw + '</script>' : raw;   // 357번: sw.js 같은 스크립트 파일도
+const re = /<script([^>]*)>([\s\S]*?)<\/script>/g; let m, bad = 0;
 while ((m = re.exec(html))) {
   if (/text\/plain|application\/json/.test(m[1]) || !m[2].trim()) continue;
   try { acorn.parse(m[2], { ecmaVersion: +ver, sourceType: /module/.test(m[1]) ? 'module' : 'script' }); }

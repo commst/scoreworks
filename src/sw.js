@@ -1,0 +1,52 @@
+// ScoreWorks 서비스 워커(357번, 기능 ⑤ — 인터넷 없이 쓰기). 한 번 받은 것을 이 기기에 기억해 연습실에서 인터넷이 끊겨도 열리고 악보를 읽게 함.
+//  - 앱(index.html): 인터넷 먼저 — 4초 안에 안 오거나 끊겼으면 기억한 판. 받을 때마다 새 판을 기억(새 판 알림·새로 고침은 그대로)
+//  - 판 번호가 고정된 CDN(pdf.js·Verovio·pdf-lib·lamejs·글꼴): 기억한 것 먼저(같은 주소는 내용이 바뀌지 않음)
+//  - 녹음(banks/): 기억한 것 먼저. 녹음이 바뀌면 build.py가 아래 BANKS(녹음 파일 해시)를 바꿔 새로 받게 함
+//  - version.json·settings/·GitHub API·문제점 신고(POST)·그 밖의 주소는 손대지 않음
+// 원본은 src/sw.js — build.py가 저장소 맨 위 sw.js로 씀(직접 고치지 말 것)
+const BANKS = '/*__BANKS_HASH__*/';
+const C_APP = 'sw-app-1', C_CDN = 'sw-cdn-1', C_BANK = 'sw-banks-' + BANKS;
+const KEEP = [C_APP, C_CDN, C_BANK];
+const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/';
+const CDN = /^https:\/\/(cdn\.jsdelivr\.net|unpkg\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
+
+self.addEventListener('install', e => {
+  e.waitUntil((async () => {
+    try { await (await caches.open(C_APP)).addAll(['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/apple-touch-icon.png']); } catch (err) {}
+    try { const c = await caches.open(C_CDN); for (const f of ['pdf.min.mjs', 'pdf.worker.min.mjs']) if (!(await c.match(PDFJS + f))) await c.add(PDFJS + f); } catch (err) {}   // 악보 읽기 도구는 미리(첫 PDF부터 인터넷 없이)
+    await self.skipWaiting();
+  })());
+});
+self.addEventListener('activate', e => {
+  e.waitUntil((async () => {
+    for (const k of await caches.keys()) if (k.startsWith('sw-') && !KEEP.includes(k)) await caches.delete(k);
+    await self.clients.claim();
+  })());
+});
+self.addEventListener('fetch', e => {
+  const req = e.request; if (req.method !== 'GET') return;
+  const u = new URL(req.url), base = new URL('./', self.registration.scope);
+  if (u.origin === base.origin) {
+    if (!u.pathname.startsWith(base.pathname)) return;
+    const rel = u.pathname.slice(base.pathname.length);
+    if (req.mode === 'navigate' && (rel === '' || rel === 'index.html')) { e.respondWith(netFirst(req, C_APP, 4000, './')); return; }
+    if (rel.startsWith('banks/')) { e.respondWith(cacheFirst(req, C_BANK, true)); return; }
+    if (rel.startsWith('icons/') || rel === 'manifest.webmanifest') { e.respondWith(cacheFirst(req, C_APP, true)); return; }
+    return;
+  }
+  if (CDN.test(req.url)) e.respondWith(cacheFirst(req, C_CDN, false));
+});
+async function cacheFirst(req, name, noQuery) {
+  const c = await caches.open(name);
+  const hit = await c.match(req, { ignoreSearch: noQuery }); if (hit) return hit;
+  const res = await fetch(req);
+  if (res && (res.ok || res.type === 'opaque')) c.put(req, res.clone()).catch(() => {});
+  return res;
+}
+async function netFirst(req, name, ms, key) {
+  const c = await caches.open(name);
+  const net = fetch(req).then(res => { if (res && res.ok && !res.redirected) c.put(key, res.clone()).catch(() => {}); return res; });
+  try { const r = await Promise.race([net, new Promise(ok => setTimeout(ok, ms, null))]); if (r) return r; } catch (err) {}
+  const hit = await c.match(key); if (hit) return hit;
+  return net;
+}

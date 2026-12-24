@@ -7,7 +7,12 @@
 <title>ScoreWorks Studio</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233d5a99'/%3E%3Cstop offset='.55' stop-color='%236b5bd2'/%3E%3Cstop offset='1' stop-color='%23d4688f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='48' height='48' rx='13' fill='url(%23g)'/%3E%3Cpath d='M6 30c4-7 8-7 12 0s8 7 12 0 8-7 12 0' fill='none' stroke='%23fff' stroke-opacity='.45' stroke-width='2.6' stroke-linecap='round'/%3E%3Cellipse cx='19' cy='31' rx='5.2' ry='3.9' transform='rotate(-22 19 31)' fill='%23fff'/%3E%3Cpath d='M23.6 30V11c5 1.4 8.4 4.4 8 10' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233d5a99'/%3E%3Cstop offset='.55' stop-color='%236b5bd2'/%3E%3Cstop offset='1' stop-color='%23d4688f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='48' height='48' rx='13' fill='url(%23g)'/%3E%3Cpath d='M6 30c4-7 8-7 12 0s8 7 12 0 8-7 12 0' fill='none' stroke='%23fff' stroke-opacity='.45' stroke-width='2.6' stroke-linecap='round'/%3E%3Cellipse cx='19' cy='31' rx='5.2' ry='3.9' transform='rotate(-22 19 31)' fill='%23fff'/%3E%3Cpath d='M23.6 30V11c5 1.4 8.4 4.4 8 10' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#3d5a99">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ScoreWorks">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&display=swap">
 <style>
@@ -1917,6 +1922,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
     <dl>
       <dt>MusicXML 올리기</dt>
       <dd>PDF 말고 <b>MusicXML</b>(.musicxml, .xml, 압축된 .mxl) 파일도 총보·파트보·악보 추가 칸에 그대로 올릴 수 있습니다. 뮤즈스코어·도리코·시벨리우스·피날레에서 '내보내기 → MusicXML'로 만든 파일입니다. 음 높이·길이·빠르기·셈여림·도돌이표·연습 번호가 파일에 그대로 들어 있어 PDF처럼 잘못 읽는 일이 없습니다. 파트(악기)마다 한 줄이고, 피아노처럼 오선이 둘인 파트는 윗줄·아랫줄로 나뉩니다. 쪽 그림이 없어 원본 PDF로는 볼 수 없고 다시 그린 악보(오선보)로 봅니다. PDF와 섞어 올려도 됩니다.</dd>
+      <dt>인터넷 없이 · 홈 화면에 추가</dt>
+      <dd>웹 주소에서 한 번 연 앱·악보 읽기 도구·글꼴·악기 녹음은 이 기기에 기억해 두므로, 연습실에서 인터넷이 끊겨도 앱이 열리고 PDF를 읽고 녹음 소리로 재생합니다(아직 한 번도 고르지 않은 악기 녹음·'다시 그린 악보' 도구는 인터넷이 있을 때 한 번 써 두세요). 휴대폰 브라우저의 <b>홈 화면에 추가</b>로 앱처럼 아이콘을 만들면 주소창 없이 악보를 더 넓게 봅니다(아이폰: Safari 공유 단추 → 홈 화면에 추가). 인터넷이 되면 새 판은 그대로 받습니다.</dd>
       <dt>화면 켜 두기 · 잠금 화면 단추</dt>
       <dd>[보기 설정 ▾] 맨 아래 <b>화면 켜 두기</b>로 휴대폰·태블릿 화면이 저절로 꺼지지 않게 합니다(악보 보는 동안 — 휴대폰·태블릿 처음 값 / 재생 중만 — 컴퓨터 처음 값 / 끔). 재생 중에는 잠금 화면·이어폰·블루투스 단추로 재생·일시정지하고, 앞·뒤 단추로 마디를 옮깁니다.</dd>
       <dt>원본 악보 · 다시 그린 악보 · 나란히 보기 · 정간보 보기</dt>
@@ -2526,7 +2533,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 24일</h3>
-      <h4>기능 업데이트 <small>15</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>16</small></h4><ul class="hlist">
+        <li><details><summary>인터넷 없이 쓰기, 홈 화면 아이콘</summary><p>한 번 연 앱·악보 읽기 도구·악기 녹음을 이 기기에 기억해, 연습실에서 인터넷이 끊겨도 앱이 열리고 PDF를 읽고 녹음 소리로 재생합니다. 휴대폰에서 '홈 화면에 추가'를 하면 ScoreWorks 아이콘이 생기고(아이폰도 그림 아이콘), 누르면 주소창 없이 앱처럼 열립니다.</p></details></li>
         <li><details><summary>악보에서 두 마디를 눌러 구간 반복(A–B)</summary><p>악보 위 [⟲ 구간 고르기]를 누르고 악보에서 첫 마디와 끝 마디를 차례로 누르면 그 사이를 되풀이합니다. 마디 번호를 칸에 적지 않아도 됩니다. 재생 중이면 첫 마디부터 바로 되풀이하고, PC는 마디를 누른 뒤 Shift+누르기로도 됩니다.</p></details></li>
         <li><details><summary>'내 악기' 한 번 정하기, [🎧 내 줄 빼고 반주]</summary><p>[악기] 칸 맨 위에서 내 악기(대금·해금·장구 등, 필요하면 '2번 줄')를 한 번 정해 두면 이 기기에 기억합니다. 어느 악보든 열면 내 줄을 찾아 그 줄만 크게 보여 주고, 연주 막대의 [🎧 내 줄 빼고 반주]를 누르면 내 줄만 빼고 반주를 들려줍니다. [보기] 창의 [★ 내 줄만]으로 언제든 내 줄 보기로 돌아옵니다.</p></details></li>
         <li><details><summary>최근 연 악보 목록</summary><p>첫 화면과 [악보 파일] 창에 최근에 연 악보가 8개까지 목록으로 나옵니다. 누르면 파일을 다시 찾지 않고 바로 열립니다(연주회 곡 여러 개를 오갈 때). ✕는 목록에서만 뺍니다.</p></details></li>
@@ -19667,12 +19675,12 @@ function openReport() {
   (state.score ? body : song).focus();
 }
 ['reportBtn3'].forEach(id => $(id).addEventListener('click', openReport));
-try { if (/^https?:/.test(location.href) && /github\.io$/.test(location.hostname)) document.querySelectorAll('a.manual-link').forEach(a => { a.href = new URL('manual.pdf', location.href).href; a.removeAttribute('target'); }); } catch (e) {}
+try { if (/^https?:/.test(location.href) && /github\.io$/.test(location.hostname)) document.querySelectorAll('a.manual-link').forEach(a => { a.href = new URL('manual.pdf', location.href).href; if (!(navigator.standalone || matchMedia('(display-mode: standalone)').matches)) a.removeAttribute('target'); }); } catch (e) {}   // 357번: 홈 화면 앱(standalone)에서는 새 창으로(돌아올 단추가 없는 화면에 갇히지 않게)
 $('histBtn').addEventListener('click', openHistory); $('histBtn2').addEventListener('click', openHistory);
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-24 14:54';
+const APP_VERSION = '2026-12-24 14:59';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();
@@ -19695,6 +19703,9 @@ $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreW
   setInterval(check, 10 * 60 * 1000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
 }
+// 357번(기능 ⑤): 인터넷 없이 쓰기 — 웹 주소(github.io)에서 서비스 워커(sw.js)를 둠. 한 번 받은 앱·악보 읽기 도구(pdf.js·Verovio)·글꼴·녹음을 이 기기에 기억해
+// 연습실에서 인터넷이 끊겨도 열리고 PDF를 읽음(앱은 늘 인터넷 먼저 — 새 판은 그대로 받음). 시험 브라우저(navigator.webdriver)는 건너뜀
+try { if ('serviceWorker' in navigator && location.protocol === 'https:' && /github\.io$/.test(location.hostname) && !navigator.webdriver) navigator.serviceWorker.register('sw.js').catch(e => console.warn('서비스 워커', e)); } catch (e) {}
 // ── 열어 둔 악보 파일 기억 ──
 // 휴대폰은 메모리가 모자라면(화면 확대·다른 앱으로 갔다 옴) 페이지를 다시 열어 올린 악보가 사라진다.
 // 올린 파일을 이 브라우저(IndexedDB)에 두고, 같은 탭이 다시 열리면 바로 다시 읽는다(설정은 원래처럼 자동 불러오기).

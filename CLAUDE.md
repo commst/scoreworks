@@ -6,7 +6,7 @@
 ## 먼저 읽을 것
 - `HANDOFF.md` — 작업 규칙·작업 환경·샘플 목록·검사 순서·남은 과제·**사용자 할 일 목록**(맨 위 ★ 절). 새 세션은 이것부터
 - `README.md` — 사용법·구조·빌드·도구·시험 목록
-- `CHANGELOG.md` — 고친 내용(번호 순, 지금 356번까지 — 322~324는 파트보 보완). 새 항목은 `## YYYY-MM-DD (번호) · 제목` + 원인·고친 것·시험
+- `CHANGELOG.md` — 고친 내용(번호 순, 지금 357번까지 — 322~324는 파트보 보완). 새 항목은 `## YYYY-MM-DD (번호) · 제목` + 원인·고친 것·시험
 
 ## 작업 규칙 (사용자 요구 — 꼭 지킬 것)
 1. **고칠 때마다 함께 갱신**: CHANGELOG.md(날짜+번호), README.md(사용법·구조가 바뀌면), HANDOFF.md(진행 메모), 앱 안 업데이트 이력(`src/index.template.html`의 `<template id="histTpl">` — 날짜 section, 기능은 `<h4>기능 업데이트 <small>n</small>`, 버그는 접힌 묶음 `<details class="hbug"><summary>버그 수정 <small>n건</small>…`, 개수 맞출 것), 앱 사용법 글, 화면이 바뀌면 사용설명서(`tools/manual/manual.html` → PDF, README 1-1-1)
@@ -24,6 +24,7 @@
 
 ## 빌드
 - `python3 build.py` → `index.html`(배포본 = 가벼운 판 약 1.5MB, 녹음은 `banks/`에서 따로 받음 — 277번) + `banks/perc.json` + `version.json`, 그리고 `dist/index.html`(한 파일 판 16MB — **화면 시험은 이것**, 올리지 않음). 고칠 곳은 `src/`(특히 `src/index.template.html`), 맨 위 index.html은 직접 고치지 않음
+- build.py는 `src/sw.js` → 맨 위 `sw.js`(인터넷 없이 쓰기 서비스 워커 — 357번)도 만듦. `manifest.webmanifest`·`icons/`는 직접 둔 파일
 - `src/studio/*.ts`를 고쳤으면 먼저 `node tools/build-studio.mjs`(esbuild) → `src/studio-bundle.js`
 - Node·Playwright·esbuild·acorn은 `NODE_PATH=<npm-tools>/node_modules`로 찾음(이전 작업 공간은 `/opt/npm-tools/node_modules`)
 

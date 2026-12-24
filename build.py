@@ -16,7 +16,7 @@ VER = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).strf
 h = (src('index.template.html').replace('/*__VERSION__*/', VER).replace('/*__BANK_RANGES__*/{}', json.dumps(ranges)).replace('/*__SAMPLES__*/', '/*__SAMPLES__*/null')
      .replace('/*__PARSER__*/', parser).replace('/*__ENGINE__*/', strip(src('audio-engine.js'))).replace('/*__MELODY__*/', strip(src('melody-engine.js')))
      .replace('/*__STUDIO__*/', src('studio-bundle.js')))   # Studio 기능 묶음(전역 SWS) — src/studio/*.ts를 고치면 먼저 node tools/build-studio.mjs
-mm = re.match(r'(<title>.*?</title>\s*<meta[^>]*>\s*(?:<link[^>]*>\s*)*<style>.*?</style>)(.*)', h, re.S)
+mm = re.match(r'(<title>.*?</title>\s*<meta[^>]*>\s*(?:<(?:link|meta)[^>]*>\s*)*<style>.*?</style>)(.*)', h, re.S)   # 357번: 머리에 manifest·theme-color 등 meta도
 doc = ('<!doctype html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
        '<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}body{margin:0}</style>\n'
        + mm.group(1) + '\n</head>\n<body>' + mm.group(2) + '\n</body>\n</html>\n')
@@ -37,10 +37,18 @@ open(os.path.join(ROOT, 'dist', 'index.html'), 'w', encoding='utf-8').write(one)
 # GitHub Pages: 저장소 맨 위 index.html(가벼운 판 — 277번, 예전에는 16MB 한 파일 판) + version.json (새 판 알림용)
 open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8').write(doc)
 open(os.path.join(ROOT, 'version.json'), 'w', encoding='utf-8').write(json.dumps({'v': VER}, ensure_ascii=False))
+# 357번(인터넷 없이 쓰기): 서비스 워커 src/sw.js → 맨 위 sw.js(와 dist/split/). 녹음 파일 해시를 넣어 녹음이 바뀔 때만 sw.js가 바뀜(새로 받게)
+import hashlib
+hb = hashlib.sha1()
+for f in sorted(glob.glob(os.path.join(ROOT, 'banks', '*'))): hb.update(os.path.basename(f).encode()); hb.update(open(f, 'rb').read())
+sw = src('sw.js').replace('/*__BANKS_HASH__*/', hb.hexdigest()[:10], 1)
+for d in (ROOT, os.path.join(ROOT, 'dist', 'split')):
+    fp = os.path.join(d, 'sw.js')
+    if not os.path.exists(fp) or open(fp, encoding='utf-8').read() != sw: open(fp, 'w', encoding='utf-8').write(sw)
 print('dist/index.html', len(one), '| index.html = dist/split/index.html', len(doc), '| version.json', VER)
 # 옛 브라우저 문법 검사(113번): ES2020을 넘는 문법이 있으면 Safari 13.x 등에서 앱이 시작되지 않는다
 try:
-    if any(subprocess.run(['node', os.path.join(ROOT, 'test', 'syntaxcheck.cjs'), os.path.join(ROOT, f), '2020']).returncode for f in ('index.html', 'dist/index.html')):
+    if any(subprocess.run(['node', os.path.join(ROOT, 'test', 'syntaxcheck.cjs'), os.path.join(ROOT, f), '2020']).returncode for f in ('index.html', 'dist/index.html', 'sw.js')):
         sys.exit('빌드 중단: 옛 브라우저가 읽지 못하는 문법이 있음 (위 줄을 고칠 것)')
 except FileNotFoundError:
     print('syntaxcheck: node 없음 — 건너뜀')

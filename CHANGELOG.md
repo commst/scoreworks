@@ -1965,6 +1965,15 @@
 - 남은 것: 꺾쇠(< >)는 아직 경계에서 끊김
 - 시험: 새 test/pwxtie.cjs(월광 총보 모든 줄 — 시작·끝 붙임줄 41·이음줄 20, 제자리·누르기 안 받음·크기 바꿔도 한 겹, 휴대폰), pwrec·pwside·pwed·pwed2·pwpal·pwdnd·pwyul·pwnomap·pwboot ALL OK
 
+## 2026-12-24 (357) · 기능 ⑤ 인터넷 없이 쓰기(서비스 워커), 홈 화면 아이콘 PNG
+- 전체 점검 보고서 기능 7번: pdf.js·Verovio·녹음을 그때그때 인터넷에서 받아, 연습실에서 인터넷이 끊기면 새 악보를 못 읽거나 녹음 대신 합성음이 났음. 아이폰 홈 화면 아이콘은 SVG라 안 나옴(PNG 필요)
+- 고친 것
+  - 서비스 워커 `sw.js`(원본 `src/sw.js`, build.py가 만듦): 앱은 인터넷 먼저(4초 넘거나 끊기면 기억한 판 — 새 판 알림·새로 고침은 그대로), 판 번호가 고정된 CDN(pdf.js·Verovio·pdf-lib·lamejs·글꼴)·녹음(`banks/`)은 기억한 것 먼저. 처음 설치 때 pdf.js(읽기 도구·worker)는 미리 받아 둠. 녹음 파일 해시를 sw.js에 넣어 녹음이 바뀔 때만 녹음 캐시를 새로. version.json·settings/·GitHub API·신고(POST)는 손대지 않음
+  - 앱은 github.io 주소에서만 등록(시험 브라우저는 건너뜀 — 다른 시험에 영향 없음)
+  - 홈 화면 앱: `manifest.webmanifest`(standalone, 테마 색), 아이콘 PNG `icons/`(192·512·maskable 512·apple-touch-icon 180 — `tools/make_icons.cjs`로 앱 SVG 아이콘에서), apple 웹 앱 meta. 홈 화면 앱에서는 사용설명서 PDF를 새 창으로(돌아올 단추 없는 화면에 갇히지 않게)
+  - build.py: 머리 regex가 meta 여러 개를 받게, syntaxcheck가 .js 파일도 검사(sw.js)
+- 시험: pwoffline(새 — commst.github.io 주소로 띄워 서비스 워커가 맡음, manifest·PNG 180, 앱·pdf.js·녹음 기억, 모든 요청을 끊고 새로 고침 → 앱 열림, 다른 PDF 읽기, 녹음으로 재생), pwboot
+
 ## 2026-12-24 (356) · 기능 ④ 악보에서 두 마디를 눌러 구간 반복(A–B)
 - 전체 점검 보고서 기능 8번: 구간 반복은 '마디 ○부터 ○까지'에 숫자를 적어야 했음(휴대폰은 서랍을 열고 두 칸에 입력)
 - 고친 것
