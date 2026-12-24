@@ -81,8 +81,9 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
   // --- 공유 설정
   await tab('save');
   ok(await p.$eval('#ghLoad', e => e.disabled), name + ' 공유 설정이 없으면 [불러오기] 꺼짐');
-  await p.click('#ghSave'); await p.waitForTimeout(400);
-  ok(/토큰/.test(await p.textContent('#ghState')) && await p.evaluate(() => document.getElementById('ghTokenBox').open), name + ' 토큰 없으면 안내');
+  ok(!(await p.isVisible('#ghSave')), name + ' 토큰 없으면 [공유 저장소에 저장] 안 보임(350번)');
+  await p.evaluate(() => document.getElementById('ghSave').click()); await p.waitForTimeout(400);
+  ok(/토큰/.test(await p.textContent('#ghState')) && await p.evaluate(() => document.getElementById('ghTokenBox').open), name + ' (안쪽) 토큰 없이 저장하면 안내');
   await p.fill('#ghToken', 'WRONG'); await p.click('#ghTokenSave'); await p.click('#ghSave'); await p.waitForTimeout(800);
   ok(/맞지 않/.test(await p.textContent('#ghState')), name + ' 틀린 토큰 안내: ' + await p.textContent('#ghState'));
   // 음 수정 하나 (5마디 첫 음을 반음 올림) — 공유 저장소에 함께 올라가야 함

@@ -48,7 +48,7 @@ const ok = (c, m) => { console.log((c ? 'ok  ' : 'FAIL') + ' ' + m); if (!c) pro
   await openTab('tempo'); ok(await p.isVisible('#tempoBody'), 'tempo tab shows tempo table');
   ok(!(await p.isVisible('#lineList')), 'inst pane hidden while tempo');
   await openTab('play'); ok(await p.isVisible('#optCount') && await p.isVisible('#sTranspose'), 'play tab: options + sound');
-  await openTab('save'); ok(await p.isVisible('#saveBtn') && await p.isVisible('#exportMidiBtn') && await p.isVisible('#setSaveNow') && await p.isVisible('#editExport'), 'save tab: save/export/settings/edits');
+  await openTab('save'); ok(await p.isVisible('#saveBtn') && await p.isVisible('#exportMidiBtn') && await p.isVisible('#setExport') && !(await p.isVisible('#setSaveNow')) && await p.isVisible('#editExport'), 'save tab: save/export/settings(고급 접힘 350)/edits');
   await openTab('inst'); ok(await p.isVisible('#allOn'), 'inst tab');
   if (narrow) {
     ok(await p.evaluate(() => document.body.classList.contains('sheet-open')), 'sheet open');

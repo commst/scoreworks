@@ -16,9 +16,12 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
   await p.waitForFunction(() => document.querySelectorAll('#lineList .lcard').length >= 1 && /읽었습니다/.test(document.getElementById('fileInfo').textContent), null, { timeout: 150000 }); await p.waitForTimeout(1200);
   await p.evaluate(() => { const m = document.getElementById('msg'); if (m && !m.hidden) m.click(); });
   // 탭 열기
-  if (name === 'phone') await p.click('.dtab[data-tab=tone]'); else await p.click('#tab-tone'); await p.waitForTimeout(400);
-  ok(await p.evaluate(() => document.getElementById('pane-tone').classList.contains('on') && document.getElementById('tab-tone').getAttribute('aria-selected') === 'true'), name + ' 음색 탭 열림');
-  ok(await p.evaluate(() => { const tabs = [...document.querySelectorAll('.tab2')]; return tabs.length === 5 && tabs.every(e => e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().width > 30); }), name + ' 탭 다섯 개가 잘리지 않음');
+  // 351번: 음색은 [연주] 칸 맨 아래 접힌 '음색 · 기본 음량'
+  if (name === 'phone') await p.click('.dtab[data-tab=play]'); else await p.click('#tab-play'); await p.waitForTimeout(400);
+  ok(await p.evaluate(() => !document.getElementById('toneBox').open && !document.getElementById('toneList').checkVisibility()), name + ' 음색 칸은 처음에 접혀 있음');
+  await p.click('#toneBox > summary'); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => document.getElementById('pane-play').classList.contains('on') && document.getElementById('tab-play').getAttribute('aria-selected') === 'true' && document.getElementById('toneBox').open && document.getElementById('toneList').checkVisibility()), name + ' [연주] 칸에서 음색 칸 펼침');
+  ok(await p.evaluate(() => { const tabs = [...document.querySelectorAll('.tab2')]; return tabs.length === 4 && !document.getElementById('tab-tone') && !document.querySelector('.dtab[data-tab=tone]') && tabs.every(e => e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().width > 30); }), name + ' 탭 네 개(음색 탭 없음)가 잘리지 않음');
   ok((await p.$$eval('.tone-card', e => e.length)) === 29 && (await p.textContent('#toneState')) === '모두 기본값' && await p.$eval('#toneResetAll', e => e.disabled), name + ' 카드 29개(전체 1·선율 13·타악 15), 처음은 모두 기본값');
   await p.click('#toneExpand'); await p.waitForTimeout(200);
   ok(await p.evaluate(() => { const sb = document.getElementById('sidebar'); return sb.scrollWidth <= sb.clientWidth + 1 && [...document.querySelectorAll('.tone-card .trow, .tone-card .tbtns')].every(r => { const a = r.getBoundingClientRect(), c = r.closest('.tone-card').getBoundingClientRect(); return a.left >= c.left - 1 && a.right <= c.right + 1; }); }), name + ' 모두 펼쳐도 옆으로 넘치지 않음');
@@ -72,13 +75,14 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
   await p.evaluate(() => document.querySelector('.tone-card[data-id=gayageum] [data-act=play]').click()); await p.waitForTimeout(200);
   ok(await p.evaluate(() => !window.__demoState().playing), name + ' 멈춤');
   // 되풀이 중에 곡 재생을 누르거나 다른 칸으로 가면 들어보기가 멈춤
-  for (const [what, act] of [['곡 재생', () => p.evaluate(() => document.getElementById('playBtn').click())], ['다른 칸으로', () => p.evaluate(() => { const b = document.querySelector(document.body.classList.contains('sheet-open') ? '.dtab[data-tab=inst]' : '#tab-inst'); b.click(); })]]) {
+  for (const [what, act] of [['곡 재생', () => p.evaluate(() => document.getElementById('playBtn').click())], ['다른 칸으로', () => p.evaluate(() => { const b = document.querySelector(document.body.classList.contains('sheet-open') ? '.dtab[data-tab=inst]' : '#tab-inst'); b.click(); })], ['음색 칸 접기', () => p.click('#toneBox > summary')]]) {
     await p.evaluate(() => document.querySelector('.tone-card[data-id=gayageum] [data-act=play]').click());
     await p.waitForFunction(() => window.__demoState().playing, null, { timeout: 20000 }).catch(() => {});
     await act(); await p.waitForTimeout(400);
     ok(await p.evaluate(() => !window.__demoState().playing && /들어보기/.test(document.querySelector('.tone-card[data-id=gayageum] [data-act=play]').textContent)), name + ' 되풀이 중 ' + what + ' → 들어보기 멈춤');
     await p.evaluate(() => { if (window.__st.playing) document.getElementById('barsStopBtn').click(); }); await p.waitForTimeout(300);
-    if (name === 'phone') { if (!(await p.evaluate(() => document.body.classList.contains('sheet-open') && document.getElementById('pane-tone').classList.contains('on')))) await p.click('.dtab[data-tab=tone]'); } else await p.click('#tab-tone'); await p.waitForTimeout(300);
+    if (name === 'phone') { if (!(await p.evaluate(() => document.body.classList.contains('sheet-open') && document.getElementById('pane-play').classList.contains('on')))) await p.click('.dtab[data-tab=play]'); } else await p.click('#tab-play'); await p.waitForTimeout(300);
+    if (!(await p.evaluate(() => document.getElementById('toneBox').open))) { await p.click('#toneBox > summary'); await p.waitForTimeout(200); }
   }
   // 공유 저장소(가짜 GitHub): 토큰 없으면 안내, 저장 → 다른 값으로 바꾼 뒤 불러오기 → 저장한 값
   let remote = null; const puts = [];

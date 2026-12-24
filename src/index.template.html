@@ -146,6 +146,11 @@ body.picking .b, body.picking .sv-page, body.picking #svPages > * { cursor: cros
 .save-diff > summary::after { content: ' ▸'; }
 .save-diff[open] > summary::after { content: ' ▾'; }
 .save-diff[open] { display: grid; gap: 10px; }
+.set-adv > summary { cursor: pointer; list-style: none; width: max-content; margin: 6px 0 2px; font-weight: 600; font-size: 13px; color: var(--accent, #2563eb); }
+.set-adv > summary::-webkit-details-marker { display: none; }
+.set-adv > summary::after { content: ' ▸'; } .set-adv[open] > summary::after { content: ' ▾'; }
+.set-adv[open] { display: grid; gap: 8px; }
+#ghSave[hidden] { display: none !important; }
 .savebox .hint { margin: 0; }
 .savebox .sspeed { width: 64px; }
 .savebox.flash { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -298,9 +303,10 @@ body.picking .b, body.picking .sv-page, body.picking #svPages > * { cursor: cros
 .rec-chunk svg.rec-xtie path.wedge { fill: none; stroke: currentColor; stroke-linecap: round; }   /* 274번 조각 경계 꺾쇠 */
 .sv-editing .rec-chunk { cursor: cell; }
 .rec-wrap .sv-hl, .rec-wrap .sv-cur, .rec-wrap .sv-ehl, .rec-wrap .sv-mark { position: absolute; }
-.rec-wrap .sv-hl, .sv-panes.side .sv-hl { transition: none; }   /* 296번(속도): 인식 악보가 있으면 노란 칸 미끄러짐(0.12초 동안 매 화면 배치·레이어 나누기)을 끄고 한 번에 옮김 */
+.rec-wrap .sv-hl, .sv-panes.side .sv-hl { transition: none; }   /* 296번(속도): 다시 그린 악보가 있으면 노란 칸 미끄러짐(0.12초 동안 매 화면 배치·레이어 나누기)을 끄고 한 번에 옮김 */
 .rec-wrap g.note.rec-on, .rec-wrap g.note.rec-on * { fill: var(--c, #e0442a); stroke: var(--c, #e0442a); }
 .rec-msg { padding: 30px 12px; text-align: center; color: var(--muted); font-size: 14px; }
+.rec-wrap .rec-msg, .jg-wrap .rec-msg { color: #5b6478; }   /* 351번: 다시 그린 악보 칸은 어두운 모드에도 흰 종이 — 흐린 글자 대비 2.3 → 진하게 */
 .rec-msg button { margin-top: 10px; }
 .view-switch button[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
 .sv-page { position: relative; margin: 0 auto 12px; background: #fff; box-shadow: 0 1px 4px #0003; cursor: pointer; }
@@ -540,7 +546,7 @@ body.memo-mode #svWrap .sv-page, body.memo-mode #recWrap .rec-chunk { cursor: co
 .xchk-legend { font-size: 13px; opacity: .85; margin: 6px 0 0; }
 .sv-note { position: absolute; border-radius: 45%; transform: translate(-50%, -50%); pointer-events: none; z-index: 3; background: var(--c, #e0442a); mix-blend-mode: lighten; }   /* 음표 따라가기: 색 칸을 '밝은 쪽' 섞기로 겹쳐 검은 잉크(음표 머리)만 그 색이 되고 흰 종이는 그대로 */
 :root { --nf-wind: #14a050; --nf-string: #2a52e0; --nf-perc: #e8401f; --nf-etc: #9a3fe0; }   /* 악보 종이는 늘 흰색이라 화면 모드와 상관없이 진한 색 */
-.sv-cur { position: absolute; left: 0; width: 2px; margin-left: -1px; background: #d22; box-shadow: 0 0 0 1px #fff8; pointer-events: none; z-index: 3; will-change: transform; }   /* 296번(속도): 재생 선은 transform으로만 움직임 — left를 바꾸면 매 화면 큰 인식 악보(19줄 약 16만 요소) 배치·레이어 나누기를 다시 해 PC에서도 한 화면 약 16ms */
+.sv-cur { position: absolute; left: 0; width: 2px; margin-left: -1px; background: #d22; box-shadow: 0 0 0 1px #fff8; pointer-events: none; z-index: 3; will-change: transform; }   /* 296번(속도): 재생 선은 transform으로만 움직임 — left를 바꾸면 매 화면 큰 다시 그린 악보(19줄 약 16만 요소) 배치·레이어 나누기를 다시 해 PC에서도 한 화면 약 16ms */
 .sv-hl b { position: absolute; left: 0; top: -18px; padding: 0 5px; border-radius: 4px; background: #e0a100; color: #fff; font: 700 11px/16px var(--font-body); white-space: nowrap; }
 /* 화면 가득 보기: 악보 칸을 화면 전체로 */
 .score-view.sv-full { position: fixed; inset: 0; z-index: 1500; display: flex; flex-direction: column; padding: 8px max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); background: var(--paper); }
@@ -938,6 +944,10 @@ input:focus-visible, select:focus-visible, button:focus-visible, .b:focus-visibl
   background: var(--card); color: var(--muted); border: 1px solid var(--line); box-shadow: 0 2px 0 color-mix(in srgb, var(--line) 70%, #000 30%), 0 3px 4px rgba(0, 0, 0, .10); transition: transform .08s, box-shadow .08s; }
 .qbtn[data-fam="wind"] { --fam: var(--fam-wind); } .qbtn[data-fam="string"] { --fam: var(--fam-string); } .qbtn[data-fam="perc"] { --fam: var(--fam-perc); }
 .qbtn[aria-pressed="true"] { color: var(--fam); font-weight: 600; border: 1.5px solid var(--fam); background: color-mix(in srgb, var(--card) 93%, #000 7%); box-shadow: inset 0 2px 4px rgba(0, 0, 0, .16); transform: translateY(2px); }
+/* 349번(화면 ⑤): 켬·끔 차이를 크게 — 켬 = 갈래 색으로 채운 단추(진한 글자), 끔 = 흐린 테두리만(바탕 없음·회색 글자) */
+.qline .qbtn:not(#_) { box-shadow: none; transform: none; }
+.qline .qbtn[aria-pressed="false"]:not(#_), .qline .qbtn:not([aria-pressed]):not(#_) { background: transparent; color: var(--muted); border: 1px solid var(--line); font-weight: 400; }
+.qline .qbtn[aria-pressed="true"]:not(#_) { background: var(--fam); border: 1.5px solid var(--fam); color: #1b2030; font-weight: 700; }
 .qbtn:focus-visible { outline: 3px solid var(--now, #f5c400); outline-offset: 1px; }
 .fam-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 2px 0 8px; font-size: 13px; color: var(--muted); }
 .fam-legend span::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 5px; border-radius: 3px; vertical-align: -1px; background: var(--c); }
@@ -1243,7 +1253,7 @@ body.top-off:not(.welcome) .score-view:not(.sv-full) .sv-tools { display: none; 
 .stage .warnlist:empty, .stage .warnlist[hidden] { display: none; }
 /* 290번: 휴대폰(600px 이하)은 보기 탭을 한 줄로(원본·인식·나란히·정간보), 악보 위 도구줄도 한 줄로 — 음표만·율명·구음, 크기, 따라가기는 [보기 설정 ▾]을 펼치면 나옴 */
 @media (max-width: 600px) {
-  .view-switch .vs-w { display: none; }
+  .view-switch .vs-w { display: none; } .view-switch button .vs-n { display: inline; }
   .score-view:not(.sv-full) .sv-tools:not(.open) > .sv-labs, .score-view:not(.sv-full) .sv-tools:not(.open) > .zoom, .score-view:not(.sv-full) .sv-tools:not(.open) > .sv-follow, .score-view:not(.sv-full) .sv-tools:not(.open) > .sv-base, .score-view:not(.sv-full) .sv-tools:not(.open) > .sv-hanja { display: none !important; }
   .score-view:not(.sv-full) .sv-tools .sv-part-l { display: none; }
 }
@@ -1296,6 +1306,11 @@ body.sv-mode .stage .bars-panel { row-gap: 10px; }
 .dock-speed b { min-width: 46px; text-align: center; }
 .dock-lab { color: var(--dock-soft); font-size: 13px; }
 .dock-metro { flex: none; white-space: nowrap; }
+.view-switch .vs-n { display: none; }
+/* 349번(화면 ⑤): 설정 칸의 긴 설명은 첫 문장만 — 나머지는 [ⓘ 자세히]로 펴기 */
+.hint:not(.open) > .hint-more { display: none; }
+.hint-i { display: inline; margin: 0 0 0 2px; padding: 0 2px; border: 0; background: none; color: var(--accent); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.hint.open > .hint-i { display: none; }   /* 349번: [다시 그린 악보]의 휴대폰 짧은 이름 '다시 그림' */
 .dock-more { display: none; }   /* 348번: 연주 막대 서랍 손잡이는 900px 이하만 */
 .dock :focus-visible { outline-color: var(--hi); }
 
@@ -1338,6 +1353,18 @@ body.welcome .stage .vs-bar { position: static; }
 @media (max-width: 900px) { body.ed-mode .stage .vs-bar { position: static; } }   /* 휴대폰 편집 중에는 악보 칸이 너무 좁아져(검사기·음표판) 붙이지 않음 */
 .stage .view-switch button { padding: 7px 16px; border-radius: 7px; font-size: 14px; background: transparent; color: var(--ink); border: 0 !important; }
 .stage .view-switch button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+/* 351번(화면 ⑥): 정간보 보기는 [더 보기 ▾] 안 — 보기 단추는 원본·다시 그린 악보·나란히 셋 */
+.stage .view-switch { overflow: visible; }
+.vs-more-wrap { position: relative; display: inline-flex; }
+.vs-more-pop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 70; display: grid; min-width: 140px; padding: 5px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 18px rgba(20, 30, 60, .18); }
+.vs-more-pop[hidden] { display: none; }
+.stage .view-switch .vs-more-pop button { width: 100%; text-align: left; white-space: nowrap; }
+/* 351번: 음색 · 기본 음량은 [연주] 칸 아래 접힌 칸(예전 다섯째 [음색] 칸) */
+.tone-box > summary { cursor: pointer; list-style: none; }
+.tone-box > summary::-webkit-details-marker { display: none; }
+.tone-box > summary h2::after { content: ' ▸'; color: var(--muted); font-weight: 400; }
+.tone-box[open] > summary h2::after { content: ' ▾'; }
+.tone-box .tone-all { font-size: 12px; font-weight: 500; color: var(--muted); }
 @media (max-width: 600px) { .stage .view-switch button { padding: 7px 10px; font-size: 13px; } }
 .drop { background: var(--drop-bg); border-color: var(--drop-line); }
 
@@ -1586,7 +1613,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
   .topbar .tb-btn { width: 140px; min-width: 0; padding: 7px 4px; font-size: 13.5px; border-radius: 999px; text-align: center; justify-content: center; }
 }
 @media (max-width: 900px) { .tb-btn .ll { display: none; } .tb-btn .ls { display: inline; } }
-.tb-btn .tb-q { display: inline-grid; place-items: center; width: 17px; height: 17px; margin-right: 5px; border-radius: 50%; background: var(--accent); color: #fff; font: 700 11.5px/1 var(--font-body); flex: none; }
+.tb-btn .tb-q { display: inline-grid; place-items: center; width: 17px; height: 17px; margin-right: 5px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font: 700 11.5px/1 var(--font-body); flex: none; }   /* 351번: 어두운 모드 대비(밝은 파랑 위 흰 글자 2.1 → 진한 글자) */
 
 @media (max-width: 900px) {
   .topbar { gap: 8px; }
@@ -1832,11 +1859,11 @@ body, button, input, select, textarea { font-family: var(--font-body); }
     <summary>사용법 (처음 쓰신다면)</summary>
     <dl>
       <dt>MusicXML 올리기</dt>
-      <dd>PDF 말고 <b>MusicXML</b>(.musicxml, .xml, 압축된 .mxl) 파일도 총보·파트보·악보 추가 칸에 그대로 올릴 수 있습니다. 뮤즈스코어·도리코·시벨리우스·피날레에서 '내보내기 → MusicXML'로 만든 파일입니다. 음 높이·길이·빠르기·셈여림·도돌이표·연습 번호가 파일에 그대로 들어 있어 PDF처럼 잘못 읽는 일이 없습니다. 파트(악기)마다 한 줄이고, 피아노처럼 오선이 둘인 파트는 윗줄·아랫줄로 나뉩니다. 쪽 그림이 없어 원본 PDF로는 볼 수 없고 인식 악보(오선보)로 봅니다. PDF와 섞어 올려도 됩니다.</dd>
-      <dt>원본 악보 · 인식 악보 · 나란히 보기 · 정간보 보기</dt>
-      <dd>악보 칸 위의 [원본 악보 · 인식 악보 · 나란히 보기 · 정간보 보기]로 볼 것을 고릅니다(악보를 아래로 내려도 이 단추 줄은 위에 붙어 있습니다). <b>파트보를 여러 개 올렸을 때</b> 원본 악보·나란히 보기는 파트보 PDF를 하나씩 봅니다 — '총보 전체'면 맨 위 파트보('보기' 옆에 '원본: 대금 파트보'처럼 이름), '보기'에서 파트보를 하나 고르면 그 PDF. 여러 악기를 함께 보려면 인식 악보를 쓰세요. <b>인식 악보</b>는 프로그램이 읽어 낸 내용(내보낼 MusicXML과 같은 것)을 깨끗한 오선보로 그려 보여 주고, <b>나란히 보기</b>는 원본 PDF와 인식 악보를 함께 놓아(컴퓨터는 좌우, 세로로 긴 화면은 위아래) 틀리게 읽은 곳을 눈으로 견줄 수 있게 합니다. 한쪽을 넘기면 다른 쪽도 같은 마디로 따라옵니다. 나란히 보기의 인식 악보는 원본 PDF와 같은 자리에서 줄을 바꿔 그리고, 아주 빽빽한 단은 너무 작아지지 않게 옆으로 넓혀 그리므로 옆으로 밀어 봅니다. <b>정간보 보기</b>는 읽어 낸 내용을 한 악기씩 정간보로 보여 줍니다(한 줄 = 한 마디, 오른쪽부터 읽음, 악기는 '보기'에서 'OO만'으로 고름). 선율은 율명, 장구는 구음(덩·쿵·덕), 다른 타악은 치는 자리마다 갱(꽹과리)·징·궁(북)·박·챙(자바라)이고, 여러 악기가 섞인 줄은 ●입니다.
-        두 보기 모두 재생하면 지금 마디(노란 칸)·빨간 선·소리 나는 음표를 따라가고, 마디를 누르면 그 마디부터 재생합니다. [연습 | ✎ 편집]·'OO만' 보기·크기 −/+도 함께 씁니다. 원본 악보에서 '보기'로 악기를 고르면 처음부터 <b>인쇄 모양</b>(PDF 쪽 모양, 흰 종이)으로 보여 주고 그 모양 그대로 재생합니다. 띠로 이어 보려면 [✕ 끄기](이 기기에 기억 — 그때는 고른 오선만 잘라 이어 보여 주고 띠마다 왼쪽에 악기 이름을 적음, '보기' 창 [📄 고른 악기 PDF로 만들기]로 다시 켬, 휴대폰은 처음엔 띠). <b>고른 악기만 PDF로</b>: 인쇄 모양은 원본 악보 그대로(첫 쪽 맨 위 곡 제목, 원본의 악기 이름) 고른 악기만 이어 붙이고, 악기 묶음(관악·현악·타악)이 바뀌는 곳과 단 사이에 공백을 둡니다. 위 '인쇄 모양' 줄에서 '묶음 사이'·'단 사이' 공백(mm)을 바꾸고 [PDF로 저장]. 예: 타악 총보 = 타악기를 모두 고르기. <b>인식 악보</b> 보기에서도 악기를 고르면 바로 고른 악기만 인식 악보로 A4 쪽에 다시 그려(곡 제목·악기 이름·쪽 번호) 보여 주고(그대로 재생·따라가기, ✎ 편집 중에는 보통 인식 악보), '단 사이'·'오선 크기'를 바꿔 [PDF로 저장]합니다. 휴대폰은 처음에 첫 줄 하나만 보여 줍니다('보기'에서 '총보 전체'로 바꿀 수 있음).
-        MusicXML로 올린 악보처럼 쪽 그림이 없는 악보도 인식 악보로 볼 수 있습니다. 인식 악보를 처음 열 때 악보 그리기 도구(약 2MB)를 한 번 받습니다.</dd>
+      <dd>PDF 말고 <b>MusicXML</b>(.musicxml, .xml, 압축된 .mxl) 파일도 총보·파트보·악보 추가 칸에 그대로 올릴 수 있습니다. 뮤즈스코어·도리코·시벨리우스·피날레에서 '내보내기 → MusicXML'로 만든 파일입니다. 음 높이·길이·빠르기·셈여림·도돌이표·연습 번호가 파일에 그대로 들어 있어 PDF처럼 잘못 읽는 일이 없습니다. 파트(악기)마다 한 줄이고, 피아노처럼 오선이 둘인 파트는 윗줄·아랫줄로 나뉩니다. 쪽 그림이 없어 원본 PDF로는 볼 수 없고 다시 그린 악보(오선보)로 봅니다. PDF와 섞어 올려도 됩니다.</dd>
+      <dt>원본 악보 · 다시 그린 악보 · 나란히 보기 · 정간보 보기</dt>
+      <dd>악보 칸 위의 [원본 악보 · 다시 그린 악보 · 나란히 보기]로 볼 것을 고릅니다(악보를 아래로 내려도 이 단추 줄은 위에 붙어 있습니다). <b>정간보 보기</b>는 그 옆 <b>[더 보기 ▾]</b> 안에 있습니다. <b>파트보를 여러 개 올렸을 때</b> 원본 악보·나란히 보기는 파트보 PDF를 하나씩 봅니다 — '총보 전체'면 맨 위 파트보('보기' 옆에 '원본: 대금 파트보'처럼 이름), '보기'에서 파트보를 하나 고르면 그 PDF. 여러 악기를 함께 보려면 다시 그린 악보를 쓰세요. <b>다시 그린 악보</b>는 프로그램이 읽어 낸 내용(내보낼 MusicXML과 같은 것)을 깨끗한 오선보로 그려 보여 주고, <b>나란히 보기</b>는 원본 PDF와 다시 그린 악보를 함께 놓아(컴퓨터는 좌우, 세로로 긴 화면은 위아래) 틀리게 읽은 곳을 눈으로 견줄 수 있게 합니다. 한쪽을 넘기면 다른 쪽도 같은 마디로 따라옵니다. 나란히 보기의 다시 그린 악보는 원본 PDF와 같은 자리에서 줄을 바꿔 그리고, 아주 빽빽한 단은 너무 작아지지 않게 옆으로 넓혀 그리므로 옆으로 밀어 봅니다. <b>정간보 보기</b>는 읽어 낸 내용을 한 악기씩 정간보로 보여 줍니다(한 줄 = 한 마디, 오른쪽부터 읽음, 악기는 '보기'에서 'OO만'으로 고름). 선율은 율명, 장구는 구음(덩·쿵·덕), 다른 타악은 치는 자리마다 갱(꽹과리)·징·궁(북)·박·챙(자바라)이고, 여러 악기가 섞인 줄은 ●입니다.
+        두 보기 모두 재생하면 지금 마디(노란 칸)·빨간 선·소리 나는 음표를 따라가고, 마디를 누르면 그 마디부터 재생합니다. [연습 | ✎ 편집]·'OO만' 보기·크기 −/+도 함께 씁니다. 원본 악보에서 '보기'로 악기를 고르면 처음부터 <b>인쇄 모양</b>(PDF 쪽 모양, 흰 종이)으로 보여 주고 그 모양 그대로 재생합니다. 띠로 이어 보려면 [✕ 끄기](이 기기에 기억 — 그때는 고른 오선만 잘라 이어 보여 주고 띠마다 왼쪽에 악기 이름을 적음, '보기' 창 [📄 고른 악기 PDF로 만들기]로 다시 켬, 휴대폰은 처음엔 띠). <b>고른 악기만 PDF로</b>: 인쇄 모양은 원본 악보 그대로(첫 쪽 맨 위 곡 제목, 원본의 악기 이름) 고른 악기만 이어 붙이고, 악기 묶음(관악·현악·타악)이 바뀌는 곳과 단 사이에 공백을 둡니다. 위 '인쇄 모양' 줄에서 '묶음 사이'·'단 사이' 공백(mm)을 바꾸고 [PDF로 저장]. 예: 타악 총보 = 타악기를 모두 고르기. <b>다시 그린 악보</b> 보기에서도 악기를 고르면 바로 고른 악기만 다시 그린 악보로 A4 쪽에 다시 그려(곡 제목·악기 이름·쪽 번호) 보여 주고(그대로 재생·따라가기, ✎ 편집 중에는 보통 다시 그린 악보), '단 사이'·'오선 크기'를 바꿔 [PDF로 저장]합니다. 휴대폰은 처음에 첫 줄 하나만 보여 줍니다('보기'에서 '총보 전체'로 바꿀 수 있음).
+        MusicXML로 올린 악보처럼 쪽 그림이 없는 악보도 다시 그린 악보로 볼 수 있습니다. 다시 그린 악보를 처음 열 때 악보 그리기 도구(약 2MB)를 한 번 받습니다.</dd>
       <dt>1. 올리기</dt>
       <dd>새 악보를 올리거나 같은 악보를 다시 올리면 앞 악보의 정보를 모두 지우고 새로 읽습니다(저장해 둔 이 악보의 설정·음 수정은 다시 불러옴). 읽을 수 없는 악보(스캔 PDF·손상된 파일)는 이유를 보여 주고 첫 화면으로 돌아갑니다. 읽는 동안에는 화면 위쪽 가운데에 <b>진행 막대</b>가 떠서 지금 하는 일(쪽 읽기 → 악기 줄 읽기 → 화면에 그리기)과 몇 %인지 보여 주고, 다 읽으면 저절로 사라집니다.
         총보 PDF를 올리면 악보를 읽은 뒤 왼쪽 <b>[악기]</b> 탭(휴대폰·태블릿은 아래 [악기] 단추)에 악보 줄이 위에서부터 차례로 나옵니다. 줄마다 악보에 적힌 이름과 그 줄의 첫 단 그림이 보입니다. 이름이 잘리거나 없으면 그림으로 확인하세요. 같은 카드의 <b>악보 추가</b>로 총보에 없는 악기(피아노·건반 등)의 악보를 더 올려 함께 연주할 수 있습니다. 총보에 있는 악기를 파트보로 바꾸고 싶으면, [악기] 탭에서 그 줄을 <b>끄기</b>로 하고 그 악기의 파트보를 악보 추가로 올리면 됩니다(총보의 줄 대신 파트보 줄이 연주됨).</dd>
@@ -1849,7 +1876,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
       <dt>4. 템포 · 재생</dt>
       <dd>악보의 빠르기 표시를 찾아 템포 구간을 미리 채웁니다. 템포를 못 읽은 구간은 노란 칸으로 표시되고, BPM 숫자를 넣기 전에는 재생·저장되지 않습니다. 연습 속도, 연주 범위, 카운트인, 메트로놈, 쉬는 마디 박 짚기를 정하고 재생하거나 MP3·WAV로 저장합니다. 템포 표시, 도돌이표, D.S.·코다는 단 맨 위에만 적혀 있어도 고른 모든 줄에 함께 적용됩니다. 곡 중간에 빠르기가 바뀌면 [빠르기] 칸 표의 줄 오른쪽 <b>[+]</b>로 구간을 넣거나, <b>[마디 골라 넣기]</b>를 누른 뒤 악보에서 그 마디를 누릅니다(rit.·accel.도 같은 방법). 아래 연주 막대의 <b>⟲</b>로 구간을 계속 반복하고, [연주] 칸의 <b>반복할 때마다 빠르게</b>로 느리게 시작해 조금씩 빨라지게 연습할 수 있습니다.</dd>
       <dt>5. 음색 · 기본 음량 (모든 곡에 함께)</dt>
-      <dd><b>[음색]</b> 탭에서 악기마다 기본 음량과 음색(낮은음·가운데·높은음, −6~+6dB)을 정합니다. 곡과 상관없이 이 기기에서 여는 모든 곡에 적용되므로, 어느 곡에서나 늘 크거나 작게 들리는 악기, 내 스피커·이어폰에서 날카롭거나 먹먹한 악기를 한 번만 맞춰 두면 됩니다. 맨 위 <b>전체</b>는 모든 소리를 섞은 뒤의 음색입니다. <b>[▶ 들어보기]</b>로 바꾼 소리를 바로 들어 보고, <b>[기본값으로]</b>(그 악기만)·<b>[모두 기본값으로]</b>로 되돌립니다. 곡마다 다른 크기는 [악기] 탭의 음량 막대로 맞추세요(둘은 곱해집니다).
+      <dd><b>[연주]</b> 칸 맨 아래 <b>[음색 · 기본 음량 ▸]</b>를 펴서 악기마다 기본 음량과 음색(낮은음·가운데·높은음, −6~+6dB)을 정합니다. 곡과 상관없이 이 기기에서 여는 모든 곡에 적용되므로, 어느 곡에서나 늘 크거나 작게 들리는 악기, 내 스피커·이어폰에서 날카롭거나 먹먹한 악기를 한 번만 맞춰 두면 됩니다. 맨 위 <b>전체</b>는 모든 소리를 섞은 뒤의 음색입니다. <b>[▶ 들어보기]</b>로 바꾼 소리를 바로 들어 보고, <b>[기본값으로]</b>(그 악기만)·<b>[모두 기본값으로]</b>로 되돌립니다. 곡마다 다른 크기는 [악기] 탭의 음량 막대로 맞추세요(둘은 곱해집니다).
         <span class="eg">휴대폰 스피커에서 북이 안 들림 → 북: 가운데 +4dB / 태평소가 늘 따가움 → 태평소: 높은음 −3dB, 음량 80%</span></dd>
       <dt>곡 제목 · 악보 파일</dt>
       <dd>위 막대의 곡 이름(또는 [악보])을 누르면 악보 파일 창이 열립니다. 올린 파일을 보고 ✕로 빼거나 더 올리고, 맨 위 <b>곡 제목</b> 칸에서 제목을 고칩니다(위 막대·음원·MusicXML·MIDI 파일 이름에 쓰임, 비우면 악보에서 읽은 제목). 휴대폰이 메모리 때문에 페이지를 다시 열어 악보가 사라지면 저절로 다시 불러오고, 새로 연 화면에서는 첫 화면의 <b>지난번 악보 다시 열기</b>를 누르세요.</dd>
@@ -1858,11 +1885,11 @@ body, button, input, select, textarea { font-family: var(--font-body); }
       <dt>MusicXML로 내보내 악보 프로그램에서 고치기</dt>
       <dd>[저장] 칸의 [MusicXML 저장]으로 켠 줄을 피날레·뮤즈스코어에서 여는 악보 파일로 내보냅니다. 저장하면 내보낸 음을 원래 PDF의 음표 머리와 자동으로 대조해, 맞지 않는 마디를 굵은 빨간 번호로 보여 줍니다. 번호를 누르면 악보 위에 동그라미(파랑 = 맞음, 빨강 = 다름, 빨간 네모 = 빠짐 — ♯·♭ 반음 차이는 동그라미로 나타나지 않음)로 겹쳐 보여 주니, 음 높이·길이 문제는 ✎로 고친 뒤 다시 저장하고, 빠진 음·남는 음은 악보 프로그램에서 고치세요. 자세한 것은 [저장] 칸의 'MusicXML 대조 결과 보는 법과 고치는 법'.</dd>
       <dt>마디 메모</dt>
-      <dd>마디마다 글을 남길 수 있습니다(예: 조금 빠르게, 홍길동, 이 마디는 무시). 원본·인식 악보 위에서 마우스를 잠깐 멈추면 옆에 <b>📝</b>가 뜨고, 누르면 <b>그 자리에 바로</b> 씁니다(Enter로 마침, Shift+Enter 줄바꿈). 새 메모의 글자 색·크기는 악보 칸 도구줄 <b>[📝 메모 ▾]</b>의 <b>메모 설정</b>에서 정합니다. 써 둔 메모(노란 쪽지)의 글을 누르면 그 자리에서 고치고, 글을 끌어 고른 뒤 위에 뜨는 서식 줄에서 색·크기를 누르면 <b>고른 부분만</b> 바뀝니다(안 고르면 메모 전체). 쪽지 왼쪽 <b>📝 손잡이</b>를 끌면 옮기고, 서식 줄의 ↺ 자리로 처음 자리, 🗑로 지웁니다. 휴대폰·태블릿은 [📝 메모 ▾] → <b>[✏️ 메모 쓰기]</b>를 켠 동안 악보를 누르는 곳에 메모가 써집니다. 같은 메뉴의 [메모 목록]에서 모아 보고(가기·고치기·▶ 여기부터), 마디 번호로 새로 쓸 수도 있습니다. 📝를 누를 때마다 새 메모가 생기므로 한 마디에 여러 개를 쓸 수 있고(정보 줄의 [📝 메모]도 누를 때마다 새 메모), 📝 손잡이로 끌어 다른 마디에 놓으면 그 마디의 메모가 됩니다. 메모는 이 기기에 저절로 저장되어 같은 악보를 다시 열면 그대로 있으며, 설정 파일·공유 설정에도 함께 들어가 단원들과 나눌 수 있습니다. <b>[💾 PDF에 메모 저장]</b>(같은 메뉴)은 연 PDF 파일 전체(모든 쪽·모든 악기)에 메모를 바로 저장하고(컴퓨터 크롬·엣지 — 처음 한 번 파일을 고쳐도 되는지 묻습니다. 휴대폰·사파리·파이어폭스는 새 파일 이름_메모.pdf로 내려받음), <b>[다른 이름으로 저장]</b>은 원래 PDF를 그대로 두고 새 PDF로 저장합니다. 그 PDF를 다시 열면 다른 기기에서도 메모를 고치고 지울 수 있습니다(다시 저장하면 지운 메모는 PDF에서도 빠짐). 재생에는 영향을 주지 않습니다. 고른 악기 PDF(인쇄 모양)에는 <b>[메모 넣기]</b>로 넣고 빼며(처음엔 넣음), MusicXML에는 내보내기 칸의 <b>[MusicXML에 마디 메모도 넣기]</b>를 켜면 마디 위 글로 들어갑니다.</dd>
+      <dd>마디마다 글을 남길 수 있습니다(예: 조금 빠르게, 홍길동, 이 마디는 무시). 원본·다시 그린 악보 위에서 마우스를 잠깐 멈추면 옆에 <b>📝</b>가 뜨고, 누르면 <b>그 자리에 바로</b> 씁니다(Enter로 마침, Shift+Enter 줄바꿈). 새 메모의 글자 색·크기는 악보 칸 도구줄 <b>[📝 메모 ▾]</b>의 <b>메모 설정</b>에서 정합니다. 써 둔 메모(노란 쪽지)의 글을 누르면 그 자리에서 고치고, 글을 끌어 고른 뒤 위에 뜨는 서식 줄에서 색·크기를 누르면 <b>고른 부분만</b> 바뀝니다(안 고르면 메모 전체). 쪽지 왼쪽 <b>📝 손잡이</b>를 끌면 옮기고, 서식 줄의 ↺ 자리로 처음 자리, 🗑로 지웁니다. 휴대폰·태블릿은 [📝 메모 ▾] → <b>[✏️ 메모 쓰기]</b>를 켠 동안 악보를 누르는 곳에 메모가 써집니다. 같은 메뉴의 [메모 목록]에서 모아 보고(가기·고치기·▶ 여기부터), 마디 번호로 새로 쓸 수도 있습니다. 📝를 누를 때마다 새 메모가 생기므로 한 마디에 여러 개를 쓸 수 있고(정보 줄의 [📝 메모]도 누를 때마다 새 메모), 📝 손잡이로 끌어 다른 마디에 놓으면 그 마디의 메모가 됩니다. 메모는 이 기기에 저절로 저장되어 같은 악보를 다시 열면 그대로 있으며, 설정 파일·공유 설정에도 함께 들어가 단원들과 나눌 수 있습니다. <b>[💾 PDF에 메모 저장]</b>(같은 메뉴)은 연 PDF 파일 전체(모든 쪽·모든 악기)에 메모를 바로 저장하고(컴퓨터 크롬·엣지 — 처음 한 번 파일을 고쳐도 되는지 묻습니다. 휴대폰·사파리·파이어폭스는 새 파일 이름_메모.pdf로 내려받음), <b>[다른 이름으로 저장]</b>은 원래 PDF를 그대로 두고 새 PDF로 저장합니다. 그 PDF를 다시 열면 다른 기기에서도 메모를 고치고 지울 수 있습니다(다시 저장하면 지운 메모는 PDF에서도 빠짐). 재생에는 영향을 주지 않습니다. 고른 악기 PDF(인쇄 모양)에는 <b>[메모 넣기]</b>로 넣고 빼며(처음엔 넣음), MusicXML에는 내보내기 칸의 <b>[MusicXML에 마디 메모도 넣기]</b>를 켜면 마디 위 글로 들어갑니다.</dd>
       <dt>파트보로 총보 만들기 (총보 PDF가 없을 때)</dt>
-      <dd>총보 없이 파트보 PDF만 있을 때 파트보를 모아 총보를 만듭니다. ① 첫 화면 [파트보 올리기](악보를 연 뒤에는 [악보 파일] → [파트보 추가])로 파트보를 올립니다. <b>올린 순서가 총보의 악기 순서</b>이니, 순서를 정하려면 위에 올 악기부터 하나씩 올리세요(여러 개를 한꺼번에 고르면 파일 고르기 창의 차례대로 들어갑니다. 순서를 바꾸려면 ✕로 빼고 다시 올림). ② 다 읽으면 파트마다 연습 번호·박자 바뀜·D.S.·Fine 같은 표시를 견줘 마디를 자동으로 맞춥니다(여러 마디 쉼표 숫자를 잘못 읽어 뒤가 밀린 파트는 쉬는 마디를 늘리거나 줄여 맞춤 — 음 있는 마디는 그대로). 반복을 펼쳐 적은 파트보가 섞여 있으면, 두 번 적힌 음이 같을 때 도돌이표로 접어 맞춥니다. 결과는 악보 파일 창 파트보 칸에 '마디 맞추기: …'로 나옵니다. ③ 파트보 칸의 <b>[마디 맞추기 확인]</b>(확인할 곳이 있으면 '(확인할 곳 n)')을 누르면 파트 × 구간 표가 나옵니다(✓ 맞음, 자동 = 자동으로 맞춤, ? = 확인할 곳, 쉼 = 쉬는 구간). 칸을 누르면 그 구간을 파트마다 <b>원본 조각으로 위아래 나란히</b> 보여 주고(세로로 같은 칸이 같은 마디, ◀ 앞으로·뒤로 ▶), 어긋난 곳은 조각을 눌러 고른 뒤 [이 마디 앞에 쉬는 마디 넣기]·[이 쉬는 마디 빼기]로 맞춥니다. 손으로 고친 것은 이 기기에만 기억되고, [이 파트 손으로 고친 것 지우기]로 되돌립니다. ④ <b>MusicXML</b>: [저장] 칸 [MusicXML 저장] — 켠 파트가 올린 순서대로 들어가고 줄·쪽 나눔은 뮤즈스코어·피날레가 총보에 맞게 다시 나눕니다(곡 제목은 파트보에 적힌 제목, 곡 제목 칸에서 바꿀 수 있음). ⑤ <b>총보 PDF</b>: 악보 칸 [인식 악보]에서 '보기'를 '총보 전체'로 두고 '보기' 창 맨 위 [📄 총보 PDF로 만들기] → 위 '인쇄 모양' 줄에서 '단 사이'·'오선 크기'를 맞추고 [PDF로 저장](A4, 파일 이름 '곡_총보.pdf', 켠 파트 모두).</dd>
+      <dd>총보 없이 파트보 PDF만 있을 때 파트보를 모아 총보를 만듭니다. ① 첫 화면 [파트보 올리기](악보를 연 뒤에는 [악보 파일] → [파트보 추가])로 파트보를 올립니다. <b>올린 순서가 총보의 악기 순서</b>이니, 순서를 정하려면 위에 올 악기부터 하나씩 올리세요(여러 개를 한꺼번에 고르면 파일 고르기 창의 차례대로 들어갑니다. 순서를 바꾸려면 ✕로 빼고 다시 올림). ② 다 읽으면 파트마다 연습 번호·박자 바뀜·D.S.·Fine 같은 표시를 견줘 마디를 자동으로 맞춥니다(여러 마디 쉼표 숫자를 잘못 읽어 뒤가 밀린 파트는 쉬는 마디를 늘리거나 줄여 맞춤 — 음 있는 마디는 그대로). 반복을 펼쳐 적은 파트보가 섞여 있으면, 두 번 적힌 음이 같을 때 도돌이표로 접어 맞춥니다. 결과는 악보 파일 창 파트보 칸에 '마디 맞추기: …'로 나옵니다. ③ 파트보 칸의 <b>[마디 맞추기 확인]</b>(확인할 곳이 있으면 '(확인할 곳 n)')을 누르면 파트 × 구간 표가 나옵니다(✓ 맞음, 자동 = 자동으로 맞춤, ? = 확인할 곳, 쉼 = 쉬는 구간). 칸을 누르면 그 구간을 파트마다 <b>원본 조각으로 위아래 나란히</b> 보여 주고(세로로 같은 칸이 같은 마디, ◀ 앞으로·뒤로 ▶), 어긋난 곳은 조각을 눌러 고른 뒤 [이 마디 앞에 쉬는 마디 넣기]·[이 쉬는 마디 빼기]로 맞춥니다. 손으로 고친 것은 이 기기에만 기억되고, [이 파트 손으로 고친 것 지우기]로 되돌립니다. ④ <b>MusicXML</b>: [저장] 칸 [MusicXML 저장] — 켠 파트가 올린 순서대로 들어가고 줄·쪽 나눔은 뮤즈스코어·피날레가 총보에 맞게 다시 나눕니다(곡 제목은 파트보에 적힌 제목, 곡 제목 칸에서 바꿀 수 있음). ⑤ <b>총보 PDF</b>: 악보 칸 [다시 그린 악보]에서 '보기'를 '총보 전체'로 두고 '보기' 창 맨 위 [📄 총보 PDF로 만들기] → 위 '인쇄 모양' 줄에서 '단 사이'·'오선 크기'를 맞추고 [PDF로 저장](A4, 파일 이름 '곡_총보.pdf', 켠 파트 모두).</dd>
       <dt>총보에서 파트보 뽑기 (고른 악기만 PDF로)</dt>
-      <dd>총보 PDF에서 한 악기(또는 몇 악기)만 뽑아 파트보·타악 총보를 만듭니다. ① 악보 칸 <b>[원본 악보]</b>에서 '보기'를 눌러 뽑을 악기를 체크합니다(파트보 하나면 한 악기만, 타악 총보면 타악기를 모두). ② 고르면 악보 칸이 바로 PDF 쪽 모양(흰 종이)으로 바뀝니다(띠로 보이게 꺼 두었으면 '보기' 창 맨 위 <b>[📄 고른 악기 PDF로 만들기]</b>) — 원본 악보 그대로(원본의 악기 이름, 첫 쪽 맨 위 곡 제목) 고른 악기 오선만 이어 붙인 모양입니다. ③ 위 '인쇄 모양' 줄에서 '묶음 사이'(관악·현악·타악이 바뀌는 곳)·'단 사이' 공백(mm)과 <b>마디 번호</b>(모든 마디·줄 첫 마디·안 함)를 맞추고 <b>[PDF로 저장]</b>(파일 이름 '곡_악기.pdf'). 다 봤으면 [✕ 끄기]. 빠르기·연습 번호·큰 박자표처럼 맨 위 악기 위에만 적힌 표시는 단마다 고른 악기 위에 함께 옮깁니다. 만든 PDF를 ScoreWorks로 다시 열면 그 악기들만 읽고, 만들 때의 악기 설정(악기·소리·크기)이 그대로 들어옵니다. <b>깨끗하게 다시 그린 파트보</b>가 필요하면 [인식 악보]에서 같은 방법으로 — 고른 악기만 A4 쪽에 다시 그리고 '단 사이'·'오선 크기'를 바꿔 저장합니다(쪽마다 고해상도 그림). <b>이어 편집할 파트보</b>는 [악기] 칸에서 그 줄만 켜고 [저장] 칸 [MusicXML 저장] — 몇 악기만 켜면 파트보처럼 A4·보통 크기 오선으로 담겨 뮤즈스코어·피날레에서 열립니다. 원본 그대로 뽑기는 총보에서만 됩니다(파트보 여러 개를 올렸을 때는 인식 악보로).</dd>
+      <dd>총보 PDF에서 한 악기(또는 몇 악기)만 뽑아 파트보·타악 총보를 만듭니다. ① 악보 칸 <b>[원본 악보]</b>에서 '보기'를 눌러 뽑을 악기를 체크합니다(파트보 하나면 한 악기만, 타악 총보면 타악기를 모두). ② 고르면 악보 칸이 바로 PDF 쪽 모양(흰 종이)으로 바뀝니다(띠로 보이게 꺼 두었으면 '보기' 창 맨 위 <b>[📄 고른 악기 PDF로 만들기]</b>) — 원본 악보 그대로(원본의 악기 이름, 첫 쪽 맨 위 곡 제목) 고른 악기 오선만 이어 붙인 모양입니다. ③ 위 '인쇄 모양' 줄에서 '묶음 사이'(관악·현악·타악이 바뀌는 곳)·'단 사이' 공백(mm)과 <b>마디 번호</b>(모든 마디·줄 첫 마디·안 함)를 맞추고 <b>[PDF로 저장]</b>(파일 이름 '곡_악기.pdf'). 다 봤으면 [✕ 끄기]. 빠르기·연습 번호·큰 박자표처럼 맨 위 악기 위에만 적힌 표시는 단마다 고른 악기 위에 함께 옮깁니다. 만든 PDF를 ScoreWorks로 다시 열면 그 악기들만 읽고, 만들 때의 악기 설정(악기·소리·크기)이 그대로 들어옵니다. <b>깨끗하게 다시 그린 파트보</b>가 필요하면 [다시 그린 악보]에서 같은 방법으로 — 고른 악기만 A4 쪽에 다시 그리고 '단 사이'·'오선 크기'를 바꿔 저장합니다(쪽마다 고해상도 그림). <b>이어 편집할 파트보</b>는 [악기] 칸에서 그 줄만 켜고 [저장] 칸 [MusicXML 저장] — 몇 악기만 켜면 파트보처럼 A4·보통 크기 오선으로 담겨 뮤즈스코어·피날레에서 열립니다. 원본 그대로 뽑기는 총보에서만 됩니다(파트보 여러 개를 올렸을 때는 다시 그린 악보로).</dd>
       <dt>알아 둘 점</dt>
       <dd>가야금·거문고·양금·대금·소금·피리·대피리·태평소·생황·해금·아쟁·피아노와 장구·꽹과리·징·바라와 심벌·하이햇·베이스드럼·스네어드럼은 녹음한 소리를 씁니다(북·북 테는 합성음, 북은 녹음도 고를 수 있음). 긴 음에는 녹음한 농현·요성을 넣을 수 있고(줄마다 켜고 끄기), 추성·퇴성 같은 시김새는 악보 기호를 읽지 못해 나오지 않습니다. 녹음 소리는 앱과 따로, 켠 악기 것만 처음 한 번 받아 두며(장구·타악 녹음은 앱을 열 때) 새 판이 나와도 다시 받지 않습니다. 받지 못하면 합성음으로 연주하고 알려 줍니다. 음높이는 음자리표·조표·임시표로 읽습니다. 트레몰로·굴림은 되풀이해 치는 소리로, 셈여림 꺾쇠를 따라 커지고 작아집니다.</dd>
       <dt>문제점 신고하기</dt>
@@ -1876,7 +1903,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
   <div class="shell" id="shell">
     <aside class="sidebar" id="sidebar" aria-label="설정">
       <div class="sheet-grab" id="sheetGrab" aria-hidden="true"></div>
-      <div class="side-head"><nav class="tabs2" role="tablist" aria-label="설정 칸"><button class="tab2" type="button" role="tab" data-tab="inst" id="tab-inst" aria-controls="pane-inst">악기</button><button class="tab2" type="button" role="tab" data-tab="tempo" id="tab-tempo" aria-controls="pane-tempo">빠르기</button><button class="tab2" type="button" role="tab" data-tab="play" id="tab-play" aria-controls="pane-play">연주</button><button class="tab2" type="button" role="tab" data-tab="save" id="tab-save" aria-controls="pane-save">저장</button><button class="tab2" type="button" role="tab" data-tab="tone" id="tab-tone" aria-controls="pane-tone">음색</button></nav><button class="sheet-close" id="sheetClose" type="button" aria-label="서랍 닫기">✕</button></div>
+      <div class="side-head"><nav class="tabs2" role="tablist" aria-label="설정 칸"><button class="tab2" type="button" role="tab" data-tab="inst" id="tab-inst" aria-controls="pane-inst">악기</button><button class="tab2" type="button" role="tab" data-tab="tempo" id="tab-tempo" aria-controls="pane-tempo">빠르기</button><button class="tab2" type="button" role="tab" data-tab="play" id="tab-play" aria-controls="pane-play">연주</button><button class="tab2" type="button" role="tab" data-tab="save" id="tab-save" aria-controls="pane-save">저장</button></nav><button class="sheet-close" id="sheetClose" type="button" aria-label="서랍 닫기">✕</button></div>
       <div class="pane2" id="pane-inst" role="tabpanel" data-pane="inst" aria-labelledby="tab-inst">
       <section class="panel" id="linesPanel" aria-labelledby="tLines">
     <div class="ttl-row">
@@ -1919,7 +1946,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
       <div class="pane2" id="pane-tempo" role="tabpanel" data-pane="tempo" aria-labelledby="tab-tempo">
       <section class="panel" aria-labelledby="tTempo">
         <div class="ttl-row ttl-left ph-row"><h2 class="step-h" id="tTempo"><span class="sn" aria-hidden="true">3</span>빠르기</h2><span class="ph-btns"><button class="btn" id="tempoPick" type="button" aria-pressed="false" title="누른 뒤 악보에서 마디를 누르면 그 마디에서 시작하는 빠르기 구간을 넣습니다">마디 골라 넣기</button></span></div>
-        <p class="hint pick-hint">줄 오른쪽 <b>[+]</b>는 그 줄 뒤에 구간을 넣고 <b>[−]</b>는 그 줄을 지웁니다. <b>[마디 골라 넣기]</b>를 누르고 악보에서 마디를 눌러 넣을 수도 있습니다. 표는 늘 마디 순서로 정렬됩니다.</p>
+        <p class="hint pick-hint">줄 오른쪽 <b>[+]</b>는 그 줄 뒤에 구간을 넣고 <b>[−]</b>는 그 줄을 지웁니다. <button type="button" class="hint-i" aria-expanded="false">ⓘ 자세히</button><span class="hint-more"> <b>[마디 골라 넣기]</b>를 누르고 악보에서 마디를 눌러 넣을 수도 있습니다. 표는 늘 마디 순서로 정렬됩니다.</span></p>
         <table class="tempo">
           <thead><tr><th style="width:19%">시작 마디</th><th>끝</th><th style="width:23%">기준</th><th style="width:19%">BPM</th><th class="pmh"><span class="sr-only">넣기·지우기</span></th></tr></thead>
           <tbody id="tempoBody"></tbody>
@@ -2083,7 +2110,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
             <label><input type="checkbox" id="sHuman" checked>사람처럼 연주 (세기·박을 살짝 흔들기)</label>
             <label><input type="checkbox" id="sExpr">악센트(&gt;)·점점 크게/작게 살리기</label>
           </div>
-          <p class="hint">재생과 음원 저장에 함께 적용됩니다. 악센트·점점 크게/작게는 처음엔 꺼져 있어 고르게(플랫하게) 들립니다 — 켜면 악센트 음을 세게, 꺾쇠(&lt; &gt;)·cresc.·dim.을 점점 크게/작게 냅니다(셈여림 글자 p·f 등은 '셈여림 반영'을 따름). 사람처럼 연주는 음마다 세기를 조금씩(±6%), 치는 때를 아주 조금씩(선율 ±8ms, 타악 ±4ms) 달리하고 박 사이 음을 살짝 여리게 해 기계 소리처럼 들리지 않게 합니다(같은 악보는 늘 같은 결과). 조옮김·기준음은 선율 악기에만(타악은 그대로). 좌우 배치는 국악관현악 자리처럼 가야금·거문고는 왼쪽, 아쟁·대금은 오른쪽으로 나눠 들리게 하고, 줄마다 '좌우 위치'로 바꿀 수 있습니다(타악은 가운데). 긴 소리(휴대폰·태블릿 5분, 컴퓨터 10분 넘게)는 메모리를 생각해 한 줄(모노)로 만듭니다.</p>
+          <p class="hint">재생과 음원 저장에 함께 적용됩니다. 악센트·점점 크게/작게는 처음엔 꺼져 있어 고르게(플랫하게) 들립니다 — 켜면 악센트 음을 세게, 꺾쇠(&lt; &gt;)·cresc.·dim.을 점점 크게/작게 냅니다(셈여림 글자 p·f 등은 '셈여림 반영'을 따름). <button type="button" class="hint-i" aria-expanded="false">ⓘ 자세히</button><span class="hint-more"> 사람처럼 연주는 음마다 세기를 조금씩(±6%), 치는 때를 아주 조금씩(선율 ±8ms, 타악 ±4ms) 달리하고 박 사이 음을 살짝 여리게 해 기계 소리처럼 들리지 않게 합니다(같은 악보는 늘 같은 결과). 조옮김·기준음은 선율 악기에만(타악은 그대로). 좌우 배치는 국악관현악 자리처럼 가야금·거문고는 왼쪽, 아쟁·대금은 오른쪽으로 나눠 들리게 하고, 줄마다 '좌우 위치'로 바꿀 수 있습니다(타악은 가운데). 긴 소리(휴대폰·태블릿 5분, 컴퓨터 10분 넘게)는 메모리를 생각해 한 줄(모노)로 만듭니다.</span></p>
         </details>
       </section>
       <section class="panel" aria-labelledby="tOrderH">
@@ -2142,6 +2169,35 @@ body, button, input, select, textarea { font-family: var(--font-body); }
           <button type="button" id="viewScore2" aria-pressed="false">악보로 보기</button>
           <button type="button" id="viewMap2" aria-pressed="false">악보로 보기</button>
         </div></div>
+      <section class="panel" id="tonePanel" aria-labelledby="tToneH">
+        <details class="tone-box" id="toneBox"><summary class="ttl-row"><h2 class="step-h" id="tToneH">음색 · 기본 음량 <small class="tone-all">모든 곡 공통</small></h2><span class="pill" id="toneState">모두 기본값</span></summary>
+        <p class="hint">모든 곡에 함께 적용되는 악기별 <b>기본 음량</b>과 <b>음색</b>(낮은음·가운데·높은음)입니다. <button type="button" class="hint-i" aria-expanded="false">ⓘ 자세히</button><span class="hint-more"> 이 기기에 저장되고 곡 설정 파일에는 들어가지 않습니다. 곡마다 다른 크기는 [악기] 칸의 음량 막대로 맞추세요. 바꾼 값은 다음 재생부터 적용됩니다. [▶ 들어보기]는 [■ 멈춤]을 누를 때까지 되풀이해 들려주고, 듣는 동안 막대를 움직이면 바로 바뀐 소리로 들립니다.</span></p>
+        <div class="btn-grid"><button class="btn" type="button" id="toneResetAll">모두 기본값으로</button><button class="btn" type="button" id="toneExpand" aria-pressed="false">▾ 모두 펼치기</button></div>
+        <div class="tone-list" id="toneList"></div>
+        <div class="tone-gh" id="toneGh">
+          <h3>공유 저장소</h3>
+          <div class="btn-grid"><button class="btn" type="button" id="toneGhLoad">공유 음색 불러오기</button><button class="btn" type="button" id="toneGhSave">공유 저장소에 저장</button></div>
+          <p class="hint" id="toneGhState" aria-live="polite"></p>
+        </div>
+        <details class="help">
+          <summary>설명 보기</summary>
+          <dl>
+            <dt>전체</dt>
+            <dd>모든 소리를 섞은 뒤 마지막에 거는 음색입니다. 스피커가 작아 낮은음이 안 들리면 낮은음을 올리고, 날카로우면 높은음을 내리세요.</dd>
+            <dt>음량</dt>
+            <dd>그 악기의 기본 크기입니다(0~200%, 들리는 크기 기준: 200%는 두 배로 크게 약 +10dB, 50%는 절반). 어느 곡에서나 그 악기가 늘 크거나 작게 들릴 때 씁니다. 곡의 음량 막대와 곱해집니다.</dd>
+            <dt>낮은음 · 가운데 · 높은음</dt>
+            <dd>−6~+6dB. 낮은음은 250Hz 아래, 가운데는 1kHz 둘레, 높은음은 3.5kHz 위를 올리고 내립니다. 선율 악기는 녹음·합성음 모두에, 타악기는 그 묶음의 소리 모두(예: 장구는 따·궁·덩·굴림)에 적용됩니다.</dd>
+            <dt>▶ 들어보기</dt>
+            <dd>지금 값으로 그 악기의 짧은 음계(타악은 몇 타)를 [■ 멈춤]을 누를 때까지 되풀이해 들려줍니다. 듣는 동안 막대를 움직이면 곧바로 바뀐 소리로 이어집니다. 전체는 가야금·대금·해금·장구를 함께 들려줍니다. 곡을 재생 중이면 잠깐 멈춥니다.</dd>
+            <dt>공유 저장소</dt>
+            <dd>[공유 저장소에 저장]은 지금 음색·기본 음량을 공유 저장소(곡 공유 설정과 같은 곳)에 올립니다. 저장 토큰은 [저장] 칸 '공유 설정'에서 넣습니다. [공유 음색 불러오기]는 올려 둔 값을 이 기기에 적용합니다(다른 기기에서 맞춘 소리를 그대로 쓸 때).</dd>
+            <dt>기본값으로</dt>
+            <dd>그 악기만 처음 값(100%, 0dB)으로. [모두 기본값으로]는 전체·모든 악기를 되돌립니다.</dd>
+          </dl>
+        </details>
+      </details>
+      </section>
       </div>
       <div class="pane2" id="pane-save" role="tabpanel" data-pane="save" aria-labelledby="tab-save">
       <section class="panel">
@@ -2187,7 +2243,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
         <h2 class="step-h" id="tExportH">다른 프로그램으로 내보내기</h2>
         <div class="btn-grid c3 export-row"><button class="btn" id="exportMidiBtn" type="button" title="켠 줄을 연주 순서대로 MIDI 파일로 (다른 프로그램·전자 악기에서 열기)">MIDI 저장</button><button class="btn" id="exportXmlBtn" type="button" title="켠 줄을 MusicXML 악보 파일로 (뮤즈스코어·도리코·시벨리우스에서 열어 고치기)">MusicXML 저장</button><button class="btn" id="exportJsonBtn" type="button">인식 결과 JSON 저장</button></div>
         <label class="chk" title="마디 메모를 MusicXML에 마디 위 글(words)로 넣습니다 — 피날레·뮤즈스코어에서 그 글이 보입니다. 처음엔 꺼져 있습니다"><input type="checkbox" id="xmlMemo"> MusicXML에 마디 메모도 넣기</label>
-        <p class="hint">켠 줄만 담습니다. MIDI는 전자 악기·다른 프로그램에서, MusicXML은 뮤즈스코어·도리코·시벨리우스에서 열어 고칠 수 있습니다. MusicXML을 저장하면 내보낸 음을 원래 PDF와 자동으로 대조한 결과가 뜹니다.</p>
+        <p class="hint">켠 줄만 담습니다. MIDI는 전자 악기·다른 프로그램에서, MusicXML은 뮤즈스코어·도리코·시벨리우스에서 열어 고칠 수 있습니다. <button type="button" class="hint-i" aria-expanded="false">ⓘ 자세히</button><span class="hint-more"> MusicXML을 저장하면 내보낸 음을 원래 PDF와 자동으로 대조한 결과가 뜹니다.</span></p>
         <details class="help" id="xmlHelp">
           <summary>MusicXML 대조 결과 보는 법과 고치는 법</summary>
           <dl>
@@ -2218,7 +2274,12 @@ body, button, input, select, textarea { font-family: var(--font-body); }
         <h2 id="setTitle">이 악보의 설정</h2>
         <span class="set-state" id="setState" aria-live="polite"></span>
       </div>
-      <p class="hint">템포 표, 연습 속도, 줄마다 켜기·끄기·악기 소리·음량·옥타브, 연주 범위·카운트인 같은 재생 옵션, 음원 저장 옵션을 이 악보에 묶어 이 브라우저에 저장합니다. 음정·길이 수정은 따로 늘 자동 저장됩니다.</p>
+      <p class="hint">템포 표, 연습 속도, 줄마다 켜기·끄기·악기 소리·음량·옥타브, 연주 범위·카운트인 같은 재생 옵션, 음원 저장 옵션을 이 악보에 묶어 이 브라우저에 저장합니다. <button type="button" class="hint-i" aria-expanded="false">ⓘ 자세히</button><span class="hint-more"> 음정·길이 수정은 따로 늘 자동 저장됩니다.</span></p>
+      <div class="btn-grid set-btns">
+        <button class="btn" id="setExport" type="button" title="이 악보의 설정을 .json 파일로 — 다른 기기·브라우저에서 [설정 파일 가져오기]">설정 파일로 내보내기</button>
+        <label class="btn" for="setImport">설정 파일 가져오기</label><input type="file" id="setImport" accept="application/json,.json" hidden>
+      </div>
+      <details class="set-adv" id="setAdv"><summary title="자동 저장·자동 불러오기 끄기, 지금 저장·불러오기·지우기 (350번 — 둘 다 처음부터 켜져 있어 거의 안 씀)">고급</summary>
       <div class="set-row">
         <label class="chk"><input type="checkbox" id="setAutoSave" checked>바꿀 때마다 자동 저장</label>
         <label class="chk"><input type="checkbox" id="setAutoLoad" checked>악보를 열면 저장한 설정 자동으로 불러오기</label>
@@ -2226,13 +2287,12 @@ body, button, input, select, textarea { font-family: var(--font-body); }
       <div class="btn-grid set-btns">
         <button class="btn" id="setSaveNow" type="button">지금 저장</button>
         <button class="btn" id="setLoadNow" type="button">저장한 설정 불러오기</button>
-        <button class="btn" id="setExport" type="button">설정 파일로 내보내기</button>
-        <label class="btn" for="setImport">설정 파일 가져오기</label><input type="file" id="setImport" accept="application/json,.json" hidden>
         <button class="x" id="setClear" type="button">저장한 설정 지우기</button>
       </div>
+      </details>
       <div class="ghbox" id="ghBox">
         <div class="setbox-head"><h3 id="ghTitle">공유 설정 (GitHub 저장소)</h3><span class="set-state" id="ghState" aria-live="polite"></span></div>
-        <p class="hint">이 악보의 설정(악기 이름·소리·음량, 빠르기·rit. 표, 음정·길이 수정 등)을 ScoreWorks 저장소에 올려 두면, 같은 악보를 여는 다른 기기·단원이 그대로 받아 쓸 수 있습니다. <b>불러오기</b>는 누구나(저장소에 이 악보의 설정이 있을 때만 단추가 켜집니다), <b>저장</b>은 저장 토큰을 넣은 기기(관리자)만 됩니다. 이미 올린 설정이 있으면 업데이트할지 물어봅니다.</p>
+        <p class="hint">이 악보의 설정(악기 이름·소리·음량, 빠르기·rit. 표, 음정·길이 수정 등)을 ScoreWorks 저장소에 올려 두면, 같은 악보를 여는 다른 기기·단원이 그대로 받아 쓸 수 있습니다. <button type="button" class="hint-i" aria-expanded="false">ⓘ 자세히</button><span class="hint-more"> <b>불러오기</b>는 누구나(저장소에 이 악보의 설정이 있을 때만 단추가 켜집니다), <b>저장</b>은 저장 토큰을 넣은 기기(관리자)만 됩니다. 이미 올린 설정이 있으면 업데이트할지 물어봅니다.</span></p>
         <div class="btn-grid">
           <button class="btn" id="ghLoad" type="button" disabled title="저장소에 이 악보의 공유 설정이 없습니다">공유 설정 불러오기</button>
           <button class="btn" id="ghSave" type="button">공유 저장소에 저장</button>
@@ -2260,7 +2320,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
       <section class="panel" id="editPanel" aria-labelledby="tEditH">
         <h2 class="step-h" id="tEditH">음 고친 내용</h2>
         <div class="edit-tools" id="editTools" hidden>
-        <p class="hint" id="editStatus">악보 칸의 [✎ 편집]을 켜고 인식 악보에서 음을 누르면 음정과 음 길이를 고칠 수 있습니다. 고친 내용은 자동 저장됩니다.</p>
+        <p class="hint" id="editStatus">악보 칸의 [✎ 편집]을 켜고 다시 그린 악보에서 음을 누르면 음정과 음 길이를 고칠 수 있습니다. 고친 내용은 자동 저장됩니다.</p>
         <div class="btn-grid">
         <button class="btn" type="button" id="editExport">수정 내보내기</button>
         <label class="btn" for="editImport">수정 가져오기</label><input type="file" id="editImport" accept="application/json,.json" hidden>
@@ -2271,38 +2331,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
       <section class="panel" id="storePanel">
         <details class="help store-box" id="storeBox">
           <summary>이 기기에 저장된 악보 <small id="storeSum"></small></summary>
-          <p class="hint">악보마다 이 브라우저에 남겨 둔 설정·음 고친 것·메모입니다. 저장 공간이 꽉 찼다는 안내가 나오면 안 쓰는 악보를 지워 주세요. 지운 것은 되돌릴 수 없으니, 필요하면 먼저 [설정 파일로 내보내기]·[수정 내보내기]로 보관하세요.</p>
+          <p class="hint">악보마다 이 브라우저에 남겨 둔 설정·음 고친 것·메모입니다. <button type="button" class="hint-i" aria-expanded="false">ⓘ 자세히</button><span class="hint-more"> 저장 공간이 꽉 찼다는 안내가 나오면 안 쓰는 악보를 지워 주세요. 지운 것은 되돌릴 수 없으니, 필요하면 먼저 [설정 파일로 내보내기]·[수정 내보내기]로 보관하세요.</span></p>
           <ul class="store-list" id="storeList"></ul>
-        </details>
-      </section>
-      </div>
-      <div class="pane2" id="pane-tone" role="tabpanel" data-pane="tone" aria-labelledby="tab-tone">
-      <section class="panel" aria-labelledby="tToneH">
-        <div class="ttl-row"><h2 class="step-h" id="tToneH">음색 · 기본 음량</h2><span class="pill" id="toneState">모두 기본값</span></div>
-        <p class="hint">모든 곡에 함께 적용되는 악기별 <b>기본 음량</b>과 <b>음색</b>(낮은음·가운데·높은음)입니다. 이 기기에 저장되고 곡 설정 파일에는 들어가지 않습니다. 곡마다 다른 크기는 [악기] 칸의 음량 막대로 맞추세요. 바꾼 값은 다음 재생부터 적용됩니다. [▶ 들어보기]는 [■ 멈춤]을 누를 때까지 되풀이해 들려주고, 듣는 동안 막대를 움직이면 바로 바뀐 소리로 들립니다.</p>
-        <div class="btn-grid"><button class="btn" type="button" id="toneResetAll">모두 기본값으로</button><button class="btn" type="button" id="toneExpand" aria-pressed="false">▾ 모두 펼치기</button></div>
-        <div class="tone-list" id="toneList"></div>
-        <div class="tone-gh" id="toneGh">
-          <h3>공유 저장소</h3>
-          <div class="btn-grid"><button class="btn" type="button" id="toneGhLoad">공유 음색 불러오기</button><button class="btn" type="button" id="toneGhSave">공유 저장소에 저장</button></div>
-          <p class="hint" id="toneGhState" aria-live="polite"></p>
-        </div>
-        <details class="help">
-          <summary>설명 보기</summary>
-          <dl>
-            <dt>전체</dt>
-            <dd>모든 소리를 섞은 뒤 마지막에 거는 음색입니다. 스피커가 작아 낮은음이 안 들리면 낮은음을 올리고, 날카로우면 높은음을 내리세요.</dd>
-            <dt>음량</dt>
-            <dd>그 악기의 기본 크기입니다(0~200%, 들리는 크기 기준: 200%는 두 배로 크게 약 +10dB, 50%는 절반). 어느 곡에서나 그 악기가 늘 크거나 작게 들릴 때 씁니다. 곡의 음량 막대와 곱해집니다.</dd>
-            <dt>낮은음 · 가운데 · 높은음</dt>
-            <dd>−6~+6dB. 낮은음은 250Hz 아래, 가운데는 1kHz 둘레, 높은음은 3.5kHz 위를 올리고 내립니다. 선율 악기는 녹음·합성음 모두에, 타악기는 그 묶음의 소리 모두(예: 장구는 따·궁·덩·굴림)에 적용됩니다.</dd>
-            <dt>▶ 들어보기</dt>
-            <dd>지금 값으로 그 악기의 짧은 음계(타악은 몇 타)를 [■ 멈춤]을 누를 때까지 되풀이해 들려줍니다. 듣는 동안 막대를 움직이면 곧바로 바뀐 소리로 이어집니다. 전체는 가야금·대금·해금·장구를 함께 들려줍니다. 곡을 재생 중이면 잠깐 멈춥니다.</dd>
-            <dt>공유 저장소</dt>
-            <dd>[공유 저장소에 저장]은 지금 음색·기본 음량을 공유 저장소(곡 공유 설정과 같은 곳)에 올립니다. 저장 토큰은 [저장] 칸 '공유 설정'에서 넣습니다. [공유 음색 불러오기]는 올려 둔 값을 이 기기에 적용합니다(다른 기기에서 맞춘 소리를 그대로 쓸 때).</dd>
-            <dt>기본값으로</dt>
-            <dd>그 악기만 처음 값(100%, 0dB)으로. [모두 기본값으로]는 전체·모든 악기를 되돌립니다.</dd>
-          </dl>
         </details>
       </section>
       </div>
@@ -2315,50 +2345,48 @@ body, button, input, select, textarea { font-family: var(--font-body); }
       </div>
       <div class="vs-bar" id="vsBar"><div class="view-switch" role="group" aria-label="보기 방식">
         <button type="button" id="viewScore" aria-pressed="false" title="올린 악보 PDF를 그대로 봅니다">원본<span class="vs-w"> 악보</span></button>
-        <button type="button" id="viewRec" aria-pressed="false" title="읽어 낸 내용(내보낼 MusicXML)을 오선보로 그려 봅니다">인식<span class="vs-w"> 악보</span></button>
-        <button type="button" id="viewSide" aria-pressed="false" title="원본 PDF와 인식 악보를 나란히 놓고 같은 마디를 함께 봅니다">나란히<span class="vs-w"> 보기</span></button>
-        <button type="button" id="viewJg" aria-pressed="false" title="읽어 낸 내용을 정간보로(한 악기씩 — 보기에서 악기를 고름). 율명, 장구는 구음, 다른 타악은 갱·징·궁 등">정간보<span class="vs-w"> 보기</span></button>
+        <button type="button" id="viewRec" aria-pressed="false" title="앱이 읽어 낸 음(내보낼 MusicXML)을 오선보로 다시 그려 봅니다 — 예전 이름 '인식 악보'"><span class="vs-w">다시 그린 악보</span><span class="vs-n">다시 그림</span></button>
+        <button type="button" id="viewSide" aria-pressed="false" title="원본 PDF와 다시 그린 악보를 나란히 놓고 같은 마디를 함께 봅니다">나란히<span class="vs-w"> 보기</span></button>
+        <span class="vs-more-wrap"><button type="button" id="viewMore" class="vs-more" aria-haspopup="true" aria-expanded="false" aria-pressed="false" title="다른 보기 — 정간보(351번에 보기 단추 줄에서 옮김)"><span id="viewMoreLab">더 보기</span> ▾</button><span class="vs-more-pop" id="viewMorePop" role="menu" hidden><button type="button" id="viewJg" role="menuitemradio" aria-pressed="false" title="읽어 낸 내용을 정간보로(한 악기씩 — 보기에서 악기를 고름). 율명, 장구는 구음, 다른 타악은 갱·징·궁 등">정간보 보기</button></span></span>
       </div></div>
-      <button type="button" class="drawer-h" id="sideTgl" aria-expanded="true" aria-label="설정 패널 열기·닫기" title="설정 패널(악기·빠르기·연주·저장·음색) 열기·닫기"><span>›</span><span class="dh-lab" aria-hidden="true">악기·설정</span></button><button type="button" class="drawer-h" id="topTgl" aria-expanded="true" aria-label="위 막대·보기 설정 줄 접기·펴기" title="위 막대(곡 이름·악보·이력·사용법)와 보기 설정 줄 접기·펴기"><span>▴</span></button>
+      <button type="button" class="drawer-h" id="sideTgl" aria-expanded="true" aria-label="설정 패널 열기·닫기" title="설정 패널(악기·빠르기·연주·저장) 열기·닫기"><span>›</span><span class="dh-lab" aria-hidden="true">악기·설정</span></button><button type="button" class="drawer-h" id="topTgl" aria-expanded="true" aria-label="위 막대·보기 설정 줄 접기·펴기" title="위 막대(곡 이름·악보·이력·사용법)와 보기 설정 줄 접기·펴기"><span>▴</span></button>
       <div class="summary" id="summary"></div>
       <div class="warnlist" id="warnList"></div>
       <div class="score-view" id="scoreView" hidden>
         <div class="sv-tools">
           <span class="sv-part"><span class="sv-part-l">보기</span> <select id="svPartSel" aria-label="악보 보기에서 볼 줄"><option value="">총보 전체</option></select><button type="button" class="btn sv-part-btn" id="svPartBtn" aria-haspopup="true" aria-expanded="false" title="화면에 볼 악기를 고릅니다(여러 개 고를 수 있음)">총보 전체 ▾</button><div class="sv-part-pop" id="svPartPop" role="group" aria-label="볼 악기 고르기" hidden></div><span class="sv-compsrc" id="svCompSrc" hidden></span></span>
           <button type="button" class="btn" id="svFull" title="악보 칸을 화면 가득 보기">⛶ 전체화면</button> <button type="button" class="btn sv-memo-btn" id="svMemo" title="마디 메모 — 메모 설정(기본 글자 색·크기), 메모 쓰기, 메모 목록" aria-haspopup="true" aria-expanded="false">📝 메모 ▾</button>
-          <span class="sv-rev" id="svRevBox"><button type="button" class="btn sv-rev-btn" id="svRev" aria-haspopup="true" aria-expanded="false" title="검토: 확인 필요 마디·악보대로 고칠 곳·악보와 다르게 고친 곳·MusicXML 겹쳐 보기">검토 <b id="svRevN"></b><span class="sv-rev-bad" id="svRevBad"></span> ▾</button>
-            <div class="sv-rev-pop" id="svRevPop" role="group" aria-label="검토" hidden>
+          <span class="sv-rev" id="svRevBox"><button type="button" class="btn sv-rev-btn" id="svRev" aria-haspopup="true" aria-expanded="false" title="확인할 곳: 확인 필요 마디·악보대로 고칠 곳·악보와 다르게 고친 곳·MusicXML 겹쳐 보기(예전 이름 '검토')">확인 <b id="svRevN"></b><span class="sv-rev-bad" id="svRevBad"></span> ▾</button>
+            <div class="sv-rev-pop" id="svRevPop" role="group" aria-label="확인할 곳" hidden>
               <button type="button" class="btn sv-warn" id="svWarn" hidden title="확인 필요 마디 목록(마디로 · 여기부터 · 고치기)">⚠ 경고 <b id="svWarnN"></b><span class="sv-warn-bad" id="svWarnBad"></span></button> <button type="button" class="btn" id="svFix" hidden title="악보대로 고칠 수 있는 곳 모아 보기">✎ 악보대로</button> <button type="button" class="btn sv-diff" id="svDiff" hidden title="일부러 PDF와 다르게 고친 곳 목록(겹쳐 보기의 주황 점선 ✎)">✎ 악보와 다르게</button>
               <p class="rev-sum" id="svRevSum"></p>
               <label class="chk" id="svOverLbl" title="내보낼 MusicXML의 음을 악보 위에 동그라미로 겹쳐 그립니다. PDF 음표 머리와 맞으면 파랑, 맞지 않으면 빨강, 자리는 맞지만 적힌 모양(음표 종류·점·기둥·아티큘레이션·붙임줄·이음줄)이 다르면 주황, 쪽 그림의 실제 머리 높이와 다르면 보라, 맞는 음이 없는 PDF 머리는 빨간 네모. 보라·높이만 다른 빨강은 눌러서 [악보대로 고치기]. 짧은 선은 해석기가 읽은 기둥(윗성부 파랑·아랫성부 초록). 내보낸 셈여림·꺾쇠는 오선 아래 글자(PDF와 다르면 주황). 표시를 누르면 이유"><input type="checkbox" id="svOver">MusicXML 겹쳐 보기</label>
             </div></span>
-          <span class="sv-modes sv-labs" id="svLabLbl" role="group" aria-label="음 아래 글자" title="음 아래에 적을 글자 — 율명(황·태·중…), 구음(장구는 덩·쿵·덕 자동, 다른 악기는 검사기에서 적은 구음). 인식 악보·나란히·정간보에 보이고, 원본 PDF에서 누르면 인식 악보로 바뀝니다"><button type="button" class="btn" data-lab="none" aria-pressed="true">음표만</button><button type="button" class="btn" data-lab="yul" aria-pressed="false">율명</button><button type="button" class="btn" data-lab="gu" aria-pressed="false">구음</button><select id="svLab" hidden aria-hidden="true" tabindex="-1"><option value="none">없음</option><option value="yul">율명</option><option value="gu">구음</option></select></span>
+          <span class="sv-modes sv-labs" id="svLabLbl" role="group" aria-label="음 아래 글자" title="음 아래에 적을 글자 — 율명(황·태·중…), 구음(장구는 덩·쿵·덕 자동, 다른 악기는 검사기에서 적은 구음). 다시 그린 악보·나란히·정간보에 보이고, 원본 PDF에서 누르면 다시 그린 악보로 바뀝니다"><button type="button" class="btn" data-lab="none" aria-pressed="true">음표만</button><button type="button" class="btn" data-lab="yul" aria-pressed="false">율명</button><button type="button" class="btn" data-lab="gu" aria-pressed="false">구음</button><select id="svLab" hidden aria-hidden="true" tabindex="-1"><option value="none">없음</option><option value="yul">율명</option><option value="gu">구음</option></select></span>
           <label class="sv-base" id="svBaseLbl" hidden title="율명의 황종(黃)을 어느 음으로 볼지 — 정악은 보통 E♭4">황종 <select id="svBase" aria-label="황종 높이"><option value="57">A3</option><option value="58">B♭3</option><option value="59">B3</option><option value="60">C4</option><option value="61">C♯4</option><option value="62">D4</option><option value="63">E♭4 (정악)</option><option value="64">E4</option><option value="65">F4</option><option value="66">F♯4</option><option value="67">G4</option><option value="68">A♭4</option></select></label><label class="chk sv-hanja" id="svHanjaLbl" hidden title="율명을 한자로 적습니다(黃·太·仲·林… 옥타브는 倍·淸)"><input type="checkbox" id="svHanja">한자</label>
-          <span class="sv-modes sv-mode-sw" id="svModes" role="group" aria-label="모드"><button type="button" class="btn" id="svPractice" aria-pressed="true" title="연습: 마디를 누르면 그 마디부터 재생합니다">연습</button><button type="button" class="btn" id="svEdit" aria-pressed="false" title="편집: 인식 악보에서 음을 눌러 고르고 검사기에서 높이·길이를 수정합니다. 원본 PDF에서 마디를 누르면 그 마디의 음 목록 창이 열립니다">✎ 편집</button></span>
+          <span class="sv-modes sv-mode-sw" id="svModes" role="group" aria-label="모드"><button type="button" class="btn" id="svPractice" aria-pressed="true" title="연습: 마디를 누르면 그 마디부터 재생합니다">연습</button><button type="button" class="btn" id="svEdit" aria-pressed="false" title="편집: 다시 그린 악보에서 음을 눌러 고르고 검사기에서 높이·길이를 수정합니다. 원본 PDF에서 마디를 누르면 그 마디의 음 목록 창이 열립니다">✎ 편집</button></span>
           <span class="zoom" title="악보 크기"><span class="zoom-l">크기</span> <button type="button" id="svZoomOut" aria-label="작게">−</button><span id="svZoomVal">100%</span><button type="button" id="svZoomIn" aria-label="크게">+</button></span>
           <label class="chk sv-follow" title="연주하는 동안 다음 단·다음 쪽으로 넘어가면 악보 칸이 따라 내려갑니다. 끄면 직접 넘겨 볼 수 있습니다"><input type="checkbox" id="svFollow" checked><span class="sv-follow-l">연주 위치 </span>따라가기</label>
           <button type="button" class="btn sv-more" id="svMore" aria-expanded="false" aria-controls="scoreView" title="음표 따라가기·빨간 선·숨은 쉼표·마디 정보 같은 보기 설정을 펼치고 접습니다">보기 설정 ▾</button>
           <button type="button" class="btn sv-edfold" id="svEdFold" hidden aria-pressed="false" title="편집 중에는 요약 칩·편집 안내·마디 정보 줄을 접어 악보를 넓게 봅니다. 눌러 펴거나 다시 접습니다">ⓘ 안내</button>
           <div class="sv-pop" id="svPop" role="group" aria-label="보기 설정">
             <label class="chk" title="재생하는 동안 지금 소리 나는 음표 머리를 악기 갈래 색으로 칠하며 따라갑니다(켠 줄, 'OO만' 보기면 그 줄)"><input type="checkbox" id="svNotes" checked>음표 따라가기</label>
-            <label class="chk" title="빨간 선을 음표 자리를 따라 움직입니다. 끄면 마디 안에서 시간에 맞춰 고른 빠르기로 움직여 메트로놈 박과 맞습니다(음표 간격이 고르지 않은 악보에서 선이 멈칫하거나 휙 넘어가지 않음)"><input type="checkbox" id="svCurNotes">빨간 선 음표 따라</label>
-            <label class="chk" title="해석기가 쉼표 자리를 추정한 마디에서, 성부마다 음도 쉼표도 적혀 있지 않은 빈 자리를 흐린 빗금 칸으로 보여 줍니다(윗성부는 오선 위쪽, 아랫성부는 아래쪽)"><input type="checkbox" id="svHidden" checked>숨은 쉼표</label>
-            <label class="chk" id="svTipLbl" title="마디 위에 마우스를 둘 때: 정보 줄 = 악보 위 얇은 줄에만 핵심을 보여 주고 [상세]를 누를 때만 큰 창, 떠오르는 창 = 예전처럼 마디 위에 큰 창, 끔 = 보여 주지 않음">마디 정보 <select id="svTipMode" aria-label="마디 정보 보기"><option value="strip">정보 줄</option><option value="hover">떠오르는 창</option><option value="off">끔</option></select></label>
-            <label class="sv-sidemode" title="왼쪽 설정 패널(악기·빠르기·연주·저장·음색)을 악보 위에 겹쳐 열지, 옆에 두고 악보 칸을 좁힐지(347번 — 예전 설정 패널 맨 위 칸)">설정 패널 <select id="sideMode"><option value="ov">악보 위에 겹쳐 열기</option><option value="push">옆에 두기(악보 칸이 좁아짐)</option></select></label>
+            <span class="sv-fixed" hidden><input type="checkbox" id="svCurNotes" tabindex="-1" aria-hidden="true"><input type="checkbox" id="svHidden" checked tabindex="-1" aria-hidden="true"><select id="svTipMode" tabindex="-1" aria-hidden="true"><option value="strip">정보 줄</option><option value="hover">떠오르는 창</option><option value="off">끔</option></select></span>   <!-- 350번(화면 ⑥): '빨간 선 음표 따라'(끔)·'숨은 쉼표'(켬)·'마디 정보'(정보 줄)는 기본값으로 고정, 단추는 뺌 -->
+            <label class="sv-sidemode" title="왼쪽 설정 패널(악기·빠르기·연주·저장)을 악보 위에 겹쳐 열지, 옆에 두고 악보 칸을 좁힐지(347번 — 예전 설정 패널 맨 위 칸)">설정 패널 <select id="sideMode"><option value="ov">악보 위에 겹쳐 열기</option><option value="push">옆에 두기(악보 칸이 좁아짐)</option></select></label>
           </div>
         </div>
-        <details class="sv-edit-hint" id="svEditHint" hidden><summary>✎ 편집 중 — <b>인식 악보</b>에서 음을 누르면 고칩니다. 다 고쳤으면 [연습]. <span class="seh-more">자세히</span></summary><p><b>인식 악보</b>에서 음을 누르면 검사기에서 높이·길이·붙임줄을 수정하고 바로 들어 봅니다(고친 음은 보라, 고른 음은 파랑). <b>원본 악보</b>에서 음표 머리를 눌러도 그 음을 고르고, 음표가 없는 곳을 누르면 그 마디의 음 목록 창이 열립니다. 마우스·펜으로는 음 머리를 위아래로 끌어 높이를 바꿀 수 있습니다(태블릿은 음을 길게 누른 뒤 끌기). 아래 <b>음표판</b>의 [✚ 음표 넣기]로 오선 위를 눌러 음을 넣고, [⌫ 지우기]로 누르는 음을 지웁니다(N·R·Delete). 컴퓨터는 N을 누른 뒤 C~B 자판으로 음을 이어 칠 수 있습니다. PDF와 일부러 다르게 고친 음은 겹쳐 보기에서 주황 점선 ✎로 보이고 확인할 곳에서 빠집니다([✎ 악보와 다르게 n]). 다 고쳤으면 [연습]을 누르세요.</p></details>
+        <details class="sv-edit-hint" id="svEditHint" hidden><summary>✎ 편집 중 — <b>다시 그린 악보</b>에서 음을 누르면 고칩니다. 다 고쳤으면 [연습]. <span class="seh-more">자세히</span></summary><p><b>다시 그린 악보</b>에서 음을 누르면 검사기에서 높이·길이·붙임줄을 수정하고 바로 들어 봅니다(고친 음은 보라, 고른 음은 파랑). <b>원본 악보</b>에서 음표 머리를 눌러도 그 음을 고르고, 음표가 없는 곳을 누르면 그 마디의 음 목록 창이 열립니다. 마우스·펜으로는 음 머리를 위아래로 끌어 높이를 바꿀 수 있습니다(태블릿은 음을 길게 누른 뒤 끌기). 아래 <b>음표판</b>의 [✚ 음표 넣기]로 오선 위를 눌러 음을 넣고, [⌫ 지우기]로 누르는 음을 지웁니다(N·R·Delete). 컴퓨터는 N을 누른 뒤 C~B 자판으로 음을 이어 칠 수 있습니다. PDF와 일부러 다르게 고친 음은 겹쳐 보기에서 주황 점선 ✎로 보이고 확인할 곳에서 빠집니다([✎ 악보와 다르게 n]). 다 고쳤으면 [연습]을 누르세요.</p></details>
         <div class="sv-prn-bar" id="svPrnBar" role="group" aria-label="인쇄 모양" hidden><b class="prn-t" title="고른 악기만 원본 악보 그대로 이어 붙인 모양입니다. 아래 악보 칸이 PDF 쪽 그대로 보입니다">📄 인쇄 모양</b> <span class="prn-who" id="prnWho"></span>
           <label id="prnGrpL" title="관악·현악·타악·그 밖 — 악기 묶음이 바뀌는 곳에 두는 공백">묶음 사이 <input type="range" id="prnGrp" min="0" max="30" step="1"> <span id="prnGrpV"></span></label>
           <label title="단(여러 마디를 한 줄로 묶은 것)과 단 사이 공백">단 사이 <input type="range" id="prnSys" min="0" max="30" step="1"> <span id="prnSysV"></span></label>
-          <label id="prnSizeL" title="인식 악보: 종이에 그릴 오선 크기(크게 하면 한 쪽에 마디가 덜 들어감)" hidden>오선 크기 <input type="range" id="prnSize" min="50" max="150" step="5"> <span id="prnSizeV"></span></label>
+          <label id="prnSizeL" title="다시 그린 악보: 종이에 그릴 오선 크기(크게 하면 한 쪽에 마디가 덜 들어감)" hidden>오선 크기 <input type="range" id="prnSize" min="50" max="150" step="5"> <span id="prnSizeV"></span></label>
           <label title="마디 번호를 어디에 적을지(화면 모양과 PDF 모두)">마디 번호 <select id="prnNum"><option value="all">모든 마디</option><option value="sys">줄 첫 마디</option><option value="none">안 함</option></select></label>
           <label class="chk" title="마디 메모를 악보 위 작은 글씨로 함께 넣습니다(화면 모양과 PDF 모두)"><input type="checkbox" id="prnMemo"> 메모 넣기</label>
           <button type="button" class="btn primary" id="prnSave" title="보이는 모양 그대로 PDF 파일로 저장합니다(원본 악보의 글자·선을 그대로 옮겨 인쇄해도 또렷함)">PDF로 저장</button> <button type="button" class="btn" id="prnOff" title="인쇄 모양을 끄고 고른 악기 오선만 띠로 이어 봅니다(원본 악보는 다음에 악기를 골라도 띠로 — '보기' 창 [📄 고른 악기 PDF로 만들기]로 다시 켬)">✕ 끄기</button></div>
         <div class="sv-info" id="svInfo" hidden></div>
         <div class="sv-panes" id="svPanes">
           <div class="sv-wrap" id="svWrap" tabindex="0" role="region" aria-label="악보 쪽"></div>
-          <div class="sv-wrap rec-wrap" id="recWrap" tabindex="0" role="region" aria-label="인식 악보" hidden></div>
+          <div class="sv-wrap rec-wrap" id="recWrap" tabindex="0" role="region" aria-label="다시 그린 악보" hidden></div>
           <div class="sv-wrap jg-wrap" id="jgWrap" tabindex="0" role="region" aria-label="정간보" hidden></div>
         </div>
         <div class="sv-fdock sv-only-full" role="region" aria-label="전체화면 연주 막대">
@@ -2374,21 +2402,21 @@ body, button, input, select, textarea { font-family: var(--font-body); }
         <summary>설명 보기</summary>
         <p class="hint" id="barsHint">마디를 누르면 그 마디부터 재생합니다. 스페이스바·재생 단추는 일시정지(다시 누르면 이어서), ⏹ 정지는 처음으로.</p>
         <dl>
-          <dt>원본 악보 · 인식 악보 · 나란히 보기 · 정간보 보기</dt>
-          <dd>위의 단추로 보기를 고릅니다(악보를 내려도 단추 줄은 위에 붙어 있음). <b>원본 악보</b>는 올린 악보 PDF를 그대로, <b>인식 악보</b>는 읽어 낸 내용(내보낼 MusicXML)을 오선보로 그려, <b>나란히 보기</b>는 둘을 함께(컴퓨터는 좌우, 세로로 긴 화면은 위아래 — 한쪽을 넘기면 다른 쪽도 같은 마디로) 보여 줍니다. 쪽 그림이 없는 악보(MusicXML로 올린 악보·예시 장단)는 인식 악보로 봅니다. 나란히 보기의 인식 악보는 원본 PDF와 같은 자리에서 줄을 바꿔 그리고, 아주 빽빽한 단은 너무 작아지지 않게 옆으로 넓혀 그리므로 옆으로 밀어 봅니다. <b>정간보 보기</b>는 읽어 낸 내용을 한 악기씩 정간보로 보여 줍니다(한 줄 = 한 마디, 오른쪽부터 읽음, 악기는 '보기'에서 'OO만'으로 고름). 선율은 율명, 장구는 구음(덩·쿵·덕), 다른 타악은 치는 자리마다 갱(꽹과리)·징·궁(북)·박·챙(자바라)이고, 여러 악기가 섞인 줄은 ●입니다.
+          <dt>원본 악보 · 다시 그린 악보 · 나란히 보기 · 정간보 보기</dt>
+          <dd>위의 단추로 보기를 고릅니다(악보를 내려도 단추 줄은 위에 붙어 있음). 정간보 보기는 <b>[더 보기 ▾]</b> 안에 있습니다. <b>원본 악보</b>는 올린 악보 PDF를 그대로, <b>다시 그린 악보</b>는 읽어 낸 내용(내보낼 MusicXML)을 오선보로 그려, <b>나란히 보기</b>는 둘을 함께(컴퓨터는 좌우, 세로로 긴 화면은 위아래 — 한쪽을 넘기면 다른 쪽도 같은 마디로) 보여 줍니다. 쪽 그림이 없는 악보(MusicXML로 올린 악보·예시 장단)는 다시 그린 악보로 봅니다. 나란히 보기의 다시 그린 악보는 원본 PDF와 같은 자리에서 줄을 바꿔 그리고, 아주 빽빽한 단은 너무 작아지지 않게 옆으로 넓혀 그리므로 옆으로 밀어 봅니다. <b>정간보 보기</b>는 읽어 낸 내용을 한 악기씩 정간보로 보여 줍니다(한 줄 = 한 마디, 오른쪽부터 읽음, 악기는 '보기'에서 'OO만'으로 고름). 선율은 율명, 장구는 구음(덩·쿵·덕), 다른 타악은 치는 자리마다 갱(꽹과리)·징·궁(북)·박·챙(자바라)이고, 여러 악기가 섞인 줄은 ●입니다.
             연주하는 동안 지금 마디가 노란 칸, 지금 위치가 빨간 선으로 따라 움직이고, 다음 단·다음 쪽으로 넘어가면 악보 칸이 따라 내려갑니다(화면 전체는 움직이지 않음). [보기 설정 ▾] 왼쪽의 <b>연주 위치 따라가기</b>를 끄면 직접 넘겨 볼 수 있습니다. 휴대폰은 악보 칸을 넓히려고 음표만·율명·구음, 크기 [−]·[+], 따라가기가 <b>[보기 설정 ▾]</b> 안에 있고, 보기 단추도 '원본·인식·나란히·정간보'로 짧게 적습니다.
             마디를 누르면 그 마디부터 재생하고, [−]·[+]로 크기를 바꿉니다(50~300% — 100%보다 작게 하면 한 화면에 더 많이 보임). <b>[전체화면 보기]</b>를 누르면 화면 전체에 악보만 보이고, 아래 연주 막대로 연주를 다룹니다(✕ 닫기나 Esc로 돌아옴). 고른 보기와 크기는 이 기기에 기억됩니다.</dd>
           <dt>마디 미리보기</dt>
           <dd>컴퓨터는 마디 위에 마우스를 잠깐 두면, 휴대폰·태블릿은 마디를 길게 누르면 그 마디의 미리보기가 뜹니다. 위에는 마디 번호·박자·빠르기·반복·✎ 고침·⚠ 확인 필요 표시가, 아래에는 켠 악기마다 음이 나옵니다.
             <b>[타임라인]</b>은 박 눈금 위에 음을 막대로(선율은 높은 음일수록 위, 타악은 윗·아랫성부 점), <b>[상세]</b>는 음 이름과 '몇 박 · 몇분음표'를 글로 보여 줍니다. 아래 단추로 <b>[▶ 이 마디부터 재생]</b>, <b>[✎ 수정]</b>, <b>[빠르기 넣기]</b>, <b>[rit. 넣기]</b>를 합니다.</dd>
           <dt>내 파트만 보기</dt>
-          <dd>위쪽의 <b>보기</b> 단추를 누르면 켠 줄 목록이 열립니다. 하나를 체크하면 그 악기만('대금만'), 여러 개를 체크하면 고른 악기들만 함께('대금·해금') 보여 줍니다(원본 PDF는 그 오선만 단마다 잘라 이어서, 인식 악보는 그 파트만 다시 그려서). [총보 전체]로 돌아옵니다. 크기를 키우면 내 파트를 크게 볼 수 있습니다.</dd>
+          <dd>위쪽의 <b>보기</b> 단추를 누르면 켠 줄 목록이 열립니다. 하나를 체크하면 그 악기만('대금만'), 여러 개를 체크하면 고른 악기들만 함께('대금·해금') 보여 줍니다(원본 PDF는 그 오선만 단마다 잘라 이어서, 다시 그린 악보는 그 파트만 다시 그려서). [총보 전체]로 돌아옵니다. 크기를 키우면 내 파트를 크게 볼 수 있습니다.</dd>
           <dt>음 수정 (✎)</dt>
-          <dd>악보 칸 위 <b>[연습 | ✎ 편집]</b>에서 <b>편집</b>을 켜면(컴퓨터는 나란히 보기로) 마디를 눌러도 재생하지 않고 고칩니다. <b>인식 악보에서 음을 누르면</b> 그 음이 파랗게 골라지고 원본 PDF의 같은 머리에 파란 동그라미, 오른쪽(휴대폰은 아래)에 <b>검사기</b>가 열립니다 — 높이(♭·♯·↓8·↑8), 길이(온~32분·점·잇단), 붙임줄, ◀ 앞 음·뒤 음 ▶, <b>[▶ 이 마디]</b>(고친 대로 그 마디만 듣기), ↺ 되돌리기. 고친 음은 보라색이고, 원본 PDF 음표와 견줘 <b>'악보대로'</b> 또는 <b>'악보와 다르게'</b>(메모 칸)가 저절로 붙습니다(♯·♭은 견주지 않음). 컴퓨터 자판: ← → 음 이동, ↑ ↓ 반음, Ctrl+↑↓ 옥타브, 1~6 길이, . 점, Space 이 마디 듣기, Esc 닫기. 원본 PDF의 <b>음표 머리를 눌러도</b> 그 음을 고르고, 마우스·펜으로는 인식 악보의 <b>음 머리를 위아래로 끌어</b> 높이를 바꿉니다(반 칸마다 한 음, 음 위에 마우스를 올리면 손 모양이 되고 그 음이 파랗게 바뀜). 일부러 PDF와 다르게 고친 음은 겹쳐 보기에서 <b>주황 점선 ✎</b>로 보이고 확인할 곳에서 빠집니다 — 도구줄 <b>[✎ 악보와 다르게 n]</b>에서 모아 봅니다. 검사기의 <b>[✓ 이 마디 맞음]</b>은 그 악기 그 마디를 확인했다고 표시합니다(겹쳐 보기에 초록 ✓, 확인할 곳에서 빠짐). 편집 중에는 음을 누르거나 높이를 바꾸거나(↑↓·♭♯·끌기) 자판으로 넣거나 앞·뒤 음으로 옮기면 <b>그 음 하나만 짧게 소리</b>가 납니다(줄에 정한 악기 소리 — 음표판 <b>🔊 소리</b>로 켜고 끔, 이 기기에 기억). 편집 중에는 아래에 <b>음표판</b>이 나옵니다 — [✚ 음표 넣기]를 누르고 길이·성부를 고른 뒤 인식 악보 오선 위를 누르면 그 박·높이에 음이 들어가고(미리 보기, 같은 성부의 겹친 음은 덮어씀, [화음]이면 같은 박 음에 더함), [⌫ 지우기]는 누르는 음을 지웁니다. 음표판은 <b>도구 · 길이 · 높이(↓8 ♭ ♮ ♯ ↑8) · 잇기·성부(⌒ 성부 ⇅ 윗/아랫성부 화음) · 되돌리기(🗑 ↶ 되돌리기 · 마디 모두 되돌리기)</b> 다섯 묶음이고([↶ 되돌리기]는 방금 한 편집을 하나씩 — 더 되돌릴 것이 없으면 알려 줌, [마디 모두 되돌리기]는 고른 음이 있는 악기의 그 마디 수정을 한 번에 — 다시 살리려면 ↶), 고른 음의 높이·길이·붙임줄은 음표판으로 바꿉니다(검사기는 음 정보·판정·메모·구음, 화음의 음마다 높이와 잇단음표 같은 다른 길이만). 자판 N·R·H·Delete·Esc. 전체화면에서도 음표판·검사기를 씁니다. 원본 PDF에서 음표가 없는 곳을 누르거나 마디 미리보기의 <b>[✎ 수정]</b>을 누르면 그 마디의 모든 음을 한 창에서 고칩니다(아쟁 주법·타악 소리도). 선율 음은 ♭·♯(반음), ↓8·↑8(옥타브)로 높이를, 목록에서 음 길이를 고르고, 타악은 길이만 고릅니다. 길이를 바꾸면 같은 성부의 뒤 음들이 따라 밀립니다. 인식 악보는 고친 마디가 바로 다시 그려집니다.
+          <dd>악보 칸 위 <b>[연습 | ✎ 편집]</b>에서 <b>편집</b>을 켜면(컴퓨터는 나란히 보기로) 마디를 눌러도 재생하지 않고 고칩니다. <b>다시 그린 악보에서 음을 누르면</b> 그 음이 파랗게 골라지고 원본 PDF의 같은 머리에 파란 동그라미, 오른쪽(휴대폰은 아래)에 <b>검사기</b>가 열립니다 — 높이(♭·♯·↓8·↑8), 길이(온~32분·점·잇단), 붙임줄, ◀ 앞 음·뒤 음 ▶, <b>[▶ 이 마디]</b>(고친 대로 그 마디만 듣기), ↺ 되돌리기. 고친 음은 보라색이고, 원본 PDF 음표와 견줘 <b>'악보대로'</b> 또는 <b>'악보와 다르게'</b>(메모 칸)가 저절로 붙습니다(♯·♭은 견주지 않음). 컴퓨터 자판: ← → 음 이동, ↑ ↓ 반음, Ctrl+↑↓ 옥타브, 1~6 길이, . 점, Space 이 마디 듣기, Esc 닫기. 원본 PDF의 <b>음표 머리를 눌러도</b> 그 음을 고르고, 마우스·펜으로는 다시 그린 악보의 <b>음 머리를 위아래로 끌어</b> 높이를 바꿉니다(반 칸마다 한 음, 음 위에 마우스를 올리면 손 모양이 되고 그 음이 파랗게 바뀜). 일부러 PDF와 다르게 고친 음은 겹쳐 보기에서 <b>주황 점선 ✎</b>로 보이고 확인할 곳에서 빠집니다 — 도구줄 <b>[✎ 악보와 다르게 n]</b>에서 모아 봅니다. 검사기의 <b>[✓ 이 마디 맞음]</b>은 그 악기 그 마디를 확인했다고 표시합니다(겹쳐 보기에 초록 ✓, 확인할 곳에서 빠짐). 편집 중에는 음을 누르거나 높이를 바꾸거나(↑↓·♭♯·끌기) 자판으로 넣거나 앞·뒤 음으로 옮기면 <b>그 음 하나만 짧게 소리</b>가 납니다(줄에 정한 악기 소리 — 음표판 <b>🔊 소리</b>로 켜고 끔, 이 기기에 기억). 편집 중에는 아래에 <b>음표판</b>이 나옵니다 — [✚ 음표 넣기]를 누르고 길이·성부를 고른 뒤 다시 그린 악보 오선 위를 누르면 그 박·높이에 음이 들어가고(미리 보기, 같은 성부의 겹친 음은 덮어씀, [화음]이면 같은 박 음에 더함), [⌫ 지우기]는 누르는 음을 지웁니다. 음표판은 <b>도구 · 길이 · 높이(↓8 ♭ ♮ ♯ ↑8) · 잇기·성부(⌒ 성부 ⇅ 윗/아랫성부 화음) · 되돌리기(🗑 ↶ 되돌리기 · 마디 모두 되돌리기)</b> 다섯 묶음이고([↶ 되돌리기]는 방금 한 편집을 하나씩 — 더 되돌릴 것이 없으면 알려 줌, [마디 모두 되돌리기]는 고른 음이 있는 악기의 그 마디 수정을 한 번에 — 다시 살리려면 ↶), 고른 음의 높이·길이·붙임줄은 음표판으로 바꿉니다(검사기는 음 정보·판정·메모·구음, 화음의 음마다 높이와 잇단음표 같은 다른 길이만). 자판 N·R·H·Delete·Esc. 전체화면에서도 음표판·검사기를 씁니다. 원본 PDF에서 음표가 없는 곳을 누르거나 마디 미리보기의 <b>[✎ 수정]</b>을 누르면 그 마디의 모든 음을 한 창에서 고칩니다(아쟁 주법·타악 소리도). 선율 음은 ♭·♯(반음), ↓8·↑8(옥타브)로 높이를, 목록에서 음 길이를 고르고, 타악은 길이만 고릅니다. 길이를 바꾸면 같은 성부의 뒤 음들이 따라 밀립니다. 다시 그린 악보는 고친 마디가 바로 다시 그려집니다.
             고친 내용은 이 기기에 바로 저장되어 같은 악보 PDF를 다시 올리면 자동으로 적용됩니다. 음마다 [↺ 되돌리기], 마디마다 [이 마디 모두 되돌리기], 악보 전체는 [수정 모두 되돌리기]로 되돌리고, 방금 한 수정은 Ctrl+Z로 취소합니다.
             [수정 내보내기]로 파일을 받아 두었다가 다른 기기에서 같은 악보를 올린 뒤 [수정 가져오기]로 불러올 수 있습니다. 휴대폰 브라우저는 오래 쓰지 않으면 저장 내용을 지우기도 하니 많이 고쳤다면 내보내 두세요.</dd>
           <dt>확인 필요 마디</dt>
-          <dd>음표 길이가 박자와 맞지 않는 등 인식이 불확실한 마디는 도구 줄 <b>[검토 ▾] → [⚠ 경고]</b> 창에 모아 보여 줍니다(연습 중에는 숫자가 회색, 편집 중에는 빨강). 줄마다 <b>[마디로]</b>(악보에서 그 마디로 가서 깜빡)·<b>[▶ 여기부터]</b>·<b>[✎ 고치기]</b> 단추가 있고, 처음 6줄 뒤는 [나머지 더 보기]·[접기]로 펼치고 접습니다. 도구줄의 <b>[검토 n ▾]</b> → [⚠ 경고]로도 같은 목록을 엽니다(휴대폰은 이 길로만). 같은 창에 ✎ 악보대로·✎ 악보와 다르게·MusicXML 겹쳐 보기가 있습니다. 악보와 다르게 들리면 그 마디 번호를 알려 주세요.</dd>
+          <dd>음표 길이가 박자와 맞지 않는 등 인식이 불확실한 마디는 도구 줄 <b>[확인 ▾] → [⚠ 경고]</b> 창에 모아 보여 줍니다(연습 중에는 숫자가 회색, 편집 중에는 빨강). 줄마다 <b>[마디로]</b>(악보에서 그 마디로 가서 깜빡)·<b>[▶ 여기부터]</b>·<b>[✎ 고치기]</b> 단추가 있고, 처음 6줄 뒤는 [나머지 더 보기]·[접기]로 펼치고 접습니다. 도구줄의 <b>[확인 n ▾]</b> → [⚠ 경고]로도 같은 목록을 엽니다(휴대폰은 이 길로만). 같은 창에 ✎ 악보대로·✎ 악보와 다르게·MusicXML 겹쳐 보기가 있습니다. 악보와 다르게 들리면 그 마디 번호를 알려 주세요.</dd>
         </dl>
       </details>
       <div class="bars" id="bars" hidden></div>
@@ -2398,7 +2426,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
   <div class="dock" id="dock" role="region" aria-label="연주 막대">
     <button class="dock-more" id="dockMore" type="button" aria-expanded="false" title="구간·구간 반복·마디 이동·연습 번호를 펴고 접기(위로 밀어도 펴짐)"><span class="dm-lab" id="dockMoreLab">구간 · 마디 이동 · 연습 번호</span><span class="dm-ar" aria-hidden="true">▴</span></button>
-    <nav class="dock-tabs" aria-label="설정 서랍"><button class="dtab" type="button" data-tab="inst">악기</button><button class="dtab" type="button" data-tab="tempo">빠르기</button><button class="dtab" type="button" data-tab="play">연주</button><button class="dtab" type="button" data-tab="save">저장</button><button class="dtab" type="button" data-tab="tone">음색</button></nav>
+    <nav class="dock-tabs" aria-label="설정 서랍"><button class="dtab" type="button" data-tab="inst">악기</button><button class="dtab" type="button" data-tab="tempo">빠르기</button><button class="dtab" type="button" data-tab="play">연주</button><button class="dtab" type="button" data-tab="save">저장</button></nav>
     <div class="reh-row" id="rehRow" hidden>
           <span class="reh-lab">연습 번호</span>
           <span class="reh-btns" id="rehBtns"></span>
@@ -2428,7 +2456,10 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 24일</h3>
-      <h4>기능 업데이트 <small>7</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>10</small></h4><ul class="hlist">
+        <li><details><summary>정간보는 [더 보기 ▾] 안, 음색은 [연주] 칸 아래로</summary><p>보기 단추는 원본 악보·다시 그린 악보·나란히 보기 셋만 두고, 정간보 보기는 그 옆 [더 보기 ▾]를 눌러 고릅니다. 설정 칸은 넷(악기·빠르기·연주·저장)으로 줄이고, 예전 [음색] 칸은 [연주] 칸 맨 아래 '음색 · 기본 음량 ▸'를 펴서 씁니다(값은 그대로).</p></details></li>
+        <li><details><summary>거의 안 쓰는 단추 정리(보기 설정·저장 칸)</summary><p>[보기 설정 ▾]의 '빨간 선 음표 따라'·'숨은 쉼표'·'마디 정보'는 가장 많이 쓰는 값으로 고정하고 단추를 뺐습니다. [저장] 칸의 자동 저장·자동 불러오기와 [지금 저장]·[불러오기]·[지우기]는 [고급 ▸] 안으로 접었습니다. [공유 저장소에 저장]은 저장 토큰을 넣은 관리자 기기에만 보입니다.</p></details></li>
+        <li><details><summary>쉬운 이름: '다시 그린 악보'·[확인 ▾], 긴 설명은 [ⓘ 자세히]</summary><p>'인식 악보'를 '다시 그린 악보'(휴대폰 '다시 그림')로, 도구 줄 [검토 ▾]를 [확인 ▾]로 바꿨습니다. 설정 칸의 긴 설명은 첫 문장만 보이고 [ⓘ 자세히]를 누르면 다 보입니다. 악기 켜기·끄기 단추는 켠 악기를 갈래 색으로 채워 끈 악기와 바로 구별됩니다.</p></details></li>
         <li><details><summary>휴대폰 연주 막대를 한 줄로(구간·마디 이동·연습 번호는 서랍)</summary><p>휴대폰·태블릿에서 아래 연주 막대는 재생 줄과 다섯 칸 단추만 늘 보입니다. 연습 번호·구간·구간 반복·마디 이동은 연주 막대 위 손잡이 [구간 · 마디 이동 · 연습 번호 ▴]를 누르거나 위로 밀면 펼쳐집니다. 연습 번호를 누를 때 '그 자리부터 재생'과 '구간으로' 중 무엇을 할지는 [연주] 칸에서 고릅니다.</p></details></li>
         <li><details><summary>위 막대는 [악보 파일]·[? 사용법] 둘만</summary><p>위 막대의 [업데이트 이력]·[사용설명서 받기]·[문제점 신고하기]는 [? 프로그램 사용법] 창 맨 위 단추로 옮겼습니다(휴대폰과 같음). 왼쪽 설정 패널이 닫혀 있으면 손잡이에 '악기·설정'이라고 보이고, 패널을 겹쳐 열지 옆에 둘지는 [보기 설정 ▾] 맨 아래에서 고릅니다.</p></details></li>
         <li><details><summary>같은 단추 두 번 정리(메모·음원 저장·연주 막대)</summary><p>마디 정보 줄의 [📝 메모]를 빼고 도구 줄 [📝 메모 ▾]·마우스 옆 📝·[상세 ▸]의 [📝 메모 쓰기]로 씁니다. [저장] 칸의 음원 저장은 재생 설정 그대로가 기본이고, 다르게 하려면 [다르게 저장 ▸]을 펼칩니다. 아래 연주 막대의 [음원 저장] 자리에는 [♩ 메트로놈] 켜고 끄기 단추를 두었습니다(컴퓨터).</p></details></li>
@@ -3224,7 +3255,7 @@ const audio = new Audio(); audio.preload = 'auto'; audio.setAttribute('playsinli
 
 // ---------- 예시 장단 (직접 만든 연습용 패턴) ----------
 function exampleBars() {
-  const E = (voice, n, d, extra = {}) => ({ voice, t: F(n, d), dur: F(1, 8), accent: false, grace: 0, roll: false, pos: voice === 'R' ? -1 : 1, ...extra });   // pos(257번): 오선 위 자리 — 없으면 인식 악보·정간보에서 음이 빠졌음
+  const E = (voice, n, d, extra = {}) => ({ voice, t: F(n, d), dur: F(1, 8), accent: false, grace: 0, roll: false, pos: voice === 'R' ? -1 : 1, ...extra });   // pos(257번): 오선 위 자리 — 없으면 다시 그린 악보·정간보에서 음이 빠졌음
   const a = [E('R', 0, 1, { accent: true }), E('L', 0, 1), E('R', 3, 8), E('L', 5, 8), E('R', 3, 4), E('L', 1, 1), E('R', 9, 8)];
   const b = [E('R', 0, 1, { accent: true }), E('L', 0, 1), E('R', 1, 4), E('R', 3, 8), E('L', 5, 8), E('R', 3, 4), E('R', 7, 8), E('L', 1, 1), E('R', 9, 8), E('R', 5, 4, { grace: 1 })];
   const roll = [E('R', 0, 1, { roll: true, rollDur: F(9, 8) }), E('L', 0, 1, { roll: true, rollDur: F(9, 8) }), E('R', 9, 8, { accent: true }), E('L', 9, 8)];
@@ -3703,7 +3734,7 @@ var MEMO = { key: 'hapju-memo:', max: 200, at: '', last: '', colors: [['#222222'
   xml: (() => { try { return localStorage.getItem('hapju-xmlmemo') === '1'; } catch (e) { return false; } })(),
   hover: (() => { try { return localStorage.getItem('hapju-memohover') !== '0'; } catch (e) { return true; } })(), mode: false, ed: null, justEnded: 0 };   // 321번: hover 마우스 옆 📝, mode 메모 쓰기 모드, ed 쓰는 중인 메모
 try { MEMO.last = localStorage.getItem('hapju-memocolor') || ''; MEMO.lastS = localStorage.getItem('hapju-memosize') || '2'; } catch (e) {}
-var PRN = (function () { let o = {}; try { o = JSON.parse(localStorage.getItem('hapju-print') || '{}') || {}; } catch (e) {} const n = (v, d) => (isFinite(+v) && +v >= 0 && +v <= 40 ? +v : d); const narrow = !!(window.matchMedia && matchMedia('(max-width: 599px)').matches); return { on: false, pdf: typeof o.pdf === 'boolean' ? o.pdf : !narrow, memo: o.memo !== false, num: ['all', 'sys', 'none'].includes(o.num) ? o.num : 'sys', grp: n(o.grp, 6), sys: n(o.sys, 10), size: isFinite(+o.size) && +o.size >= 50 && +o.size <= 150 ? +o.size : 90, lay: null, recSrc: '' }; })();   // size(313번): 인식 악보 오선 크기 %. pdf(325번 사용자 12-21): 원본 악보에서 악기를 고르면 처음부터 인쇄 모양으로(기억, 휴대폰은 처음엔 끔 — 쪽이 작아 띠가 나음)
+var PRN = (function () { let o = {}; try { o = JSON.parse(localStorage.getItem('hapju-print') || '{}') || {}; } catch (e) {} const n = (v, d) => (isFinite(+v) && +v >= 0 && +v <= 40 ? +v : d); const narrow = !!(window.matchMedia && matchMedia('(max-width: 599px)').matches); return { on: false, pdf: typeof o.pdf === 'boolean' ? o.pdf : !narrow, memo: o.memo !== false, num: ['all', 'sys', 'none'].includes(o.num) ? o.num : 'sys', grp: n(o.grp, 6), sys: n(o.sys, 10), size: isFinite(+o.size) && +o.size >= 50 && +o.size <= 150 ? +o.size : 90, lay: null, recSrc: '' }; })();   // size(313번): 다시 그린 악보 오선 크기 %. pdf(325번 사용자 12-21): 원본 악보에서 악기를 고르면 처음부터 인쇄 모양으로(기억, 휴대폰은 처음엔 끔 — 쪽이 작아 띠가 나음)
 // 인식 악보 상태(213번) — 시작할 때 setView가 쓰므로 여기서 선언(113번: 선언 전 접근 = 앱 전체 멈춤)
 const PAL = { mode: 'sel', dur: '1/4', dot: false, tri: false, voice: 'R', chord: false, el: null, ghost: null };   // 음표판(222번)
 const OVL = { c: null, items: {}, raf: 0 };   // 283번 끌기 미리 보기 캔버스 — 앞에 둠(113번 규칙)
@@ -3713,8 +3744,8 @@ const REC = { ehlM: null, qt: 0, again: false, full: false, key: '', xml: '', do
 const SV_TOUCH = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);   // 손가락 기기: 마디 미리보기를 길게 눌러 염(217번)
 let svInfoK = -1, svTipPref = 'strip', svLab = 'none', svBase = 63, svHanja = false;   // svHanja(262번): 율명을 한자로(黃·太·仲…)
    // svLab·svBase(225번): 인식 악보 아래 글자(없음·율명·구음)와 황종 높이   // 마디 정보(223번): 'strip' 정보 줄 · 'hover' 떠오르는 창(예전) · 'off'
-let svSrc = 'pdf';   // 악보 보기에서 무엇을: 'pdf' 원본 PDF · 'rec' 인식 악보 · 'side' 나란히(213번)
-try { const v = JSON.parse(localStorage.getItem(PREF_VIEW) || '{}'); if (v.src === 'rec' || v.src === 'side') svSrc = v.src; if (v.zoom >= 0.5 && v.zoom <= 3) svZoom = v.zoom; if (v.follow === false) $('svFollow').checked = false; if (v.notes === false) $('svNotes').checked = false; if (v.curNotes === true) $('svCurNotes').checked = true; if (v.tip === 'hover' || v.tip === 'off') svTipPref = v.tip; if (v.lab === 'yul' || v.lab === 'gu') svLab = v.lab; if (v.base >= 55 && v.base <= 70) svBase = v.base; if (v.hanja === true) svHanja = true; } catch (e) {}
+let svSrc = 'pdf';   // 악보 보기에서 무엇을: 'pdf' 원본 PDF · 'rec' 다시 그린 악보 · 'side' 나란히(213번)
+try { const v = JSON.parse(localStorage.getItem(PREF_VIEW) || '{}'); if (v.src === 'rec' || v.src === 'side') svSrc = v.src; if (v.zoom >= 0.5 && v.zoom <= 3) svZoom = v.zoom; if (v.follow === false) $('svFollow').checked = false; if (v.notes === false) $('svNotes').checked = false;  if (v.lab === 'yul' || v.lab === 'gu') svLab = v.lab; if (v.base >= 55 && v.base <= 70) svBase = v.base; if (v.hanja === true) svHanja = true; } catch (e) {}
 $('svLab').value = svLab; $('svBase').value = String(svBase); $('svHanja').checked = svHanja; $('svBaseLbl').hidden = $('svHanjaLbl').hidden = svLab !== 'yul'; svLabSync();
 $('svTipMode').value = svTipPref;
 function saveViewPref() { try { localStorage.setItem(PREF_VIEW, JSON.stringify({ mode: viewMode, src: svSrc, zoom: svZoom, follow: $('svFollow').checked, notes: $('svNotes').checked, curNotes: $('svCurNotes').checked, tip: svTipPref, lab: svLab, base: svBase, hanja: svHanja })); } catch (e) {} }
@@ -3735,16 +3766,17 @@ function svSyncView() {
   $('viewScore2').setAttribute('aria-pressed', 'true'); $('viewMap2').setAttribute('aria-pressed', 'false');
   for (const [id, v] of [['viewScore', 'pdf'], ['viewRec', 'rec'], ['viewSide', 'side'], ['viewJg', 'jg']]) {
     $(id).setAttribute('aria-pressed', String(viewMode === 'score' && eff === v));
+    if (v === 'jg') { const on = viewMode === 'score' && eff === 'jg'; $('viewMore').setAttribute('aria-pressed', String(on)); $('viewMoreLab').textContent = on ? '정간보' : '더 보기'; }   // 351번
     if (v !== 'rec' && v !== 'jg') { const b = $(id); if (b.dataset.t0 == null) b.dataset.t0 = b.title;   // 293번: 흐린 까닭을 마우스를 올리면 보이게
       if (pdfOk) { b.removeAttribute('aria-disabled'); b.title = b.dataset.t0; } else { b.setAttribute('aria-disabled', 'true'); b.title = (state.score ? 'PDF 악보를 올렸을 때만 볼 수 있습니다(지금 악보는 MusicXML이라 쪽 그림이 없음)' : '예시 장단에는 악보 그림이 없습니다'); } }
   }
   $('svWrap').hidden = viewMode === 'score' && (eff === 'rec' || eff === 'jg'); $('recWrap').hidden = !(viewMode === 'score' && (eff === 'rec' || eff === 'side')); $('jgWrap').hidden = !(viewMode === 'score' && eff === 'jg');
   $('svPanes').classList.toggle('side', eff === 'side'); recSideLayout(); if (svEditing) palPlace();   // 290번: 보기를 바꾸면(나란히 위아래 ↔ 하나) 음표판만큼 줄인 칸 높이도 다시
-  $('tBars').textContent = eff === 'jg' ? '정간보' : eff === 'rec' ? '인식 악보' : eff === 'side' ? '원본 PDF · 인식 악보' : '악보';
+  $('tBars').textContent = eff === 'jg' ? '정간보' : eff === 'rec' ? '다시 그린 악보' : eff === 'side' ? '원본 PDF · 다시 그린 악보' : '악보';
   $('bars').hidden = true; $('scoreView').hidden = false;
   if (svTipPref === 'strip' && state.bars.length) { if (!state.bars[svInfoK]) svInfoK = 0; svInfoShow(svInfoK); } else $('svInfo').hidden = true;
   document.body.classList.add('sv-mode');
-  $('barsHint').textContent = (eff === 'rec' ? '인식 악보: 읽어 낸 내용(내보낼 MusicXML)을 오선보로 그렸습니다. ' : '') + (eff === 'jg' ? '정간보: 읽어 낸 내용을 한 악기씩 정간보로 — 한 줄이 한 마디이고 오른쪽부터 읽습니다(악기는 보기에서). ' : '') + '마디를 누르면 그 마디부터 재생합니다. ' + (SV_TOUCH ? '마디를 길게 누르면 그 마디의 음·박자·빠르기를 보는 미리보기가 뜹니다.' : svTipPref === 'strip' ? '마디 위에 마우스를 두면 위 정보 줄에 그 마디의 박자·빠르기·경고가 나오고, [상세 ▸]로 음까지 봅니다.' : svTipPref === 'hover' ? '마디 위에 마우스를 잠깐 두면 그 마디의 음·박자·빠르기를 보는 미리보기가 뜹니다.' : '') + ' 연주 중인 마디는 노란 칸으로 표시됩니다.';
+  $('barsHint').textContent = (eff === 'rec' ? '다시 그린 악보: 읽어 낸 내용(내보낼 MusicXML)을 오선보로 그렸습니다. ' : '') + (eff === 'jg' ? '정간보: 읽어 낸 내용을 한 악기씩 정간보로 — 한 줄이 한 마디이고 오른쪽부터 읽습니다(악기는 보기에서). ' : '') + '마디를 누르면 그 마디부터 재생합니다. ' + (SV_TOUCH ? '마디를 길게 누르면 그 마디의 음·박자·빠르기를 보는 미리보기가 뜹니다.' : svTipPref === 'strip' ? '마디 위에 마우스를 두면 위 정보 줄에 그 마디의 박자·빠르기·경고가 나오고, [상세 ▸]로 음까지 봅니다.' : svTipPref === 'hover' ? '마디 위에 마우스를 잠깐 두면 그 마디의 음·박자·빠르기를 보는 미리보기가 뜹니다.' : '') + ' 연주 중인 마디는 노란 칸으로 표시됩니다.';
 }
 // 보기 단추를 누른 뒤 화면 옮기기(214번 뒤 제보): 악보 보기 안에서 원본 PDF·인식 악보·나란히를 바꿀 때는 옮기지 않고(단추 줄이 위로 말려 올라가 다시 끌어내려야 했음),
 // (마디맵을 없앤 217번부터는 늘 악보 보기 안이라 옮기지 않음 — 연주 칸의 숨은 단추 viewScore2만 옮김)
@@ -3787,6 +3819,12 @@ function svSwitchScroll(was) {
   if (was) return;
   try { const vs = $('viewScore').closest('.view-switch'), top = vs.getBoundingClientRect().top - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tbh')) || 56) - 8; window.scrollBy({ top }); } catch (e) {}
 }
+// 351번: [더 보기 ▾] 메뉴(정간보 보기)
+function vsMoreSet(on) { $('viewMorePop').hidden = !on; $('viewMore').setAttribute('aria-expanded', String(!!on)); if (on) { const b = $('viewJg'); if (b) b.focus({ preventScroll: true }); } }
+$('viewMore').addEventListener('click', ev => { ev.stopPropagation(); vsMoreSet($('viewMorePop').hidden); });
+document.addEventListener('pointerdown', ev => { if (!$('viewMorePop').hidden && !(ev.target.closest && ev.target.closest('.vs-more-wrap'))) vsMoreSet(false); }, true);
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('viewMorePop').hidden) { vsMoreSet(false); $('viewMore').focus(); } });
+$('viewJg').addEventListener('click', () => vsMoreSet(false));
 $('viewJg').addEventListener('click', () => { if (svEditing) setSvEdit(false); const was = viewMode === 'score', k = svCurrent; setView('score', 'jg'); if (k >= 0) { svCurrent = -1; svShow(k, true); } svSwitchScroll(was); });   // 정간보(225번): 편집은 오선보에서
 for (const [id, v] of [['viewRec', 'rec'], ['viewSide', 'side']]) $(id).addEventListener('click', () => {
   if (v === 'side' && !svHasPdf()) { const t = state.score ? '나란히 보기는 PDF 악보를 올렸을 때만 됩니다' : '예시 장단에는 악보 그림이 없어 나란히 볼 수 없어요'; if (!nearTip($('viewSide'), t, true, true)) showMsg(t + '.'); return; }
@@ -3795,7 +3833,7 @@ for (const [id, v] of [['viewRec', 'rec'], ['viewSide', 'side']]) $(id).addEvent
 // 연주 칸의 같은 단추: 보기를 바꾸고 그 칸으로 옮겨 간다
 for (const [id, mode] of [['viewScore2', 'score'], ['viewMap2', 'score']]) $(id).addEventListener('click', () => { setView(mode); $('tBars').closest('section').scrollIntoView({ block: 'start', behavior: 'smooth' }); });
 $('viewScore').addEventListener('click', () => {
-  if (!svHasPdf() && state.bars.length) { const t = state.score ? '원본은 PDF 악보를 올렸을 때만 볼 수 있어요 — 인식 악보로 보여 드립니다' : '예시 장단에는 악보 그림이 없어요 — 인식 악보로 보여 드립니다'; if (!nearTip($('viewScore'), t, true, true)) showMsg(t + '.'); }   // 293번: 맨 위 알림 대신 누른 탭 아래 말풍선
+  if (!svHasPdf() && state.bars.length) { const t = state.score ? '원본은 PDF 악보를 올렸을 때만 볼 수 있어요 — 다시 그린 악보로 보여 드립니다' : '예시 장단에는 악보 그림이 없어요 — 다시 그린 악보로 보여 드립니다'; if (!nearTip($('viewScore'), t, true, true)) showMsg(t + '.'); }   // 293번: 맨 위 알림 대신 누른 탭 아래 말풍선
   if (PHONE_REC.auto && svSrcEff() !== 'pdf' && svPart) { PHONE_REC.auto = false; try { localStorage.setItem('hapju-phonerec', '0'); } catch (e) {} }   // 341번: 바꿔 준 뒤 원본으로 돌아가면 다음부터 안 바꿈
   const was = viewMode === 'score', k = svCurrent; if (svSrc !== 'pdf') svKey = null; setView('score', svHasPdf() ? 'pdf' : undefined); if (k >= 0) { svCurrent = -1; svShow(k, true); } svSwitchScroll(was); });
 $('svFollow').addEventListener('change', saveViewPref);
@@ -3826,7 +3864,7 @@ function renderPartSel() {
   const sel = $('svPartSel'); if (!sel) return;
   svCompSync();
   let opts = state.score && state.scoreGeo ? state.lineIds.map(id => cfgKey(id)).filter(k => { const r = state.lineRes[k]; return r && r.geo && r.bars.length === state.bars.length; }) : [];
-  if (viewMode === 'score' && svSrcEff() !== 'pdf') { const on = exportLines().map(l => l.key); opts = on.length > 1 || svPart ? on : []; }   // 인식 악보: 켠 줄 모두(쪽 그림 없어도)
+  if (viewMode === 'score' && svSrcEff() !== 'pdf') { const on = exportLines().map(l => l.key); opts = on.length > 1 || svPart ? on : []; }   // 다시 그린 악보: 켠 줄 모두(쪽 그림 없어도)
   if (svPart && !opts.includes(svPart)) svPart = null;
   if (svParts.length) { svParts = svParts.filter(k => opts.includes(k)); if (svParts.length === 1) { svPart = svParts[0]; svParts = []; } else if (svParts.length && svParts.length === opts.length) svParts = []; }
   const want = [''].concat(opts.map(k => k + ':' + lineLabel(state.lineIds.find(i => cfgKey(i) === k)))).join('|');
@@ -3854,7 +3892,7 @@ function svPartPopFill() {
   const all = document.createElement('button'); all.type = 'button'; all.className = 'btn pp-all' + (ks.length ? '' : ' primary'); all.textContent = '총보 전체'; all.addEventListener('click', () => svPartApply([]));
   pop.appendChild(all);
   const one = svCompPdf();   // 306번: 파트보 여러 개 + 원본 악보 → 하나만(동그라미 단추)
-  if (!one && state.score && (svSrcEff() === 'rec' || !state.score.isComposite)) {   // 312번: 고른 악기만 원본 그대로 PDF로 · 313번: 인식 악보도(A4 쪽으로 다시 그려)
+  if (!one && state.score && (svSrcEff() === 'rec' || !state.score.isComposite)) {   // 312번: 고른 악기만 원본 그대로 PDF로 · 313번: 다시 그린 악보도(A4 쪽으로 다시 그려)
     const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'btn pp-prn' + (prnOn() ? ' primary' : ''); pb.id = 'svPrnBtn';
     prnBtnSync(pb, ks);
     pb.addEventListener('click', () => prnSet(!prnOn())); pop.appendChild(pb);   // 창 맨 위(악기 목록이 길면 아래는 굴려야 보임)
@@ -3864,7 +3902,7 @@ function svPartPopFill() {
     cb.addEventListener('change', () => svPartApply(one ? (cb.checked ? [k] : []) : svPartOpts.filter(x => x === k ? cb.checked : (svSelKeys() || []).includes(x))));
     lb.appendChild(cb); lb.appendChild(document.createTextNode(svPartName(k))); pop.appendChild(lb);
   }
-  const h = document.createElement('div'); h.className = 'pp-hint'; h.textContent = one ? '원본 악보는 파트보를 하나씩 봅니다. 여러 악기를 함께 보려면 인식 악보에서 고르세요' : svSrcEff() === 'pdf' && PRN.pdf ? '악기를 고르면 원본 그대로 인쇄 모양(PDF 쪽)으로 보여 주고, 그대로 재생합니다' : svSrcEff() === 'rec' && PRN.pdf ? '악기를 고르면 인식 악보로 A4 인쇄 모양에 다시 그려 보여 주고, 그대로 재생합니다(✎ 편집 중에는 보통 인식 악보)' : '여러 개를 고르면 고른 악기 오선만 이어서 보여 줍니다'; pop.appendChild(h);
+  const h = document.createElement('div'); h.className = 'pp-hint'; h.textContent = one ? '원본 악보는 파트보를 하나씩 봅니다. 여러 악기를 함께 보려면 다시 그린 악보에서 고르세요' : svSrcEff() === 'pdf' && PRN.pdf ? '악기를 고르면 원본 그대로 인쇄 모양(PDF 쪽)으로 보여 주고, 그대로 재생합니다' : svSrcEff() === 'rec' && PRN.pdf ? '악기를 고르면 다시 그린 악보로 A4 인쇄 모양에 다시 그려 보여 주고, 그대로 재생합니다(✎ 편집 중에는 보통 다시 그린 악보)' : '여러 개를 고르면 고른 악기 오선만 이어서 보여 줍니다'; pop.appendChild(h);
 }
 // '보기' 창 맨 위 인쇄 모양 단추의 글·흐림·풀이(창을 열 때·악기를 고를 때)
 function prnBtnSync(pb, ks) {
@@ -3872,10 +3910,10 @@ function prnBtnSync(pb, ks) {
   pb.classList.toggle('primary', on);
   pb.textContent = on ? '📄 인쇄 모양 끄기' : prnCompAll() ? '📄 총보 PDF로 만들기' : '📄 고른 악기 PDF로 만들기';
   pb.disabled = !on && ((!ks.length && !prnCompAll()) || (src !== 'pdf' && src !== 'rec'));
-  pb.title = pb.disabled ? (!ks.length ? '먼저 아래에서 악기를 고르세요' : '원본 악보·인식 악보 보기에서 쓸 수 있습니다')
+  pb.title = pb.disabled ? (!ks.length ? '먼저 아래에서 악기를 고르세요' : '원본 악보·다시 그린 악보 보기에서 쓸 수 있습니다')
     : on && src === 'pdf' ? '인쇄 모양을 끄고 고른 악기 오선만 띠로 이어 봅니다(다음에 악기를 골라도 띠로 — 이 단추로 다시 켬)'
-    : on && svSelKeys() ? '인쇄 모양을 끄고 고른 악기만 보통 인식 악보로 봅니다(다음에 악기를 골라도 — 이 단추로 다시 켬)'
-    : src === 'rec' ? '고른 악기만 인식 악보로 A4 쪽에 다시 그려(곡 제목·악기 이름 포함) PDF로 저장합니다. 악보 칸에 PDF 모양이 그대로 보입니다' + (prnCompAll() ? '' : '(다음에 악기를 고르면 처음부터 이 모양)') : '고른 악기만 원본 악보 그대로(악기 이름·곡 제목 포함) 이어 붙여 PDF로 저장합니다. 악보 칸에 PDF 모양이 그대로 보입니다(다음에 악기를 고르면 처음부터 이 모양)';
+    : on && svSelKeys() ? '인쇄 모양을 끄고 고른 악기만 보통 다시 그린 악보로 봅니다(다음에 악기를 골라도 — 이 단추로 다시 켬)'
+    : src === 'rec' ? '고른 악기만 다시 그린 악보로 A4 쪽에 다시 그려(곡 제목·악기 이름 포함) PDF로 저장합니다. 악보 칸에 PDF 모양이 그대로 보입니다' + (prnCompAll() ? '' : '(다음에 악기를 고르면 처음부터 이 모양)') : '고른 악기만 원본 악보 그대로(악기 이름·곡 제목 포함) 이어 붙여 PDF로 저장합니다. 악보 칸에 PDF 모양이 그대로 보입니다(다음에 악기를 고르면 처음부터 이 모양)';
 }
 // 341번(버그 ②): 휴대폰에서 원본 악보로 악기 하나만 고르면 띠가 화면 폭(약 390px)에 맞춰 줄어 읽을 수 없었음 →
 // 다시 그린(인식) 악보로 바꿔 크게 보여 줌. 그 뒤 [원본]을 누르면 다음부터 바꾸지 않음(이 기기에 'hapju-phonerec' = '0')
@@ -3942,7 +3980,7 @@ function svCompSync() {
   if (!state.score || !state.score.isComposite || !state.compGeoDef) return;
   let g = state.compGeoDef;
   if (svCompPdf()) {
-    if (svParts.length) { svPart = svParts[0]; svParts = []; }   // 인식 악보에서 여럿 고른 뒤 원본으로 오면 첫 악기만
+    if (svParts.length) { svPart = svParts[0]; svParts = []; }   // 다시 그린 악보에서 여럿 고른 뒤 원본으로 오면 첫 악기만
     if (svPart) {
       const r = state.lineRes[svPart], it = state.lineList.find(l => cfgKey(l.id) === svPart), sc = it && it.sourceScore;
       if (r && r.geo && r.bars.length === state.bars.length && sc && sc.doc) g = { sc, geo: r.geo, key: svPart };
@@ -4106,8 +4144,8 @@ const PRN_MM = 72 / 25.4, PRN_MT = 36, PRN_MB = 36;
 // 316번: 파트보 여러 개로 만든 총보는 인식 악보에서 '총보 전체'(모든 파트)도 PDF로 — 총보 PDF가 따로 없으므로. 보통 총보는 예전 그대로(고른 악기만)
 function prnCompAll() { return !!(state.score && state.score.isComposite && viewMode === 'score' && svSrcEff() === 'rec' && !svSelKeys() && exportLines().length > 1); }
 function prnAvail() { if (!state.score || viewMode !== 'score') return false; const s = svSrcEff(); return s === 'rec' ? !!svSelKeys() || prnCompAll() : !!(s === 'pdf' && !state.score.isComposite && svPartRes()); }
-function prnRec() { return svSrcEff() === 'rec'; }   // 313번: 인식 악보 인쇄 모양(Verovio A4 쪽)
-function prnOn() {   // 325번: 원본 악보는 기억한 PRN.pdf(악기를 고르면 바로 인쇄 모양). 327번: 인식 악보도 악기를 골랐으면 PRN.pdf(편집 중에는 보통 인식 악보 — 음을 고칠 수 있게), 파트보 합친 총보 전체는 그때그때(PRN.on)
+function prnRec() { return svSrcEff() === 'rec'; }   // 313번: 다시 그린 악보 인쇄 모양(Verovio A4 쪽)
+function prnOn() {   // 325번: 원본 악보는 기억한 PRN.pdf(악기를 고르면 바로 인쇄 모양). 327번: 다시 그린 악보도 악기를 골랐으면 PRN.pdf(편집 중에는 보통 다시 그린 악보 — 음을 고칠 수 있게), 파트보 합친 총보 전체는 그때그때(PRN.on)
   if (!prnAvail()) return false;
   const s = svSrcEff(); if (s === 'pdf') return PRN.pdf;
   if (svEditing) return false;
@@ -4308,8 +4346,8 @@ function prnBarSync() {
   if (PRN.on && !prnAvail() && viewMode === 'score' && (svSrcEff() === 'pdf' || svSrcEff() === 'rec') && !svSelKeys()) PRN.on = false;   // 총보 전체로 돌아오면 끔
   bar.hidden = !on; document.body.classList.toggle('sv-prn', on);
   if (on) {
-    const rec = prnRec(); $('prnGrpL').hidden = rec; $('prnSizeL').hidden = !rec;   // 313번: 인식 악보는 묶음 사이 대신 오선 크기(묶음 사이는 Verovio가 정함)
-    $('svPrnBar').querySelector('.prn-t').title = rec ? '고른 악기만 인식 악보로 A4 쪽에 다시 그린 모양입니다. 아래 악보 칸이 PDF 쪽 그대로 보입니다' : '고른 악기만 원본 악보 그대로 이어 붙인 모양입니다. 아래 악보 칸이 PDF 쪽 그대로 보입니다';
+    const rec = prnRec(); $('prnGrpL').hidden = rec; $('prnSizeL').hidden = !rec;   // 313번: 다시 그린 악보는 묶음 사이 대신 오선 크기(묶음 사이는 Verovio가 정함)
+    $('svPrnBar').querySelector('.prn-t').title = rec ? '고른 악기만 다시 그린 악보로 A4 쪽에 다시 그린 모양입니다. 아래 악보 칸이 PDF 쪽 그대로 보입니다' : '고른 악기만 원본 악보 그대로 이어 붙인 모양입니다. 아래 악보 칸이 PDF 쪽 그대로 보입니다';
     $('prnSave').title = rec ? '보이는 모양 그대로 PDF 파일로 저장합니다(쪽마다 고해상도 그림)' : '보이는 모양 그대로 PDF 파일로 저장합니다(원본 악보의 글자·선을 그대로 옮겨 인쇄해도 또렷함)';
     $('prnMemo').checked = PRN.memo; $('prnNum').value = PRN.num; $('prnGrp').value = PRN.grp; $('prnSys').value = PRN.sys; $('prnSize').value = PRN.size; $('prnGrpV').textContent = PRN.grp + 'mm'; $('prnSysV').textContent = PRN.sys + 'mm'; $('prnSizeV').textContent = PRN.size + '%'; const ks = svSelKeys() || []; $('prnWho').textContent = ks.map(svPartName).join(', ');
   }
@@ -4420,7 +4458,7 @@ async function prnFinish(out, pages) {
 const PRN_A4 = [595.28, 841.89];
 async function prnRecBuild(keep) {
   const wrap = $('recWrap'), N = REC.parts.length ? REC.parts[0].ms.length : 0;
-  REC.enc = false; REC.key = '';   // 인쇄 모양을 끄면 보통 인식 악보를 처음부터 다시 그림
+  REC.enc = false; REC.key = '';   // 인쇄 모양을 끄면 보통 다시 그린 악보를 처음부터 다시 그림
   if (!N) { recMsg('그릴 마디가 없습니다.'); return; }
   // 악기 이름: 종이는 넓으니 접지 않고, '대금 / 대금'처럼 겹친 이름은 하나로
   const nmFix = (m, tg, at, t) => `<${tg}${at}>${[...new Set(t.replace(/&#10;|\n/g, ' ').split(/\s*\/\s*/).map(x => x.trim()).filter(Boolean))].join(' / ')}</${tg}>`;
@@ -4753,11 +4791,11 @@ function svBarAction(best) {
   playFromBar(state.bars[best].number);
 }
 // 음 고치기 중: 마우스가 가리키는 마디를 점선 칸으로
-let svEditing = false, svEhl = null, svEhlM = null;   // svEhlM: 나란히 — 인식 악보에서 가리킨 마디를 원본 PDF 쪽에도(284번)
+let svEditing = false, svEhl = null, svEhlM = null;   // svEhlM: 나란히 — 다시 그린 악보에서 가리킨 마디를 원본 PDF 쪽에도(284번)
 function svHover(pi, el, ev) {
   if (!svEditing) return;
   const k = svHit(pi, el, ev), r = k >= 0 && svRect(k), P = svPages.get(pi);
-  recEhlMirror(r && P ? k : -1);   // 284번: 나란히면 인식 악보 쪽 같은 마디에도
+  recEhlMirror(r && P ? k : -1);   // 284번: 나란히면 다시 그린 악보 쪽 같은 마디에도
   if (!r || !P) { if (svEhl) svEhl.hidden = true; return; }
   if (!svEhl) { svEhl = document.createElement('div'); svEhl.className = 'sv-ehl'; svEhl.appendChild(document.createElement('b')); }
   if (svEhl.parentNode !== el) el.appendChild(svEhl);
@@ -4779,7 +4817,7 @@ function svEhlMirror(k) {   // 원본 PDF 쪽
   svEhlM.style.top = svPct(r.y0, P.oy, P.h); svEhlM.style.height = ((r.y1 - r.y0) / P.h * 100) + '%';
   svEhlM.firstChild.textContent = `${state.bars[k].number}마디`;
 }
-function recEhlMirror(k) {   // 인식 악보 쪽
+function recEhlMirror(k) {   // 다시 그린 악보 쪽
   const on = k >= 0 && svEditing && svSrcEff() === 'side', r = on && recRect(k);
   let e = REC.ehlM;
   if (!r) { if (e) { e.hidden = true; e._k = -1; } return; }
@@ -4806,7 +4844,7 @@ function setSvEdit(on) {
   if (!on) { svEhlMirror(-1); recEhlMirror(-1); }
   if (!on) ED.ptgt = null;
   edModeChanged(on); ptShow();
-  if (svSrcEff() === 'rec' && PRN.pdf && prnAvail() && svSelKeys()) { const k = svCurrent; svKey = null; buildScoreView(); if (k >= 0) { svCurrent = -1; svShow(k, false); } }   // 327번: 편집은 보통 인식 악보에서, 끝나면 다시 인쇄 모양
+  if (svSrcEff() === 'rec' && PRN.pdf && prnAvail() && svSelKeys()) { const k = svCurrent; svKey = null; buildScoreView(); if (k >= 0) { svCurrent = -1; svShow(k, false); } }   // 327번: 편집은 보통 다시 그린 악보에서, 끝나면 다시 인쇄 모양
 }
 // ---------- 인식 악보 보기(213번): 화면용 MusicXML(음 id = 수정 기록 키)을 Verovio로 오선보로 그린다 ----------
 // 마디 몇 개씩 조각(chunk)으로 나눠 차례로 그린다(큰 총보도 첫 조각이 바로 보이게). 조각 끝의 덜 찬 단은 잘라 다음 조각이 그 마디부터 그린다(Studio renderChunk).
@@ -4879,7 +4917,7 @@ function recSlice(from, to, keep, memo) {   // memo(319번): 맨 위 파트 마�
           a.textContent = ''; for (const c of all) a.appendChild(c);
         }
       }
-      if (REC.enc) {   // 나란히(221번): 원본 PDF와 같은 자리에서 단을 바꿈 — PDF 한 단 = 인식 악보 한 단
+      if (REC.enc) {   // 나란히(221번): 원본 PDF와 같은 자리에서 단을 바꿈 — PDF 한 단 = 다시 그린 악보 한 단
         const G = svGeo(), g = G && G.geo[i], g0 = G && G.geo[i - 1];
         if (m === P.ms[i]) m = m.cloneNode(true);
         for (const pr of [...m.getElementsByTagName('print')]) pr.remove();
@@ -4936,7 +4974,7 @@ async function recBuild() {
   REC.evIds = xo.evIds; REC.partKeys = xo.partKeys || []; ED.dirty = false;   // 285번: 같은 글(recXmlOpts)이므로 검사기(edEnsureIds)가 또 만들지 않게
   if (xml !== REC.xml) recSetXml(xml);
   const keep = recKeepParts(), w0 = recWidth();
-  if (prnOn()) return prnRecBuild(keep);   // 313번: 인식 악보 인쇄 모양(A4 쪽)
+  if (prnOn()) return prnRecBuild(keep);   // 313번: 다시 그린 악보 인쇄 모양(A4 쪽)
   REC.enc = svSrcEff() === 'side' && svHasPdf() && !!svGeo() && !svEditing;   // 230번: 편집 중에는 음을 누를 수 있게 보통 크기(자동 줄 바꿈)로 — PDF와 한 단 마디 수를 맞추면 음이 너무 작음   // 221번: 나란히에서는 PDF 단 나눔 그대로
   const base = (REC.enc ? 'enc|' : '') + svLab + svBase + (svHanja ? 'h' : '') + '|' + JSON.stringify(REC.partKeys) + '|' + (REC.parts[0] ? REC.parts[0].ms.length : 0) + '|' + (REC.enc ? 'z' : svZoom) + '|' + (keep ? [...keep].join() : '') + '|' + fp;
   // 229번: 폭만 조금 달라졌거나(48px 안) 편집 중 검사기가 열려 칸이 좁아진 것이면 그리던 폭 그대로 — 그림은 칸 폭에 맞춰 줄어 보이고, 고친 조각만 다시 그림(19줄 곡 10초 → 0.7초). 다른 것이 바뀌면(보기·줄 등) 지금 폭으로
@@ -5505,13 +5543,13 @@ function edReveal() {
   if (!ED.sel) return;
   const src = svSrcEff();
   if (src !== 'rec') edRevealPdf(ED.sel.k);
-  REC.lastSync = { from: 'rec', k: ED.sel.k, t: performance.now() };   // 235번: 고른 음 마디를 두 칸에 보여 준 뒤 원본 쪽 스크롤 되울림이 인식 악보를 끌고 가지 않게(232번 되울림 막기와 같은 길)
+  REC.lastSync = { from: 'rec', k: ED.sel.k, t: performance.now() };   // 235번: 고른 음 마디를 두 칸에 보여 준 뒤 원본 쪽 스크롤 되울림이 다시 그린 악보를 끌고 가지 않게(232번 되울림 막기와 같은 길)
   const els = REC.idx.get(ED.sel.id), el0 = els && els[0]; if (!el0 || src === 'pdf') return;
   const wrap = $('recWrap'), b = el0.getBoundingClientRect(), wb = wrap.getBoundingClientRect(), tools = document.querySelector('#scoreView .sv-tools'), ins = ED.el && !ED.el.hidden ? ED.el.getBoundingClientRect() : null;
   const top = Math.max(wb.top, tools ? tools.getBoundingClientRect().bottom : 0, 0) + 16;   // 위 도구줄(붙어 있음)에 가리지 않게
   const pal = PAL.el && !PAL.el.hidden ? PAL.el.getBoundingClientRect() : null;
   const bottom = Math.min(wb.bottom, innerHeight - 8, ins && ins.left < b.right && ins.right > b.left ? ins.top : Infinity, pal && pal.left < b.right && pal.right > b.left ? pal.top : Infinity) - 16;   // 음표판(222번)에도 가리지 않게   // 휴대폰 아래 검사기에 가리지 않게
-  if (b.left < wb.left + 8 || b.right > wb.right - 8) wrap.scrollLeft += b.left - (wb.left + wb.width * 0.4);   // 230번: 나란히에서 키워 옆으로 굴리는 인식 악보
+  if (b.left < wb.left + 8 || b.right > wb.right - 8) wrap.scrollLeft += b.left - (wb.left + wb.width * 0.4);   // 230번: 나란히에서 키워 옆으로 굴리는 다시 그린 악보
   if (b.top >= top && b.bottom <= bottom) return;
   const dy = b.top - (top + Math.max(0, (bottom - top) * 0.3));
   let sc = wrap; while (sc && sc.scrollHeight <= sc.clientHeight + 2) sc = sc.parentElement;
@@ -5525,7 +5563,7 @@ function edRevealPdf(k) {
   const wrap = $('svWrap'), hgt = P.h ? P.el.offsetHeight / P.h : 0; if (!hgt) { setTimeout(edPdfRing, 400); return; }
   const y = P.el.offsetTop + (r.y0 - P.oy) * hgt, yb = P.el.offsetTop + (r.y1 - P.oy) * hgt;
   const wbr = wrap.getBoundingClientRect(), pal = PAL.el && !PAL.el.hidden ? PAL.el.getBoundingClientRect() : null, dockH = $('scoreView').classList.contains('sv-full') ? 0 : (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dockh')) || 0), visB = Math.min(wbr.bottom, innerHeight - dockH, pal && pal.left < wbr.right && pal.right > wbr.left ? pal.top : Infinity), cover = Math.max(0, wbr.bottom - visB);   // 음표판(222번)·연주 막대·화면 밖에 가리는 아래쪽
-  if (y < wrap.scrollTop + 10 || yb > wrap.scrollTop + wrap.clientHeight - 10 - cover) { REC.sync = performance.now() + 700; wrap.scrollTop = Math.max(0, y - wrap.clientHeight * 0.25); }   // 나란히 함께 넘기기가 인식 악보를 끌고 가지 않게
+  if (y < wrap.scrollTop + 10 || yb > wrap.scrollTop + wrap.clientHeight - 10 - cover) { REC.sync = performance.now() + 700; wrap.scrollTop = Math.max(0, y - wrap.clientHeight * 0.25); }   // 나란히 함께 넘기기가 다시 그린 악보를 끌고 가지 않게
   { const tb = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tbh')) || 56, sy = wrap.getBoundingClientRect().top + (y - wrap.scrollTop); if (sy > visB - 30 || sy < tb) window.scrollBy(0, sy - (tb + (visB - tb) * 0.35)); }   // 악보 칸 자체가 화면 아래로 밀려 있으면 쪽을 굴려 보이게(222번)
   // 336번: 단이 화면보다 길면(총보) 단 위쪽만 맞춰져 고른 음이 아래 음표판 뒤에 가렸음 — 파란 동그라미 자리가 안 보이면 그 자리를 보이게
   if (ED.sel && ED.sel.k === k) { edPdfRing(); const rg = ED.rings[0]; if (rg && rg.offsetParent) { const rr = rg.getBoundingClientRect(), wr = wrap.getBoundingClientRect(), pl = PAL.el && !PAL.el.hidden ? PAL.el.getBoundingClientRect() : null, vb = Math.min(wr.bottom, innerHeight - dockH, pl && pl.left < rr.right && pl.right > rr.left ? pl.top : Infinity) - 12; if (rr.height && (rr.bottom > vb || rr.top < wr.top + 8)) { REC.sync = performance.now() + 700; wrap.scrollTop += rr.top - (wr.top + Math.max(40, (vb - wr.top) * 0.35)); } } }
@@ -5548,7 +5586,7 @@ function edAnchorFix() {
 function edAfterDraw() {
   ED.dirty = false; edMark(); kbCurShow(); ptShow(); if (ED.hold) edHoldEnd(); if (!ED.sel) return;
   edVerdictSoon();
-  if (ED.keep) { ED.keep = false; edAnchorFix(); edReveal(); setTimeout(edReveal, 350); }   // 고친 뒤 다시 그리면(나란히 함께 넘기기 포함) 인식 악보가 다른 곳으로 굴러가므로 고른 음을 다시 보이게
+  if (ED.keep) { ED.keep = false; edAnchorFix(); edReveal(); setTimeout(edReveal, 350); }   // 고친 뒤 다시 그리면(나란히 함께 넘기기 포함) 다시 그린 악보가 다른 곳으로 굴러가므로 고른 음을 다시 보이게
 }
 // 원본 PDF(원본·나란히)에서 고른 음의 머리에 파란 동그라미
 function edPdfRing() {
@@ -5573,7 +5611,7 @@ function edJudge(sel, cache) {
     const r = state.lineRes[c.key], sc = (c.item && c.item.sourceScore) || state.score;
     if (!(r && r.geo && r.geo.length === state.bars.length && sc && sc.layouts)) return 'na';
     const g = r.geo[c.k], L = g && sc.layouts[g.page], st = L && L.staves[g.staff]; if (!st || !g.heads || !g.heads.length) return 'na';
-    if (ED.dirty || !REC.doc) edEnsureIds();   // 인식 악보를 아직 다시 그리지 않았으면(원본 PDF만 보는 중 등) 화면용 MusicXML을 새로
+    if (ED.dirty || !REC.doc) edEnsureIds();   // 다시 그린 악보를 아직 다시 그리지 않았으면(원본 PDF만 보는 중 등) 화면용 MusicXML을 새로
     const part = REC.parts[c.s.li]; if (!part) return 'na';
     const ck = c.k + '|' + part.id, back = (cache && cache.get(ck)) || xmlReadBack(recSlice(c.k, c.k + 1, new Set([part.id]))), row = back[c.s.st]; if (cache) cache.set(ck, back);
     const ns = ((row && row[0]) || []).filter(n => !n.rest && !n.tieStop && n.id && (edParse(n.id) || {}).id === c.s.id); if (!ns.length) return 'na';
@@ -5651,7 +5689,7 @@ function recSetXml(xml) {
 const REC_ENC_FMAX = 3;
 function recEncZoom(c) { return svZoom * (c && c.encF > REC_ENC_FMAX ? c.encF / REC_ENC_FMAX : 1); }
 function recApplyZoom() { if (!REC.enc) return; REC.curC = null; REC.rgen++; for (const c of REC.chunks) { const z = (recEncZoom(c) * 100) + '%'; if (c.el.style.width !== z) c.el.style.width = z; } recAfterDraw(); }
-function recXmlOpts() { return { ids: true, evIds: new Map(), lab: svLab, base: svBase, hanja: svHanja }; }   // 화면용 MusicXML 선택(인식 악보·검사기 판정이 같은 글을 쓰게 — 225번 아래 글자 포함)
+function recXmlOpts() { return { ids: true, evIds: new Map(), lab: svLab, base: svBase, hanja: svHanja }; }   // 화면용 MusicXML 선택(다시 그린 악보·검사기 판정이 같은 글을 쓰게 — 225번 아래 글자 포함)
 function edEnsureIds() {
   if (!ED.dirty && REC.doc && REC.evIds) return;
   const xo = recXmlOpts(), xml = buildMusicXml(xo);
@@ -6114,7 +6152,7 @@ function palDragEnd(ev, cancel) {
   ovlSet('pdrag', null); palGhostAt(null); PAL.dragDone = Date.now();
   if (cancel) return;
   const P = q.P || recPosAtPoint(ev.clientX, ev.clientY, q.dur);
-  if (!P) { showMsg('인식 악보의 오선 위에 놓아 주세요.'); return; }
+  if (!P) { showMsg('다시 그린 악보의 오선 위에 놓아 주세요.'); return; }
   if (state.playing) pause();
   const at = opInsert(P.key, P.bi, PAL.voice, P.t, q.dur, P.pitch, PAL.chord);
   if (at) { const id = edIdAt(P.key, P.k, at.v, at.t); if (id) { edSelect(id); edHear(); } kbAfterClick(P, at, q.dur); }
@@ -6719,7 +6757,7 @@ function edTipsShow() {
   if (document.getElementById('edTips')) return;
   const box = document.createElement('div'); box.className = 'ed-tips'; box.id = 'edTips'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '편집 처음 안내');
   box.innerHTML = '<h3>✎ 편집, 이렇게 해요</h3><ol>'
-    + '<li><b>고르기</b> — 인식 악보(나란히면 오른쪽)에서 음을 누르면 파랗게 골라지고 검사기가 열립니다. 아래 <b>음표판</b>으로 높이(♭ ♯ ↓8 ↑8)·길이를 바꿉니다.</li>'
+    + '<li><b>고르기</b> — 다시 그린 악보(나란히면 오른쪽)에서 음을 누르면 파랗게 골라지고 검사기가 열립니다. 아래 <b>음표판</b>으로 높이(♭ ♯ ↓8 ↑8)·길이를 바꿉니다.</li>'
     + '<li><b>넣기·지우기</b> — 음표판 [넣기]를 누르고 오선 위를 누르면(또는 음표 단추를 끌어다 놓으면) 음이 들어가고, [지우기]를 누르고 음을 누르면 지워집니다.</li>'
     + '<li><b>듣고 되돌리기</b> — 고친 음은 보라색. 검사기 [▶ 이 마디]로 바로 들어 보고, ↶(Ctrl+Z)로 되돌립니다. 다 고치면 [저장] 칸에서 MusicXML로 내보냅니다.</li>'
     + '</ol>';
@@ -6737,7 +6775,7 @@ function edModeChanged(on) {
     ED.prevSrc = null;
   }
   edMark(); palRender();
-  if (svSrcEff() === 'side') { REC.key = ''; buildScoreView(); }   // 편집을 켜고 끄면 나란히 인식 악보를 보통 크기 ↔ PDF와 같은 단 나눔으로
+  if (svSrcEff() === 'side') { REC.key = ''; buildScoreView(); }   // 편집을 켜고 끄면 나란히 다시 그린 악보를 보통 크기 ↔ PDF와 같은 단 나눔으로
 }
 function edRender() {
   let el = ED.el; const s = ED.sel;
@@ -6751,7 +6789,7 @@ function edRender() {
   const c = edCtx(), h = tipNode('h3', '');
   h.append(document.createTextNode(c ? `${c.nb.number}마디 ` : '음 '), tipNode('small', '', c ? c.name : ''), btn('✕', () => edSelect(null), { cls: 'ei-x', title: '고르기 풀기 (Esc)' }));
   el.append(h);
-  if (!c) { el.append(tipNode('div', 'ei-sub', '고른 음을 찾지 못했습니다. 인식 악보에서 음을 다시 눌러 주세요.')); return; }
+  if (!c) { el.append(tipNode('div', 'ei-sub', '고른 음을 찾지 못했습니다. 다시 그린 악보에서 음을 다시 눌러 주세요.')); return; }
   const pitched = !!(c.re.midis && c.re.midis.length), nm = e => e.midis && e.midis.length ? e.midis.map(pitchName).join('·') : (c.cfg.role === 'perc' ? '타악' : '쉼');
   el.append(tipNode('div', 'ei-sub', `${c.s.v === 'R' ? '윗' : '아랫'}성부 ${c.s.ord + 1}번째 음 · ${+(c.ce.t.v / c.cb.barLen.v * meterBeats(c.cb).main + 1).toFixed(2)}박${c.s.tie ? ' · 붙임줄로 앞 음에 이어 읽은 음' : ''}`));
   const val = tipNode('div', 'ei-val'); val.append(document.createTextNode(`지금 ${nm(c.ce)} · ${durName(String(c.ce.dur))}`));
@@ -6829,7 +6867,7 @@ document.addEventListener('keydown', ev => {
   if (done) { ev.preventDefault(); ev.stopImmediatePropagation(); }
 }, true);
 window.__ed = { select: id => edSelect(id), silent: key => state.bars.map((b, k) => { const bi = kbBarIdx(key, k); return bi >= 0 && barSilent(state.lineRes[key].bars[bi]) ? k : -1; }).filter(k => k >= 0), stPt: (key, k) => { const S = recStaffOf(key, k); if (!S) return null; const r = S.m.getBoundingClientRect(); return [r.left + r.width * 0.5, (S.top + S.bot) / 2]; }, ptgt: () => ED.ptgt && { key: ED.ptgt.key, k: ED.ptgt.k }, keys: () => Object.keys(state.lineRes).join(','), lvl: k => state.bars[k] ? state.bars[k].events.filter(e => String(e.line) === '0').map(e => +(e.lvl || 0).toFixed(2)) : null, barLen: (key, k) => { const b = state.lineRes[key] && state.lineRes[key].bars[k]; return b ? String(b.barLen) : null; }, sel: () => ED.sel && { ...ED.sel }, ctx: () => { const c = edCtx(); return c && { key: c.key, bi: c.bi, number: c.nb.number, now: c.ce.midis, dur: String(c.ce.dur), orig: c.re.midis, rec: c.rec }; }, verdict: () => ED.verdict && ED.verdict.v, judge: () => edJudge(), ids: () => [...REC.idx.keys()], undoN: () => undoStack.length, noteAt: (x, y) => { const e = document.elementFromPoint(x, y), ch = e && e.closest('.rec-chunk'); return ch ? edNoteAt({ currentTarget: ch, clientX: x, clientY: y }) : 'no chunk ' + (e && e.tagName + '.' + e.className); }, edSnap: () => JSON.stringify([...editStore]), barOk: () => { const c = edCtx(); return !!c && barOk(c.key, c.bi); }, diff: () => diffIdx.map(f => [f.key, f.number, f.n, f.memo]), evs: (key, k) => { const b = state.lineRes[key] && state.lineRes[key].bars[k]; return b ? b.events.map(e => [String(e.t), String(e.dur), e.voice, e.midis || null, e.pos == null ? null : e.pos, !!e.edited, !!e.tie]) : null; }, xml: () => { const x = buildMusicXml(); return x.length; }, xmlFile: () => buildMusicXml(), pos: (x, y) => { const e = document.elementFromPoint(x, y), ch = e && e.closest('.rec-chunk'); if (!ch) return 'no chunk'; const P = recPosAt({ currentTarget: ch, clientX: x, clientY: y }, palDur()); return P && { k: P.k, key: P.key, t: String(P.t), pitch: P.pitch }; }, pal: () => ({ ...PAL, el: !!PAL.el && !PAL.el.hidden, ghost: null }), pdfAt: (x, y) => { const el = document.elementFromPoint(x, y), d = el && el.closest('.sv-page'); if (!d) return 'no page'; const pi = +(d.dataset.panel != null ? d.dataset.panel : d.dataset.page); return edPdfNoteAt(pi, d, { clientX: x, clientY: y }); } };   // 시험용
-window.__recSys = () => { const G = svGeo(); return REC.chunks.flatMap(c => [...c.el.querySelectorAll('g.system')].map(sy => [...sy.querySelectorAll('g.measure')].map(m => { const k = c.from + c.ms.indexOf(m), g = G && G.geo[k]; return g ? g.page + '.' + g.staff : '?'; }))); };   // 시험용(221번): 인식 악보 단마다 마디의 PDF 쪽.단
+window.__recSys = () => { const G = svGeo(); return REC.chunks.flatMap(c => [...c.el.querySelectorAll('g.system')].map(sy => [...sy.querySelectorAll('g.measure')].map(m => { const k = c.from + c.ms.indexOf(m), g = G && G.geo[k]; return g ? g.page + '.' + g.staff : '?'; }))); };   // 시험용(221번): 다시 그린 악보 단마다 마디의 PDF 쪽.단
 window.__recSrcs = () => REC.chunks.map(c => c.src);   // 속도 재기용(229번)
 window.__recWedges = () => ({ n: (REC.parts || []).reduce((n, P) => n + P.ms.reduce((k, m) => k + m.getElementsByTagName('wedge').length, 0), 0), chunks: REC.chunks.map(c => recXWedgeList(c).map(w => w.kind + ':' + w.mi)) });   // 274번 시험
 window.__recState = () => ({ nRender: REC.nRender || 0, tok: REC.tok, nbars: state.bars.length, hl: REC.hl && !REC.hl.hidden ? REC.hl.textContent : '', status: REC.status, chunks: REC.chunks.map(c => [c.from, c.to, c.ms ? c.ms.length : -1]), idx: REC.idx.size, on: REC.on.length, part: svPart, src: svSrcEff(), enc: !!REC.enc, encF: REC.chunks.map(c => c.encF ? +c.encF.toFixed(2) : 0), encK: REC.encK || 1 });
@@ -7082,7 +7120,7 @@ function svMemoMarks() {
 function recMemoMarks(cs) {
   const all = !cs || cs === REC.chunks;
   if (all) for (const m of document.querySelectorAll('#recWrap .sv-memo:not(.editing)')) m.remove(); else for (const c of cs) for (const m of c.el.querySelectorAll('.sv-memo:not(.editing)')) m.remove();
-  if (!REC.chunks || !REC.chunks.length || REC.chunks[0].prn) return;   // 327번: 인식 악보 인쇄 모양은 마디 위 글로
+  if (!REC.chunks || !REC.chunks.length || REC.chunks[0].prn) return;   // 327번: 다시 그린 악보 인쇄 모양은 마디 위 글로
   const ed = MEMO.ed && MEMO.ed.where === 'rec' && MEMO.ed.tag.isConnected ? MEMO.ed.id : null;
   memoEach(all ? null : k => cs.some(c => k >= c.from && k < c.to), ed, (f, k) => memoPlace(k, 'rec', f), 'rec');
 }
@@ -7233,7 +7271,7 @@ function memoNewAt(where, host, cx, cy) {
 function memoEditAt(n, id) {
   const k = state.bars.findIndex(b => b.number === n); if (k < 0) { showMsg(`${n}마디가 없습니다.`); return; }
   const src = svSrcEff(), where = src === 'rec' ? 'rec' : src === 'pdf' || src === 'side' ? 'pdf' : null;
-  if (!where || viewMode !== 'score' || (prnOn() && !PRN.memo)) { showMsg('메모는 원본 악보·인식 악보 보기에서 씁니다.' + (prnOn() && !PRN.memo ? ' 인쇄 모양에서는 [메모 넣기]를 켜 주세요.' : '')); return; }
+  if (!where || viewMode !== 'score' || (prnOn() && !PRN.memo)) { showMsg('메모는 원본 악보·다시 그린 악보 보기에서 씁니다.' + (prnOn() && !PRN.memo ? ' 인쇄 모양에서는 [메모 넣기]를 켜 주세요.' : '')); return; }
   if (id && !memoOf(id)) id = null;
   const wrap = $(where === 'rec' ? 'recWrap' : 'svWrap'), find = () => id ? wrap.querySelector(`.sv-memo[data-id="${id}"]`) : null;
   const go = () => {
@@ -7855,7 +7893,7 @@ function updateEditTools(results) {
   if (!srcs.length) return;
   const total = srcs.reduce((n, s) => n + countEdits(editsFor(s.fp)), 0), oks = srcs.reduce((n, s) => n + countOks(editsFor(s.fp)), 0);
   const miss = (results || []).reduce((n, x) => n + (x.r.editMiss || 0), 0);
-  $('editStatus').textContent = (total ? `이 악보에 저장된 수정 ${total}곳 (고친 마디에 ✎, 편집 중 인식 악보에서는 보라색 음).` : '악보 칸의 [✎ 편집]을 켜고 인식 악보에서 음을 누르면(또는 마디 미리보기의 ✎ 수정) 음정과 음 길이를 고칠 수 있습니다.') + ' 고친 내용은 이 기기에 자동 저장됩니다.'
+  $('editStatus').textContent = (total ? `이 악보에 저장된 수정 ${total}곳 (고친 마디에 ✎, 편집 중 다시 그린 악보에서는 보라색 음).` : '악보 칸의 [✎ 편집]을 켜고 다시 그린 악보에서 음을 누르면(또는 마디 미리보기의 ✎ 수정) 음정과 음 길이를 고칠 수 있습니다.') + ' 고친 내용은 이 기기에 자동 저장됩니다.'
     + (oks ? ` ✓ 맞음으로 확인한 마디 ${oks}곳.` : '') + (miss ? ` 악보 인식이 달라져 ${miss}곳은 적용하지 못했습니다.` : '');
   $('editClearAll').disabled = !(total + oks); $('editExport').disabled = !(total + oks);
 }
@@ -8679,7 +8717,7 @@ let svFlashEl = null;
 function svGoBar(k) {
   const eff = svSrcEff();
   if (eff === 'jg') return jgShow(k, true, true);
-  if (eff !== 'pdf') { const ok = recGoBar(k); if (eff === 'rec') return ok; }   // 인식 악보(나란히면 두 칸 모두)
+  if (eff !== 'pdf') { const ok = recGoBar(k); if (eff === 'rec') return ok; }   // 다시 그린 악보(나란히면 두 칸 모두)
   const r = svRect(k), P = svPanelOf(r); if (!P || !P.w) return false;
   const wrap = $('svWrap');
   try { const sv = $('scoreView').getBoundingClientRect(); if (sv.top < 0 || sv.top > innerHeight * 0.3) $('scoreView').scrollIntoView({ block: 'start' }); } catch (e) {}
@@ -8887,6 +8925,8 @@ $('sAll').addEventListener('click', () => { $('sFrom').value = 1; $('sTo').value
 $('sSync').addEventListener('click', () => { saveLinked = true; syncSaveFromPlay(); $('saveDiff').open = false; });
 // 재생 설정을 바꾸면, 저장 칸을 따로 고치기 전까지는 함께 바뀐다
 for (const id of ['from', 'to', 'optRepeat', 'optCount', 'optMetro', 'optRest', 'optDyn', 'speed', 'rangeAll']) $(id).addEventListener(id === 'rangeAll' ? 'click' : 'change', () => { if (saveLinked) syncSaveFromPlay(); });
+// 349번(화면 ⑤): 설정 칸 긴 설명의 [ⓘ 자세히] — 누르면 그 설명을 끝까지 폄
+document.addEventListener('click', ev => { const b = ev.target && ev.target.closest && ev.target.closest('.hint-i'); if (!b) return; const h = b.parentElement; h.classList.add('open'); b.setAttribute('aria-expanded', 'true'); });
 // 348번(화면 ④): 휴대폰·태블릿 연주 막대 서랍 — 누르거나 위로 밀면 연습 번호·구간·구간 반복·마디 이동을 폄(이 기기에 기억 hapju-dockmore)
 const DOCKMORE = { y: null, moved: false };
 function dockMoreSync() {
@@ -9377,16 +9417,19 @@ async function ghCheck(hadLocal, localSaved) {
 }
 $('ghLoad').addEventListener('click', () => { if (readSettings(settingsKey()) && !confirm('지금 화면의 설정을 저장소의 공유 설정으로 바꿉니다. 계속할까요?')) return; ghLoad(); });
 $('ghSave').addEventListener('click', ghSave);
+// 350번: [공유 저장소에 저장]은 저장 토큰을 넣은 기기(관리자)에만 보임 — 단원에게는 [불러오기]만
+function ghSaveVis() { $('ghSave').hidden = !ghToken(); }
 $('ghTokenSave').addEventListener('click', () => {
   const v = $('ghToken').value.trim(); if (!v) { ghSetState('토큰을 붙여 넣어 주세요.'); return; }
   try { localStorage.setItem(GH_TOKEN_KEY, v); } catch (e) { ghSetState(storeFailMsg(e, '토큰을')); return; }
-  $('ghToken').value = ''; ghSetState('저장 토큰을 이 기기에 넣었습니다. 이제 [공유 저장소에 저장]을 쓸 수 있습니다.', true);
+  $('ghToken').value = ''; ghSaveVis(); ghSetState('저장 토큰을 이 기기에 넣었습니다. 이제 [공유 저장소에 저장]을 쓸 수 있습니다.', true);
 });
 $('ghTokenClear').addEventListener('click', () => {
   if (!ghToken()) { ghSetState('이 기기에는 저장 토큰이 들어 있지 않습니다.'); return; }
   if (!confirm('이 기기에 넣어 둔 저장 토큰을 지울까요?\n지우면 이 기기에서는 토큰을 다시 넣기 전까지 공유 저장소에 저장할 수 없습니다. (GitHub의 토큰 자체는 그대로입니다)')) return;
-  try { localStorage.removeItem(GH_TOKEN_KEY); } catch (e) {} $('ghToken').value = ''; ghSetState('이 기기의 저장 토큰을 지웠습니다.');
+  try { localStorage.removeItem(GH_TOKEN_KEY); } catch (e) {} $('ghToken').value = ''; ghSaveVis(); ghSetState('이 기기의 저장 토큰을 지웠습니다.');
 });
+ghSaveVis();
 $('ghRepoName').textContent = GH_REPO;
 
 // ---------- PDF 읽기 ----------
@@ -9453,7 +9496,7 @@ function clearScoreUi() {
   svPart = null; svParts = []; svCurrent = -1; svOverData = null; svKey = null;
   const ov = $('svOver'); if (ov && ov.checked) ov.checked = false;
   if (svEditing) setSvEdit(false);   // 258번: 단추 click() 대신 — 예시 장단에서 [편집]을 흐리게(disabled) 하면 click()은 아무 일도 하지 않음
-  svSrc = 'pdf'; ED.prevSrc = null; svInfoK = -1; saveViewPref();   // 220번: 악보를 새로 불러오면 늘 원본 PDF 보기로 시작(쪽 그림이 없는 악보는 svSrcEff가 인식 악보로)
+  svSrc = 'pdf'; ED.prevSrc = null; svInfoK = -1; saveViewPref();   // 220번: 악보를 새로 불러오면 늘 원본 PDF 보기로 시작(쪽 그림이 없는 악보는 svSrcEff가 다시 그린 악보로)
   const w = $('svWrap'); if (w) { w.scrollTop = 0; w.scrollLeft = 0; }
   $('warnList').textContent = '';
   const ti = $('songTitleIn'); if (ti) { ti.value = ''; ti.placeholder = ''; }
@@ -10582,13 +10625,13 @@ function buildMusicXml(xo) {
     });
   }
   const oneGroup = groups.length === 1 && groups[0].lines.length === 1;
-  if (SCREEN) xo.partKeys = groups.map(g => g.lines.map(ln => ln.key));   // 인식 악보 보기: 파트(P1…) → 그 파트의 줄 열쇠들('OO만' 보기)
+  if (SCREEN) xo.partKeys = groups.map(g => g.lines.map(ln => ln.key));   // 다시 그린 악보 보기: 파트(P1…) → 그 파트의 줄 열쇠들('OO만' 보기)
   groups.forEach((g, li) => {
     const SS = g.lines.map(ln => {
       // 옥타브 설정(태평소처럼 한 옥타브 낮게 적은 악기 등): 예전에는 음 이름을 옮겨 적어 피날레·뮤즈스코어에서 PDF보다 한 옥타브 높게 보였음 →
       // 파트의 모든 줄이 같은 옥타브면 적힌 음은 PDF 그대로 두고 <transpose><octave-change>로 소리만 옮김(202번). 줄마다 다르면 예전처럼 옮겨 적음
       const gOct = g.lines.every(l => (l.c.oct || 0) === (g.lines[0].c.oct || 0)) ? (g.lines[0].c.oct || 0) : null;
-      const perc = ln.c.role === 'perc', oct = gOct != null ? 0 : 12 * (ln.c.oct || 0), mine = e => e.line === ln.key || (e.line == null && ln.key === 'p');   // 257번: 예시 장단은 음에 줄 표시가 없음(한 줄뿐) — 빠져 인식 악보·정간보가 비었음
+      const perc = ln.c.role === 'perc', oct = gOct != null ? 0 : 12 * (ln.c.oct || 0), mine = e => e.line === ln.key || (e.line == null && ln.key === 'p');   // 257번: 예시 장단은 음에 줄 표시가 없음(한 줄뿐) — 빠져 다시 그린 악보·정간보가 비었음
       const allM = []; for (let bi = 0; bi < nb; bi++) for (const e of evOf(bi, ln.key)) if (e.midis) for (const m of e.midis) allM.push(m + oct + shift);
       const avg = allM.length ? allM.reduce((a, b) => a + b, 0) / allM.length : 72;
       const res = resOf(ln.key), item = state.lineList.find(l => cfgKey(l.id) === ln.key);
@@ -11205,10 +11248,12 @@ soundSummary();
 const NARROW = window.matchMedia('(max-width: 900px)');
 const TAB_KEY = 'hapju.tab';
 let curTab = (() => { try { return localStorage.getItem(TAB_KEY) || 'inst'; } catch (e) { return 'inst'; } })();
-if (!['inst', 'tempo', 'play', 'save', 'tone'].includes(curTab)) curTab = 'inst';
+if (curTab === 'tone') curTab = 'play';   // 351번: 음색 칸은 [연주] 칸 아래로
+if (!['inst', 'tempo', 'play', 'save'].includes(curTab)) curTab = 'inst';
 if (/[#&]allpanes\b/.test(location.hash)) document.body.classList.add('all-panes');   // 시험용: 모든 칸을 펼쳐 보이기
 function showTab(t, open) {
-  if (t !== 'tone' && demoAudio) demoStop();   // 음색 칸을 떠나면 들어보기(되풀이)를 멈춤
+  let toTone = false; if (t === 'tone') { t = 'play'; toTone = true; }   // 351번: 음색은 [연주] 칸 아래 '음색 · 기본 음량'(펴고 그리로)
+  if (t !== 'play' && demoAudio) demoStop();   // 음색(연주 칸)을 떠나면 들어보기(되풀이)를 멈춤
   curTab = t;
   try { localStorage.setItem(TAB_KEY, t); } catch (e) {}
   document.querySelectorAll('.tab2').forEach(b => { const on = b.dataset.tab === t; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; });
@@ -11216,7 +11261,9 @@ function showTab(t, open) {
   if (open && NARROW.matches) setSheet(true); else if (open && window.__layOpen && document.body.classList.contains('side-off')) window.__layOpen(true);   // 235번: 넓은 화면에서 닫힌 패널이면 염
   document.querySelectorAll('.dtab').forEach(b => b.classList.toggle('on', document.body.classList.contains('sheet-open') && b.dataset.tab === t));
   const sb = $('sidebar'); if (sb && !NARROW.matches) sb.scrollTop = 0;
+  if (toTone) { $('toneBox').open = true; goPane('play', $('tonePanel')); }
 }
+$('toneBox').addEventListener('toggle', () => { if (!$('toneBox').open && demoAudio) demoStop(); });   // 351번: 음색 칸을 접으면 들어보기를 멈춤
 function setSheet(on) {
   if (!on && demoAudio) demoStop();   // 서랍을 닫으면 들어보기를 멈춤
   document.body.classList.toggle('sheet-open', !!on);
@@ -12029,7 +12076,7 @@ function svHiddenPanel(P) {
 function svHiddenToggle() { try { localStorage.setItem('hapju-svHidden', $('svHidden').checked ? '1' : '0'); } catch (e) {} for (const P of svPages.values()) if (P.canvas) svHiddenPanel(P); }
 function svOverToggle() { svOverData = null; for (const P of svPages.values()) if (P.canvas) svOverPanel(P); }
 $('svOver').addEventListener('change', svOverToggle);
-try { if (localStorage.getItem('hapju-svHidden') === '0') $('svHidden').checked = false; } catch (e) {}
+
 $('svHidden').addEventListener('change', svHiddenToggle);
 // ---------- 업데이트 이력 창 ----------
 function openHistory() {

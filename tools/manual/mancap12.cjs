@@ -79,7 +79,7 @@ const stop = p => p.evaluate(() => { const s = window.__st; if (s && s.playing) 
       if (want('11b_save_tab2')) { await p.evaluate(() => document.getElementById('setBox').scrollIntoView({ block: 'start' })); await p.waitForTimeout(300); await el(p, '#sidebar', '11b_save_tab2', 0); }
       if (want('11c_share')) { await p.evaluate(() => { document.getElementById('ghTokenBox').open = true; document.getElementById('ghBox').scrollIntoView({ block: 'start' }); }); await p.waitForTimeout(300); await el(p, '#sidebar', '11c_share', 0); }
       if (want('27_tone_tab')) {
-        await p.click('#tab-tone'); await p.waitForTimeout(400);
+        await p.click('#tab-play'); await p.evaluate(() => { document.getElementById('toneBox').open = true; }); await p.waitForTimeout(400);   // 351번: 음색은 [연주] 칸 아래
         const set = (id, f, v) => p.evaluate(([id, f, v]) => { const c = document.querySelector(`.tone-card[data-id="${id}"]`); if (!c) return; const i = [...c.querySelectorAll('input[type=range]')].find(e => e.id.endsWith('-' + f)); if (!i) return; i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); }, [id, f, v]);
         await set('taepyeongso', 'vol', 80); await set('taepyeongso', 'hi', -3);
         await p.evaluate(() => { const c = document.querySelector('.tone-card[data-id="taepyeongso"]'); if (!c) return; c.open = true; const sb = document.getElementById('sidebar'); sb.scrollTop = 0; sb.scrollTop = c.getBoundingClientRect().top - sb.getBoundingClientRect().top - 330; });

@@ -29,7 +29,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
  await choose('해금'); await choose('가야금'); await close();
  s = await st();
  ok(s.btn === '가야금만' && s.cs === '원본: 가야금 파트보' && s.pages === 6, '둘째로 고르면 앞의 것은 풀리고 가야금 파트보 6쪽 ' + JSON.stringify(s));
- await view('인식 악보'); await p.waitForTimeout(1500);
+ await view('다시 그린 악보'); await p.waitForTimeout(1500);
  await open();
  ok(await p.evaluate(() => [...document.querySelectorAll('#svPartPop input')].every(x => x.type === 'checkbox')), '인식 악보: 예전처럼 여럿(네모)');
  await choose('해금'); await close(); s = await st();

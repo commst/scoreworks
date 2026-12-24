@@ -38,7 +38,7 @@ const audit = () => {
     await p.goto('file://' + HTML); await p.waitForTimeout(400);
     const check = async (state) => { const bad = await p.evaluate(audit); total += bad.length; console.log(`${scheme} ${nm} ${state}: ${bad.length ? 'LOW ' + bad.length : 'ok'}`); bad.slice(0, 6).forEach(x => console.log('   ' + x)); if (SHOT) await p.screenshot({ path: `${SHOT}/c-${scheme}-${nm}-${state}.png` }); };
     await check('welcome');
-    await p.setInputFiles('#pdfInput', pick('44e95fb3'));
+    await p.setInputFiles('#pdfInput', pick(process.env.PRE || '44e95fb3'));   // 이 샘플이 없는 곳은 PRE=1aeefe07 처럼
     await p.waitForFunction(() => document.querySelectorAll('#lineList .lcard').length > 1, null, { timeout: 60000 }); await p.waitForTimeout(500);
     await check('map');
     for (const t of ['inst', 'tempo', 'play', 'save']) { if (w < 900) { await p.click(`.dtab[data-tab="${t}"]`); } else await p.click('#tab-' + t); await p.waitForTimeout(350); await check('tab-' + t); }
@@ -46,8 +46,8 @@ const audit = () => {
     await p.click('#expandAll').catch(() => {});
     await p.click('#filesBtn'); await p.waitForTimeout(250); await check('files'); await p.click('#filesClose');
     await p.click('#helpBtn'); await p.waitForTimeout(250); await check('help'); await p.keyboard.press('Escape');
-    await p.click('#helpBtn').then(() => p.click('#histBtn')).catch(() => {});   // 347번: 이력은 사용법 창 머리 await p.waitForTimeout(250); if (await p.$('.hist-dlg')) { await check('history'); await p.keyboard.press('Escape'); }
-    await p.click('#viewScore'); await p.waitForTimeout(1500); await check('score'); await p.click('#svFull'); await p.waitForTimeout(800); await check('score-full'); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+    await p.click('#helpBtn').then(() => p.click('#histBtn')).catch(() => {}); await p.waitForTimeout(250); if (await p.$('.hist-dlg')) { await check('history'); await p.keyboard.press('Escape'); await p.waitForTimeout(150); } if (await p.evaluate(() => { const h = document.getElementById('helpView'); return !!h && h.checkVisibility(); })) await p.keyboard.press('Escape');   // 347번: 이력은 사용법 창 머리 — 이력을 닫은 뒤 사용법 창도 닫음
+    await p.click('#viewScore'); await p.waitForTimeout(1500); await check('score'); await p.evaluate(() => document.getElementById('svFull').click()); await p.waitForTimeout(800); await check('score-full'); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
     if (errs.length) console.log('  errors', errs);
     await ctx.close();
   }

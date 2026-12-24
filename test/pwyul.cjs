@@ -55,7 +55,7 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   ok('  아래 글자 구음: 적은 구음 + 장구 구음, 율명은 없음', g1.includes('동') && g1.some(x => /덩|덕|쿵/.test(x)) && !g1.includes('중'), g1.slice(0, 8).join(' '));
   await p.click('#svPractice'); await p.waitForTimeout(300);
   // ③ 정간보
-  await p.click('#viewJg'); await p.waitForTimeout(1500);
+  await p.click('#viewMore'); await p.waitForTimeout(150); await p.click('#viewJg'); await p.waitForTimeout(1500);   // 351번: 정간보는 [더 보기 ▾] 안
   const jg = await p.evaluate(() => { const cols = document.querySelectorAll('#jgWrap .jg-col'); return { n: cols.length, txt: [...cols].slice(0, 4).map(c => c.textContent).join(' | '), head: (document.querySelector('#jgWrap .jg-head') || {}).textContent, vis: !document.getElementById('jgWrap').hidden && document.getElementById('recWrap').hidden && document.getElementById('svWrap').hidden }; });
   ok('③ 정간보: 마디마다 한 줄(170)', jg.n === 170 && jg.vis, JSON.stringify({ n: jg.n, head: jg.head }));
   await setSel('svLab', 'yul'); await p.waitForTimeout(800);

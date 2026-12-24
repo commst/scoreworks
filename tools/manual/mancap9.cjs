@@ -14,7 +14,7 @@ const O = __SWR + '/work/manual/img/', HTML = 'file://' + __SWR + '/web/deploy-h
   await p.waitForFunction(() => !document.body.classList.contains('welcome') && document.querySelectorAll('#lineList .lcard').length > 1, null, { timeout: 90000 }); await p.waitForTimeout(1200);
   await p.evaluate(() => { const m = document.getElementById('msg'); if (m && !m.hidden) m.click(); });
   // 27: 음색 칸
-  await p.click('#tab-tone'); await p.waitForTimeout(400);
+  await p.click('#tab-play'); await p.evaluate(() => { document.getElementById('toneBox').open = true; }); await p.waitForTimeout(400);   // 351번: 음색은 [연주] 칸 아래
   const set = (id, f, v) => p.evaluate(([id, f, v]) => { const c = document.querySelector(`.tone-card[data-id="${id}"]`), i = [...c.querySelectorAll('input[type=range]')].find(e => e.id.endsWith('-' + f)); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); }, [id, f, v]);
   await set('taepyeongso', 'vol', 80); await set('taepyeongso', 'hi', -3); await set('북', 'mid', 4);
   await p.evaluate(() => { const c = document.querySelector('.tone-card[data-id="taepyeongso"]'); c.open = true; const sb = document.getElementById('sidebar'); sb.scrollTop = 0; sb.scrollTop = c.getBoundingClientRect().top - sb.getBoundingClientRect().top - 330; });

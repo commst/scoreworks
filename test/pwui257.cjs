@@ -26,7 +26,7 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   await p.click('#viewRec'); await p.waitForFunction(() => document.querySelectorAll('#recWrap g.note').length > 0, null, { timeout: 60000 }).catch(() => {});
   const rn = await p.evaluate(() => document.querySelectorAll('#recWrap g.note').length);
   ok('① 예시 장단 인식 악보에 음표', rn > 40, 'notes ' + rn);
-  await p.click('#viewJg'); await p.waitForTimeout(2000);
+  await p.click('#viewMore'); await p.waitForTimeout(150); await p.click('#viewJg'); await p.waitForTimeout(2000);   // 351번: 정간보는 [더 보기 ▾] 안
   const jn = await p.evaluate(() => [...document.querySelectorAll('#jgWrap .jg-sub')].filter(x => x.textContent.trim()).length);
   ok('① 예시 장단 정간보에 구음', jn > 30, 'cells ' + jn);
   await p.click('#viewScore').catch(() => {});

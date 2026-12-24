@@ -17,7 +17,7 @@ const open = async (b, opt) => { const p = await (await b.newContext(opt)).newPa
     await p.evaluate(() => { const v = [...document.querySelectorAll('button')].find(x => /악보로 보기/.test(x.textContent) && x.offsetParent); if (v) v.click(); }); await p.waitForTimeout(1500);
     ok('악보로 보기 중', await p.evaluate(() => document.body.classList.contains('sv-mode')));
     ok('경고 목록 숨김', !(await p.isVisible('#warnList')));
-    ok('[검토 n] 보임·수', await p.isVisible('#svRev') && /검토 \d+/.test(await p.textContent('#svRev')), await p.textContent('#svRev'));   // 248번: 경고는 [검토] 창 안
+    ok('[검토 n] 보임·수', await p.isVisible('#svRev') && /확인 \d+/.test(await p.textContent('#svRev')), await p.textContent('#svRev'));   // 248번: 경고는 [검토] 창 안
     ok('화면 폭 넘침 없음', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), await p.evaluate(() => document.documentElement.scrollWidth + '/' + innerWidth));   // 248번: 정보 줄 긴 글이 폭을 넓히던 것
     await p.click('#svRev'); await p.waitForTimeout(300); await p.screenshot({ path: '/tmp/revpop-phone.png' }); ok('[검토] 창이 화면 안', await p.evaluate(() => document.getElementById('svRevPop').getBoundingClientRect().right <= document.documentElement.clientWidth));
     ok('[⚠ 경고] 보임', await p.isVisible('#svWarn'), await p.textContent('#svWarn'));
