@@ -4,6 +4,7 @@ const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리(�
 // MusicXML(고를 때만, 글 일부마다 words), 인쇄 모양(원본 PDF 그림 / 인식 악보 글), 자리 되돌리기, 지우기
 // NODE_PATH=$NPM_TOOLS/node_modules node test/pwmemo.cjs [접두어]
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'), cp = require('child_process');
+const { pdfErrs } = require('./_pdfcheck.cjs');
 const pre = process.argv[2] || 'e8f58449', SM = __SWR + '/samples/', t = '/tmp/pick-' + pre + '.pdf', OUT = '/tmp/pwmemo-out.pdf';
 fs.copyFileSync(SM + fs.readdirSync(SM).find(f => f.startsWith(pre)), t);
 const PDFLIB = (process.env.PDFLIB || __SWR + '/work/pdflib/node_modules/pdf-lib/dist/pdf-lib.min.js');
@@ -125,7 +126,8 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   await p.evaluate(() => { const a = document.querySelector('audio'); if (a) a.pause(); });
   await p.evaluate(() => window.__prn.make().then(r => { window.__pdfB = r.bytes; }));
   fs.writeFileSync(OUT, Buffer.from(await p.evaluate(() => window.__pdfB)));
-  const imgs = cp.execSync(`pdfimages -list "${OUT}" | tail -n +3 | awk '$3=="image"' | wc -l`).toString().trim();
+  { const e = pdfErrs(OUT); ok('359 PDF 읽기 오류 없음', e.n === 0, e.n + '줄 ' + e.first); }
+  const imgs = cp.execSync(`pdfimages -list "${OUT}" 2>/dev/null | tail -n +3 | awk '$3=="image"' | wc -l`).toString().trim();   // 359번: 오류 글이 많아도 멈추지 않게
   ok('PDF에 메모 그림 3개', +imgs === 3, imgs + '개');
   if (process.env.PNG) cp.execSync(`pdftoppm -r 80 -png -f 1 -l 1 "${OUT}" ${process.env.PNG}`);
   await p.evaluate(() => { const c = document.getElementById('prnMemo'); c.checked = false; c.dispatchEvent(new Event('change')); }); await p.waitForTimeout(1500);

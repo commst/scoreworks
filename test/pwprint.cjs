@@ -2,20 +2,25 @@ const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리(�
 // 312번 시험: 고른 악기만 원본 악보 그대로 PDF로 — '보기'에서 대금·장구·대고(북) 고르기 → 인쇄 모양(흰 쪽 카드) → 묶음 사이 공백(관악 | 타악),
 // 단 사이 공백, 첫 쪽 맨 위 제목 부분, 공백 바꾸기, PDF로 저장(쪽 수·제목·악기 이름 글자), 띠 누르기(재생 위치), 끄기
 // 325번: 원본 악보에서 악기를 고르면 단추 없이 바로 인쇄 모양 · 재생하면 노란 칸·빨간 선이 인쇄 모양 띠 안에서 따라감 · 끄면 기억(다음에 골라도 띠) · 다시 켬
+// 359번(점검 12번): 만든 PDF를 끝까지 읽어 오류 0 + ScoreWorks로 다시 열어 고른 줄만, 마디마다 음 수 = 총보(338번 회귀를 잡도록)
 // NODE_PATH=$NPM_TOOLS/node_modules node test/pwprint.cjs [접두어] [PDF 저장 경로]
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'), cp = require('child_process');
+const { pdfErrs, lineSig, sigCmp } = require('./_pdfcheck.cjs');
 const pre = process.argv[2] || 'e8f58449', SM = __SWR + '/samples/', t = '/tmp/pick-' + pre + '.pdf', OUT = process.argv[3] || '/tmp/pwprint-out.pdf';
 fs.copyFileSync(SM + fs.readdirSync(SM).find(f => f.startsWith(pre)), t);
 const PDFLIB = (process.env.PDFLIB || __SWR + '/work/pdflib/node_modules/pdf-lib/dist/pdf-lib.min.js');
 const VRV = __SWR + '/work/vrv/node_modules/verovio/dist/', HTML = 'file://' + path.resolve(process.env.HTML || __dirname + '/../dist/index.html');
 let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'ok   ' : 'FAIL ') + n + (x ? ' ' + x : '')); };
+const route = async p => {
+  await p.route('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/**', r => { const f = r.request().url().split('pdfjs-dist@4.10.38/')[1].replace('.min.mjs', '.mjs'); r.fulfill({ path: __SWR + '/web/node_modules/pdfjs-dist/' + f, contentType: 'text/javascript' }); });
+  await p.route('https://cdn.jsdelivr.net/npm/verovio@*/dist/**', r => { const f = r.request().url().split('/dist/')[1]; r.fulfill({ path: VRV + f, contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } }); });
+  await p.route('https://cdn.jsdelivr.net/npm/pdf-lib@*/**', r => r.fulfill({ path: PDFLIB, contentType: 'text/javascript' }));
+};
 (async () => {
   const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept());
   await p.addInitScript(() => { try { localStorage.setItem('hapju-tips-edit', '1'); localStorage.removeItem('hapju-print'); } catch (e) {} });
-  await p.route('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/**', r => { const f = r.request().url().split('pdfjs-dist@4.10.38/')[1].replace('.min.mjs', '.mjs'); r.fulfill({ path: __SWR + '/web/node_modules/pdfjs-dist/' + f, contentType: 'text/javascript' }); });
-  await p.route('https://cdn.jsdelivr.net/npm/verovio@*/dist/**', r => { const f = r.request().url().split('/dist/')[1]; r.fulfill({ path: VRV + f, contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } }); });
-  await p.route('https://cdn.jsdelivr.net/npm/pdf-lib@*/**', r => r.fulfill({ path: PDFLIB, contentType: 'text/javascript' }));
+  await route(p);
   await p.goto(HTML); await p.waitForTimeout(800);
   await p.setInputFiles('#pdfInput', t);
   await p.waitForFunction(() => /읽었습니다/.test(document.getElementById('fileInfo').textContent), null, { timeout: 120000 });
@@ -97,7 +102,16 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   ok('PDF에 원본 악기 이름(대금·장구·대고)', /대\s*금/.test(tx) && /장\s*구/.test(tx) && /대\s*고/.test(tx));
   ok('고르지 않은 악기 이름은 없음(가야금)', !/가\s*야\s*금/.test(tx) || !/가\s*야\s*금/.test(src1));
   ok('334 마디 번호를 글꼴로 적지 않음(Helvetica 없음 — ScoreWorks로 다시 열어도 보이게)', !/Helvetica/.test(cp.execSync(`pdffonts "${OUT}"`).toString()));
-  { const pe = cp.spawnSync('pdftotext', [OUT, '/dev/null'], { maxBuffer: 64 << 20 }).stderr.toString(); ok('340 PDF 읽기 오류 없음(지운 개체를 가리키는 글꼴 없음 — 338번 합치기 순서)', !/Syntax Error/.test(pe), pe.split('\n')[0]); }
+  { const e = pdfErrs(OUT); ok('340 PDF 읽기 오류 없음(지운 개체를 가리키는 글꼴 없음 — 338번 합치기 순서)', e.n === 0, e.n + '줄 ' + e.first); }
+  { // 359번: 새 기기처럼(저장한 설정 없음) 그 PDF를 열면 고른 줄만, 마디·음 수가 총보의 그 줄과 같음
+    const A = await lineSig(p), q = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage(); q.on('pageerror', e => errs.push('다시 열기: ' + e.message)); q.on('dialog', d => d.accept());
+    await route(q); await q.goto(HTML); await q.waitForTimeout(800); await q.setInputFiles('#pdfInput', OUT);
+    await q.waitForFunction(() => /읽었습니다|못/.test(document.getElementById('fileInfo').textContent), null, { timeout: 120000 }); await q.waitForTimeout(1200);
+    const B = await lineSig(q), c = sigCmp(A, B);
+    ok('359 다시 열면 고른 줄만', B.lines.length === want.length, B.info + ' / ' + B.lines.join(', '));
+    ok('359 다시 열어 마디마다 음 수 = 총보', c.ok, c.msg);
+    await q.context().close();
+  }
   // 322번 마디 번호: 줄 첫 마디(기본) → 모든 마디 → 안 함. 단 첫 띠의 표시 띠(빠르기 등)
   const nums = async v => { if (v) { await p.selectOption('#prnNum', v); await p.waitForTimeout(400); await p.waitForFunction(() => document.querySelectorAll('#svWrap .sv-prn-page').length > 0 && window.__prn.lay(), null, { timeout: 30000 }); await p.waitForTimeout(800); }
     const L = await p.evaluate(() => window.__prn.lay()); return L.pages.flat().reduce((a, x) => a + (x.nums || 0), 0); };

@@ -1,21 +1,26 @@
 const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리 — 맥 등은 SW_ROOT로 바꿈
 // 313번 시험: 인식 악보에서도 고른 악기만 PDF로 — 인식 악보 보기에서 '보기'로 대금·장구 고르기 → [📄 고른 악기 PDF로 만들기] → A4 흰 쪽 카드(Verovio SVG),
 // 인쇄 모양 줄(오선 크기 보임·묶음 사이 숨김), 오선 크기 바꾸면 쪽 수 바뀜, PDF로 저장(쪽 수·A4·그림), 끄기 → 보통 인식 악보
+// 359번(점검 12번): 저장한 PDF를 끝까지 읽어 오류 0 + ScoreWorks로 다시 열면(안에 넣은 MusicXML) 고른 줄만, 마디마다 음 수 = 총보
 // NODE_PATH=$NPM_TOOLS/node_modules node test/pwprintrec.cjs [접두어] [PDF 저장 경로]   (PHONE=1 휴대폰)
 const { chromium, devices } = require('playwright'); const fs = require('fs'), path = require('path');
+const { pdfErrs, lineSig, sigCmp } = require('./_pdfcheck.cjs');
 const pre = process.argv[2] || 'e8f58449', SM = __SWR + '/samples/', t = '/tmp/pick-' + pre + '.pdf', OUT = process.argv[3] || '/tmp/pwprintrec-out.pdf';
 fs.copyFileSync(SM + fs.readdirSync(SM).find(f => f.startsWith(pre)), t);
 const PDFLIB = (process.env.PDFLIB || __SWR + '/work/pdflib/node_modules/pdf-lib/dist/pdf-lib.min.js');
 const VRV = __SWR + '/work/vrv/node_modules/verovio/dist/', HTML = 'file://' + path.resolve(process.env.HTML || __dirname + '/../dist/index.html');
 let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'ok   ' : 'FAIL ') + n + (x ? ' ' + x : '')); };
+const route = async p => {
+  await p.route('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/**', r => { const f = r.request().url().split('pdfjs-dist@4.10.38/')[1].replace('.min.mjs', '.mjs'); r.fulfill({ path: __SWR + '/web/node_modules/pdfjs-dist/' + f, contentType: 'text/javascript' }); });
+  await p.route('https://cdn.jsdelivr.net/npm/verovio@*/dist/**', r => { const f = r.request().url().split('/dist/')[1]; r.fulfill({ path: VRV + f, contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } }); });
+  await p.route('https://cdn.jsdelivr.net/npm/pdf-lib@*/**', r => r.fulfill({ path: PDFLIB, contentType: 'text/javascript' }));
+};
 (async () => {
   const PH = !!process.env.PHONE;
   const b = await chromium.launch(), ctx = await b.newContext(PH ? { ...devices['iPhone 13'], acceptDownloads: true } : { viewport: { width: 1440, height: 900 }, acceptDownloads: true });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept());
   await p.addInitScript(() => { try { localStorage.setItem('hapju-tips-edit', '1'); localStorage.removeItem('hapju-print'); } catch (e) {} });
-  await p.route('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/**', r => { const f = r.request().url().split('pdfjs-dist@4.10.38/')[1].replace('.min.mjs', '.mjs'); r.fulfill({ path: __SWR + '/web/node_modules/pdfjs-dist/' + f, contentType: 'text/javascript' }); });
-  await p.route('https://cdn.jsdelivr.net/npm/verovio@*/dist/**', r => { const f = r.request().url().split('/dist/')[1]; r.fulfill({ path: VRV + f, contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } }); });
-  await p.route('https://cdn.jsdelivr.net/npm/pdf-lib@*/**', r => r.fulfill({ path: PDFLIB, contentType: 'text/javascript' }));
+  await route(p);
   await p.goto(HTML); await p.waitForTimeout(800);
   await p.setInputFiles('#pdfInput', t);
   await p.waitForFunction(() => /읽었습니다/.test(document.getElementById('fileInfo').textContent), null, { timeout: 120000 });
@@ -73,6 +78,16 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   ok('PDF 파일 이름(곡_악기.pdf)', /\.pdf$/.test(nm2) && /_대금·장구/.test(nm2), nm2 + ' ' + ((Date.now() - t0) / 1000).toFixed(1) + '초');
   const PL = require(PDFLIB.replace('pdf-lib.min.js', 'pdf-lib.js')), doc = await PL.PDFDocument.load(fs.readFileSync(OUT)), pg = doc.getPage(0).getSize();
   ok('PDF 쪽 수 = 카드 수, A4', doc.getPageCount() === n0 && Math.abs(pg.width - 595.28) < 0.1 && Math.abs(pg.height - 841.89) < 0.1, doc.getPageCount() + '쪽 ' + (fs.statSync(OUT).size / 1024 | 0) + 'KB');
+  { const e = pdfErrs(OUT); ok('359 PDF 읽기 오류 없음', e.n === 0, e.n + '줄 ' + e.first); }
+  { // 359번: 새 기기처럼 그 PDF를 열면 안에 넣은 MusicXML(324번)로 고른 줄만, 마디·음 수가 총보의 그 줄과 같음
+    const A = await lineSig(p), q = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage(); q.on('pageerror', e => errs.push('다시 열기: ' + e.message)); q.on('dialog', d => d.accept());
+    await route(q); await q.goto(HTML); await q.waitForTimeout(800); await q.setInputFiles('#pdfInput', OUT);
+    await q.waitForFunction(() => /읽었습니다|못/.test(document.getElementById('fileInfo').textContent), null, { timeout: 120000 }); await q.waitForTimeout(1200);
+    const B = await lineSig(q), c = sigCmp(A, B);
+    ok('359 다시 열면 고른 줄만(MusicXML)', B.lines.length === want.length && await q.evaluate(() => !!(window.__st.score && window.__st.score.xml)), B.info + ' / ' + B.lines.join(', '));
+    ok('359 다시 열어 마디마다 음 수 = 총보', c.ok, c.msg);
+    await q.context().close();
+  }
   // 327번: 쪽 카드 = 따라가기 조각(마디 범위가 모든 마디를 덮음)
   const ch = await p.evaluate(() => { const s = window.__recState(); return { n: s.chunks.length, cards: document.querySelectorAll('#recWrap .rec-prn-page').length, bars: s.nbars, cover: s.chunks.reduce((a, c) => a + (c[1] - c[0]), 0), cont: s.chunks.every((c, i) => !i || c[0] === s.chunks[i - 1][1]) }; });
   ok('327 쪽 카드마다 마디 범위(모든 마디)', ch.n === ch.cards && ch.cover === ch.bars && ch.cont, JSON.stringify(ch));

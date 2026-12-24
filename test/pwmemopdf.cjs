@@ -1,8 +1,10 @@
 const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리 — 맥 등은 SW_ROOT로 바꿈
 // 330번 시험: 메모 넣은 PDF 저장 — 연 PDF 전체에 메모(도장 주석, 'ScoreWorks 메모' 층)와 메모 자료(PDF 정보)를 넣고,
 // 그 PDF를 새 기기(빈 저장소)에서 다시 열면 메모가 그대로 나오고 고치고 지울 수 있으며, 다시 저장하면 지운 메모 그림이 남지 않음
+// 359번(점검 12번): 저장한 PDF를 끝까지 읽어 오류 0, 다시 열면 줄·마디마다 음 수가 원래 PDF와 같음(메모 그림이 음으로 읽히거나 PDF가 깨지지 않음)
 // NODE_PATH=$NPM_TOOLS/node_modules node test/pwmemopdf.cjs [접두어]
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
+const { pdfErrs, lineSig, sigCmp } = require('./_pdfcheck.cjs');
 const pre = process.argv[2] || 'e8f58449', SM = __SWR + '/samples/', t = '/tmp/pick-' + pre + '.pdf', OUT = '/tmp/pick-memopdf.pdf', OUT2 = '/tmp/pick-memopdf2.pdf';
 fs.copyFileSync(SM + fs.readdirSync(SM).find(f => f.startsWith(pre)), t);
 const PDFLIB = (process.env.PDFLIB || __SWR + '/work/pdflib/node_modules/pdf-lib/dist/pdf-lib.min.js');
@@ -51,16 +53,20 @@ const annots = async f => {   // 335번: 메모는 쪽 그림(SWMemo 흐름 안 
   ok('쪽 수 그대로(연 PDF 전체)', A.pages === (await Lb.PDFDocument.load(fs.readFileSync(t))).getPageCount(), String(A.pages));
   ok('PDF 정보에 메모 자료', A.info && A.info.format === 'scoreworks-memos' && Object.values(A.info.memos).length === 3);
   ok('파일 이름 _메모.pdf', /_메모\.pdf$/.test(r.name), r.name);
+  { const e = pdfErrs(OUT); ok('359 메모 넣은 PDF 읽기 오류 없음', e.n === 0, e.n + '줄 ' + e.first); }
+  const A0 = await lineSig(p);
   // 2) 새 기기(빈 저장소)에서 그 PDF 열기
   const q = await page(); await load(q, OUT); await q.waitForFunction(() => window.__memo.list().length > 0, null, { timeout: 8000 }).catch(() => {});
   const L = await q.evaluate(() => window.__memo.list().map(m => m.n + ':' + m.t).sort());
   ok('다른 기기에서 열어도 메모 셋', JSON.stringify(L) === JSON.stringify(['1:조금 빠르게', '1:홍길동', '9:이 마디는 무시']), JSON.stringify(L));
+  { const B = await lineSig(q), c = sigCmp(A0, B); ok('359 다시 열어 줄 수·마디마다 음 수 = 원래 PDF', B.lines.length === A0.lines.length && c.ok, B.lines.length + '/' + A0.lines.length + '줄 ' + c.msg); }
   // 그림 비교: 메모가 있는 쪽을 앱 방식(층 감춤)과 보통 방식으로 그려 다르면 = 다른 보기에서는 보이고 앱에서는 감춤
   const dif = await q.evaluate(() => window.__memo.ocDiff(1));
   ok('앱 안에서는 그려 넣은 메모 그림을 감추고 쪽지로 보임', dif > 200 && await q.evaluate(() => document.querySelectorAll('#svWrap .sv-memo').length >= 1), String(dif));
   ok('쪽지로 고치고 지울 수 있음', await q.evaluate(() => { const id = window.__memo.list().find(m => m.n === 9).id; window.__memo.set(9, '', null, { id }); window.__memo.set(1, '아주 빠르게', null, { id: window.__memo.list().find(m => m.t === '조금 빠르게').id }); return window.__memo.list().map(m => m.t).sort().join('|') === '아주 빠르게|홍길동'; }));
   const r2 = await q.evaluate(() => window.__memo.pdf()); fs.writeFileSync(OUT2, Buffer.from(r2.bytes));
   A = await annots(OUT2);
+  { const e = pdfErrs(OUT2); ok('359 다시 저장한 PDF 읽기 오류 없음', e.n === 0, e.n + '줄 ' + e.first); }
   ok('다시 저장하면 지운 메모 그림이 남지 않음(흐름도 쌓이지 않음)', A.n === 2 && r2.count === 2 && Object.values(A.info.memos).length === 2 && A.cs <= cs1, JSON.stringify({ n: A.n, cs: A.cs, cs1 }));
   ok('다시 저장해도 이름이 _메모_메모가 아님', !/_메모_메모/.test(r2.name), r2.name);
   // 3) 다시 연 기기에서 새로 고침 → 이 기기 메모(고친 것)가 남음
@@ -134,6 +140,7 @@ const annots = async f => {   // 335번: 메모는 쪽 그림(SWMemo 흐름 안 
   if (!r3.err) {
     fs.writeFileSync(PART2, Buffer.from(r3.bytes)); A = await annots(PART2);
     ok('파트보: 메모 그림·자료', A.n === 1 && A.info && Object.values(A.info.memos).length === 1);
+    { const e = pdfErrs(PART2); ok('359 파트보 메모 PDF 읽기 오류 없음', e.n === 0, e.n + '줄 ' + e.first); }
     const r4p = await page(); await loadPart(r4p, PART2); await r4p.waitForFunction(() => window.__memo.list().length > 0, null, { timeout: 8000 }).catch(() => {});
     ok('파트보 열기로 다시 열면(다른 기기) 메모', await r4p.evaluate(() => window.__memo.list().map(m => m.n + ':' + m.t).join('|')) === nP + ':징 크게', await r4p.evaluate(() => JSON.stringify(window.__memo.list())));
     ok('파트보: 앱에서는 그림 감춤', await r4p.evaluate(() => { const d = window.__st.parts[0].sc.doc; return !!d._swOc; }));

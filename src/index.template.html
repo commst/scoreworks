@@ -344,7 +344,8 @@ body.picking .b, body.picking .sv-page, body.picking #svPages > * { cursor: cros
 .sv-prn-bar input[type=range] { width: 110px; accent-color: var(--accent); }
 .sv-prn-bar .prn-who { color: var(--muted); font-size: 13px; max-width: 26em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sv-prn-cap { margin: 4px auto 4px; text-align: center; font-size: 12px; color: var(--muted); }
-.sv-prn-page { display: flow-root; margin: 0 auto 18px; background: #fff; box-shadow: 0 2px 8px #0005; overflow: hidden; }
+.sv-prn-page { display: flow-root; margin: 0 auto 18px; background: #fff; box-shadow: 0 2px 8px #0005; overflow: hidden; position: relative; }
+.sv-prn-join { position: absolute; background: #000; pointer-events: none; }
 .sv-prn-page .sv-strip { margin: 0; box-shadow: none; border: 0; }
 .sv-prn-page .sv-prn-head { cursor: default; }
 /* 313번: 인식 악보 인쇄 모양 — Verovio가 A4 쪽으로 그린 SVG를 흰 쪽 카드에 그대로 */
@@ -2585,7 +2586,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
         <li><details><summary>휴대폰에서 악기 하나를 고르면 다시 그린 악보로 크게</summary><p>휴대폰에서 원본 악보로 악기 하나만 고르면 악보가 너무 작아 읽기 어려웠습니다. 이제 다시 그린(인식) 악보로 바꿔 크게 보여 줍니다. 원본 악보가 필요하면 [원본]을 누르세요. 한 번 원본으로 돌아가면 다음부터는 바꾸지 않습니다.</p></details></li>
         <li><details><summary>이 기기에 저장된 악보 보기·지우기</summary><p>[저장] 탭 맨 아래 '이 기기에 저장된 악보'를 열면 악보마다 이 브라우저에 남은 설정·음 수정·메모가 이름·날짜·크기와 함께 보이고, [지우기]로 안 쓰는 악보를 지울 수 있습니다. 저장 공간이 꽉 차 저장하지 못하면 그렇게 알려 줍니다.</p></details></li>
       </ul>
-      <details class="hbug"><summary>버그 수정 <small>8건</small></summary><ul class="hlist">
+      <details class="hbug"><summary>버그 수정 <small>9건</small></summary><ul class="hlist">
+        <li><details><summary>고른 악기 PDF에서 '묶음 사이'를 넓히면 다시 열 때 마디가 두 배로 읽히던 것</summary><p>관악과 타악을 함께 고르고 묶음 사이 공백을 단 사이보다 넓게 하면, 그 PDF를 ScoreWorks로 다시 열 때 관악 줄을 다른 단으로 읽어 마디가 두 배가 되고 음이 타악 줄로 들어갔습니다. 이제 한 단의 띠들을 왼쪽 세로줄로 이어(보기에도 한 단) 그대로 읽힙니다. 예전에 만든 이런 PDF는 다시 만들어 주세요.</p></details></li>
         <li><details><summary>인식 악보에서 연주 지시 글이 마디 번호와 겹치던 것</summary><p>'너무 빠르지 않게'처럼 오선 위에 적힌 글이 마디 번호·다른 글과 겹쳐 읽기 어려웠습니다. 이제 겹치면 위로 띄워 그립니다.</p></details></li>
         <li><details><summary>저장 공간이 꽉 찼을 때도 '사생활 보호 모드'라고만 나오던 것</summary><p>이제 공간이 꽉 찬 것인지, 사생활 보호 모드처럼 저장을 막은 것인지 나눠 알려 줍니다.</p></details></li>
         <li><details><summary>같은 악보를 두 창에서 고치면 말없이 덮어쓰던 것</summary><p>다른 창(탭)에서 같은 악보를 고치면 한 번 알려 줍니다. 한 창에서만 고치거나 새로 고쳐 다시 여세요.</p></details></li>
@@ -4424,11 +4426,26 @@ function prnLayout(G, vps, pages, strips, tx) {
       y += g; const sp = strips[i], kk = k(sp.page);
       if (sp.mk) { const mh = (sp.mk.y1 - sp.mk.y0) * kk; pg().push({ mark: true, page: sp.page, staff: -1, y0: sp.mk.y0, y1: sp.mk.y1, T: y, hh: mh, clips: sp.mk.clips, gapBefore: g }); y += mh; }
       const sh = sp.h * kk;
-      pg().push({ idx: i, page: sp.page, staff: sp.staff, y0: sp.oy, y1: sp.oy + sp.h, T: y, hh: sh, key: sp.key, fam: prnFam(sp.key), gapBefore: sp.mk ? 0 : g, clips: sp.clips || null, wouts: sp.wouts || null, nums: sp.nums || null });
+      pg().push({ idx: i, page: sp.page, staff: sp.staff, y0: sp.oy, y1: sp.oy + sp.h, T: y, hh: sh, key: sp.key, fam: prnFam(sp.key), gapBefore: sp.mk ? 0 : g, clips: sp.clips || null, wouts: sp.wouts || null, nums: sp.nums || null, sys: si, kk });
       y += sh;
     });
   });
   return { W, H, pages: out.filter(p => p.length) };
+}
+// 359번: 한 단 안에서 묶음 사이 공백(관악 | 타악 등)으로 떨어진 띠들을 단 왼쪽 세로줄 하나로 이음(원본의 단 왼쪽 줄은 띠마다 잘려 공백에서 끊김).
+// 보기에도 한 단으로 보이고, 이 PDF를 ScoreWorks로 다시 열 때 이 줄로 한 단임을 알아봄 — 없으면 묶음 사이가 단 사이보다 넓을 때 관악과 타악을 다른 단으로 읽어
+// 마디가 두 배가 되고 관악 음이 타악 줄로 들어갔음(남도아리랑 대금·대고·장구, 묶음 사이 15mm). 돌려주는 자리는 쪽 배치 좌표(위에서 아래로)
+function prnJoins(G, lay, items) {
+  const out = [], by = new Map();
+  for (const it of items) if (it.idx != null && it.sys != null) { if (!by.has(it.sys)) by.set(it.sys, []); by.get(it.sys).push(it); }
+  for (const g of by.values()) {
+    if (g.length < 2 || !g.slice(1).some(it => it.gapBefore > 0) || g.some(it => it.page !== g[0].page)) continue;
+    const L = G.sc.layouts[g[0].page], S = g.map(it => L && L.staves[it.staff]); if (S.some(st => !st)) continue;
+    const x0 = Math.min(...S.map(st => st.x0)); if (S.some(st => st.x0 - x0 > 2.5)) continue;   // 들여 쓴 오선이 섞이면 잇지 않음
+    const a = g[0], z = g[g.length - 1];
+    out.push({ x: x0 * a.kk, y0: a.T + (S[0].top - a.y0) * a.kk, y1: z.T + (S[S.length - 1].bottom - z.y0) * z.kk, w: 0.7 * a.kk });
+  }
+  return out;
 }
 // 원본 왼쪽 이름 자리의 글자 자리(쪽 좌표) — 띠 경계에 걸친 이름 글자를 반쪽으로 자르지 않으려고
 const prnTextCache = new WeakMap();
@@ -4571,6 +4588,7 @@ async function prnBuild(G, vps, pages, strips) {
       card.appendChild(d); svPages.set(i, { el: d, canvas: null, busy: false, ...sp });
       if (svIO) svIO.observe(d); else svRender(i);
     }
+    for (const j of prnJoins(G, lay, items)) { const e = document.createElement('div'); e.className = 'sv-prn-join'; e.style.left = (j.x / lay.W * 100) + '%'; e.style.top = (j.y0 / lay.H * 100) + '%'; e.style.height = ((j.y1 - j.y0) / lay.H * 100) + '%'; e.style.width = `max(1px, ${j.w / lay.W * 100}%)`; card.appendChild(e); }   // 359번: PDF와 같은 단 왼쪽 줄
     wrap.appendChild(card);
   });
   svMarks();
@@ -4634,6 +4652,7 @@ async function prnMake() {
       for (const r of it.wouts || []) p.drawRectangle({ x: r.x0 * k, y: top - (r.y1 - it.y0) * k, width: (r.x1 - r.x0) * k, height: (r.y1 - r.y0) * k, color: Lb.rgb(1, 1, 1) });   // 322번: 원본 마디 번호 가림
       for (const q of it.nums || []) { let dx = 0; const sc = PRN_NUM_PT * k / 2048; for (const ch of q.n) { const g = PRN_DIG[ch]; if (!g) continue; p.drawSvgPath(g[0], { x: q.x * k + dx * sc, y: top - (q.y - it.y0) * k, scale: sc, color: Lb.rgb(0, 0, 0), borderWidth: 0 }); dx += g[1]; } }   // 334번: 글꼴 대신 윤곽
     }
+    for (const j of prnJoins(G, lay, items)) p.drawLine({ start: { x: j.x, y: lay.H - j.y0 }, end: { x: j.x, y: lay.H - j.y1 }, thickness: j.w, color: Lb.rgb(0, 0, 0) });   // 359번: 묶음 사이 공백을 건너 단 왼쪽 줄
   }
   if (PRN.memo) await prnMemoDraw(out, lay, G);   // 319번 마디 메모
   return prnFinish(out, lay.pages.length);
