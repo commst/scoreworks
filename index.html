@@ -88,6 +88,13 @@ button { cursor: pointer; }
 .ghtoken input { flex: 1; min-width: 160px; }
 .ghhow { margin: 8px 0 0; padding-left: 20px; font-size: 12.5px; line-height: 1.6; color: var(--muted, inherit); }
 .ghhow code { font-size: 12px; }
+/* 341번: 이 기기에 저장된 악보 */
+.store-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.store-list li { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; }
+.store-list li.cur { border-color: var(--accent); }
+.store-list .st-t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.store-list .st-m { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.store-list .st-none { border: 0; color: var(--muted); }
 .ghclear { margin-top: 10px; justify-content: flex-end; }
 .x.danger { color: #c0392b; font-weight: 600; }
 @media (prefers-color-scheme: dark) { .x.danger { color: #ff8a7a; } }
@@ -298,6 +305,9 @@ body.picking .b, body.picking .sv-page, body.picking #svPages > * { cursor: cros
 .sv-page { position: relative; margin: 0 auto 12px; background: #fff; box-shadow: 0 1px 4px #0003; cursor: pointer; }
 .sv-page canvas { display: block; width: 100%; height: 100%; }
 .sv-page .sv-pno { position: absolute; right: 6px; bottom: 4px; font-size: 11px; color: #888; pointer-events: none; }
+/* 341번: 띠(줄 하나씩 보기)의 'n쪽'은 음표 위에 겹쳤음 — 오른쪽 위 옅은 바탕, 좁은 화면(휴대폰)에서는 뺌 */
+.sv-strip .sv-pno { top: 2px; bottom: auto; right: 4px; padding: 0 4px; border-radius: 4px; background: rgba(255, 255, 255, .85); font-size: 10px; line-height: 14px; }
+@media (max-width: 600px) { .sv-strip .sv-pno { display: none; } }
 .sv-hl { position: absolute; border-radius: 4px; background: rgba(255, 196, 0, .18); outline: 2px solid #e0a100; pointer-events: none; transition: left .12s, top .12s, width .12s, height .12s; z-index: 2; }
 .sv-part { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
 .sv-part select { max-width: 180px; }
@@ -694,6 +704,8 @@ body.sv-lock #mini { display: none; }
 /* 마디 정보 줄(223번) */
 .sv-info { display: flex; align-items: center; gap: 6px; min-height: 32px; padding: 3px 8px; margin: 0 0 6px; border-radius: 10px; background: var(--chip); font-size: 13px; overflow: hidden; white-space: nowrap; width: 0; min-width: 100%; box-sizing: border-box; }   /* 248번: 긴 글(경고 칩)이 화면 폭을 넓히지 않게 — width 0 + min-width 100% */
 .sv-info[hidden] { display: none; }
+/* 341번: 좁은 화면에서 마디 정보 줄이 잘려 [상세]·메모가 안 보였음 — 옆으로 밀어 보고, [상세]는 오른쪽 끝에 붙임 */
+@media (max-width: 600px) { .sv-info { overflow-x: auto; scrollbar-width: none; } .sv-info::-webkit-scrollbar { display: none; } .sv-info .si-more { position: sticky; right: 0; box-shadow: -8px 0 8px var(--chip); } }
 .sv-info .si-num { font-size: 14px; margin-right: 2px; }
 .sv-info .si-chip { padding: 1px 8px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); }
 .sv-info .si-chip.mark { color: var(--accent); } .sv-info .si-chip.edit { color: #7a4fd0; } .sv-info .si-chip.warn { color: #a32020; background: #fdecec; border-color: #f3c4c4; }
@@ -1174,7 +1186,8 @@ body.svfit .app2 { min-height: 0; }
 #topTgl { top: var(--tbh); left: 50%; transform: translateX(-50%); width: 76px; height: 20px; border-top: 0; border-radius: 0 0 12px 12px; font-size: 12px; transition: top .2s ease; }
 #sideTgl::before { content: ''; position: absolute; inset: -8px -14px -8px -4px; }
 #topTgl::before { content: ''; position: absolute; inset: -4px -12px -6px; }
-.stage .vs-bar { padding-top: 22px !important; }   /* 위 손잡이 자리(보기 단추를 가리지 않게) */
+.stage .vs-bar.tgl-pad { padding-top: 22px !important; }   /* 위 손잡이 자리(보기 단추를 가리지 않게) — 341번: 손잡이와 단추가 가로로 겹칠 때만(vsTglPad) */
+.stage .bars-panel { padding-top: 8px; }   /* 341번: 보기 단추 위 빈 띠 줄임 */
 body.welcome .stage .vs-bar { padding-top: 0 !important; }   /* 누르는 자리를 넉넉히 */
 body.welcome .drawer-h, body.sv-lock .drawer-h { display: none; }
 .side-lay { display: flex; align-items: center; gap: 8px; padding: 6px 12px; font-size: 13px; color: var(--muted); border-bottom: 1px solid var(--line); background: var(--card); }
@@ -2233,6 +2246,13 @@ body, button, input, select, textarea { font-family: var(--font-body); }
         </div>
       </div>
       </section>
+      <section class="panel" id="storePanel">
+        <details class="help store-box" id="storeBox">
+          <summary>이 기기에 저장된 악보 <small id="storeSum"></small></summary>
+          <p class="hint">악보마다 이 브라우저에 남겨 둔 설정·음 고친 것·메모입니다. 저장 공간이 꽉 찼다는 안내가 나오면 안 쓰는 악보를 지워 주세요. 지운 것은 되돌릴 수 없으니, 필요하면 먼저 [설정 파일로 내보내기]·[수정 내보내기]로 보관하세요.</p>
+          <ul class="store-list" id="storeList"></ul>
+        </details>
+      </section>
       </div>
       <div class="pane2" id="pane-tone" role="tabpanel" data-pane="tone" aria-labelledby="tab-tone">
       <section class="panel" aria-labelledby="tToneH">
@@ -2386,7 +2406,16 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 24일</h3>
-      <details class="hbug"><summary>버그 수정 <small>1건</small></summary><ul class="hlist">
+      <h4>기능 업데이트 <small>1</small></h4><ul class="hlist">
+        <li><details><summary>이 기기에 저장된 악보 보기·지우기</summary><p>[저장] 탭 맨 아래 '이 기기에 저장된 악보'를 열면 악보마다 이 브라우저에 남은 설정·음 수정·메모가 이름·날짜·크기와 함께 보이고, [지우기]로 안 쓰는 악보를 지울 수 있습니다. 저장 공간이 꽉 차 저장하지 못하면 그렇게 알려 줍니다.</p></details></li>
+      </ul>
+      <details class="hbug"><summary>버그 수정 <small>7건</small></summary><ul class="hlist">
+        <li><details><summary>저장 공간이 꽉 찼을 때도 '사생활 보호 모드'라고만 나오던 것</summary><p>이제 공간이 꽉 찬 것인지, 사생활 보호 모드처럼 저장을 막은 것인지 나눠 알려 줍니다.</p></details></li>
+        <li><details><summary>같은 악보를 두 창에서 고치면 말없이 덮어쓰던 것</summary><p>다른 창(탭)에서 같은 악보를 고치면 한 번 알려 줍니다. 한 창에서만 고치거나 새로 고쳐 다시 여세요.</p></details></li>
+        <li><details><summary>넓은 화면에서 보기 단추 위가 비어 있던 것</summary><p>위 손잡이와 겹치지 않을 때는 빈 띠를 줄여 악보가 조금 더 보입니다.</p></details></li>
+        <li><details><summary>휴대폰에서 'n쪽' 글자가 음표를 가리던 것</summary><p>악기 하나를 골라 줄씩 볼 때 'n쪽' 글자를 휴대폰에서는 감췄습니다.</p></details></li>
+        <li><details><summary>휴대폰에서 마디 정보 줄이 잘려 [상세]가 안 보이던 것</summary><p>옆으로 밀어 볼 수 있고, [상세]는 오른쪽 끝에 늘 보입니다.</p></details></li>
+        <li><details><summary>악기 하나로 만든 PDF를 다시 열면 이름이 곡 제목으로 나오던 것</summary><p>만들 때의 악기 이름으로 나옵니다. 띠 아래 끝에 걸친 잇단음표 '3'을 못 읽어 그 마디가 틀리던 것도 고쳤습니다.</p></details></li>
         <li><details><summary>고른 악기 PDF가 깨져 나오던 것(12월 22일부터)</summary><p>원본 악보에서 고른 악기로 만든 PDF(파트보로 만든 총보 PDF도)를 크롬·엣지로 열면 음자리표·음표가 엉뚱한 글자로 보이고, ScoreWorks로 다시 열면 음이 대부분 빠졌습니다. 12월 22일 판에서 PDF 크기를 줄이는 처리가 순서를 잘못 탔기 때문입니다. 이제 바르게 나옵니다. 12월 22일부터 만든 고른 악기 PDF는 다시 만들어 주세요.</p></details></li>
       </ul></details>
   </section>
@@ -3499,7 +3528,7 @@ async function extractPages(doc, OPS, onPage) {
             const adv = (g.width || 0) * st.size / 1000;
             const cp = glyphCode(st.font, g);
             const advPage = adv * st.hs * Math.hypot(m[0], m[1]);
-            if (st.clip && !clipIn(st.clip, x, y - vs * 0.3)) { tm = mmul(tm, [1, 0, 0, 1, (adv + st.cs + (g.isSpace ? st.ws : 0)) * st.hs, 0]); continue; }   // 322번: 가려진 글자
+            if (st.clip && !clipIn(st.clip, x, y - vs * 0.3) && !clipIn(st.clip, x + advPage / 2, y - vs * 0.6) && !clipIn(st.clip, x + advPage / 2, y)) { tm = mmul(tm, [1, 0, 0, 1, (adv + st.cs + (g.isSpace ? st.ws : 0)) * st.hs, 0]); continue; }   // 322번: 가려진 글자 — 341번: 띠 끝에 걸친 글자(오선 아래 잇단음표 '3')는 한 점만 보고 빠졌음 → 가운데·위·글자 바닥 중 하나라도 보이면 읽음
             glyphs.push({
               code: cp >= 0xF000 && cp < 0xF100 ? cp - 0xF000 : cp, uni: g.unicode || '', font: st.font, raw: g.unicode ? g.unicode.codePointAt(0) : 0,
               size: vs, ox: x, oy: y, x0: x, x1: x + advPage, y0: y - 0.8 * vs, y1: y + 0.2 * vs,
@@ -13777,7 +13806,7 @@ function memoLoad(key) {
 }
 function memoStore() {
   const key = settingsKey(); if (!key || !MEMO.at) return;
-  try { localStorage.setItem(MEMO.key + key, JSON.stringify({ at: MEMO.at, memos: memoClean(state.memos) })); } catch (e) { showMsg('이 브라우저에는 메모를 저장하지 못했습니다(사생활 보호 모드 등).'); }
+  try { localStorage.setItem(MEMO.key + key, JSON.stringify({ at: MEMO.at, memos: memoClean(state.memos) })); } catch (e) { showMsg(storeFailMsg(e, '메모를')); }
 }
 function memoChanged() {
   MEMO.at = new Date().toISOString(); memoStore(); memoRefresh(); scheduleAutoSave();
@@ -14376,7 +14405,7 @@ function saveEdits(sc) {
   const e = editStore.get(sc.fp); if (!e) return;
   e.title = sc.title || ''; e.file = sc.fileName || ''; e.updated = new Date().toISOString();
   try { if (countEdits(e, true)) localStorage.setItem(EDIT_KEY + sc.fp, JSON.stringify(e)); else localStorage.removeItem(EDIT_KEY + sc.fp); }
-  catch (x) { showMsg('이 브라우저에는 수정 내용을 저장하지 못했습니다(사생활 보호 모드 등). [수정 내보내기]로 파일에 보관해 주세요.'); }
+  catch (x) { showMsg(storeFailMsg(x, '수정 내용을', ' [수정 내보내기]로 파일에 보관해 주세요.')); }
 }
 const parseFr = s => { const [n, d] = String(s).split('/').map(Number); return F(n, d || 1); };
 // 한 성부의 음 목록 (붙임줄로 이어진 앞 마디의 꼬리는 빼고, 시작 박 순서)
@@ -15766,10 +15795,70 @@ function writeSettings(manual) {
   const key = settingsKey(); if (!key) return false;
   const S = collectSettings();
   try { localStorage.setItem(SET_KEY + key, JSON.stringify(S)); }
-  catch (e) { setState('이 브라우저에는 저장하지 못했습니다(사생활 보호 모드 등). [설정 파일로 내보내기]로 보관해 주세요.'); return false; }
+  catch (e) { const m = storeFailMsg(e, '설정을', ' [설정 파일로 내보내기]로 보관해 주세요.'); setState(m); if (manual || !storeFailShown) { storeFailShown = true; showMsg(m); } return false; }
   setState(`${manual ? '저장했습니다' : '자동 저장됨'} · ${fmtTime(S.saved)}`, true);
   return true;
 }
+// 341번: 저장 실패 까닭을 나눠 알림 — 저장 공간이 꽉 참(QuotaExceededError) / 사생활 보호 모드 등.
+// 예전 사파리 사생활 모드도 QuotaExceededError를 내므로 쓴 양이 아주 적으면 사생활 보호 쪽으로 봄
+let storeFailShown = false;
+function storeUsed() { let n = 0; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i) || ''; n += k.length + (localStorage.getItem(k) || '').length; } } catch (e) {} return n * 2; }
+function storeFailMsg(e, what, tail) {
+  const q = e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22 || e.code === 1014);
+  if (q && storeUsed() > 200000) return `이 브라우저의 저장 공간이 꽉 차서 ${what} 저장하지 못했습니다. [저장] 탭 맨 아래 '이 기기에 저장된 악보'에서 안 쓰는 악보를 지워 주세요.` + (tail || '');
+  return `이 브라우저에는 ${what} 저장하지 못했습니다(사생활 보호 모드 등).` + (tail || '');
+}
+// 341번: 이 기기에 저장된 악보 — 악보(열쇠)마다 설정·음 수정·메모·마디 맞추기를 모아 크기·날짜와 함께 보이고 지우기
+const STORE_KINDS = () => [[SET_KEY, '설정'], [EDIT_KEY, '음 수정'], [MEMO.key, '메모'], [PA_FIX_KEY, '마디 맞추기'], [GH_SEEN_KEY, '']];
+function storeScan() {
+  const G = new Map(), kinds = STORE_KINDS();
+  let ks = []; try { for (let i = 0; i < localStorage.length; i++) ks.push(localStorage.key(i)); } catch (e) { return []; }
+  for (const k of ks) {
+    const K = k && kinds.find(x => k.startsWith(x[0])); if (!K) continue;
+    const id = k.slice(K[0].length); let v = ''; try { v = localStorage.getItem(k) || ''; } catch (e) {}
+    const g = G.get(id) || { id, keys: [], kinds: [], size: 0, at: '', title: '' }; G.set(id, g);
+    g.keys.push(k); g.size += (k.length + v.length) * 2; if (K[1] && !g.kinds.includes(K[1])) g.kinds.push(K[1]);
+    let o = null; if (K[0] !== GH_SEEN_KEY && K[0] !== PA_FIX_KEY) try { o = JSON.parse(v); } catch (e) {}
+    if (o) {
+      const at = o.saved || o.updated || o.at || ''; if (at > g.at) g.at = at;
+      const t = o.songTitle || o.title || o.titleRead || o.file || ''; if (t && (!g.title || K[0] === SET_KEY)) g.title = t;
+    }
+  }
+  // 이름 없는 것(메모·마디 맞추기만 남은 것)은 같은 PDF의 다른 묶음 이름을 빌림 — 합친 파트보 열쇠 'parts:a+b'
+  for (const g of G.values()) if (!g.title) { for (const h of G.values()) if (h !== g && h.title && (h.id.includes(g.id) || g.id.includes(h.id))) { g.title = h.title; break; } }
+  return [...G.values()].filter(g => g.kinds.length).sort((a, b) => (b.at || '').localeCompare(a.at || ''));
+}
+function storeCurIds() { const sc = state.score, ids = new Set(); const k = settingsKey(); if (k) ids.add(k); if (sc && sc.fp) ids.add(sc.fp); for (const p of (state.parts || []).concat(state.extras || [])) if (p.sc && p.sc.fp) ids.add(p.sc.fp); return ids; }
+const fmtKB = n => n < 1024 ? '1KB 미만' : (n < 1048576 ? Math.round(n / 1024) + 'KB' : (n / 1048576).toFixed(1) + 'MB');
+function storeRender() {
+  const box = $('storeList'); if (!box) return;
+  const L = storeScan(), cur = storeCurIds(); box.textContent = '';
+  $('storeSum').textContent = `(${L.length}곡 · 모두 ${fmtKB(storeUsed())})`;
+  if (!L.length) { const li = tipNode('li', 'st-none', '저장된 악보가 없습니다.'); box.appendChild(li); return; }
+  for (const g of L) {
+    const isCur = cur.has(g.id), li = tipNode('li', isCur ? 'cur' : '');
+    const t = tipNode('span', 'st-t', (g.title || '(이름 모름)') + (isCur ? ' · 지금 연 악보' : '')); t.title = g.title || g.id;
+    li.appendChild(t); li.appendChild(tipNode('span', 'st-m', `${g.kinds.join('·')} · ${g.at ? fmtTime(g.at) : ''} · ${fmtKB(g.size)}`));
+    const b = tipNode('button', 'x', '지우기'); b.type = 'button';
+    if (isCur) { b.disabled = true; b.title = "지금 연 악보는 [저장한 설정 지우기]·[수정 모두 되돌리기]로 지웁니다"; }
+    else b.addEventListener('click', () => {
+      if (!confirm(`'${g.title || '(이름 모름)'}'의 ${g.kinds.join('·')}을(를) 이 기기에서 지울까요? 되돌릴 수 없습니다.`)) return;
+      for (const k of g.keys) try { localStorage.removeItem(k); } catch (e) {}
+      editStore.delete(g.id); storeRender();
+    });
+    li.appendChild(b); box.appendChild(li);
+  }
+}
+$('storeBox').addEventListener('toggle', () => { if ($('storeBox').open) storeRender(); });
+// 341번: 다른 창(탭)에서 같은 악보를 고치면 이 창이 그 내용을 덮어쓸 수 있음 — 한 번 알림
+let storeOtherWarned = '';
+window.addEventListener('storage', ev => {
+  if (!ev.key || !state.score) return;
+  const cur = storeCurIds(), K = STORE_KINDS().slice(0, 3).find(x => ev.key.startsWith(x[0]));
+  if (!K || !cur.has(ev.key.slice(K[0].length))) return;
+  const sk = settingsKey(); if (storeOtherWarned === sk) return; storeOtherWarned = sk;
+  showMsg('다른 창(탭)에서 이 악보를 고쳤습니다. 이 창에서 계속 고치면 그 창에서 고친 것을 덮어쓸 수 있습니다. 한 창에서만 고치거나, 이 창을 새로 고쳐 다시 여세요.');
+});
 function scheduleAutoSave() {
   if (!prefs.autoSave || setRestoring || !settingsKey()) return;
   clearTimeout(setTimer); setTimer = setTimeout(() => writeSettings(false), 700);
@@ -15877,6 +15966,7 @@ function swPartApply() {
     let j = P.lines.findIndex((o, k) => !used.has(k) && nz(o.name) === nz(l.label)); if (j < 0 && ls.length === P.lines.length && !used.has(i)) j = i; if (j < 0) return;
     used.add(j); const o = P.lines[j], c = state.lineCfg[cfgKey(l.id)]; if (!c) return;
     for (const f of CFG_FIELDS) if (o[f] !== undefined) c[f] = o[f];
+    if (o.rename === undefined && o.name && nz(o.name) !== nz(l.label)) c.rename = String(o.name).slice(0, 30);   // 341번: 악기 하나 PDF는 줄 이름 자리에 곡 제목을 읽음 — 만들 때의 악기 이름으로
     if (c.role === 'melody' && !c.pitched) c.role = 'perc';
     if (c.role === 'melody') ensureInst(c); n++;
   });
@@ -16104,7 +16194,7 @@ $('ghLoad').addEventListener('click', () => { if (readSettings(settingsKey()) &&
 $('ghSave').addEventListener('click', ghSave);
 $('ghTokenSave').addEventListener('click', () => {
   const v = $('ghToken').value.trim(); if (!v) { ghSetState('토큰을 붙여 넣어 주세요.'); return; }
-  try { localStorage.setItem(GH_TOKEN_KEY, v); } catch (e) { ghSetState('이 브라우저에는 저장하지 못했습니다(사생활 보호 모드 등).'); return; }
+  try { localStorage.setItem(GH_TOKEN_KEY, v); } catch (e) { ghSetState(storeFailMsg(e, '토큰을')); return; }
   $('ghToken').value = ''; ghSetState('저장 토큰을 이 기기에 넣었습니다. 이제 [공유 저장소에 저장]을 쓸 수 있습니다.', true);
 });
 $('ghTokenClear').addEventListener('click', () => {
@@ -16452,7 +16542,7 @@ function partAlignApply(sc, results) {
 }
 // 손으로 고친 마디 맞추기(확인 창): 파트보 PDF마다(sc.fp) localStorage 'hapju-partfix-<fp>' = [{ i: 마디 순번, d: +1 | -1 }] — 그 PDF를 잘못 읽은 것을 바로잡는 것이라 묶음과 상관없이 그 파트보에
 function paFixGet(sc) { if (!sc || !sc.fp) return []; try { const a = JSON.parse(localStorage.getItem(PA_FIX_KEY + sc.fp) || '[]'); return Array.isArray(a) ? a.filter(o => o && Number.isInteger(o.i) && (o.d === 1 || o.d === -1)) : []; } catch (e) { return []; } }
-function paFixSet(sc, ops) { if (!sc || !sc.fp) return; try { if (ops.length) localStorage.setItem(PA_FIX_KEY + sc.fp, JSON.stringify(ops)); else localStorage.removeItem(PA_FIX_KEY + sc.fp); } catch (e) { showMsg('이 브라우저에는 마디 맞추기 고친 것을 저장하지 못했습니다(사생활 보호 모드 등).'); } }
+function paFixSet(sc, ops) { if (!sc || !sc.fp) return; try { if (ops.length) localStorage.setItem(PA_FIX_KEY + sc.fp, JSON.stringify(ops)); else localStorage.removeItem(PA_FIX_KEY + sc.fp); } catch (e) { showMsg(storeFailMsg(e, '마디 맞추기 고친 것을')); } }
 function paBtnSync() {
   const b = $('paOpen'); if (!b) return;
   const on = !!(state.score && state.score.isComposite && partAlign && partAlign.report.length > 1);
@@ -17997,6 +18087,15 @@ $('sideTgl').addEventListener('click', () => layOpen(!LAY.side));
 $('topTgl').addEventListener('click', () => { LAY.top = !LAY.top; layApply(true); });
 $('sideMode').addEventListener('change', () => { LAY.mode = $('sideMode').value === 'push' ? 'push' : 'ov'; layApply(true); });
 layApply(false);
+// 341번: 위 손잡이(#topTgl, 화면 가운데)가 보기 단추 줄의 단추와 가로로 겹칠 때만 그 줄 위에 자리(22px)를 둠 — 넓은 화면의 보기 단추 위 빈 띠를 줄임
+function vsTglPad() {
+  const t = $('topTgl'), v = $('vsBar'); if (!t || !v) return;
+  const a = t.getBoundingClientRect(); let hit = false;
+  for (const c of v.children) { const r = c.getBoundingClientRect(); if (r.width && r.left < a.right + 8 && r.right > a.left - 8) { hit = true; break; } }
+  if (v.classList.contains('tgl-pad') !== hit) v.classList.toggle('tgl-pad', hit);
+}
+if ('ResizeObserver' in window) { const ro = new ResizeObserver(() => vsTglPad()); ro.observe($('vsBar')); for (const c of $('vsBar').children) ro.observe(c); }
+window.addEventListener('resize', vsTglPad); vsTglPad();
 
 // 첫 화면(악보를 아직 안 올림)과 악보 파일 창
 let demoChosen = false;   // 339번: 첫 화면 [예시 장단으로 먼저 들어 보기] 단추는 뺌 — 시험만 window.__demo()로 예시 장단에 들어감
@@ -19130,7 +19229,7 @@ $('histBtn').addEventListener('click', openHistory); $('histBtn2').addEventListe
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-24 09:21';
+const APP_VERSION = '2026-12-24 12:30';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();

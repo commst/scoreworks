@@ -3,7 +3,9 @@ const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리 �
 //  ① 원본 악보로 만든 PDF(원본 쪽을 넣고 띠만 보이게 자름): 가려진 다른 악기를 읽지 않음 — 줄 수·이름·마디 수가 총보의 그 줄과 같고 음도 같음,
 //     만들 때 바꾼 악기 설정(소리 크기·타악 소리)이 그대로 들어옴
 //  ② 인식 악보로 만든 PDF(그림): 함께 넣은 MusicXML로 읽음(줄 수·마디 수)
+//  ③ 341번: 만든 PDF를 pdftotext로 읽어 오류 없음(338번 회귀 — 지운 개체를 가리키는 글꼴)
 // NODE_PATH=$NPM_TOOLS/node_modules node test/pwpartreopen.cjs [접두어(기본 9203ad49 프론티어 총보)]   PICK=정규식,정규식
+//  줄 하나: PICK='^대금' node test/pwpartreopen.cjs e8f58449 (남도아리랑 — 338번 회귀는 이 악보에서만 드러났음)
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
 const pre = process.argv[2] || '9203ad49', SM = __SWR + '/samples/', t = '/tmp/pick-' + pre + '.pdf';
 fs.copyFileSync(SM + fs.readdirSync(SM).find(f => f.startsWith(pre)), t);
@@ -26,8 +28,9 @@ async function open(p, f) {
   await p.waitForTimeout(1200); await p.evaluate(() => { const m = document.getElementById('msg'); if (m && !m.hidden) m.click(); });
 }
 const lines = p => p.evaluate(() => ({ info: document.getElementById('fileInfo').textContent, bars: window.__st.bars.length, xml: !!(window.__st.score && window.__st.score.xml), set: document.getElementById('setState').textContent,
-  lines: window.__st.lineList.map(l => { const c = window.__st.lineCfg[String(l.id)] || window.__st.lineCfg[l.id] || {}; return { name: l.label, role: c.role, vol: c.vol, R: c.R, L: c.L }; }),
-  sig: window.__st.lineList.map(l => { const r = window.__st.lineRes[String(l.id)]; return r ? r.bars.map(b => b.events.length).join(',') : ''; }) }));
+  // 341번: 줄 하나뿐인 PDF는 줄 번호가 없음(설정 열쇠 'p', 음은 state.bars) — 예전에는 이 경우를 못 봄
+  lines: window.__st.lineList.map(l => { const k = l.id == null ? 'p' : String(l.id), c = window.__st.lineCfg[k] || {}; return { name: c.rename || l.label, role: c.role, vol: c.vol, R: c.R, L: c.L }; }),
+  sig: window.__st.lineList.map(l => { const r = window.__st.lineRes[l.id == null ? 'p' : String(l.id)]; return (r ? r.bars : window.__st.lineList.length === 1 ? window.__st.bars : []).map(b => b.events.length).join(','); }) }));
 async function pick(p) {
   await p.evaluate(() => document.getElementById('svPartBtn').click()); await p.waitForTimeout(200);
   const names = await p.evaluate(() => [...document.querySelectorAll('#svPartPop label')].map(l => l.textContent.trim()));
@@ -51,6 +54,7 @@ async function make(p, out) { const r = await p.evaluate(() => window.__prn.make
   await p.waitForTimeout(1500);
   const r1 = await make(p, '/tmp/pick-reopen-pdf.pdf');
   ok('① 원본 악보로 PDF 만듦', r1.pages > 0, r1.name + ' ' + r1.pages + '쪽');
+  { const pe = require('child_process').spawnSync('pdftotext', ['/tmp/pick-reopen-pdf.pdf', '/dev/null'], { maxBuffer: 64 << 20 }).stderr.toString(); ok('① PDF 읽기 오류 없음(338번 회귀)', !/Syntax Error/.test(pe), pe.split('\n')[0]); }
   // 인식 악보로도
   await p.evaluate(() => document.getElementById('viewRec').click());
   await p.waitForFunction(() => document.querySelectorAll('#recWrap .rec-chunk svg, #recWrap .rec-prn-page svg').length > 0, null, { timeout: 90000 });
@@ -67,7 +71,7 @@ async function make(p, out) { const r = await p.evaluate(() => window.__prn.make
   ok('① 줄 수 = 고른 줄 수(가려진 악기는 안 읽음)', B.lines.length === idx.length, B.info + ' / ' + B.lines.map(l => l.name).join(', '));
   ok('① 마디 수 = 총보', B.bars === A.bars, B.bars + ' vs ' + A.bars);
   ok('① 줄 이름 = 총보 줄 이름', B.lines.every((l, k) => A.lines[idx[k]] && l.name.replace(/\s/g, '') === A.lines[idx[k]].name.replace(/\s/g, '')), JSON.stringify(B.lines.map(l => l.name)));
-  ok('① 음 수(마디마다) = 총보', B.sig.every((s, k) => s === A.sig[idx[k]]));
+  ok('① 음 수(마디마다) = 총보', B.sig.every((s, k) => s === A.sig[idx[k]]), B.sig.map((s, k) => { const a = (A.sig[idx[k]] || '').split(','), b = s.split(','), d = []; a.forEach((x, i) => { if (x !== b[i]) d.push(`${i + 1}마디 ${x}→${b[i]}`); }); return d.slice(0, 6).join(' '); }).filter(Boolean).join(' | '));
   ok('① 만들 때의 악기 설정이 들어옴(소리 크기·타악 소리)', B.lines.every((l, k) => Math.abs(l.vol - (0.55 + k * 0.1)) < 1e-6 && (l.role !== 'perc' || l.R === '징')), JSON.stringify(B.lines) + ' / ' + B.set);
   ok('① 페이지 오류 없음', !q.errs.length, q.errs.join(' | '));
   // ② 다시 열기: 그림 PDF → 안에 넣은 MusicXML

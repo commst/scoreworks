@@ -286,7 +286,7 @@ export async function extractPages(doc, OPS, onPage) {
             const adv = (g.width || 0) * st.size / 1000;
             const cp = glyphCode(st.font, g);
             const advPage = adv * st.hs * Math.hypot(m[0], m[1]);
-            if (st.clip && !clipIn(st.clip, x, y - vs * 0.3)) { tm = mmul(tm, [1, 0, 0, 1, (adv + st.cs + (g.isSpace ? st.ws : 0)) * st.hs, 0]); continue; }   // 322번: 가려진 글자
+            if (st.clip && !clipIn(st.clip, x, y - vs * 0.3) && !clipIn(st.clip, x + advPage / 2, y - vs * 0.6) && !clipIn(st.clip, x + advPage / 2, y)) { tm = mmul(tm, [1, 0, 0, 1, (adv + st.cs + (g.isSpace ? st.ws : 0)) * st.hs, 0]); continue; }   // 322번: 가려진 글자 — 341번: 띠 끝에 걸친 글자(오선 아래 잇단음표 '3')는 한 점만 보고 빠졌음 → 가운데·위·글자 바닥 중 하나라도 보이면 읽음
             glyphs.push({
               code: cp >= 0xF000 && cp < 0xF100 ? cp - 0xF000 : cp, uni: g.unicode || '', font: st.font, raw: g.unicode ? g.unicode.codePointAt(0) : 0,
               size: vs, ox: x, oy: y, x0: x, x1: x + advPage, y0: y - 0.8 * vs, y1: y + 0.2 * vs,
