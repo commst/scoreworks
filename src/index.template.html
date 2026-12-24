@@ -1366,6 +1366,38 @@ body.welcome .load-view .lv-head { display: none; }
 body.welcome .lv-demo { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
 body.welcome .lv-demo .btn { padding: 10px 18px; }
 /* 354번(기능 ②): 최근 연 악보 — 첫 화면과 [악보 파일] 창 */
+/* 358번(기능 ⑥): 이번 연주회 곡 목록(공유 저장소 settings/_concert.json) — 첫 화면·[악보 파일] 창 */
+.lv-concert { margin: 8px 0 14px; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); border-radius: 14px; background: color-mix(in srgb, var(--accent-soft, #e6e9f6) 55%, var(--card)); }
+.lv-concert[hidden] { display: none; }
+.cc-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 6px; }
+.cc-head h3 { margin: 0; font-size: 15.5px; }
+.cc-date { font-size: 13px; color: var(--muted); font-weight: 600; }
+.cc-head #ccEdit { margin-left: auto; }
+.cc-note { margin: 0 0 8px; font-size: 13.5px; line-height: 1.55; white-space: pre-line; }
+.cc-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; counter-reset: cc; }
+.cc-list li { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); counter-increment: cc; }
+.cc-list li::before { content: counter(cc); flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font: 700 12px/22px var(--font-body); text-align: center; }
+.cc-list .cc-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.cc-list .cc-t { font-weight: 700; font-size: 14.5px; }
+.cc-list .cc-m { font-size: 12.5px; color: var(--ink); white-space: pre-line; }
+.cc-list .cc-f { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cc-list .cc-now { font-size: 12px; font-weight: 700; color: var(--accent); }
+.cc-list .cc-go { flex: none; }
+.lv-concert .cc-foot { margin: 8px 0 0; font-size: 12px; }
+.cc-dlg .cc-f2 { display: grid; grid-template-columns: 1fr 160px; gap: 8px; margin: 6px 0; }
+.cc-dlg label.cc-l { display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; color: var(--muted); }
+.cc-dlg input, .cc-dlg textarea { font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); width: 100%; box-sizing: border-box; }
+.cc-dlg textarea { min-height: 48px; resize: vertical; }
+.cc-dlg .cc-rows { display: grid; gap: 8px; margin: 8px 0; }
+.cc-dlg .cc-row { display: grid; grid-template-columns: 22px 1fr 1fr auto; gap: 6px; align-items: start; padding: 8px; border: 1px solid var(--line); border-radius: 10px; }
+.cc-dlg .cc-row .cc-n { font-weight: 700; padding-top: 7px; text-align: center; }
+.cc-dlg .cc-row .cc-memo { grid-column: 2 / 4; }
+.cc-dlg .cc-row .cc-btns { grid-row: 1 / 3; grid-column: 4; display: flex; flex-direction: column; gap: 4px; }
+.cc-dlg .cc-row .cc-btns button { width: 34px; height: 30px; padding: 0; }
+.cc-dlg .cc-add { display: flex; gap: 6px; flex-wrap: wrap; }
+.cc-dlg .cc-state { font-size: 13px; color: var(--muted); margin: 6px 0 0; min-height: 1.2em; }
+.cc-dlg .cc-state.ok { color: #1e7a3c; }
+@media (max-width: 600px) { .cc-dlg .cc-f2 { grid-template-columns: 1fr; } .cc-dlg .cc-row { grid-template-columns: 22px 1fr auto; } .cc-dlg .cc-row .cc-memo, .cc-dlg .cc-row .cc-file { grid-column: 2 / 3; } .cc-dlg .cc-row .cc-btns { grid-row: 1 / 4; grid-column: 3; } }
 .lv-recent { margin: 0 0 14px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
 .lv-recent[hidden] { display: none; }
 .lv-recent h3 { margin: 0 0 8px; font-size: 15px; }
@@ -1822,6 +1854,12 @@ body, button, input, select, textarea { font-family: var(--font-body); }
   <div class="load-view" id="loadView" role="dialog" aria-modal="true" aria-labelledby="stepLoad">
     <div class="lv-inner">
       <div class="lv-head"><span class="lv-title">악보 파일</span><button class="btn" id="filesClose" type="button">닫기</button></div>
+      <section class="lv-concert" id="lvConcert" aria-labelledby="lvConcertH" hidden>
+        <div class="cc-head"><h3 id="lvConcertH">📋 <span id="ccTitle">이번 연주회 곡</span></h3><span class="cc-date" id="ccDate"></span><button class="btn qsm" type="button" id="ccEdit" hidden>✎ 고치기</button></div>
+        <p class="cc-note" id="ccNote" hidden></p>
+        <ol class="cc-list" id="ccList"></ol>
+        <p class="hint cc-foot">악보 PDF는 저작권 때문에 각자 받은 파일로 엽니다. 이 기기에서 한 번 연 곡은 [열기]로 바로 열립니다.</p>
+      </section>
       <section class="hero" aria-label="소개">
     <svg class="hero-waves" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 C150 30 300 30 450 70 S750 110 900 70 S1100 40 1200 60"/><path d="M0 92 C160 62 320 62 480 92 S800 122 960 92 S1120 70 1200 84"/></svg>
     <div class="hero-brand"><svg class="sw-mark" aria-hidden="true"><use href="#swMark"/></svg></div>
@@ -1937,6 +1975,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
       <dt>5. 음색 · 기본 음량 (모든 곡에 함께)</dt>
       <dd><b>[연주]</b> 칸 맨 아래 <b>[음색 · 기본 음량 ▸]</b>를 펴서 악기마다 기본 음량과 음색(낮은음·가운데·높은음, −6~+6dB)을 정합니다. 곡과 상관없이 이 기기에서 여는 모든 곡에 적용되므로, 어느 곡에서나 늘 크거나 작게 들리는 악기, 내 스피커·이어폰에서 날카롭거나 먹먹한 악기를 한 번만 맞춰 두면 됩니다. 맨 위 <b>전체</b>는 모든 소리를 섞은 뒤의 음색입니다. <b>[▶ 들어보기]</b>로 바꾼 소리를 바로 들어 보고, <b>[기본값으로]</b>(그 악기만)·<b>[모두 기본값으로]</b>로 되돌립니다. 곡마다 다른 크기는 [악기] 탭의 음량 막대로 맞추세요(둘은 곱해집니다).
         <span class="eg">휴대폰 스피커에서 북이 안 들림 → 북: 가운데 +4dB / 태평소가 늘 따가움 → 태평소: 높은음 −3dB, 음량 80%</span></dd>
+      <dt>이번 연주회 곡</dt>
+      <dd>관리자가 올린 연주회 곡 목록·연습 메모가 첫 화면과 [악보 파일] 창 맨 위에 보입니다(날짜·D-n). 악보 PDF는 저작권 때문에 각자 받은 파일로 열고, 이 기기에서 한 번 연 곡은 [열기]로 바로 열립니다. 인터넷이 없어도 마지막에 받은 목록이 보입니다. 관리자(저장 토큰을 넣은 기기)는 [저장] 칸의 <b>[📋 연주회 곡 목록]</b>이나 목록의 [✎ 고치기]로 제목·날짜·메모·곡(이름·파일 이름·메모)을 고쳐 올립니다.</dd>
       <dt>곡 제목 · 악보 파일</dt>
       <dd>위 막대의 곡 이름(또는 [악보])을 누르면 악보 파일 창이 열립니다. 창 위쪽 <b>최근 연 악보</b>(첫 화면에도)에서 전에 연 곡을 파일을 찾지 않고 바로 엽니다(이 기기에 최근 8개, ✕는 목록에서만 뺌). 올린 파일을 보고 ✕로 빼거나 더 올리고, 맨 위 <b>곡 제목</b> 칸에서 제목을 고칩니다(위 막대·음원·MusicXML·MIDI 파일 이름에 쓰임, 비우면 악보에서 읽은 제목). 휴대폰이 메모리 때문에 페이지를 다시 열어 악보가 사라지면 저절로 다시 불러오고, 새로 연 화면에서는 첫 화면의 <b>지난번 악보 다시 열기</b>를 누르세요.</dd>
       <dt>설정 저장 · 불러오기</dt>
@@ -2362,6 +2402,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
         <div class="btn-grid">
           <button class="btn" id="ghLoad" type="button" disabled title="저장소에 이 악보의 공유 설정이 없습니다">공유 설정 불러오기</button>
           <button class="btn" id="ghSave" type="button">공유 저장소에 저장</button>
+          <button class="btn" id="ccOpen" type="button" hidden title="단원 첫 화면에 보일 이번 연주회 곡 목록·연습 메모를 고쳐 올립니다(관리자)">📋 연주회 곡 목록</button>
         </div>
         <details class="ghtoken" id="ghTokenBox">
           <summary>관리자: 저장 토큰 넣기·만드는 방법</summary>
@@ -2525,7 +2566,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 24일</h3>
-      <h4>기능 업데이트 <small>16</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>17</small></h4><ul class="hlist">
+        <li><details><summary>이번 연주회 곡 목록(첫 화면)</summary><p>관리자가 연주회 곡 목록과 연습 메모를 올리면 모든 단원의 첫 화면과 [악보 파일] 창 맨 위에 보입니다(날짜·D-n). 악보 PDF는 저작권 때문에 각자 받은 파일로 열고, 이 기기에서 한 번 연 곡은 [열기]로 바로 열립니다. 관리자는 [저장] 칸의 [📋 연주회 곡 목록]으로 고쳐 올립니다.</p></details></li>
         <li><details><summary>인터넷 없이 쓰기, 홈 화면 아이콘</summary><p>한 번 연 앱·악보 읽기 도구·악기 녹음을 이 기기에 기억해, 연습실에서 인터넷이 끊겨도 앱이 열리고 PDF를 읽고 녹음 소리로 재생합니다. 휴대폰에서 '홈 화면에 추가'를 하면 ScoreWorks 아이콘이 생기고(아이폰도 그림 아이콘), 누르면 주소창 없이 앱처럼 열립니다.</p></details></li>
         <li><details><summary>악보에서 두 마디를 눌러 구간 반복(A–B)</summary><p>악보 위 [⟲ 구간 고르기]를 누르고 악보에서 첫 마디와 끝 마디를 차례로 누르면 그 사이를 되풀이합니다. 마디 번호를 칸에 적지 않아도 됩니다. 재생 중이면 첫 마디부터 바로 되풀이하고, PC는 마디를 누른 뒤 Shift+누르기로도 됩니다.</p></details></li>
         <li><details><summary>'내 악기' 한 번 정하기, [🎧 내 줄 빼고 반주]</summary><p>[악기] 칸 맨 위에서 내 악기(대금·해금·장구 등, 필요하면 '2번 줄')를 한 번 정해 두면 이 기기에 기억합니다. 어느 악보든 열면 내 줄을 찾아 그 줄만 크게 보여 주고, 연주 막대의 [🎧 내 줄 빼고 반주]를 누르면 내 줄만 빼고 반주를 들려줍니다. [보기] 창의 [★ 내 줄만]으로 언제든 내 줄 보기로 돌아옵니다.</p></details></li>
@@ -9691,7 +9733,7 @@ async function ghCheck(hadLocal, localSaved) {
 $('ghLoad').addEventListener('click', () => { if (readSettings(settingsKey()) && !confirm('지금 화면의 설정을 저장소의 공유 설정으로 바꿉니다. 계속할까요?')) return; ghLoad(); });
 $('ghSave').addEventListener('click', ghSave);
 // 350번: [공유 저장소에 저장]은 저장 토큰을 넣은 기기(관리자)에만 보임 — 단원에게는 [불러오기]만
-function ghSaveVis() { $('ghSave').hidden = !ghToken(); }
+function ghSaveVis() { $('ghSave').hidden = !ghToken(); $('ccOpen').hidden = !ghToken(); $('ccEdit').hidden = !ghToken(); }
 $('ghTokenSave').addEventListener('click', () => {
   const v = $('ghToken').value.trim(); if (!v) { ghSetState('토큰을 붙여 넣어 주세요.'); return; }
   try { localStorage.setItem(GH_TOKEN_KEY, v); } catch (e) { ghSetState(storeFailMsg(e, '토큰을')); return; }
@@ -9704,6 +9746,119 @@ $('ghTokenClear').addEventListener('click', () => {
 });
 ghSaveVis();
 $('ghRepoName').textContent = GH_REPO;
+// ---- 358번(기능 ⑥): 이번 연주회 곡 목록 — 관리자(저장 토큰)가 settings/_concert.json에 곡 목록·연습 메모를 올리면 단원 첫 화면·[악보 파일] 창에 보임 ----
+// 악보 PDF는 올리지 않음(저작권 — 각자 받은 파일로). 이 기기에서 연 적이 있는 곡(최근 연 악보와 이름이 같음)은 [열기]로 바로. 받은 목록은 이 기기에 두어(hapju-concert) 인터넷이 없어도 보임
+const CC_GH = '_concert', CC_KEY = 'hapju-concert';
+var CC = { S: null, at: 0, busy: false };
+try { const o = JSON.parse(localStorage.getItem(CC_KEY) || 'null'); if (o && o.format === 'hapju-concert') CC.S = o; } catch (e) {}
+function ccClean(o) {
+  const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b-\u001f]/g, '').trim().slice(0, n);
+  const songs = (o && Array.isArray(o.songs) ? o.songs : []).map(x => ({ title: str(x && x.title, 80), file: str(x && x.file, 120), note: str(x && x.note, 300) })).filter(x => x.title || x.file).slice(0, 30);
+  return { format: 'hapju-concert', v: 1, saved: str(o && o.saved, 40), title: str(o && o.title, 60), date: /^\d{4}-\d{2}-\d{2}$/.test(String(o && o.date)) ? o.date : '', note: str(o && o.note, 500), songs };
+}
+function ccDateText(d) {
+  if (!d) return ''; const t = new Date(d + 'T00:00:00'); if (isNaN(t)) return '';
+  const today = new Date(); today.setHours(0, 0, 0, 0); const n = Math.round((t - today) / 86400000);
+  return `${t.getMonth() + 1}월 ${t.getDate()}일(${'일월화수목금토'[t.getDay()]})` + (n > 0 ? ` · D-${n}` : n === 0 ? ' · 오늘' : ' · 지남');
+}
+async function ccRecentList() { try { return (await sessTx('readonly', st => st.get('recent'))) || []; } catch (e) { return []; } }
+async function concertRender() {
+  const box = $('lvConcert'); if (!box) return;
+  const S = CC.S, songs = S ? S.songs : [];
+  box.hidden = !songs.length; if (!songs.length) return;
+  $('ccTitle').textContent = S.title || '이번 연주회 곡'; $('ccDate').textContent = ccDateText(S.date);
+  $('ccNote').hidden = !S.note; $('ccNote').textContent = S.note || '';
+  const R = await ccRecentList(), cur = state.score ? [ghNorm(state.title), ghNorm(state.titleRead), ghNorm(state.fileName), ...(state.sourceScores || []).map(x => ghNorm(x.fileName))].filter(v => v.length >= 2) : [];
+  const ul = $('ccList'); ul.textContent = '';
+  for (const x of songs) {
+    const want = [ghNorm(x.title), ghNorm(x.file)].filter(v => v.length >= 2);
+    const hit = R.find(r => [ghNorm(r.title), ...(r.names || []).map(ghNorm)].some(v => v.length >= 2 && want.includes(v)));
+    const isNow = want.some(v => cur.includes(v));
+    const li = document.createElement('li'), body = tipNode('div', 'cc-body');
+    body.append(tipNode('span', 'cc-t', x.title || x.file));
+    if (x.note) body.append(tipNode('span', 'cc-m', x.note));
+    if (x.file) body.append(tipNode('span', 'cc-f', '파일: ' + x.file));
+    li.append(body);
+    if (isNow) li.append(tipNode('span', 'cc-now', '지금 연 악보'));
+    else if (hit) { const b = tipNode('button', 'btn qsm cc-go', '열기'); b.type = 'button'; b.title = '이 기기에 기억한 파일로 바로 엽니다'; b.addEventListener('click', () => recentOpen(hit.key)); li.append(b); }
+    ul.append(li);
+  }
+}
+async function concertFetch(force) {
+  if (CC.busy || (!force && Date.now() - CC.at < 5 * 60 * 1000)) return;
+  CC.busy = true; CC.at = Date.now();
+  try {
+    const got = await ghFetch(null, CC_GH);
+    const S = got && got.S && got.S.format === 'hapju-concert' ? ccClean(got.S) : null;
+    CC.S = S; try { if (S) localStorage.setItem(CC_KEY, JSON.stringify(S)); else localStorage.removeItem(CC_KEY); } catch (e) {}
+  } catch (e) {}   // 인터넷이 없으면 이 기기에 둔 것 그대로
+  finally { CC.busy = false; concertRender(); }
+}
+function openConcertDlg() {
+  if (document.querySelector('.cc-dlg')) return;
+  const S = ccClean(CC.S || {}), rows = S.songs.map(x => ({ ...x }));
+  const back = document.createElement('div'); back.className = 'edit-back';
+  const dlg = tipNode('div', 'edit-dlg hist-dlg cc-dlg'); dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', '연주회 곡 목록');
+  const close = () => { back.remove(); document.removeEventListener('keydown', esc, true); };
+  const esc = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); ev.preventDefault(); close(); } };
+  const inp = (val, ph, max, area) => { const e = document.createElement(area ? 'textarea' : 'input'); if (!area) e.type = 'text'; e.value = val || ''; e.placeholder = ph; e.maxLength = max; return e; };
+  const lab = (t, el) => { const l = tipNode('label', 'cc-l', t); l.append(el); return l; };
+  const tI = inp(S.title, '예: 2027 정기연주회', 60), dI = document.createElement('input'); dI.type = 'date'; dI.value = S.date || '';
+  const nI = inp(S.note, '예: 1월 15일(수) 오후 2시 전체 연습 · 프론티어는 D부터', 500, true);
+  const f2 = tipNode('div', 'cc-f2'); f2.append(lab('제목', tI), lab('연주회 날짜', dI));
+  const list = tipNode('div', 'cc-rows'), st = tipNode('p', 'cc-state', '');
+  const draw = () => {
+    list.textContent = '';
+    rows.forEach((x, i) => {
+      const r = tipNode('div', 'cc-row'), t = inp(x.title, '곡 이름', 80), f = inp(x.file, '총보 파일 이름(단원이 받은 PDF)', 120), m = inp(x.note, '연습 메모(예: 셋째 장 rit. 주의)', 300);
+      f.classList.add('cc-file'); m.classList.add('cc-memo');
+      t.addEventListener('input', () => { x.title = t.value; }); f.addEventListener('input', () => { x.file = f.value; }); m.addEventListener('input', () => { x.note = m.value; });
+      const bs = tipNode('div', 'cc-btns'), mk = (txt, lbl, fn, dis) => { const b = tipNode('button', 'btn', txt); b.type = 'button'; b.title = lbl; b.setAttribute('aria-label', `${i + 1}번 ${lbl}`); b.disabled = !!dis; b.addEventListener('click', fn); bs.append(b); };
+      mk('↑', '위로', () => { rows.splice(i - 1, 0, rows.splice(i, 1)[0]); draw(); }, i === 0);
+      mk('↓', '아래로', () => { rows.splice(i + 1, 0, rows.splice(i, 1)[0]); draw(); }, i === rows.length - 1);
+      mk('✕', '빼기', () => { rows.splice(i, 1); draw(); });
+      r.append(tipNode('span', 'cc-n', String(i + 1)), t, f, bs, m); list.append(r);
+    });
+    addCur.disabled = !state.score || rows.length >= 30;
+  };
+  const add = tipNode('div', 'cc-add');
+  const addCur = tipNode('button', 'btn', '+ 지금 연 악보 넣기'); addCur.type = 'button';
+  addCur.addEventListener('click', () => { if (!state.score) return; rows.push({ title: state.titleRead || state.title || '', file: state.sourceScores && state.sourceScores.length > 1 ? state.sourceScores.map(x => x.fileName).join(', ').slice(0, 120) : (state.fileName || ''), note: '' }); draw(); });
+  const addBlank = tipNode('button', 'btn', '+ 곡 추가'); addBlank.type = 'button'; addBlank.addEventListener('click', () => { if (rows.length < 30) { rows.push({ title: '', file: '', note: '' }); draw(); } });
+  add.append(addCur, addBlank);
+  const foot = tipNode('div', 'hist-foot'); foot.style.gap = '8px';
+  const save = tipNode('button', 'btn primary', '저장소에 올리기'), clear = tipNode('button', 'btn', '목록 비우기'), cl = tipNode('button', 'btn', '닫기');
+  [save, clear, cl].forEach(b => { b.type = 'button'; });
+  const put = async S2 => {
+    const tok = ghToken(); if (!tok) { st.textContent = '저장 토큰이 있는 기기에서만 올릴 수 있습니다([저장] 칸 공유 설정).'; return false; }
+    st.className = 'cc-state'; st.textContent = '저장소에 올리는 중…'; save.disabled = clear.disabled = true;
+    try {
+      const api = `https://api.github.com/repos/${GH_REPO}/contents/${GH_DIR}/${CC_GH}.json`, H = { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' };
+      const cur = await fetch(api + '?ref=' + GH_BRANCH, { headers: H, cache: 'no-store' });
+      if (cur.status === 401) throw new Error('저장 토큰이 맞지 않거나 기간이 끝났습니다. 토큰을 새로 만들어 넣어 주세요.');
+      let sha = null; if (cur.ok) sha = (await cur.json()).sha; else if (cur.status !== 404) throw new Error('저장소를 읽지 못했습니다 (' + cur.status + ')');
+      const body = { message: '연주회 곡 목록' + (S2.title ? ': ' + S2.title : ''), content: b64utf8(JSON.stringify(S2, null, 1)), branch: GH_BRANCH }; if (sha) body.sha = sha;
+      const r = await fetch(api, { method: 'PUT', headers: H, body: JSON.stringify(body) });
+      if (!r.ok) throw new Error(r.status === 403 || r.status === 404 ? '이 토큰으로는 저장소에 쓸 수 없습니다. 토큰의 Contents 권한(Read and write)을 확인해 주세요.' : '저장소에 올리지 못했습니다 (' + r.status + ')');
+      CC.S = S2.songs.length ? S2 : null; CC.at = Date.now(); try { if (CC.S) localStorage.setItem(CC_KEY, JSON.stringify(CC.S)); else localStorage.removeItem(CC_KEY); } catch (e) {}
+      concertRender(); st.className = 'cc-state ok'; st.textContent = S2.songs.length ? `올렸습니다 · 곡 ${S2.songs.length}개. 단원이 앱을 열면 첫 화면에 보입니다.` : '목록을 비웠습니다. 단원 첫 화면에서 사라집니다.';
+      return true;
+    } catch (e) { st.className = 'cc-state'; st.textContent = e && e.message ? e.message : '저장소에 올리지 못했습니다. 인터넷 연결을 확인해 주세요.'; return false; }
+    finally { save.disabled = clear.disabled = false; }
+  };
+  save.addEventListener('click', () => { const S2 = ccClean({ title: tI.value, date: dI.value, note: nI.value, songs: rows, saved: new Date().toISOString() }); if (!S2.songs.length) { st.textContent = '곡을 하나 이상 넣어 주세요(모두 지우려면 [목록 비우기]).'; return; } put(S2); });
+  clear.addEventListener('click', () => { if (!confirm('연주회 곡 목록을 비울까요? 단원 첫 화면에서 사라집니다.')) return; rows.length = 0; tI.value = nI.value = dI.value = ''; draw(); put(ccClean({ saved: new Date().toISOString() })); });
+  cl.addEventListener('click', close);
+  foot.append(st, clear, cl, save); st.style.marginRight = 'auto';
+  dlg.append(tipNode('h2', '', '📋 연주회 곡 목록'), tipNode('p', 'hist-sub', '올리면 모든 단원의 첫 화면과 [악보 파일] 창에 곡 목록·메모가 보입니다. 악보 PDF는 올리지 않습니다(저작권 — 단원은 각자 받은 파일로 엽니다). 파일 이름을 적어 두면 단원 기기에서 한 번 연 곡은 [열기]로 바로 열립니다.'),
+    f2, lab('전체 메모(연습 일정 등)', nI), list, add, foot);
+  back.append(dlg); back.addEventListener('click', ev => { if (ev.target === back) close(); });
+  document.body.append(back); document.addEventListener('keydown', esc, true);
+  draw(); try { tI.focus(); } catch (e) {}
+}
+$('ccOpen').addEventListener('click', openConcertDlg); $('ccEdit').addEventListener('click', openConcertDlg);
+setTimeout(() => { concertRender(); concertFetch(true); }, 0);   // 처음: 이 기기에 둔 것을 바로 보이고 저장소에서 새로(최근 악보 목록이 준비된 뒤)
+window.__concert = () => ({ S: CC.S, shown: !$('lvConcert').hidden, items: [...document.querySelectorAll('#ccList li')].map(li => ({ t: li.querySelector('.cc-t').textContent, go: !!li.querySelector('.cc-go'), now: !!li.querySelector('.cc-now') })) });
 
 // ---------- PDF 읽기 ----------
 function showMsg(t) { $('msg').hidden = !t; $('msg').textContent = t || ''; }
@@ -11680,7 +11835,7 @@ document.addEventListener('keydown', ev => {
   if (ev.shiftKey && (i <= 0)) { ev.preventDefault(); f[f.length - 1].focus(); }
   else if (!ev.shiftKey && (i < 0 || i === f.length - 1)) { ev.preventDefault(); f[0].focus(); }
 });
-$('filesBtn').addEventListener('click', () => { setFiles(true); recentRender(); });   // 354번: 최근 연 악보 새로
+$('filesBtn').addEventListener('click', () => { setFiles(true); recentRender(); concertFetch(false); });   // 358번: 연주회 곡 목록도 가끔(5분) 새로   // 354번: 최근 연 악보 새로
 $('tbSong').addEventListener('click', () => setFiles(true));
 $('filesClose').addEventListener('click', () => setFiles(false));
 $('loadView').addEventListener('click', ev => { if (ev.target === $('loadView') && document.body.classList.contains('files-open')) setFiles(false); });
@@ -12844,6 +12999,7 @@ async function recentRender() {
   }
   box.hidden = !L.length;
   const note = box.querySelector('.rc-note'); if (note) note.textContent = `이 기기(브라우저)에 최근 ${RECENT_MAX}개까지 기억합니다. ✕는 목록에서만 뺍니다.`;
+  concertRender();   // 358번: 연주회 곡의 [열기]·'지금 연 악보'도 새로
 }
 async function recentOpen(key) {
   let v = null; try { v = await sessTx('readonly', st => st.get(key)); } catch (e) {}

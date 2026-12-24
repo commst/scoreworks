@@ -317,6 +317,8 @@ MusicXML을 저장하면 내보낸 파일을 다시 읽어 악보 PDF의 음표 
 
 ### 공유 설정 (GitHub 저장소) · 마디 골라 넣기
 
+- **이번 연주회 곡 목록**(358번): 관리자(토큰)가 [저장] 칸 **[📋 연주회 곡 목록]**(또는 첫 화면 목록의 [✎ 고치기])으로 `settings/_concert.json`(`format: 'hapju-concert'` — 제목·날짜·전체 메모·곡[이름·파일 이름·메모] 30곡까지)을 올림. 단원은 앱을 열 때(그 뒤 [악보 파일] 창을 열 때 5분마다) raw 주소로 받아 첫 화면·[악보 파일] 창 맨 위 `#lvConcert`에 표시하고 이 기기(`hapju-concert`)에 둠(인터넷 없을 때). 곡 이름·파일 이름이 최근 연 악보(354)의 제목·파일 이름과 같으면(`ghNorm`) [열기], 지금 연 악보면 '지금 연 악보'. 악보 PDF는 올리지 않음(저작권). 시험 `node test/pwconcert.cjs`
+
 - **공유 설정**: [저장] 칸 '이 악보의 설정' 아래. 악기 이름·소리·음량, 빠르기·rit. 표, 음정·길이 수정을 한 묶음으로 이 저장소 `settings/<악보 지문>.json`에 올리고 받는다. 받기는 누구나(같은 악보를 열면 자동으로 찾고, 이 기기에 저장한 설정이 없으면 위쪽 알림 '불러와 적용할까요?'의 [예]로 적용·[아니오]는 그대로. 있으면 저장 시각을 비교해 저장소 것이 나중일 때만 같은 알림으로 '더 최신 공유 설정이 있습니다… 최근 설정을 불러와 적용할까요?'를 물음(303번 — 전에는 알려만 줌), 이 기기 것이 나중이면 묻지 않음), 올리기는 저장 토큰을 넣은 기기만
   - 저장 토큰: GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token → Repository access: Only select repositories → `commst/scoreworks` → Permissions: Contents = Read and write → 만든 `github_pat_…`를 [저장] 칸 '관리자: 저장 토큰 넣기'에 붙여 넣고 [이 기기에 저장]. 토큰은 그 브라우저에만 보관(기기마다 한 번씩)
   - 앱이 GitHub API로 main에 바로 커밋하므로, 이 저장소에 푸시하기 전에는 `git fetch origin main` 후 rebase
