@@ -357,7 +357,7 @@ MusicXML을 저장하면 내보낸 파일을 다시 읽어 악보 PDF의 음표 
 scoreworks/
 ├─ build.py                 html 만들기 (src + banks → dist)
 ├─ src/
-│  ├─ index.template.html   화면(HTML·CSS)과 앱 코드. 빌드 때 아래 모듈이 빈자리에 들어감
+│  ├─ index.template.html   화면(HTML·CSS)과 앱 코드. 빌드 때 아래 모듈이 빈자리에 들어감. 색·글자 크기·모서리·그림자는 CSS 맨 끝 '디자인 4 토큰'(--c-*·--fs-*·--rad-*·--sh-*, 372번) 한 곳에서
 │  ├─ score-parser.js       PDF 악보 해석기
 │  ├─ outline-glyphs.js     MuseScore 2 외곽선 기호 인식
 │  ├─ outline-templates.js  위 인식에 쓰는 기호 견본 (tools/gen_outline_templates.py로 생성)

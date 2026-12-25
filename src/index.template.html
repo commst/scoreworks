@@ -3,7 +3,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233d5a99'/%3E%3Cstop offset='.55' stop-color='%236b5bd2'/%3E%3Cstop offset='1' stop-color='%23d4688f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='48' height='48' rx='13' fill='url(%23g)'/%3E%3Cpath d='M6 30c4-7 8-7 12 0s8 7 12 0 8-7 12 0' fill='none' stroke='%23fff' stroke-opacity='.45' stroke-width='2.6' stroke-linecap='round'/%3E%3Cellipse cx='19' cy='31' rx='5.2' ry='3.9' transform='rotate(-22 19 31)' fill='%23fff'/%3E%3Cpath d='M23.6 30V11c5 1.4 8.4 4.4 8 10' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#3d5a99">
+<meta name="theme-color" content="#F3F1EC">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ScoreWorks">
@@ -12,30 +12,13 @@
 <style>
 /* 레이아웃: 위 = 악보 올리기, 아래 = 왼쪽 설정 열 + 오른쪽 연주·마디 지도 (좁으면 한 열) */
 :root {
-  --paper: #f2f4f1;      /* 바탕: 푸른 기 도는 종이 */
-  --card: #fbfcfa;
-  --ink: #1d2329;
-  --muted: #5d6870;
-  --line: #d3d9d5;
-  --chae: #c4502f;       /* 채편(윗성부) 주홍 */
-  --buk: #2d4f86;        /* 북편(아랫성부) 쪽빛 */
-  --accent: #2d4f86;
-  --accent-ink: #ffffff;
-  --warn: #a8670f;
-  --warn-bg: #f7ecd9;
-  --now: #fde7a6;
+  /* 색은 맨 아래 '디자인 4 토큰'(372번) 한 곳에만 둠 */
   --font-display: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
   --font-body: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
   --font-num: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
   --font-logo: "Outfit", "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
   --r: 10px;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --paper: #15191d; --card: #1d2227; --ink: #e6e9e6; --muted: #9aa5ac; --line: #313940;
-  --chae: #ec7c5c; --buk: #7f9ee0; --accent: #7f9ee0; --accent-ink: #10151b; --warn: #e6a64a; --warn-bg: #352a19; --now: #4a4020; color-scheme: dark; } }
-:root[data-theme="dark"] {
-  --paper: #15191d; --card: #1d2227; --ink: #e6e9e6; --muted: #9aa5ac; --line: #313940;
-  --chae: #ec7c5c; --buk: #7f9ee0; --accent: #7f9ee0; --accent-ink: #10151b; --warn: #e6a64a; --warn-bg: #352a19; --now: #4a4020; color-scheme: dark; }
 
 * { box-sizing: border-box; }
 body { background: var(--paper); color: var(--ink); font: 15px/1.55 var(--font-body);
@@ -841,22 +824,11 @@ body.ed-mode.ed-fold .stage #summary, body.ed-mode.ed-fold #svEditHint, body.ed-
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 
-/* ===== 디자인 2: 정간(井間) — 쪽빛·연지·송화, 평평한 면, 단계 번호 ===== */
+/* ===== 디자인 2: 정간(井間) — 쪽빛·연지·송화, 평평한 면, 단계 번호 (색은 '디자인 4 토큰'으로 옮김 — 372번) ===== */
 :root {
-  --paper: #edf0f4; --card: #ffffff; --ink: #19202e; --muted: #5d697b; --line: #d6dce5; --line-2: #c3cbd7;
-  --accent: #283c8e; --accent-ink: #ffffff; --accent-soft: #e6e9f6;
-  --chae: #c2453a; --buk: #2c5da8; --now: #fbe7a1; --warn: #9a5d0c; --warn-bg: #fbf0dc;
   --font-num: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
   --r: 14px; --r-s: 8px;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --paper: #10141c; --card: #181e29; --ink: #e8ecf3; --muted: #9aa6b8; --line: #2a3344; --line-2: #3a4458;
-  --accent: #93a4f0; --accent-ink: #10141c; --accent-soft: #232b45;
-  --chae: #f08a76; --buk: #8fb3f2; --now: #4a3f22; --warn: #f0b45f; --warn-bg: #352a19; color-scheme: dark; } }
-:root[data-theme="dark"] {
-  --paper: #10141c; --card: #181e29; --ink: #e8ecf3; --muted: #9aa6b8; --line: #2a3344; --line-2: #3a4458;
-  --accent: #93a4f0; --accent-ink: #10141c; --accent-soft: #232b45;
-  --chae: #f08a76; --buk: #8fb3f2; --now: #4a3f22; --warn: #f0b45f; --warn-bg: #352a19; color-scheme: dark; }
 body { background: var(--paper); line-height: 1.6; padding-bottom: 96px; }
 /* 한글은 낱말 중간에서 줄을 바꾸지 않는다(휴대폰 좁은 화면에서 '처리됩니/다'처럼 끊기던 것). 긴 파일 이름 등은 넘치면 끊는다 */
 body { word-break: keep-all; overflow-wrap: break-word; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -956,8 +928,6 @@ input:focus-visible, select:focus-visible, button:focus-visible, .b:focus-visibl
 .seg button[aria-pressed="true"] { background: var(--ink); color: var(--card); box-shadow: none; }
 .lcard.melody .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
 /* 악기 갈래 색: 관악 초록, 현악 남색, 타악 주홍, 건반·그 밖 보라 (카드 왼쪽 띠·갈래 표·마디 미리보기) */
-:root { --fam-wind: #2e8b57; --fam-string: #3f5bb5; --fam-perc: #d0533a; --fam-etc: #8e57c4; }
-@media (prefers-color-scheme: dark) { :root { --fam-wind: #46b47a; --fam-string: #7088e0; --fam-perc: #e8745a; --fam-etc: #ad85e0; } }
 .lcard[data-fam] { --fam: var(--fam-etc); }
 .lcard[data-fam="wind"] { --fam: var(--fam-wind); } .lcard[data-fam="string"] { --fam: var(--fam-string); } .lcard[data-fam="perc"] { --fam: var(--fam-perc); }
 .lcard[data-fam].melody, .lcard[data-fam].perc { border-color: color-mix(in srgb, var(--fam) 50%, var(--line)); box-shadow: inset 5px 0 0 var(--fam); }
@@ -1175,32 +1145,12 @@ input:focus-visible, select:focus-visible, button:focus-visible, .b:focus-visibl
 .set-row .chk { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
 
 
-/* ===== 디자인 3 (11월): 파스텔 · 위 막대 + 왼쪽 탭 + 가운데 악보 + 아래 연주 막대 ===== */
+/* ===== 디자인 3 (11월): 파스텔 · 위 막대 + 왼쪽 탭 + 가운데 악보 + 아래 연주 막대 (색은 '디자인 4 토큰'으로 옮김 — 372번) ===== */
 :root:not(#_) {
-  --paper: #e9eef8; --card: #f7f6fd; --card-2: #fcfbff; --ink: #1e2433; --muted: #5b6476; --line: #d5dbec; --line-2: #c3cbe0;
-  --accent: #3d5a99; --accent-ink: #ffffff; --accent-soft: #e1e8f8;
-  --chae: #c9574a; --buk: #3d5a99; --now: #fbe7a1; --warn: #9a5d0c; --warn-bg: #fff3cf;
-  --fam-wind: #5fb487; --fam-string: #8197e0; --fam-perc: #ea8f7a; --fam-etc: #cfae70;
-  --dock: #46557a; --dock-2: #5d6c92; --dock-line: #7685aa; --dock-soft: #d2d9ea; --hi: #f6d66b; --hi-ink: #2a3350;
   --tbh: 57px; --dockh: 112px;
-  --top-bg: #f3f4fc; --chip: #e4e9f6; --btn-bg: #ffffff; --drop-bg: #f3f1fc; --drop-line: #b8c5e8; --sw-off: #c5cad8; --ok-ink: #2e6b3f; --scrim: rgba(30, 36, 51, .36);
-  --hero-bg: linear-gradient(135deg, #dde5fb 0%, #ebe3fa 55%, #f8e9ef 100%); --hero-ink: #2e3a6b; --hero-sub: #44506a; --hero-card: rgba(255, 255, 255, .6); --hero-card-line: rgba(61, 90, 153, .16);
-  --save-bg: #ffffff; --save-ink: #2e3a57;
   color-scheme: light;
 }
 .fam-tag { color: color-mix(in srgb, var(--fam, var(--fam-etc)) 45%, var(--ink)); background: color-mix(in srgb, var(--fam, var(--fam-etc)) 20%, transparent); }
-/* 어두운 화면 모드: 같은 배치를 어두운 남색 바탕으로 */
-@media (prefers-color-scheme: dark) { :root:not(#_):not([data-theme="light"]) {
-  --paper: #131926; --card: #1a2131; --card-2: #1f2738; --ink: #e6e9f2; --muted: #a4acc0; --line: #2e374b; --line-2: #3c465f;
-  --accent: #9db2ee; --accent-ink: #141a2b; --accent-soft: #283352;
-  --chae: #f08c78; --buk: #9db2ee; --now: #4d4223; --warn: #f0b45f; --warn-bg: #3a2f19;
-  --fam-wind: #63c393; --fam-string: #92a6ec; --fam-perc: #f09e89; --fam-etc: #d8b87c;
-  --dock: #2d3756; --dock-2: #414e78; --dock-line: #5b6a96; --dock-soft: #c3cbe0; --hi: #f3d36a; --hi-ink: #252c45;
-  --top-bg: #171e2c; --chip: #252f47; --btn-bg: #222a3c; --drop-bg: #1c2334; --drop-line: #3d4a6e; --sw-off: #4a5370; --ok-ink: #82d39d; --scrim: rgba(0, 0, 0, .55);
-  --hero-bg: linear-gradient(135deg, #222c4a 0%, #29284a 55%, #33293c 100%); --hero-ink: #dfe5ff; --hero-sub: #b9c1d8; --hero-card: rgba(255, 255, 255, .06); --hero-card-line: rgba(157, 178, 238, .2);
-  --save-bg: #e6e9f2; --save-ink: #252c45;
-  color-scheme: dark;
-} }
 :root[data-theme="dark"]:not(#_) { color-scheme: dark; }
 body { padding: 0 0 calc(var(--dockh) + 8px); background: var(--paper); }
 .app2 { min-height: 100vh; }
@@ -1691,9 +1641,6 @@ body.all-panes .dock { position: static; }
 body.all-panes .sidebar { position: static; height: auto; overflow: visible; }
 body.all-panes { padding-bottom: 0; }
 /* ===== 129: 단추 색·크기, 제목 가운데 정렬 ===== */
-:root:not(#_) { --b-bg: #e3e9f8; --b-ink: #2f4a86; --b-line: #c2cdea; --b-hover: #d3ddf4; --danger-ink: #c0392b; }
-@media (prefers-color-scheme: dark) { :root:not(#_):not([data-theme="light"]) { --b-bg: #26304a; --b-ink: #c8d4f6; --b-line: #3c4a70; --b-hover: #303c5c; --danger-ink: #ff8a7a; } }
-:root[data-theme="dark"]:not(#_) { --b-bg: #26304a; --b-ink: #c8d4f6; --b-line: #3c4a70; --b-hover: #303c5c; --danger-ink: #ff8a7a; }
 .btn:not(.primary) { background: var(--b-bg); color: var(--b-ink); border-color: var(--b-line); }
 .btn:not(.primary):hover:not(:disabled) { background: var(--b-hover); border-color: var(--accent); }
 .ph-btns .btn[aria-pressed="true"], .btn:not(.primary)[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink, #fff); }
@@ -1738,7 +1685,6 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 .wm { font-family: var(--font-logo); font-weight: 700; letter-spacing: -0.025em; white-space: nowrap; }
 .wm-a { color: var(--wm-a, var(--ink)); }
 .wm-b { background: linear-gradient(100deg, var(--wm-b1, #3d5a99), var(--wm-b2, #6b5bd2) 55%, var(--wm-b3, #d4688f)); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
-@media (prefers-color-scheme: dark) { :root:not(#_):not([data-theme="light"]) { --wm-a: #eef1fb; --wm-b1: #9db2ee; --wm-b2: #b6a6ff; --wm-b3: #f29ab8; } }
 .sw-mark { display: block; flex: none; }
 
 /* 악기 카드: 내용(긴 단추 글·그림)이 카드 폭을 넓히지 않게 (펼친 카드에서 [악보 이름으로]·[이 소리로 바꾸기]가 카드 밖으로 넘치던 것) */
@@ -1891,6 +1837,73 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 @media (pointer: coarse) { .view-switch button { min-height: 44px; } .sv-tools .zoom button { min-width: 44px; min-height: 44px; } }
 /* 257번: 예시 장단에서 쓸 수 없는 단추는 흐리게 */
 #exportXmlBtn:disabled, #exportMidiBtn:disabled, #svEdit:disabled { opacity: .45; cursor: not-allowed; }
+
+/* ===== 디자인 4 토큰 (372번, 12-25 디자인 개편 1단계) =====
+   색·글자 크기·모서리·그림자를 이름 한 벌로. 예전 층(맨 처음·디자인 2·디자인 3·129번)에 흩어져 있던 색 변수는 지우고 여기 한 곳에만 둠.
+   --c-* = 새 이름(국악 색: 한지·먹·쪽빛·자주·송화·연지·청록·청·주홍), 아래 옛 이름(--paper·--accent…)은 새 이름을 가리킴 — 옛 규칙은 그대로 따라옴.
+   :not(#_):not(#_)는 예전 층(:root:not(#_))보다 앞서게 하려는 것 */
+:root:not(#_):not(#_) {
+  --c-hanji: #F3F1EC; --c-surface: #FFFFFF; --c-surface-2: #FAF9F6; --c-sunken: #ECE9E2;
+  --c-ink: #1B1F2A; --c-ink-2: #4B5263; --c-ink-3: #5A6170; --c-line: #E4E0D7; --c-line-2: #D4CFC4;
+  --c-primary: #3446A8; --c-primary-ink: #FFFFFF; --c-primary-soft: #E8EAF7; --c-primary-soft-ink: #2B3A8C;
+  --c-edit: #7446C8; --c-edit-soft: #F1EBFB; --c-play: #F2C14E; --c-play-ink: #2A2108; --c-now: #FCEFC4;
+  --c-danger: #C2453A; --c-danger-soft: #FBE9E6; --c-warn: #A8620E; --c-warn-soft: #FBF0DE; --c-ok: #2E8B6E; --c-ok-ink: #2E7A5F;
+  --c-wind: #2E8B6E; --c-string: #3F63C9; --c-perc: #D0603A; --c-etc: #8A5CC7;
+  --c-wind-soft: #E1F0E9; --c-wind-ink: #1D664F; --c-string-soft: #E5EBFA; --c-string-ink: #2C4AA0; --c-perc-soft: #FBE8DF; --c-perc-ink: #A2452A;
+  --c-dock: #1B1F2A; --c-dock-2: #2A2F3D; --c-dock-line: #3A4050; --c-dock-ink: #F3F1EC; --c-dock-ink-2: #C9CDD6;
+  --sh-1: 0 1px 2px rgba(27, 31, 42, .06), 0 0 0 1px rgba(27, 31, 42, .06);
+  --sh-2: 0 2px 6px rgba(27, 31, 42, .05), 0 10px 28px rgba(27, 31, 42, .08);
+  --sh-3: 0 18px 48px rgba(27, 31, 42, .20), 0 3px 10px rgba(27, 31, 42, .10);
+  --fs-1: 12px; --fs-2: 13px; --fs-3: 14px; --fs-4: 16px; --fs-5: 20px; --fs-6: 28px;
+  --rad-s: 8px; --rad-m: 12px; --rad-l: 16px; --rad-xl: 24px; --rad-full: 999px;
+  --paper: var(--c-hanji); --card: var(--c-surface); --card-2: var(--c-surface-2); --ink: var(--c-ink); --muted: var(--c-ink-3); --line: var(--c-line); --line-2: var(--c-line-2);
+  --accent: var(--c-primary); --accent-ink: var(--c-primary-ink); --accent-soft: var(--c-primary-soft);
+  --chae: var(--c-danger); --buk: var(--c-primary); --now: var(--c-now); --warn: var(--c-warn); --warn-bg: var(--c-warn-soft);
+  --fam-wind: #5fb487; --fam-string: #8197e0; --fam-perc: #ea8f7a; --fam-etc: #cfae70;   /* 악기 맵 색은 4단계(악기 맵)에서 바꿈 */
+  --dock: var(--c-dock); --dock-2: var(--c-dock-2); --dock-line: var(--c-dock-line); --dock-soft: var(--c-dock-ink-2); --hi: var(--c-play); --hi-ink: var(--c-play-ink);
+  --top-bg: var(--c-surface-2); --chip: var(--c-sunken); --btn-bg: var(--c-surface); --drop-bg: var(--c-surface-2); --drop-line: var(--c-line-2); --sw-off: var(--c-line-2); --ok-ink: var(--c-ok-ink); --scrim: rgba(27, 31, 42, .36);
+  --hero-bg: linear-gradient(135deg, #E8EAF7 0%, #F3EEE4 60%, #FBEFD9 100%); --hero-ink: var(--c-primary-soft-ink); --hero-sub: var(--c-ink-2); --hero-card: rgba(255, 255, 255, .65); --hero-card-line: rgba(52, 70, 168, .14);
+  --b-bg: var(--c-primary-soft); --b-ink: var(--c-primary-soft-ink); --b-line: #D3D8F0; --b-hover: #DCE0F4; --danger-ink: var(--c-danger);
+  --wm-b1: #3446A8; --wm-b2: #7446C8; --wm-b3: #D4688F;
+}
+@media (prefers-color-scheme: dark) { :root:not(#_):not(#_):not([data-theme="light"]) {
+  --c-hanji: #111319; --c-surface: #1A1D25; --c-surface-2: #20242D; --c-sunken: #0D0F14;
+  --c-ink: #ECEEF3; --c-ink-2: #B4BAC6; --c-ink-3: #A3AAB8; --c-line: #2A2F3A; --c-line-2: #363C49;
+  --c-primary: #9AA8F5; --c-primary-ink: #12162B; --c-primary-soft: #262C4A; --c-primary-soft-ink: #C9D0FA;
+  --c-edit: #B497F0; --c-edit-soft: #2C2440; --c-play: #F2C14E; --c-play-ink: #2A2108; --c-now: #4A3F22;
+  --c-danger: #F08A76; --c-danger-soft: #3A2220; --c-warn: #F0B45F; --c-warn-soft: #352A19; --c-ok: #6CCBA6; --c-ok-ink: #6CCBA6;
+  --c-wind: #4FB58F; --c-string: #7F99EC; --c-perc: #EB8A68; --c-etc: #B08FE6;
+  --c-wind-soft: #183329; --c-wind-ink: #8FD8BC; --c-string-soft: #1F2945; --c-string-ink: #B3C4F7; --c-perc-soft: #3A2219; --c-perc-ink: #F4B49B;
+  --c-dock: #0B0D12; --c-dock-2: #1F2330; --c-dock-line: #2E3342; --c-dock-ink: #ECEEF3; --c-dock-ink-2: #A9AFBD;
+  --sh-1: 0 0 0 1px rgba(255, 255, 255, .06);
+  --sh-2: 0 0 0 1px rgba(255, 255, 255, .06), 0 10px 28px rgba(0, 0, 0, .35);
+  --sh-3: 0 18px 48px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .06);
+  --fam-wind: #63c393; --fam-string: #92a6ec; --fam-perc: #f09e89; --fam-etc: #d8b87c;
+  --scrim: rgba(0, 0, 0, .55);
+  --hero-bg: linear-gradient(135deg, #1F2440 0%, #1E2029 60%, #2A2418 100%); --hero-card: rgba(255, 255, 255, .05); --hero-card-line: rgba(154, 168, 245, .18);
+  --b-line: #363E62; --b-hover: #2E3556;
+  --wm-a: #EEF1FB; --wm-b1: #9AA8F5; --wm-b2: #B497F0; --wm-b3: #F29AB8;
+  color-scheme: dark;
+} }
+:root[data-theme="dark"]:not(#_):not(#_) {
+  --c-hanji: #111319; --c-surface: #1A1D25; --c-surface-2: #20242D; --c-sunken: #0D0F14;
+  --c-ink: #ECEEF3; --c-ink-2: #B4BAC6; --c-ink-3: #A3AAB8; --c-line: #2A2F3A; --c-line-2: #363C49;
+  --c-primary: #9AA8F5; --c-primary-ink: #12162B; --c-primary-soft: #262C4A; --c-primary-soft-ink: #C9D0FA;
+  --c-edit: #B497F0; --c-edit-soft: #2C2440; --c-play: #F2C14E; --c-play-ink: #2A2108; --c-now: #4A3F22;
+  --c-danger: #F08A76; --c-danger-soft: #3A2220; --c-warn: #F0B45F; --c-warn-soft: #352A19; --c-ok: #6CCBA6; --c-ok-ink: #6CCBA6;
+  --c-wind: #4FB58F; --c-string: #7F99EC; --c-perc: #EB8A68; --c-etc: #B08FE6;
+  --c-wind-soft: #183329; --c-wind-ink: #8FD8BC; --c-string-soft: #1F2945; --c-string-ink: #B3C4F7; --c-perc-soft: #3A2219; --c-perc-ink: #F4B49B;
+  --c-dock: #0B0D12; --c-dock-2: #1F2330; --c-dock-line: #2E3342; --c-dock-ink: #ECEEF3; --c-dock-ink-2: #A9AFBD;
+  --sh-1: 0 0 0 1px rgba(255, 255, 255, .06);
+  --sh-2: 0 0 0 1px rgba(255, 255, 255, .06), 0 10px 28px rgba(0, 0, 0, .35);
+  --sh-3: 0 18px 48px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .06);
+  --fam-wind: #63c393; --fam-string: #92a6ec; --fam-perc: #f09e89; --fam-etc: #d8b87c;
+  --scrim: rgba(0, 0, 0, .55);
+  --hero-bg: linear-gradient(135deg, #1F2440 0%, #1E2029 60%, #2A2418 100%); --hero-card: rgba(255, 255, 255, .05); --hero-card-line: rgba(154, 168, 245, .18);
+  --b-line: #363E62; --b-hover: #2E3556;
+  --wm-a: #EEF1FB; --wm-b1: #9AA8F5; --wm-b2: #B497F0; --wm-b3: #F29AB8;
+  color-scheme: dark;
+}
 </style>
 
 <div class="app2" id="app2">
@@ -2675,7 +2688,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 25일</h3>
-      <h4>기능 업데이트 <small>17</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>18</small></h4><ul class="hlist">
+        <li><details><summary>새 디자인 1단계: 한지색 바탕, 먹색 연주 막대</summary><p>화면 디자인을 차례로 새로 바꾸기 시작했습니다. 1단계로 앱 곳곳에 흩어져 있던 색을 한 벌(한지·먹·쪽빛·자주·송화·연지 등 국악 색 이름)로 모았습니다. 바탕이 따뜻한 한지색, 아래 연주 막대가 먹색이 되고 주 색 쪽빛이 조금 밝아졌습니다. 쓰는 방법은 그대로입니다. 단추·아이콘·악기 맵·메모 글꼴은 다음 단계에서 바뀝니다.</p></details></li>
         <li><details><summary>사용설명서 새 화면으로</summary><p>사용설명서(PDF 66쪽)의 글과 그림을 오늘 바뀐 화면으로 다시 만들었습니다 — 구간 고르기 자리, 휴대폰 '악보만 보기', 연주회 [다음 곡 ▶], 메트로놈 [▾], '인식 악보' 이름. [사용법] 창의 [설명서 n쪽] 링크도 그대로 맞습니다.</p></details></li>
         <li><details><summary>이름 되돌림: '다시 그린 악보' → '인식 악보'</summary><p>12월 24일에 바꾼 보기 이름을 예전처럼 <b>인식 악보</b>(휴대폰 '인식')로 되돌렸습니다. 보기 단추·안내·사용법·사용설명서 모두 같습니다. [확인 ▾]은 그대로입니다.</p></details></li>
         <li><details><summary>연주회 곡: 위 막대 [다음 곡 ▶]</summary><p>연주회 곡 목록에 있는 곡을 열면 위 막대 곡 이름 옆에 [다음 곡 ▶](휴대폰은 [다음 ▶])이 생겨, 합주 때 목록 순서대로 다음 곡을 바로 엽니다. 이 기기에서 연 적이 없는 곡이면 [악보 파일] 창이 열리고 어느 곡을 고를지 알려 줍니다(한 번 열면 다음부터 바로). 목록에도 '다음 곡' 표가 붙습니다.</p></details></li>
