@@ -1762,6 +1762,12 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 .topbar .tb-logo .sw-mark { width: 30px; height: 30px; filter: drop-shadow(0 2px 5px rgba(61, 90, 153, .25)); }
 .tb-song { max-width: 100%; }
 .tb-btn .ls { display: none; }
+/* 369번: 연주회 곡 목록의 다음 곡 — 지금 연 곡이 목록에 있고 그다음 곡이 있을 때만 */
+.tb-next { flex: none; min-height: 32px; padding: 4px 12px; border-radius: 999px; font-size: 13px; white-space: nowrap; }
+.tb-next[hidden] { display: none; }
+.tb-next .ls { display: none; }
+@media (max-width: 900px) { .tb-next .ll { display: none; } .tb-next .ls { display: inline; } .tb-next { padding: 4px 9px; } }
+.cc-list li.cc-next .cc-t::after { content: '다음 곡'; margin-left: 6px; padding: 1px 6px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 600; vertical-align: 1px; }
 /* 단추는 같은 너비 — 347번: 둘만 남아 넓은 화면은 긴 이름(악보 파일·프로그램 사용법), 900px 이하는 짧은 이름 */
 @media (min-width: 901px) {
   .topbar .tb-btn { width: 140px; min-width: 0; padding: 7px 4px; font-size: 13.5px; border-radius: 999px; text-align: center; justify-content: center; }
@@ -1910,7 +1916,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
       <symbol id="swMark" viewBox="0 0 48 48"><rect width="48" height="48" rx="13" fill="url(#swGrad)"/><path d="M6 30c4-7 8-7 12 0s8 7 12 0 8-7 12 0" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="19" cy="31" rx="5.2" ry="3.9" transform="rotate(-22 19 31)" fill="#fff"/><path d="M23.6 30V11c5 1.4 8.4 4.4 8 10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     </defs></svg>
     <div class="tb-left">
-      <button class="tb-song" id="tbSong" type="button" title="악보 파일 보기 · 곡 제목 바꾸기"><b id="tbSongName">예시 장단</b><span id="tbSongInfo"></span></button>
+      <button class="tb-song" id="tbSong" type="button" title="악보 파일 보기 · 곡 제목 바꾸기"><b id="tbSongName">예시 장단</b><span id="tbSongInfo"></span></button><button class="btn tb-next" id="tbNext" type="button" hidden><span class="ll">다음 곡 ▶</span><span class="ls">다음 ▶</span></button>
       <span class="tb-state" id="tbState" aria-live="polite"></span>
     </div>
     <h1 class="tb-logo"><svg class="sw-mark" aria-hidden="true"><use href="#swMark"/></svg><span class="wm"><span class="wm-a">Score</span><span class="wm-b">Works</span></span><span class="wm-studio">Studio</span></h1>
@@ -2031,7 +2037,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
       <dt>곡 제목 · 악보 파일</dt>
       <dd>위 막대의 곡 이름(또는 [악보])을 누르면 악보 파일 창이 열립니다. 창 위쪽 <b>최근 연 악보</b>(첫 화면에도)에서 전에 연 곡을 파일을 찾지 않고 바로 엽니다(이 기기에 최근 8개, ✕는 목록에서만 뺌). 올린 파일을 보고 ✕로 빼거나 더 올리고, 맨 위 <b>곡 제목</b> 칸에서 제목을 고칩니다(위 막대·음원·MusicXML·MIDI 파일 이름에 쓰임, 비우면 악보에서 읽은 제목). 휴대폰이 메모리 때문에 페이지를 다시 열어 악보가 사라지면 저절로 다시 불러오고, 새로 연 화면에서는 첫 화면의 <b>지난번 악보 다시 열기</b>를 누르세요.</dd>
       <dt>이번 연주회 곡</dt>
-      <dd>관리자가 올린 연주회 곡 목록·연습 메모가 첫 화면과 [악보 파일] 창 맨 위에 보입니다(날짜·D-n). 악보 PDF는 저작권 때문에 각자 받은 파일로 열고, 이 기기에서 한 번 연 곡은 [열기]로 바로 열립니다. 인터넷이 없어도 마지막에 받은 목록이 보입니다. 관리자(저장 토큰을 넣은 기기)는 [저장] 칸의 <b>[📋 연주회 곡 목록]</b>이나 목록의 [✎ 고치기]로 제목·날짜·메모·곡(이름·파일 이름·메모)을 고쳐 올립니다.</dd>
+      <dd>관리자가 올린 연주회 곡 목록·연습 메모가 첫 화면과 [악보 파일] 창 맨 위에 보입니다(날짜·D-n). 악보 PDF는 저작권 때문에 각자 받은 파일로 열고, 이 기기에서 한 번 연 곡은 [열기]로 바로 열립니다. 목록에 있는 곡을 열면 위 막대에 <b>[다음 곡 ▶]</b>이 생겨 목록 순서대로 다음 곡을 바로 엽니다. 인터넷이 없어도 마지막에 받은 목록이 보입니다. 관리자(저장 토큰을 넣은 기기)는 [저장] 칸의 <b>[📋 연주회 곡 목록]</b>이나 목록의 [✎ 고치기]로 제목·날짜·메모·곡(이름·파일 이름·메모)을 고쳐 올립니다.</dd>
       <dt>파트보로 총보 만들기 (총보 PDF가 없을 때) <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=18" target="_blank" rel="noopener" title="사용설명서 18쪽 열기">설명서 18쪽</a></dt>
       <dd>총보 없이 파트보 PDF만 있을 때 파트보를 모아 총보를 만듭니다. ① 첫 화면 [파트보 올리기](악보를 연 뒤에는 [악보 파일] → [파트보 추가])로 파트보를 올립니다. <b>올린 순서가 총보의 악기 순서</b>이니, 순서를 정하려면 위에 올 악기부터 하나씩 올리세요(여러 개를 한꺼번에 고르면 파일 고르기 창의 차례대로 들어갑니다. 순서를 바꾸려면 ✕로 빼고 다시 올림). ② 다 읽으면 파트마다 연습 번호·박자 바뀜·D.S.·Fine 같은 표시를 견줘 마디를 자동으로 맞춥니다(여러 마디 쉼표 숫자를 잘못 읽어 뒤가 밀린 파트는 쉬는 마디를 늘리거나 줄여 맞춤 — 음 있는 마디는 그대로). 반복을 펼쳐 적은 파트보가 섞여 있으면, 두 번 적힌 음이 같을 때 도돌이표로 접어 맞춥니다. 결과는 악보 파일 창 파트보 칸에 '마디 맞추기: …'로 나옵니다. ③ 파트보 칸의 <b>[마디 맞추기 확인]</b>(확인할 곳이 있으면 '(확인할 곳 n)')을 누르면 파트 × 구간 표가 나옵니다(✓ 맞음, 자동 = 자동으로 맞춤, ? = 확인할 곳, 쉼 = 쉬는 구간). 칸을 누르면 그 구간을 파트마다 <b>원본 조각으로 위아래 나란히</b> 보여 주고(세로로 같은 칸이 같은 마디, ◀ 앞으로·뒤로 ▶), 어긋난 곳은 조각을 눌러 고른 뒤 [이 마디 앞에 쉬는 마디 넣기]·[이 쉬는 마디 빼기]로 맞춥니다. 손으로 고친 것은 이 기기에만 기억되고, [이 파트 손으로 고친 것 지우기]로 되돌립니다. ④ <b>MusicXML</b>: [저장] 칸 [MusicXML 저장] — 켠 파트가 올린 순서대로 들어가고 줄·쪽 나눔은 뮤즈스코어·피날레가 총보에 맞게 다시 나눕니다(곡 제목은 파트보에 적힌 제목, 곡 제목 칸에서 바꿀 수 있음). ⑤ <b>총보 PDF</b>: 악보 칸 [다시 그린 악보]에서 '보기'를 '총보 전체'로 두고 '보기' 창 맨 위 [📄 총보 PDF로 만들기] → 위 '인쇄 모양' 줄에서 '단 사이'·'오선 크기'를 맞추고 [PDF로 저장](A4, 파일 이름 '곡_총보.pdf', 켠 파트 모두).</dd>
     </dl>
@@ -2677,7 +2683,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 25일</h3>
-      <h4>기능 업데이트 <small>14</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>15</small></h4><ul class="hlist">
+        <li><details><summary>연주회 곡: 위 막대 [다음 곡 ▶]</summary><p>연주회 곡 목록에 있는 곡을 열면 위 막대 곡 이름 옆에 [다음 곡 ▶](휴대폰은 [다음 ▶])이 생겨, 합주 때 목록 순서대로 다음 곡을 바로 엽니다. 이 기기에서 연 적이 없는 곡이면 [악보 파일] 창이 열리고 어느 곡을 고를지 알려 줍니다(한 번 열면 다음부터 바로). 목록에도 '다음 곡' 표가 붙습니다.</p></details></li>
         <li><details><summary>사용설명서 PDF도 인터넷 없이</summary><p>[사용설명서 받기]나 [설명서 n쪽]으로 한 번 연 사용설명서는 이 기기에 기억해 두어, 연습실에서 인터넷이 끊겨도 열립니다. 인터넷이 되면 새 판을 받습니다.</p></details></li>
         <li><details><summary>[사용법] 창: 쓰는 순서 차례, 설명서 쪽 번호</summary><p>맨 위 [? 프로그램 사용법] 창이 쓰는 순서(① 올리기 → ② 듣기 → ③ 구간 연습 → ④ 편집 → ⑤ 저장 → ⑥ 휴대폰·그 밖)로 묶였고, 맨 위 차례 단추를 누르면 그 묶음으로 갑니다. '구간 반복 · 구간 고르기'와 '음 고치기 (편집)' 설명을 새로 넣었고, 항목 옆 [설명서 n쪽]을 누르면 사용설명서 PDF의 그 쪽이 열립니다.</p></details></li>
         <li><details><summary>연주 막대에서 메트로놈 박 고르기</summary><p>아래 연주 막대 [♩ 메트로놈] 옆 <b>[▾]</b>를 누르면 몇 박으로 칠지(박마다·박 + 반박·4분·8분·16분음표마다)와 크기를 바로 고릅니다. 단위를 고르면 메트로놈도 켜지고, 박마다가 아니면 ▾ 앞에 '8분'처럼 보입니다. 재생 중에 켜고 끄거나 바꿔도 멈추지 않고 몇 초 뒤 바뀝니다. 휴대폰은 연주 막대 위 손잡이로 여는 서랍 안(마디 이동 옆)에 있습니다.</p></details></li>
@@ -17014,16 +17021,24 @@ async function ccRecentList() { try { return (await sessTx('readonly', st => st.
 async function concertRender() {
   const box = $('lvConcert'); if (!box) return;
   const S = CC.S, songs = S ? S.songs : [];
+  const nb = $('tbNext'); if (nb) nb.hidden = true;
   box.hidden = !songs.length; if (!songs.length) return;
   $('ccTitle').textContent = S.title || '이번 연주회 곡'; $('ccDate').textContent = ccDateText(S.date);
   $('ccNote').hidden = !S.note; $('ccNote').textContent = S.note || '';
   const R = await ccRecentList(), cur = state.score ? [ghNorm(state.title), ghNorm(state.titleRead), ghNorm(state.fileName), ...(state.sourceScores || []).map(x => ghNorm(x.fileName))].filter(v => v.length >= 2) : [];
   const ul = $('ccList'); ul.textContent = '';
-  for (const x of songs) {
-    const want = [ghNorm(x.title), ghNorm(x.file)].filter(v => v.length >= 2);
-    const hit = R.find(r => [ghNorm(r.title), ...(r.names || []).map(ghNorm)].some(v => v.length >= 2 && want.includes(v)));
-    const isNow = want.some(v => cur.includes(v));
+  const info = songs.map(x => { const want = [ghNorm(x.title), ghNorm(x.file)].filter(v => v.length >= 2);
+    return { hit: R.find(r => [ghNorm(r.title), ...(r.names || []).map(ghNorm)].some(v => v.length >= 2 && want.includes(v))), isNow: want.some(v => cur.includes(v)) }; });
+  const nowI = info.findIndex(o => o.isNow), nextI = nowI >= 0 && nowI + 1 < songs.length ? nowI + 1 : -1;
+  if (nb && nextI >= 0) {   // 369번: 위 막대 [다음 곡 ▶] — 합주 때 목록 순서대로 바로(연 적 없는 곡이면 [악보 파일] 창에서 그 곡을 알려 줌)
+    const nx = songs[nextI], nh = info[nextI].hit, nm = nx.title || nx.file;
+    nb.hidden = false; nb.title = `연주회 다음 곡: ${nm}` + (nh ? '' : ' — 이 기기에서 연 적이 없어 [악보 파일] 창에서 파일을 고릅니다');
+    nb.setAttribute('aria-label', '다음 곡 ' + nm); nb.dataset.key = nh ? nh.key : ''; nb.dataset.name = nm;
+  }
+  songs.forEach((x, k) => {
+    const { hit, isNow } = info[k];
     const li = document.createElement('li'), body = tipNode('div', 'cc-body');
+    if (k === nextI) li.className = 'cc-next';
     body.append(tipNode('span', 'cc-t', x.title || x.file));
     if (x.note) body.append(tipNode('span', 'cc-m', x.note));
     if (x.file) body.append(tipNode('span', 'cc-f', '파일: ' + x.file));
@@ -17031,7 +17046,14 @@ async function concertRender() {
     if (isNow) li.append(tipNode('span', 'cc-now', '지금 연 악보'));
     else if (hit) { const b = tipNode('button', 'btn qsm cc-go', '열기'); b.type = 'button'; b.title = '이 기기에 기억한 파일로 바로 엽니다'; b.addEventListener('click', () => recentOpen(hit.key)); li.append(b); }
     ul.append(li);
-  }
+  });
+}
+function concertNext() {   // 369번
+  const nb = $('tbNext'); if (!nb || nb.hidden) return;
+  if (nb.dataset.key) { recentOpen(nb.dataset.key); return; }
+  setFiles(true); recentRender();
+  showMsg(`연주회 다음 곡 '${nb.dataset.name}'은 이 기기에서 연 적이 없습니다. 이 창에서 악보 파일을 골라 주세요(한 번 열면 다음부터 바로 열립니다).`);
+  const li = document.querySelector('#ccList li.cc-next'); if (li) li.scrollIntoView({ block: 'nearest' });
 }
 async function concertFetch(force) {
   if (CC.busy || (!force && Date.now() - CC.at < 5 * 60 * 1000)) return;
@@ -17106,8 +17128,9 @@ function openConcertDlg() {
   draw(); try { tI.focus(); } catch (e) {}
 }
 $('ccOpen').addEventListener('click', openConcertDlg); $('ccEdit').addEventListener('click', openConcertDlg);
+$('tbNext').addEventListener('click', concertNext);
 setTimeout(() => { concertRender(); concertFetch(true); }, 0);   // 처음: 이 기기에 둔 것을 바로 보이고 저장소에서 새로(최근 악보 목록이 준비된 뒤)
-window.__concert = () => ({ S: CC.S, shown: !$('lvConcert').hidden, items: [...document.querySelectorAll('#ccList li')].map(li => ({ t: li.querySelector('.cc-t').textContent, go: !!li.querySelector('.cc-go'), now: !!li.querySelector('.cc-now') })) });
+window.__concert = () => ({ S: CC.S, shown: !$('lvConcert').hidden, items: [...document.querySelectorAll('#ccList li')].map(li => ({ t: li.querySelector('.cc-t').textContent, go: !!li.querySelector('.cc-go'), now: !!li.querySelector('.cc-now'), next: li.classList.contains('cc-next') })), nextBtn: $('tbNext').hidden ? '' : $('tbNext').dataset.name });
 
 // ---------- PDF 읽기 ----------
 // 362번: 알림은 악보 위에 겹쳐 뜨고(화면을 밀지 않음) 몇 초 뒤 저절로 사라짐 — 마우스를 올리면 기다림, 누르면 바로 닫힘.
@@ -20157,7 +20180,7 @@ document.querySelectorAll('#fullHelp .hp-go').forEach(b => b.addEventListener('c
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-25 15:40';
+const APP_VERSION = '2026-12-25 15:43';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();
