@@ -15,7 +15,7 @@ const HTML = process.env.HTML || __SWR + '/web/deploy-hapju/index.html';
   const dl = p.waitForEvent('download', { timeout: 30000 }); await p.click('#exportXmlBtn'); const d = await dl;
   await p.waitForSelector(".xchk-dlg", { timeout: 60000 }).catch(() => {}); await p.keyboard.press("Escape");   // 저장 뒤 확인 창 닫기
   fs.copyFileSync(await d.path(), `xmlout/${pre}.musicxml`);
-  const dj = p.waitForEvent('download', { timeout: 30000 }); await p.click('#exportJsonBtn'); fs.copyFileSync(await (await dj).path(), `xmlout/${pre}.json`);
+  const dj = p.waitForEvent('download', { timeout: 30000 }); await p.evaluate(() => { document.getElementById('expAdv').open = true; }); await p.click('#exportJsonBtn'); fs.copyFileSync(await (await dj).path(), `xmlout/${pre}.json`);
   const info = await p.evaluate(() => ({ title: document.getElementById('tbSongName').textContent, lines: document.querySelectorAll('#lineList .lcard').length }));
   console.log(pre, info.title, 'lines', info.lines, 'errs', errs.length, errs.slice(0, 2).join(' | '));
   await p.close(); }

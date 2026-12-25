@@ -22,11 +22,11 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
     cols: (() => { const bs = [...document.querySelectorAll('#quickGrid .qbtn')]; if (!bs.length) return 0; const y = bs[0].offsetTop; return bs.filter(b => b.offsetTop === y).length; })(),
     widths: [...new Set([...document.querySelectorAll('#quickGrid .qbtn')].map(b => Math.round(b.getBoundingClientRect().width)))],
     clip: [...document.querySelectorAll('#quickGrid .qbtn')].filter(b => b.scrollHeight > b.clientHeight + 1).map(b => b.textContent),
-    oneLine: [...document.querySelectorAll('#quickGrid .qbtn')].every(b => getComputedStyle(b).whiteSpace === 'nowrap' && getComputedStyle(b).textAlign === 'center') }));
+    oneLine: [...document.querySelectorAll('#quickGrid .qbtn')].every(b => { const t = b.querySelector('.qb-t'); return !!t && getComputedStyle(t).webkitLineClamp === '2' && t.getBoundingClientRect().height <= 32 && getComputedStyle(b).textAlign === 'center'; }) }));   // 363번: 긴 이름은 단추 안 두 줄(넘치면 …)
   let s = await st();
   ok('단추 수 = 줄 수', s.n === s.cards, `${s.n}/${s.cards}`); ok('켠 수 = 스위치 켠 수', s.on === s.sw, `${s.on}/${s.sw} ${s.count}`);
   const ord = { wind: 0, string: 1, perc: 2, etc: 3 }; ok('갈래 순서', s.fams.every((f, i) => !i || ord[s.fams[i - 1]] <= ord[f]));
-  ok('같은 폭', s.widths.length === 1, s.widths.join(',')); ok('한 줄 단추 수', s.cols >= 4, String(s.cols)); ok('한 줄·가운데(넘치면 …)', s.oneLine && !s.clip.length, s.clip.join(','));
+  ok('같은 폭', s.widths.length === 1, s.widths.join(',')); ok('한 줄 단추 수', s.cols >= 4, String(s.cols)); ok('두 줄까지·가운데(넘치면 …)', s.oneLine && !s.clip.length, s.clip.join(','));
   const vis = await p.isVisible('#quickLines'); ok('카드 보임', vis);
   await p.locator('#quickLines').scrollIntoViewIfNeeded().catch(() => {}); await p.locator('#quickLines').screenshot({ path: `/tmp/quick-${phone ? 'phone' : 'desk'}.png` }).catch(() => {});
   let off = await p.evaluate(() => [...document.querySelectorAll('#quickGrid .qbtn')].findIndex(b => b.getAttribute('aria-pressed') === 'false'));

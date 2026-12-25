@@ -18,9 +18,16 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
     await p.waitForFunction(() => /읽었습니다/.test(document.getElementById('fileInfo').textContent) && !document.body.classList.contains('welcome'), null, { timeout: 150000 }); await p.waitForTimeout(1500);
     await p.evaluate(() => { const m = document.getElementById('msg'); if (m && !m.hidden) m.click(); });
     const AB = () => p.evaluate(() => window.__ab()), msg = () => p.evaluate(() => document.getElementById('msg').textContent);
-    ok(name + ': [⟲ 구간 고르기] 보임', await p.isVisible('#abPick'));
-    if (name === 'PC') ok('PC: 도구 줄 한 줄 그대로', await p.evaluate(() => Math.abs(document.getElementById('abPick').getBoundingClientRect().top - document.getElementById('svPartBtn').getBoundingClientRect().top) < 8));
-    await p.click('#abPick'); await p.waitForTimeout(200);
+    // 363번: [구간 고르기]는 연주 막대 [⟲ 구간 반복] 옆(휴대폰은 서랍 안)
+    const pickBtn = async () => { if (name !== 'PC' && !(await p.isVisible('#abPick'))) { await p.click('#dockMore'); await p.waitForTimeout(250); } await p.click('#abPick'); };
+    ok(name + ': [구간 고르기]는 연주 막대 안 [구간 반복] 옆', await p.evaluate(() => { const a = document.getElementById('abPick'); return !!a.closest('#dock') && a.previousElementSibling && a.previousElementSibling.id === 'dockLoop'; }));
+    if (name === 'PC') {
+      ok('PC: [구간 고르기] 보임', await p.isVisible('#abPick'));
+      ok('PC 1280: 도구 줄 한 줄([보기 설정]이 첫 단추와 같은 높이)', await p.evaluate(() => Math.abs(document.getElementById('svMore').getBoundingClientRect().top - document.getElementById('svPartBtn').getBoundingClientRect().top) < 8));
+      ok('PC 1280: 연주 막대 한 줄', await p.evaluate(() => { const r = [...document.querySelector('.dock-row').children].filter(e => e.offsetParent).map(e => e.getBoundingClientRect()); return Math.max(...r.map(x => x.top)) - Math.min(...r.map(x => x.top)) < 20; }));
+    } else ok('휴대폰: 서랍을 닫으면 안 보임', !(await p.isVisible('#abPick')));
+    await pickBtn(); await p.waitForTimeout(200);
+    if (name !== 'PC') ok('휴대폰: 누르면 서랍이 닫혀 악보가 보임', await p.evaluate(() => !document.getElementById('dock').classList.contains('dm-open')));
     ok(name + ': 누르면 고르는 중', (await AB()).pick === 'ab' && (await p.getAttribute('#abPick', 'aria-pressed')) === 'true' && /첫 마디/.test(await msg()), await msg());
     await p.evaluate(() => window.__barClick(12)); await p.waitForTimeout(400);
     let a = await AB();
@@ -28,12 +35,12 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
     await p.evaluate(() => window.__barClick(8)); await p.waitForTimeout(400); a = await AB();
     ok(name + ': B를 앞 마디로 눌러도 8~12마디 + 구간 반복', a.from === 8 && a.to === 12 && a.loop && a.pick === null && a.marks === 0 && (await p.getAttribute('#dockLoop', 'aria-pressed')) === 'true', JSON.stringify(a));
     // Esc 취소
-    await p.click('#abPick'); await p.evaluate(() => window.__barClick(30)); await p.keyboard.press('Escape'); await p.waitForTimeout(200); a = await AB();
+    await pickBtn(); await p.evaluate(() => window.__barClick(30)); await p.keyboard.press('Escape'); await p.waitForTimeout(200); a = await AB();
     ok(name + ': Esc → 취소(구간 그대로)', a.pick === null && a.marks === 0 && a.from === 8 && a.to === 12, JSON.stringify(a));
     if (name === 'PC') {
       // 재생 중 고르기 → A부터 되풀이
       await p.click('#playBtn'); await p.waitForFunction(() => /마디/.test(document.getElementById('nowText').textContent), null, { timeout: 60000 }); await p.waitForTimeout(800);
-      await p.click('#abPick'); await p.evaluate(() => { window.__barClick(20); window.__barClick(22); });
+      await pickBtn(); await p.evaluate(() => { window.__barClick(20); window.__barClick(22); });
       await p.waitForFunction(() => { const m = /(\d+)\s*마디/.exec(document.getElementById('nowText').textContent); return m && +m[1] >= 20 && +m[1] <= 22; }, null, { timeout: 60000 }).catch(() => {});
       const now = await p.textContent('#nowText'); a = await AB();
       ok('PC: 재생 중이면 A(20마디)부터 바로 되풀이', a.from === 20 && a.to === 22 && /\b2[0-2]\s*마디/.test(now), now + ' ' + JSON.stringify(a));
@@ -45,12 +52,12 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
       await p.click('#barsStopBtn').catch(() => {});
       // 다시 그린 악보
       await p.click('#viewRec'); await p.waitForFunction(() => document.querySelectorAll('#recWrap svg g.measure').length > 5, null, { timeout: 90000 }); await p.waitForTimeout(800);
-      await p.click('#abPick'); await p.evaluate(() => window.__barClick(5)); await p.waitForTimeout(400); a = await AB();
+      await pickBtn(); await p.evaluate(() => window.__barClick(5)); await p.waitForTimeout(400); a = await AB();
       ok('PC: 다시 그린 악보에서도 A 표시', a.a === 5 && a.marks >= 1, JSON.stringify(a));
       await p.evaluate(() => window.__barClick(6)); await p.waitForTimeout(300); a = await AB();
       ok('PC: 다시 그린 악보 5~6', a.from === 5 && a.to === 6, JSON.stringify(a));
     } else {
-      await p.click('#abPick'); await p.evaluate(() => { window.__barClick(3); window.__barClick(3); }); await p.waitForTimeout(400); a = await AB();
+      await pickBtn(); await p.evaluate(() => { window.__barClick(3); window.__barClick(3); }); await p.waitForTimeout(400); a = await AB();
       ok('휴대폰: 같은 마디 두 번 = 그 한 마디', a.from === 3 && a.to === 3 && a.loop, JSON.stringify(a));
       ok('휴대폰: 서랍 손잡이에 반복 표시', /⟲ 3마디 반복/.test(await p.textContent('#dockMoreLab')), await p.textContent('#dockMoreLab'));
     }
