@@ -21,12 +21,12 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   await p.evaluate(() => document.getElementById('viewRec').click());
   await p.waitForFunction(() => document.querySelectorAll('#recWrap .rec-chunk svg').length > 0, null, { timeout: 90000 });
   const shown = () => p.evaluate(() => { const v = id => { const e = document.getElementById(id) || document.querySelector(id); return !!e && !!e.offsetParent && e.getBoundingClientRect().height > 0; };
-    const f = document.getElementById('svEdFold'); return { sum: v('summary'), hint: v('svEditHint'), info: v('svInfo'), help: v('.bars-panel > details.help'), btn: !f.hidden && !!f.offsetParent, txt: f.textContent, pane: Math.round(document.getElementById('recWrap').getBoundingClientRect().height) }; });
+    const f = document.getElementById('svEdFold'); return { sum: v('summary'), hint: v('svEditHint'), info: v('svInfo'), help: v('.bars-panel > details.help'), btn: !f.hidden && !!f.offsetParent, txt: f.textContent.trim(), pane: Math.round(document.getElementById('recWrap').getBoundingClientRect().height) }; });
   const a = await shown();
   ok('연습: 마디 정보 보임, [ⓘ 안내] 숨김(요약 칩은 345번부터 늘 감춤)', !a.sum && a.info && !a.btn, JSON.stringify(a));
   await p.evaluate(() => document.getElementById('svEdit').click()); await p.waitForTimeout(800);
   const e = await shown();
-  ok('편집: 요약 칩·편집 안내·마디 정보·설명 보기 접힘', !e.sum && !e.hint && !e.info && !e.help && e.btn && e.txt === 'ⓘ 안내', JSON.stringify(e));
+  ok('편집: 요약 칩·편집 안내·마디 정보·설명 보기 접힘', !e.sum && !e.hint && !e.info && !e.help && e.btn && e.txt === '안내', JSON.stringify(e));
   ok('편집: 악보 칸 높이 280px 이상(1280×800)', e.pane >= 280, String(e.pane));
   await p.evaluate(() => document.getElementById('svEdFold').click()); await p.waitForTimeout(400);
   const o = await shown();
@@ -37,7 +37,7 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   ok('편 것은 기억(다시 편집해도 폄)', r.hint && r.info, JSON.stringify(r));
   await p.evaluate(() => document.getElementById('svEdFold').click()); await p.waitForTimeout(400);
   const c = await shown();
-  ok('다시 누르면 접힘', !c.hint && !c.info && c.txt === 'ⓘ 안내' && await p.evaluate(() => localStorage.getItem('hapju-edfold') === '1'), JSON.stringify(c));
+  ok('다시 누르면 접힘', !c.hint && !c.info && c.txt === '안내' && await p.evaluate(() => localStorage.getItem('hapju-edfold') === '1'), JSON.stringify(c));
   ok('페이지 오류 없음', !errs.length, errs.join(' | '));
   await b.close(); console.log(fail ? 'FAIL ' + fail : 'ALL OK'); process.exit(fail ? 1 : 0);
 })();

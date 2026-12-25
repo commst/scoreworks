@@ -46,7 +46,7 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   let M = await L();
   ok('Enter로 저장(기본 색 빨강)', M.length === 1 && M[0].n === n1 && M[0].t === '조금 빠르게' && M[0].c === '#d32f2f', JSON.stringify(M));
   ok('원본 악보 위 쪽지', await p.evaluate(n => window.__memo.tags().includes('pdf:' + n), n1));
-  ok('도구줄 [📝 메모 1 ▾]', await p.evaluate(() => document.getElementById('svMemo').textContent === '📝 메모 1 ▾'));
+  ok('도구줄 [📝 메모 1 ▾]', await p.evaluate(() => document.getElementById('svMemo').textContent.trim() === '메모 1 ▾' && !!document.querySelector('#svMemo svg.ic')));
   // 마우스 옆 📝 아이콘 → 12마디 근처에 새 메모(여러 줄)
   const p12 = await p.evaluate(() => { const k = 11; const w = document.getElementById('svWrap'), r0 = window.__svBarRect(k, 'pdf'); w.scrollTop += r0.top - w.getBoundingClientRect().top - 250; const r = window.__svBarRect(k, 'pdf'); return { x: r.left + r.width * 0.4, y: r.top + 70 }; });
   await p.waitForTimeout(400);

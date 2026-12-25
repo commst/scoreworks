@@ -1965,6 +1965,12 @@
 - 남은 것: 꺾쇠(< >)는 아직 경계에서 끊김
 - 시험: 새 test/pwxtie.cjs(월광 총보 모든 줄 — 시작·끝 붙임줄 41·이음줄 20, 제자리·누르기 안 받음·크기 바꿔도 한 겹, 휴대폰), pwrec·pwside·pwed·pwed2·pwpal·pwdnd·pwyul·pwnomap·pwboot ALL OK
 
+## 2026-12-25 (374) · 디자인 개편 3단계: 이모지·글자 기호 대신 선 아이콘
+- 사용자 요청(12-25 디자인 개편 진행, 발표 자료 11장): 📝·✎·⛶·⟲·🎧·ⓘ·⚠·✕가 기기마다 모양·크기가 달랐음
+- 고친 것: 앱 맨 앞(.app2 앞)에 Lucide 선 아이콘 묶음(SVG symbol 15개 — sticky-note·pencil·maximize·x·info·repeat·headphones·triangle-alert·save·keyboard·undo-2·trash-2·list·circle-help·folder-open, ISC 허가). `.ic`(글자 크기·색을 따름), 코드에서는 `IC('이름')`(앞쪽 script 맨 처음 선언). 바꾼 단추: [전체화면]·[닫기](#svFull, 글은 innerHTML로), [메모 ▾](#svMemo — memoBtnSync도), [경고](#svWarn), [편집]·[악보대로]·[악보와 다르게]·[고치기](#svEdit·#svFix·#svDiff·#ccEdit), [안내](#svEdFold — edFoldApply도), 설정 칸 [자세히] 7곳, 연주 막대 [구간 반복]·[내 줄 빼고 반주], 시트·인쇄 모양 닫기 ✕. 인터넷 없이도 보임(파일 안에 있음)
+- 설명 글·사용설명서의 [📝 메모 ▾] 같은 글자는 그대로(그림은 5단계에서 다시 찍음). 음표판·메모 쪽지 단추는 4단계(편집 화면)에서
+- 시험: pwedfold·pwmemo(단추 글 비교를 아이콘 뒤 글로 — 시험 쪽만 고침) ALL OK, pwboot 69 OK, 화면 눈으로 확인
+
 ## 2026-12-25 (373) · 디자인 개편 2단계: 단추·고르기 칸·메뉴·알림을 한 모양으로
 - 사용자 요청(12-25 디자인 개편 진행, 발표 자료 9·10장)
 - 고친 것: CSS 맨 끝 '디자인 4 부품'(`html:not(#_):not(#_)` — 예전 층보다 앞섬). 크기·여백은 그대로 두어 배치는 바뀌지 않음
