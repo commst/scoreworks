@@ -2,6 +2,7 @@
 //  - 앱(index.html): 인터넷 먼저 — 4초 안에 안 오거나 끊겼으면 기억한 판. 받을 때마다 새 판을 기억(새 판 알림·새로 고침은 그대로)
 //  - 판 번호가 고정된 CDN(pdf.js·Verovio·pdf-lib·lamejs·글꼴): 기억한 것 먼저(같은 주소는 내용이 바뀌지 않음)
 //  - 녹음(banks/): 기억한 것 먼저. 녹음이 바뀌면 build.py가 아래 BANKS(녹음 파일 해시)를 바꿔 새로 받게 함
+//  - 사용설명서(manual.pdf, 368번): 인터넷 먼저(설명서가 바뀌면 새 판), 끊겼으면 한 번 열 때 기억한 판. PDF 보기가 쪼개 받는 응답(Range → 206)은 기억하지 않고 통째로 한 번 따로 받아 기억
 //  - version.json·settings/·GitHub API·문제점 신고(POST)·그 밖의 주소는 손대지 않음
 // 원본은 src/sw.js — build.py가 저장소 맨 위 sw.js로 씀(직접 고치지 말 것)
 const BANKS = '02ba5c6d61';
@@ -32,6 +33,7 @@ self.addEventListener('fetch', e => {
     if (req.mode === 'navigate' && (rel === '' || rel === 'index.html')) { e.respondWith(netFirst(req, C_APP, 4000, './')); return; }
     if (rel.startsWith('banks/')) { e.respondWith(cacheFirst(req, C_BANK, true)); return; }
     if (rel.startsWith('icons/') || rel === 'manifest.webmanifest') { e.respondWith(cacheFirst(req, C_APP, true)); return; }
+    if (rel === 'manual.pdf') { e.respondWith(manualPdf(req)); return; }
     return;
   }
   if (CDN.test(req.url)) e.respondWith(cacheFirst(req, C_CDN, false));
@@ -49,4 +51,19 @@ async function netFirst(req, name, ms, key) {
   try { const r = await Promise.race([net, new Promise(ok => setTimeout(ok, ms, null))]); if (r) return r; } catch (err) {}
   const hit = await c.match(key); if (hit) return hit;
   return net;
+}
+async function manualPdf(req) {
+  const c = await caches.open(C_APP), key = 'manual.pdf';
+  try {
+    const res = await fetch(req);
+    if (res && res.status === 200 && !req.headers.has('range')) c.put(key, res.clone()).catch(() => {});
+    else if (res && res.ok) {   // 쪼개 받기(206): 기억한 판이 없거나 판이 다르면(ETag) 통째로 한 번 받아 둠
+      const et = res.headers.get('etag');
+      c.match(key).then(h => { if (h && (!et || h.headers.get('etag') === et)) return; return fetch(key, { cache: 'no-store' }).then(r => { if (r.status === 200) return c.put(key, r); }); }).catch(() => {});
+    }
+    return res;
+  } catch (err) {
+    const hit = await c.match(key); if (hit) return hit;
+    throw err;
+  }
 }

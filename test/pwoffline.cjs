@@ -1,6 +1,6 @@
 const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리(샘플·pdf.js·Verovio·저장소) — 맥 등은 SW_ROOT로 바꿈
 // 357번 시험(기능 ⑤): 인터넷 없이 쓰기 — 배포본(index.html + sw.js)을 commst.github.io 주소로 띄워 서비스 워커가 앱·pdf.js·녹음을 기억하는지,
-// 인터넷을 끊은 뒤(모든 요청 실패) 새로 고쳐도 앱이 열리고 다른 PDF를 읽고 재생하는지. 홈 화면 아이콘(manifest·PNG)도
+// 인터넷을 끊은 뒤(모든 요청 실패) 새로 고쳐도 앱이 열리고 다른 PDF를 읽고 재생하는지. 홈 화면 아이콘(manifest·PNG)도. 368번: 사용설명서 PDF도
 // NODE_PATH=/opt/npm-tools/node_modules node test/pwoffline.cjs
 const { chromium } = require('playwright'); const fs = require('fs');
 const SM = __SWR + '/samples/', REPO = __SWR + '/scoreplay/', VRV = __SWR + '/work/vrv/node_modules/verovio/dist/';
@@ -16,6 +16,9 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
     await ctx.route('https://cdn.jsdelivr.net/npm/verovio@*/dist/**', r => { netN++; const f = r.request().url().split('/dist/')[1]; r.fulfill({ path: VRV + f, contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } }); });
     await ctx.route('https://commst.github.io/scoreworks/**', r => { netN++; const f = r.request().url().split('/scoreworks/')[1].split('?')[0] || 'index.html'; const fp = REPO + f;
       const ct = /\.js$/.test(f) ? 'text/javascript' : /\.json$/.test(f) ? 'application/json' : /\.webmanifest$/.test(f) ? 'application/manifest+json' : undefined;
+      if (f === 'manual.pdf' && fs.existsSync(fp)) { const rg = r.request().headers()['range'], buf = fs.readFileSync(fp), h = { etag: '"m1"', 'accept-ranges': 'bytes' };   // 368번: PDF 보기처럼 쪼개 받기(206)
+        if (rg) { const m = /bytes=(\d+)-(\d*)/.exec(rg), a = +m[1], z = m[2] ? +m[2] : buf.length - 1; return r.fulfill({ status: 206, body: buf.subarray(a, z + 1), contentType: 'application/pdf', headers: { ...h, 'content-range': `bytes ${a}-${z}/${buf.length}` } }); }
+        return r.fulfill({ status: 200, body: buf, contentType: 'application/pdf', headers: h }); }
       return fs.existsSync(fp) ? r.fulfill({ path: fp, contentType: ct }) : r.fulfill({ status: 404, body: '' }); });
     await ctx.route(/^https:\/\/(?!cdn\.jsdelivr\.net\/npm\/(pdfjs-dist|verovio)|commst\.github\.io)/, r => r.abort());
   };
@@ -32,11 +35,19 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   const C = await p.evaluate(async () => { const out = {}; for (const k of await caches.keys()) out[k] = (await (await caches.open(k)).keys()).map(r => r.url.replace(/^.*\//, '')); return out; });
   const ck = Object.keys(C);
   ok('기억: 앱·pdf.js·녹음', ck.includes('sw-app-1') && C['sw-app-1'].includes('') && C['sw-cdn-1'].includes('pdf.min.mjs') && C['sw-cdn-1'].includes('pdf.worker.min.mjs') && ck.some(k => k.startsWith('sw-banks-') && C[k].includes('perc.json') && C[k].some(u => /\.mp3$/.test(u))), JSON.stringify(C).slice(0, 400));
+  // 368번: 사용설명서 — PDF 보기처럼 쪼개 받은(206) 뒤에도 통째로 기억해 둠
+  const mr = await p.evaluate(async () => { const r = await fetch('manual.pdf', { headers: { Range: 'bytes=0-1023' } }); return r.status; });
+  await p.waitForFunction(async () => { const c = await caches.open('sw-app-1'), h = await c.match('manual.pdf'); return !!h && h.status === 200; }, null, { timeout: 20000, polling: 500 }).catch(() => {});
+  const mc = await p.evaluate(async () => { const c = await caches.open('sw-app-1'), h = await c.match('manual.pdf'); return h ? { st: h.status, n: (await h.arrayBuffer()).byteLength } : null; });
+  const mlen = fs.statSync(REPO + 'manual.pdf').size;
+  ok('사용설명서: 쪼개 받기(206)는 그대로 넘기고, 통째로(200) 따로 기억', mr === 206 && mc && mc.st === 200 && mc.n === mlen, JSON.stringify({ mr, mc, mlen }));
   // 인터넷 끊기
   await ctx.unrouteAll({ behavior: 'ignoreErrors' }); netN = 0; let tried = 0;
   await ctx.route('**', r => { tried++; r.abort('internetdisconnected'); });
   await p.reload(); await p.waitForFunction(() => window.__appReady === 'ok', null, { timeout: 30000 }).catch(() => {});
   ok('인터넷 없이 새로 고쳐도 앱이 열림', await p.evaluate(() => window.__appReady === 'ok'), 'tried ' + tried);
+  const mo = await p.evaluate(async () => { try { const r = await fetch('manual.pdf', { headers: { Range: 'bytes=0-1023' } }); const b = await r.arrayBuffer(); return { st: r.status, n: b.byteLength, pdf: new TextDecoder().decode(b.slice(0, 5)) }; } catch (e) { return { err: e.message }; } });
+  ok('인터넷 없이 사용설명서 열림(기억한 판 통째로)', mo.st === 200 && mo.n === mlen && mo.pdf === '%PDF-', JSON.stringify(mo));
   await p.waitForTimeout(3000);   // 같은 탭이면 열어 둔 악보를 다시 읽음
   await p.evaluate(() => { const m = document.getElementById('msg'); if (m && !m.hidden) m.click(); });
   if (!(await p.evaluate(() => document.body.classList.contains('welcome')))) { await p.click('#filesBtn').catch(() => {}); await p.waitForTimeout(300); }

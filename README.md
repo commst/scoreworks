@@ -413,7 +413,7 @@ python3 build.py
 |---|---|
 | `dist/index.html` | **한 파일 판**. 악기·장구 녹음까지 모두 들어 있어 이 파일 하나로 인터넷 없이도 됩니다(약 16MB). **화면 시험(test/pw*)은 이 파일을 씀**(file://에서는 녹음을 따로 받을 수 없어서). 저장소에는 올리지 않음(dist/는 .gitignore) |
 | `index.html` + `version.json` + `banks/` (저장소 맨 위) | **GitHub Pages로 나가는 판**(277번부터 가벼운 판 = `dist/split/index.html`, 약 1.5MB)과 판 번호. 장구·타악 녹음은 `banks/perc.json`(`src/samples.json`에서 빌드가 만듦), 악기 녹음은 `banks/<악기>.mp3·json`을 앱이 필요할 때 받아 옴. 웹 주소: https://commst.github.io/scoreworks/ — 시험 `node test/pwsplit.cjs` |
-| `sw.js` (저장소 맨 위, `src/sw.js`에서) | **인터넷 없이 쓰기**(357번) 서비스 워커. 앱(index.html)은 인터넷 먼저(4초 넘거나 끊기면 기억한 판), 판 번호가 고정된 CDN(pdf.js·Verovio·pdf-lib·lamejs·글꼴)과 `banks/`는 기억한 것 먼저. 빌드가 녹음 파일 해시를 넣어 녹음이 바뀔 때만 sw.js가 바뀜(녹음 캐시 새로). version.json·settings/·GitHub API·신고는 손대지 않음. 앱은 github.io에서만 등록(시험 브라우저 `navigator.webdriver`는 건너뜀). 시험 `node test/pwoffline.cjs` |
+| `sw.js` (저장소 맨 위, `src/sw.js`에서) | **인터넷 없이 쓰기**(357번) 서비스 워커. 앱(index.html)은 인터넷 먼저(4초 넘거나 끊기면 기억한 판), 판 번호가 고정된 CDN(pdf.js·Verovio·pdf-lib·lamejs·글꼴)과 `banks/`는 기억한 것 먼저. 빌드가 녹음 파일 해시를 넣어 녹음이 바뀔 때만 sw.js가 바뀜(녹음 캐시 새로). 사용설명서 `manual.pdf`는 인터넷 먼저·끊기면 한 번 열 때 기억한 판(368번 — 쪼개 받은 206은 기억하지 않고 통째로 따로 받아 둠). version.json·settings/·GitHub API·신고는 손대지 않음. 앱은 github.io에서만 등록(시험 브라우저 `navigator.webdriver`는 건너뜀). 시험 `node test/pwoffline.cjs` |
 | `manifest.webmanifest` + `icons/` (직접 둠) | 홈 화면 앱(standalone)·아이콘 PNG(192·512·maskable 512·apple-touch-icon 180). 아이콘은 `node tools/make_icons.cjs`로 앱 머리의 SVG 아이콘에서 다시 만듦 |
 | `dist/split/index.html` + `dist/split/banks/` | 가벼운 판(맨 위 index.html과 같음)을 다른 웹 서버에 올릴 때 쓰는 폴더. PC에서 파일을 더블클릭해 열면 녹음을 못 받아 합성음으로 연주합니다. |
 
