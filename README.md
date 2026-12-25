@@ -34,6 +34,8 @@
 ### 1-1-1. 사용설명서 (PDF)
 [? 사용법] 창 머리의 **[사용설명서 받기]**로 `manual.pdf`(66쪽)를 받습니다. 예시 악보로 한 단계씩 따라 하는 방법(8장 '악보를 고쳐 MusicXML로 내보내기' — 불러오기 → 틀린 곳 찾기 → 경우별로 고치기 → 들어 보기 → 내보내기)과 칸별 기능, 휴대폰에서 쓰기, 문제 해결, 편집 화면(음표판·검사기·음 목록 창)의 단추·항목 설명(9장 '편집 화면 한눈에', 309번)을 실제 화면 그림과 함께 담았습니다. 원본은 `tools/manual/manual.html`, 그림은 `tools/manual/img/`(51장 — 309번 편집 화면 한눈에: 46_pal_full·47_insp·48_barlist, 312번 고른 악기만 PDF로: 49_prn_pop·50_prn, 318번: 51_pa·52_score_pdf — 6장 '파트보로 총보 만들기', 9장 '총보에서 파트보 뽑기', 327번: 53_rec_prn_play — 다시 그린 악보 인쇄 모양에서 재생). **그림은 `tools/manual/mancap12.cjs` 하나로 모두 다시 찍습니다**(255번, 지금 화면 기준 — `ONLY=03_main,40_review`처럼 일부만도 됨. 글꼴 `$SW_ROOT/work/fonts`에서 `npm i pretendard@1.3.9 @fontsource-variable/outfit`, Verovio `$SW_ROOT/work/vrv`. 29_ov_fix는 시험 test/pwovfix2.cjs의 그림을 씀). 예전 mancap·mancap4~11은 옛 화면용(참고만). PDF는 `node tools/manual/mkpdf.cjs <manual.html이 있는 폴더의 html> manual.pdf` — 그 폴더 옆 `fonts/`에 PretendardVariable.woff2·outfit-latin-wght-normal.woff2를 두고(저장소에는 없음), 꼬리말용으로 Pretendard OTF를 시스템 글꼴(~/.fonts)에 깔아 둡니다. 화면이 바뀌면 그림을 다시 찍고 PDF를 다시 만든 뒤 `python3 tools/manual/shrinkpdf.py <만든 PDF> manual.pdf`(261번 — 큰 그림을 1600px JPEG로, 10MB → 6MB 남짓, `pip install pikepdf`)로 줄여 저장소 맨 위 `manual.pdf`를 바꿉니다.
 
+[? 사용법] 창의 글(367번)은 쓰는 순서로 여섯 묶음 — ① 올리기 ② 듣기 ③ 구간 연습(구간 반복·구간 고르기·마디 메모) ④ 편집(음 고치기·MusicXML) ⑤ 저장 · 내보내기 ⑥ 휴대폰 · 그 밖. 맨 위 차례 단추로 그 묶음으로 가고, 항목 이름 옆 **[설명서 n쪽]**을 누르면 사용설명서 PDF의 그 쪽이 새 창으로 열립니다(사용설명서를 다시 만들어 쪽이 바뀌면 번호도 고칠 것).
+
 ### 1-2. 화면 배치 한눈에
 - **파트보 여러 개의 원본 보기**(306번): 원본 악보·나란히 보기는 파트보 PDF 하나씩 — '총보 전체'면 맨 위 파트보(보기 옆 `#svCompSrc` '원본: 대금 파트보'), '보기'에서 하나 고르면 그 PDF(동그라미, 하나만). 다시 그린 악보는 마디 번호로 모아 총보처럼, 여럿 고르기 됨
 - **불러오기 진행 막대**(305번): 총보·파트보·추가한 악보를 읽는 동안 화면 위쪽 가운데에 `#loadProg`(지금 하는 일 + % + 막대 — 쪽 읽기 → 악기 줄 읽기 → 화면에 그리기). 다 읽거나 실패·취소하면 숨김
@@ -539,6 +541,7 @@ python3 tools/gen_outline_templates.py <fonts 폴더> src/outline-templates.js
 | (공통) `test/_pdfcheck.cjs` | 359번 PDF 시험 도우미: `pdfErrs`(pdftotext 오류 줄 수), `lineSig`·`sigCmp`(다시 열어 줄·마디·치는 음 수 비교) — PDF를 만드는 시험은 이것으로 읽기 오류 0과 다시 열기를 볼 것 |
 | `node test/pwpartreopen.cjs [접두어]` | 324번 고른 악기 PDF 다시 열기(기본 프론티어 꽹가리·Brass chime, `PICK=`): 원본 악보 PDF — 줄 수·이름·마디 수·마디별 음 수가 총보와 같음, 만들 때 설정(소리 크기·타악 소리)이 들어옴. 다시 그린 악보 PDF — 첨부한 MusicXML로 읽음 |
 | `node test/pwkbd.cjs [접두어]` | 265번 자판으로 음 넣기: N 커서, C D E 차례로·옥타브, Shift+G·Alt+3 화음, 0 쉼표·Ctrl+Z, 마디 넘김 붙임줄(되돌리기 한 번), T 붙임줄, →, Esc, MusicXML |
+| `node test/pw367.cjs [index.html]` | 367번: [사용법] 창 차례 6개(PC 한 줄·휴대폰 두 줄 안)·항목 21개·새 항목(구간 고르기·음 고치기)·설명서 쪽 링크(manual.pdf#page=1~쪽 수)·넘침 없음·차례 단추로 그 묶음이 창 위로 |
 | `node test/pw364.cjs [index.html]` | 364번: 휴대폰 세로 도구 한 줄·[확인 n]은 보기 설정 안·위 빈 띠 없음, 재생하면 악보만 보기(악보 칸 70% 넘게)·[▾ 도구]로 펴기·멈추면 돌아옴·설정 끄기·끈 채 악보 칸 내리기, 가로는 위 줄을 붙이지 않고 재생하면 악보만·연주 막대 한 줄, PC는 그대로 |
 | `node test/pw362.cjs [index.html]` | 362번: 알림이 겹쳐 뜨고(악보 칸 안 밀림) 고르는 중 안내는 남고 보통 알림은 사라짐, 높은 단에서 보던 높이로 따라가기·껐다 켜면 바로, 스크롤 막대 있는 창에서 줄 끝 메모 단추 줄 한 줄·글 칸 안 가림, 인쇄 모양 100마디 따라가기, 멈춘 채 편집 창 열고 닫아도 노란 칸, 곡 바꾼 직후 범위 1~끝 |
 | `node test/pwundo.cjs [접두어]` | 음표판 [↶ 되돌리기]·[마디 모두 되돌리기](252번): 켜기·흐리기, 하나씩 되돌리기, 마디 모두, ↶로 다시 살리기, 더 없을 때 알림(287번) |
