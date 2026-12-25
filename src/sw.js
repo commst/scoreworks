@@ -6,8 +6,8 @@
 //  - version.json·settings/·GitHub API·문제점 신고(POST)·그 밖의 주소는 손대지 않음
 // 원본은 src/sw.js — build.py가 저장소 맨 위 sw.js로 씀(직접 고치지 말 것)
 const BANKS = '/*__BANKS_HASH__*/';
-const C_APP = 'sw-app-1', C_CDN = 'sw-cdn-1', C_BANK = 'sw-banks-' + BANKS;
-const KEEP = [C_APP, C_CDN, C_BANK];
+const C_APP = 'sw-app-1', C_CDN = 'sw-cdn-1', C_BANK = 'sw-banks-' + BANKS, C_FONT = 'sw-fonts-1';   // C_FONT(379번): 메모 글꼴 — 쓴 조각만 기억
+const KEEP = [C_APP, C_CDN, C_BANK, C_FONT];
 const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/';
 const CDN = /^https:\/\/(cdn\.jsdelivr\.net|unpkg\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 
@@ -32,6 +32,7 @@ self.addEventListener('fetch', e => {
     const rel = u.pathname.slice(base.pathname.length);
     if (req.mode === 'navigate' && (rel === '' || rel === 'index.html')) { e.respondWith(netFirst(req, C_APP, 4000, './')); return; }
     if (rel.startsWith('banks/')) { e.respondWith(cacheFirst(req, C_BANK, true)); return; }
+    if (rel.startsWith('fonts/')) { e.respondWith(cacheFirst(req, C_FONT, true)); return; }
     if (rel.startsWith('icons/') || rel === 'manifest.webmanifest') { e.respondWith(cacheFirst(req, C_APP, true)); return; }
     if (rel === 'manual.pdf') { e.respondWith(manualPdf(req)); return; }
     return;

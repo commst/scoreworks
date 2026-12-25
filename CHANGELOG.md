@@ -1965,6 +1965,11 @@
 - 남은 것: 꺾쇠(< >)는 아직 경계에서 끊김
 - 시험: 새 test/pwxtie.cjs(월광 총보 모든 줄 — 시작·끝 붙임줄 41·이음줄 20, 제자리·누르기 안 받음·크기 바꿔도 한 겹, 휴대폰), pwrec·pwside·pwed·pwed2·pwpal·pwdnd·pwyul·pwnomap·pwboot ALL OK
 
+## 2026-12-25 (379) · 디자인 개편 4-5: 메모 글꼴 네 가지
+- 사용자 요청(12-25 19:45 KST): 메모를 쓸 때 종류가 많지 않아도 몇 가지 글꼴을 더 쓰고 싶음
+- 고친 것: MEMO_FONTS = 기본 + 손글씨(Nanum Pen Script)·붓글씨(Nanum Brush Script)·명조(Gowun Batang 700)·굵은 글씨(Do Hyeon), 모두 OFL — `fonts/memo/`에 @fontsource 한글 조각 woff2(약 5.7MB, 저장소에만)와 `memo-fonts.css`(unicode-range 376개), 허가서 LICENSE-*.txt. 앱(index.html)은 그대로 가볍고, 메모 글꼴을 처음 쓸 때 `memoFontsLoad`가 CSS를 붙이면 브라우저가 쓰인 글자의 조각만 받음. sw.js `fonts/` → 기억한 것 먼저(sw-fonts-1). 메모 자료 `f`(memoClean이 지키고 이상한 값은 버림), [메모 ▾] 설정에 글꼴 칸(새 메모 기본값 `hapju-memofont`, 글꼴마다 '가나다' 보기), 쓰는 중 서식 줄 [가 기본 ▾](메모 전체 — 글·색·크기 그대로). 손글씨·붓글씨는 같은 크기에서 작아 보여 1.45·1.4배. PDF 메모 그림(`memoPng(runs, f)`)은 `memoFontsReady`로 그 글꼴·글자를 받은 뒤 그림(6초 넘으면 기본 글꼴), MusicXML words에 `font-family`(손글씨 등은 font-weight normal), 메모 목록 글도 그 글꼴
+- 시험: 새 test/pwmemofont.cjs ALL OK(자료·쪽지 글꼴·CSS 늦게 붙임·memoClean·MusicXML·PDF 그림 폭·설정 칸·쓰는 중 바꾸기·기본으로 되돌리기), pwmemo·pwmemopdf ALL OK, pwboot
+
 ## 2026-12-25 (378) · 디자인 개편 4-4: 악기 맵
 - 사용자 요청(12-25 19:45·19:55 KST): 악기 켜기·끄기 색 타일 '맵' 컨셉은 살리고, 진한 원색 시안은 이질적이니 컨셉에 어울리게 — 맵 + 스크롤 없이 한 번에 고르기가 핵심(발표 자료 v2 시안대로)
 - 고친 것: `renderQuickLines` — 흰 카드 한 장 안에 갈래 구역(.qzone: ● 이름 켠 수/전체, 2줄 이상이면 [모두 켜기/끄기], 구역 사이 점선), 4칸(16줄 넘으면 5칸·36px 타일). 켬 = 옅은 갈래 색(--c-wind-soft 등)+진한 글자+모서리 색 ✓ 원, 끔 = 흰 칸 테두리+빈 원, 내 악기 = 노란 '내' 표, 솔로·음소거로 안 들리는 줄은 흐리게. 길게 누르기(0.48초, 손가락)·오른쪽 단추 = 맵 아래 설정 카드 `quickCard`(#quickCard — 역할 선율/타악/끄기·소리·좌우·음량·S 솔로·M 음소거·[자세히] = 줄 카드 펼쳐 그리로). 카드는 [악기] 칸 맨 위(내 악기 위)로 옮김 — 1440×900에서 15줄 맵이 스크롤 없이 다 보임. `roleOn`(다시 켤 때 역할)을 toggleLine과 구역 켜기가 함께 씀. 갈래 색 --fam-* = 디자인 4 갈래 색(그 밖 = 황토 --c-etc, soft·ink 새로). 맵 아래 갈래 색 범례는 숨김(구역 제목이 대신). lucide check 아이콘 더함
