@@ -1848,7 +1848,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
   --c-primary: #3446A8; --c-primary-ink: #FFFFFF; --c-primary-soft: #E8EAF7; --c-primary-soft-ink: #2B3A8C;
   --c-edit: #7446C8; --c-edit-soft: #F1EBFB; --c-on-edit: #fff; --c-play: #F2C14E; --c-play-ink: #2A2108; --c-now: #FCEFC4;
   --c-danger: #C2453A; --c-danger-soft: #FBE9E6; --c-warn: #A8620E; --c-warn-soft: #FBF0DE; --c-ok: #2E8B6E; --c-ok-ink: #2E7A5F;
-  --c-wind: #2E8B6E; --c-string: #3F63C9; --c-perc: #D0603A; --c-etc: #8A5CC7;
+  --c-wind: #2E8B6E; --c-string: #3F63C9; --c-perc: #D0603A; --c-etc: #A07A2C; --c-etc-soft: #F6EEDC; --c-etc-ink: #74561A;
   --c-wind-soft: #E1F0E9; --c-wind-ink: #1D664F; --c-string-soft: #E5EBFA; --c-string-ink: #2C4AA0; --c-perc-soft: #FBE8DF; --c-perc-ink: #A2452A;
   --c-dock: #1B1F2A; --c-dock-2: #2A2F3D; --c-dock-line: #3A4050; --c-dock-ink: #F3F1EC; --c-dock-ink-2: #C9CDD6;
   --sh-1: 0 1px 2px rgba(27, 31, 42, .06), 0 0 0 1px rgba(27, 31, 42, .06);
@@ -1859,7 +1859,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
   --paper: var(--c-hanji); --card: var(--c-surface); --card-2: var(--c-surface-2); --ink: var(--c-ink); --muted: var(--c-ink-3); --line: var(--c-line); --line-2: var(--c-line-2);
   --accent: var(--c-primary); --accent-ink: var(--c-primary-ink); --accent-soft: var(--c-primary-soft);
   --chae: var(--c-danger); --buk: var(--c-primary); --now: var(--c-now); --warn: var(--c-warn); --warn-bg: var(--c-warn-soft);
-  --fam-wind: #5fb487; --fam-string: #8197e0; --fam-perc: #ea8f7a; --fam-etc: #cfae70;   /* 악기 맵 색은 4단계(악기 맵)에서 바꿈 */
+  --fam-wind: var(--c-wind); --fam-string: var(--c-string); --fam-perc: var(--c-perc); --fam-etc: var(--c-etc);   /* 378번: 악기 맵·줄 카드 갈래 색 = 디자인 4 갈래 색 */
   --dock: var(--c-dock); --dock-2: var(--c-dock-2); --dock-line: var(--c-dock-line); --dock-soft: var(--c-dock-ink-2); --hi: var(--c-play); --hi-ink: var(--c-play-ink);
   --top-bg: var(--c-surface-2); --chip: var(--c-sunken); --btn-bg: var(--c-surface); --drop-bg: var(--c-surface-2); --drop-line: var(--c-line-2); --sw-off: var(--c-line-2); --ok-ink: var(--c-ok-ink); --scrim: rgba(27, 31, 42, .36);
   --hero-bg: linear-gradient(135deg, #E8EAF7 0%, #F3EEE4 60%, #FBEFD9 100%); --hero-ink: var(--c-primary-soft-ink); --hero-sub: var(--c-ink-2); --hero-card: rgba(255, 255, 255, .65); --hero-card-line: rgba(52, 70, 168, .14);
@@ -1872,13 +1872,13 @@ body, button, input, select, textarea { font-family: var(--font-body); }
   --c-primary: #9AA8F5; --c-primary-ink: #12162B; --c-primary-soft: #262C4A; --c-primary-soft-ink: #C9D0FA;
   --c-edit: #B497F0; --c-edit-soft: #2C2440; --c-on-edit: #1B1430; --c-play: #F2C14E; --c-play-ink: #2A2108; --c-now: #4A3F22;
   --c-danger: #F08A76; --c-danger-soft: #3A2220; --c-warn: #F0B45F; --c-warn-soft: #352A19; --c-ok: #6CCBA6; --c-ok-ink: #6CCBA6;
-  --c-wind: #4FB58F; --c-string: #7F99EC; --c-perc: #EB8A68; --c-etc: #B08FE6;
+  --c-wind: #4FB58F; --c-string: #7F99EC; --c-perc: #EB8A68; --c-etc: #D8B87C; --c-etc-soft: #352C1B; --c-etc-ink: #E8D3A6;
   --c-wind-soft: #183329; --c-wind-ink: #8FD8BC; --c-string-soft: #1F2945; --c-string-ink: #B3C4F7; --c-perc-soft: #3A2219; --c-perc-ink: #F4B49B;
   --c-dock: #0B0D12; --c-dock-2: #1F2330; --c-dock-line: #2E3342; --c-dock-ink: #ECEEF3; --c-dock-ink-2: #A9AFBD;
   --sh-1: 0 0 0 1px rgba(255, 255, 255, .06);
   --sh-2: 0 0 0 1px rgba(255, 255, 255, .06), 0 10px 28px rgba(0, 0, 0, .35);
   --sh-3: 0 18px 48px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .06);
-  --fam-wind: #63c393; --fam-string: #92a6ec; --fam-perc: #f09e89; --fam-etc: #d8b87c;
+  --fam-wind: var(--c-wind); --fam-string: var(--c-string); --fam-perc: var(--c-perc); --fam-etc: var(--c-etc);
   --scrim: rgba(0, 0, 0, .55);
   --hero-bg: linear-gradient(135deg, #1F2440 0%, #1E2029 60%, #2A2418 100%); --hero-card: rgba(255, 255, 255, .05); --hero-card-line: rgba(154, 168, 245, .18);
   --b-line: #363E62; --b-hover: #2E3556;
@@ -1891,13 +1891,13 @@ body, button, input, select, textarea { font-family: var(--font-body); }
   --c-primary: #9AA8F5; --c-primary-ink: #12162B; --c-primary-soft: #262C4A; --c-primary-soft-ink: #C9D0FA;
   --c-edit: #B497F0; --c-edit-soft: #2C2440; --c-on-edit: #1B1430; --c-play: #F2C14E; --c-play-ink: #2A2108; --c-now: #4A3F22;
   --c-danger: #F08A76; --c-danger-soft: #3A2220; --c-warn: #F0B45F; --c-warn-soft: #352A19; --c-ok: #6CCBA6; --c-ok-ink: #6CCBA6;
-  --c-wind: #4FB58F; --c-string: #7F99EC; --c-perc: #EB8A68; --c-etc: #B08FE6;
+  --c-wind: #4FB58F; --c-string: #7F99EC; --c-perc: #EB8A68; --c-etc: #D8B87C; --c-etc-soft: #352C1B; --c-etc-ink: #E8D3A6;
   --c-wind-soft: #183329; --c-wind-ink: #8FD8BC; --c-string-soft: #1F2945; --c-string-ink: #B3C4F7; --c-perc-soft: #3A2219; --c-perc-ink: #F4B49B;
   --c-dock: #0B0D12; --c-dock-2: #1F2330; --c-dock-line: #2E3342; --c-dock-ink: #ECEEF3; --c-dock-ink-2: #A9AFBD;
   --sh-1: 0 0 0 1px rgba(255, 255, 255, .06);
   --sh-2: 0 0 0 1px rgba(255, 255, 255, .06), 0 10px 28px rgba(0, 0, 0, .35);
   --sh-3: 0 18px 48px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .06);
-  --fam-wind: #63c393; --fam-string: #92a6ec; --fam-perc: #f09e89; --fam-etc: #d8b87c;
+  --fam-wind: var(--c-wind); --fam-string: var(--c-string); --fam-perc: var(--c-perc); --fam-etc: var(--c-etc);
   --scrim: rgba(0, 0, 0, .55);
   --hero-bg: linear-gradient(135deg, #1F2440 0%, #1E2029 60%, #2A2418 100%); --hero-card: rgba(255, 255, 255, .05); --hero-card-line: rgba(154, 168, 245, .18);
   --b-line: #363E62; --b-hover: #2E3556;
@@ -1980,10 +1980,58 @@ html:not(#_):not(#_) .ed-pal .pal-grp { border-right-color: var(--c-line); }
 html:not(#_):not(#_) .ed-insp { border-color: transparent; border-radius: 16px; box-shadow: var(--sh-3); }
 html:not(#_):not(#_) .ed-insp button:not(.primary):not([aria-pressed="true"]) { border-color: var(--c-line); background: var(--c-surface); }
 html:not(#_):not(#_) .memo-fb .ic { width: 15px; height: 15px; }
+
+/* 378번 디자인 개편 4-4: 악기 맵 — 흰 카드 한 장, 갈래 구역(점선), 켬 = 옅은 갈래 색 + 색 ✓ 원, 끔 = 빈 테두리, 길게 누르면 설정 카드 */
+.qline [data-fam] { --fam: var(--fam-etc); --fam-soft: var(--c-etc-soft); --fam-ink: var(--c-etc-ink); }
+.qline [data-fam="wind"] { --fam: var(--fam-wind); --fam-soft: var(--c-wind-soft); --fam-ink: var(--c-wind-ink); }
+.qline [data-fam="string"] { --fam: var(--fam-string); --fam-soft: var(--c-string-soft); --fam-ink: var(--c-string-ink); }
+.qline [data-fam="perc"] { --fam: var(--fam-perc); --fam-soft: var(--c-perc-soft); --fam-ink: var(--c-perc-ink); }
+html:not(#_):not(#_) .qline { background: var(--c-surface); border: 1px solid transparent; border-radius: 16px; box-shadow: var(--sh-1); padding: 12px 12px 12px; margin: 4px 0 12px; }
+html:not(#_):not(#_) .qline .qcount { color: var(--c-ink-3); }
+html:not(#_):not(#_) .qgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 7px; margin-top: 8px; }
+html:not(#_):not(#_) .qgrid.q5 { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px 4px; }
+.qzone { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; min-height: 24px; margin-top: 4px; padding-top: 6px; border-top: 1px dashed var(--c-line-2); font-size: 12.5px; font-weight: 700; color: var(--c-ink-2); }
+.qzone:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.qline .qz-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--fam); }
+.qzone .qz-n { font-weight: 500; color: var(--c-ink-3); font-variant-numeric: tabular-nums; }
+.qzone .qz-all { margin-left: auto; min-height: 24px; padding: 0 8px; border: 0; border-radius: 999px; background: transparent; color: var(--fam-ink); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.qzone .qz-all:hover { background: var(--fam-soft); }
+html:not(#_):not(#_) .qline .qbtn { position: relative; height: 40px; padding: 0 5px; border-radius: 10px; font-size: 12.5px; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; transition: background-color .12s, border-color .12s, color .12s; }
+html:not(#_):not(#_) .qgrid.q5 .qbtn { height: 36px; font-size: 12px; padding: 0 5px; }
+html:not(#_):not(#_) .qline .qbtn[aria-pressed="true"] { background: var(--fam-soft); border: 1px solid transparent; color: var(--fam-ink); font-weight: 700; }
+html:not(#_):not(#_) .qline .qbtn[aria-pressed="false"] { background: var(--c-surface); border: 1px solid var(--c-line-2); color: var(--c-ink-3); font-weight: 500; }
+html:not(#_):not(#_) .qline .qbtn[aria-pressed="false"]:hover { border-color: var(--fam); color: var(--c-ink-2); }
+html:not(#_):not(#_) .qline .qbtn.qsel { box-shadow: 0 0 0 2px var(--c-ink); }
+html:not(#_):not(#_) .qline .qbtn.qmute { opacity: .5; }
+html:not(#_):not(#_) .qline .qbtn { overflow: visible; }   /* ✓ 원은 모서리 밖에 걸침 — 글자를 가리지 않게 */
+.qbtn .qb-ck { position: absolute; top: -4px; right: -4px; width: 15px; height: 15px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid var(--c-line-2); background: var(--c-surface); box-shadow: 0 0 0 2px var(--c-surface); display: grid; place-items: center; }
+.qbtn[aria-pressed="true"] .qb-ck { background: var(--fam); border-color: var(--fam); }
+.qbtn .qb-ck svg { width: 9px; height: 9px; fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; visibility: hidden; }
+.qbtn[aria-pressed="true"] .qb-ck svg { visibility: visible; }
+.qbtn.mine::before { content: '내'; position: absolute; top: -5px; left: -4px; box-shadow: 0 0 0 2px var(--c-surface); padding: 0 3px; border-radius: 4px; background: var(--c-play); color: var(--c-play-ink); font-size: 9.5px; font-weight: 800; line-height: 13px; }
+/* 설정 카드 */
+.qcard { margin-top: 10px; padding: 10px 12px 12px; border-radius: 12px; background: var(--c-surface-2); border: 1px solid var(--c-line); display: grid; gap: 8px; }
+.qcard[hidden] { display: none; }
+.qcard .qc-h { display: flex; align-items: center; gap: 6px; } .qcard .qc-h b { font-size: 14px; } .qcard .qc-h small { color: var(--c-ink-3); font-size: 12px; }
+.qcard .qc-x { margin-left: auto; width: 28px; height: 28px; border: 0; border-radius: 50%; background: transparent; color: var(--c-ink-2); cursor: pointer; display: grid; place-items: center; }
+.qcard .qc-x:hover { background: var(--c-sunken); }
+.qcard .qc-seg { display: flex; gap: 2px; padding: 2px; border-radius: 10px; background: var(--c-sunken); }
+.qcard .qc-seg button { flex: 1; min-height: 30px; border: 0; border-radius: 8px; background: transparent; color: var(--c-ink-2); font: inherit; font-size: 13px; cursor: pointer; }
+.qcard .qc-seg button[aria-pressed="true"] { background: var(--c-surface); color: var(--fam-ink); font-weight: 700; box-shadow: var(--sh-1); }
+.qcard .qc-seg button:disabled { opacity: .4; cursor: default; }
+.qcard .qc-f { display: grid; grid-template-columns: 40px 1fr; align-items: center; gap: 8px; }
+.qcard .qc-f label { margin: 0; color: var(--c-ink-2); font-size: 12.5px; }
+.qcard .qc-f select { min-height: 32px; width: 100%; }
+.qcard .qc-f .vol { display: flex; align-items: center; gap: 6px; } .qcard .qc-f .vol input { flex: 1; min-width: 0; accent-color: var(--fam); } .qcard .qc-f .num { min-width: 52px; text-align: right; font-size: 12px; color: var(--c-ink-2); font-variant-numeric: tabular-nums; }
+.qcard .qc-row { display: flex; gap: 6px; }
+.qcard .qc-row button { min-height: 30px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--c-line-2); background: var(--c-surface); color: var(--c-ink-2); font: inherit; font-size: 12.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+.qcard .qc-row button[aria-pressed="true"] { background: var(--c-play); border-color: var(--c-play); color: var(--c-play-ink); font-weight: 700; }
+.qcard .qc-row .qc-more { margin-left: auto; border-color: transparent; background: transparent; color: var(--c-primary); }
+html:not(#_):not(#_) #famLegend { display: none; }   /* 갈래 이름은 맵 구역 제목에 */
 </style>
 
 <!-- 374번: 선 아이콘 한 벌(Lucide, ISC 허가 https://lucide.dev — 무료, 저작권 표시 뒤 자유롭게 씀). 쓰는 법: <svg class="ic"><use href="#i-이름"/></svg>, 코드에서는 IC('이름') -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><symbol id="i-sticky-note" viewBox="0 0 24 24"><path d="M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z"/> <path d="M15 3v5a1 1 0 0 0 1 1h5"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/> <path d="m15 5 4 4"/></symbol><symbol id="i-maximize" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"/> <path d="M21 8V5a2 2 0 0 0-2-2h-3"/> <path d="M3 16v3a2 2 0 0 0 2 2h3"/> <path d="M16 21h3a2 2 0 0 0 2-2v-3"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/> <path d="m6 6 12 12"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/> <path d="M12 16v-4"/> <path d="M12 8h.01"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/> <path d="M3 11v-1a4 4 0 0 1 4-4h14"/> <path d="m7 22-4-4 4-4"/> <path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol><symbol id="i-headphones" viewBox="0 0 24 24"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></symbol><symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/> <path d="M12 9v4"/> <path d="M12 17h.01"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/> <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/> <path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol><symbol id="i-keyboard" viewBox="0 0 24 24"><path d="M10 8h.01"/> <path d="M12 12h.01"/> <path d="M14 8h.01"/> <path d="M16 12h.01"/> <path d="M18 8h.01"/> <path d="M6 8h.01"/> <path d="M7 16h10"/> <path d="M8 12h.01"/> <rect width="20" height="16" x="2" y="4" rx="2"/></symbol><symbol id="i-undo-2" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6"/> <path d="M14 11v6"/> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/> <path d="M3 6h18"/> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M3 5h.01"/> <path d="M3 12h.01"/> <path d="M3 19h.01"/> <path d="M8 5h13"/> <path d="M8 12h13"/> <path d="M8 19h13"/></symbol><symbol id="i-circle-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/> <path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/> <path d="M12 17h.01"/></symbol><symbol id="i-folder-open" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-mouse-pointer-2" viewBox="0 0 24 24"><path d="M13.97 15.76a3 3 0 0 1 1.8-1.8l5.71-2.08a1 1 0 0 0-.1-1.8l-17-7a1 1 0 0 0-1.3 1.3l7 17a1 1 0 0 0 1.86-.04z" /></symbol><symbol id="i-volume-2" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <path d="M16 9a5 5 0 0 1 0 6" /> <path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></symbol><symbol id="i-volume-x" viewBox="0 0 24 24"><path d="M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z" /> <path d="m16.5 14.5 5-5" /> <path d="m16.5 9.5 5 5" /></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><symbol id="i-sticky-note" viewBox="0 0 24 24"><path d="M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z"/> <path d="M15 3v5a1 1 0 0 0 1 1h5"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/> <path d="m15 5 4 4"/></symbol><symbol id="i-maximize" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"/> <path d="M21 8V5a2 2 0 0 0-2-2h-3"/> <path d="M3 16v3a2 2 0 0 0 2 2h3"/> <path d="M16 21h3a2 2 0 0 0 2-2v-3"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/> <path d="m6 6 12 12"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/> <path d="M12 16v-4"/> <path d="M12 8h.01"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/> <path d="M3 11v-1a4 4 0 0 1 4-4h14"/> <path d="m7 22-4-4 4-4"/> <path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol><symbol id="i-headphones" viewBox="0 0 24 24"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></symbol><symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/> <path d="M12 9v4"/> <path d="M12 17h.01"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/> <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/> <path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol><symbol id="i-keyboard" viewBox="0 0 24 24"><path d="M10 8h.01"/> <path d="M12 12h.01"/> <path d="M14 8h.01"/> <path d="M16 12h.01"/> <path d="M18 8h.01"/> <path d="M6 8h.01"/> <path d="M7 16h10"/> <path d="M8 12h.01"/> <rect width="20" height="16" x="2" y="4" rx="2"/></symbol><symbol id="i-undo-2" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6"/> <path d="M14 11v6"/> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/> <path d="M3 6h18"/> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M3 5h.01"/> <path d="M3 12h.01"/> <path d="M3 19h.01"/> <path d="M8 5h13"/> <path d="M8 12h13"/> <path d="M8 19h13"/></symbol><symbol id="i-circle-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/> <path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/> <path d="M12 17h.01"/></symbol><symbol id="i-folder-open" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-mouse-pointer-2" viewBox="0 0 24 24"><path d="M13.97 15.76a3 3 0 0 1 1.8-1.8l5.71-2.08a1 1 0 0 0-.1-1.8l-17-7a1 1 0 0 0-1.3 1.3l7 17a1 1 0 0 0 1.86-.04z" /></symbol><symbol id="i-volume-2" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <path d="M16 9a5 5 0 0 1 0 6" /> <path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></symbol><symbol id="i-volume-x" viewBox="0 0 24 24"><path d="M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z" /> <path d="m16.5 14.5 5-5" /> <path d="m16.5 9.5 5 5" /></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol></svg>
 <div class="app2" id="app2">
   <div class="msg openext" id="bootMsg" role="alert"><span id="bootText">이 화면에서는 프로그램이 실행되지 않습니다. 카카오톡·파일 앱·메일에서 html 파일을 누르면 미리보기로 열려 버튼이 동작하지 않습니다. 컴퓨터에서는 파일을 내려받아 두 번 누르면 브라우저에서 열리고, 안드로이드는 파일을 저장한 뒤 [다른 앱으로 열기] → Chrome을 고르세요. 아이폰·아이패드는 파일로는 열 수 없어 웹 주소(링크)로 열어야 합니다.</span>
     <a class="btn primary" id="bootOpen" href="https://commst.github.io/scoreworks/" target="_blank" rel="noopener">브라우저에서 실행</a></div>
@@ -2130,7 +2178,8 @@ html:not(#_):not(#_) .memo-fb .ic { width: 15px; height: 15px; }
       <dd><b>선율</b>은 음높이까지 읽어 고른 악기 소리로 가락을 연주하고, <b>타악</b>은 리듬만 읽어 장구·북 같은 소리로 칩니다. <b>끄기</b>는 듣지 않습니다.
         <span class="eg">가야금 연습 → 가야금 줄: 선율 / 장구 줄: 타악 / 나머지: 끄기</span>
         <span class="eg">내 파트 빼고 반주 → 내 줄: 끄기 / 다른 선율 줄과 장구·북 줄: 켜기</span>
-        <b>내 악기</b>: [악기] 칸 맨 위에서 내 악기(예: 대금, 번호가 있으면 '2번 줄')를 한 번 정해 두면 이 기기에 기억합니다. 어느 악보든 열 때 줄 이름으로 내 줄을 찾아 그 줄만 크게 보여 주고(끌 수 있음), 줄 카드에 '내 줄' 표가 붙고, 아래 연주 막대에 <b>[🎧 내 줄 빼고 반주]</b>가 생깁니다(누르면 내 줄만 음소거, 다시 누르면 함께). 휴대폰은 연주 막대 서랍 안에 있습니다. 정한 뒤에는 상자가 한 줄로 접히고, [바꾸기]로 다시 펼 수 있습니다.</dd>
+        <b>악기 맵</b>: [악기] 칸 맨 위 카드에 악기가 관악·현악·타악 구역으로 모여 있습니다. 누르면 켜고 끄고(켬 = 색 칸·✓), 구역 제목 옆 [모두 켜기·끄기]로 한 갈래를 한꺼번에. 악기를 <b>길게 누르면</b>(컴퓨터는 오른쪽 단추) 맵 아래에 그 악기 설정 카드(역할·소리·좌우·음량·솔로·음소거, [자세히])가 열립니다.
+        <b>내 악기</b>: [악기] 칸 맵 아래에서 내 악기(예: 대금, 번호가 있으면 '2번 줄')를 한 번 정해 두면 이 기기에 기억합니다. 어느 악보든 열 때 줄 이름으로 내 줄을 찾아 그 줄만 크게 보여 주고(끌 수 있음), 줄 카드에 '내 줄' 표가 붙고, 아래 연주 막대에 <b>[🎧 내 줄 빼고 반주]</b>가 생깁니다(누르면 내 줄만 음소거, 다시 누르면 함께). 휴대폰은 연주 막대 서랍 안에 있습니다. 정한 뒤에는 상자가 한 줄로 접히고, [바꾸기]로 다시 펼 수 있습니다.</dd>
       <dt>소리 · 음량 · 옥타브 <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=53" target="_blank" rel="noopener" title="사용설명서 53쪽 열기">설명서 53쪽</a></dt>
       <dd>줄마다 악기 소리를 고르고 음량 막대로 크기를 맞춥니다. 장구는 작게 깔고 내 악기는 크게 하는 식입니다. 음량은 0~200%, 들리는 크기 기준입니다(200%는 두 배로 크게, 50%는 절반). 타악 줄은 윗성부·아랫성부 소리를 따로 고르고, <b>S</b>(솔로)·<b>M</b>(음소거)으로 한 줄만 듣거나 잠깐 뺄 수 있습니다. 선율 줄의 <b>옥타브</b>는 악보보다 한두 옥타브 높이거나 낮춰 낼 때 씁니다(대금·소금처럼 악보와 실제 소리 높이가 다른 악기).</dd>
       <dt>템포 · 재생 <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=10" target="_blank" rel="noopener" title="사용설명서 10쪽 열기">설명서 10쪽</a></dt>
@@ -2196,6 +2245,7 @@ html:not(#_):not(#_) .memo-fb .ic { width: 15px; height: 15px; }
       <h2 class="step-h" id="tLines"><span class="sn" aria-hidden="true">2</span>악기 선택</h2>
       <span class="hint" id="linesCount"></span>
     </div>
+    <div class="qline" id="quickLines" hidden><div class="qline-h"><span class="qline-t">악기 켜기·끄기</span><button class="btn qsm" type="button" id="allOn">모두 켜기</button><button class="btn qsm" type="button" id="allOff">모두 끄기</button></div><small class="qcount" id="quickCount"></small><div class="qgrid" id="quickGrid" role="group" aria-label="악기 켜기·끄기 (눌린 단추 = 켬)"></div><div class="qcard" id="quickCard" hidden></div><button class="btn expand-all qexp" type="button" id="expandAll" aria-pressed="false" hidden>▾ 켠 악기 설정 모두 펼치기</button></div>
     <div class="mine-row" id="mineRow" role="group" aria-labelledby="mineLab">
       <span class="mine-l" id="mineLab">내 악기</span><span class="mine-sum" id="mineSum"></span>
       <select id="mineInst" aria-label="내 악기"><option value="">정하지 않음</option></select>
@@ -2207,7 +2257,6 @@ html:not(#_):not(#_) .memo-fb .ic { width: 15px; height: 15px; }
     <div class="row" id="lineFilters">
       <span class="hint">줄 그림을 보고 역할을 정하세요. 이름은 악보에서 읽은 그대로입니다.</span>
     </div>
-    <div class="qline" id="quickLines" hidden><div class="qline-h"><span class="qline-t">악기 켜기·끄기</span><button class="btn qsm" type="button" id="allOn">모두 켜기</button><button class="btn qsm" type="button" id="allOff">모두 끄기</button></div><small class="qcount" id="quickCount"></small><div class="qgrid" id="quickGrid" role="group" aria-label="악기 켜기·끄기 (눌린 단추 = 켬)"></div><button class="btn expand-all qexp" type="button" id="expandAll" aria-pressed="false" hidden>▾ 켠 악기 설정 모두 펼치기</button></div>
     <div class="fam-legend" id="famLegend" aria-label="악기 갈래 색"><span style="--c: var(--fam-wind)">관악</span><span style="--c: var(--fam-string)">현악</span><span style="--c: var(--fam-perc)">타악</span><span style="--c: var(--fam-etc)">건반·그 밖</span></div>
     <div class="solo-bar" id="soloBar" hidden><span id="soloText"></span><button class="btn" type="button" id="soloClear">솔로·음소거 모두 해제</button></div>
     <div class="linelist" id="lineList"></div>
@@ -2766,7 +2815,8 @@ html:not(#_):not(#_) .memo-fb .ic { width: 15px; height: 15px; }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 25일</h3>
-      <h4>기능 업데이트 <small>23</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>24</small></h4><ul class="hlist">
+        <li><details><summary>새 디자인: 악기 맵</summary><p>[악기] 칸 맨 위 '악기 켜기·끄기'가 악기 맵이 되었습니다. 흰 카드 한 장 안에 관악·현악·타악 구역(켠 수·[모두 켜기/끄기])으로 나뉘고, 켠 악기는 옅은 갈래 색과 ✓, 끈 악기는 빈 칸입니다. 내 악기에는 노란 '내' 표. 악기를 길게 누르면(컴퓨터는 오른쪽 단추) 맵 아래에 역할·소리·좌우·음량·솔로를 바로 바꾸는 카드가 열리고, [자세히]는 아래 줄 목록의 그 악기를 펼칩니다. 줄이 많으면 5칸으로 한 화면에 들어갑니다.</p></details></li>
         <li><details><summary>새 디자인: 편집 화면은 자주색</summary><p>편집을 켜면 악보 칸 둘레와 음표판·검사기에서 켠 단추가 모두 자주색이라 연습 화면과 한눈에 구별됩니다. 음표판과 검사기는 떠 있는 카드가 되었고, 🗑·↶·⌨️·🔊 대신 같은 모양의 선 아이콘을 씁니다.</p></details></li>
         <li><details><summary>새 디자인: 악보가 종이 한 장처럼</summary><p>연습 화면에서 악보 둘레의 테두리와 흰 판을 걷어 내, 한지색 바탕 위에 악보 쪽만 종이처럼 떠 보입니다. 인식 악보는 흰 종이 한 장 그대로입니다.</p></details></li>
         <li><details><summary>새 디자인: 컴퓨터 연주 막대가 떠 있게</summary><p>컴퓨터 화면에서 아래 연주 막대가 바닥에 붙지 않고 양옆·아래를 조금 띄운 둥근 먹색 막대로 떠 있습니다. 연습 번호는 테두리 없는 알약 모양(고른 번호는 송화색)입니다. 단추 자리는 그대로이고, 휴대폰은 바닥에 붙은 그대로입니다.</p></details></li>
@@ -10928,24 +10978,92 @@ function familyOf(l, c) {
 // 악기 줄 접기·펼치기: 접힌 줄은 이름·켜기·솔로/음소거·소리·음량만, 펼치면 모든 설정
 const openLines = new Set();
 // 줄 켜기·끄기(줄 카드 스위치와 '악기 켜기·끄기' 단추가 함께 씀): 다시 켜면 예전 역할(선율·타악)로
-function toggleLine(l, key, c) { setLineRole(key, c, c.role !== 'off' ? 'off' : (c.lastRole && (c.lastRole !== 'melody' || c.pitched) ? c.lastRole : (c.pitched && !PERC_NAME.test(l.label || '') ? 'melody' : 'perc'))); }
-// '악기 켜기·끄기' 카드(194번): 갈래 순서(관악·현악·타악·그 밖)대로, 같은 갈래 안에서는 악보 줄 순서대로 같은 크기 단추. 켬 = 눌린 단추(갈래 색 글자·테두리), 끔 = 올라온 단추(회색 글자)
+function roleOn(l, c) { return c.lastRole && (c.lastRole !== 'melody' || c.pitched) ? c.lastRole : (c.pitched && !PERC_NAME.test(l.label || '') ? 'melody' : 'perc'); }
+function toggleLine(l, key, c) { setLineRole(key, c, c.role !== 'off' ? 'off' : roleOn(l, c)); }
+// '악기 켜기·끄기' 카드(194번): 갈래 순서(관악·현악·타악·그 밖)대로, 같은 갈래 안에서는 악보 줄 순서대로 같은 크기 단추
+// 378번(디자인 개편 4-4 '악기 맵'): 흰 카드 한 장 안에 갈래 구역(점선·켠 수·[모두 켜기/끄기]), 4칸(16줄 넘으면 5칸·낮은 타일)으로 스크롤 없이.
+//  켬 = 옅은 갈래 색 + 색 ✓ 원, 끔 = 빈 테두리 + 빈 원, 내 악기 = '내' 표. 길게 누르면(컴퓨터는 오른쪽 단추) 맵 아래 설정 카드(역할·소리·좌우·음량·솔로·[자세히])
+var QSEL = '';   // var: 시작 때 renderLineList가 먼저 불려도 멈추지 않게(113번)
+function quickOpen(key) { QSEL = key; renderQuickLines(); const el = $('quickCard'); if (el && !el.hidden) el.scrollIntoView({ block: 'nearest' }); }
 function renderQuickLines() {
   const box = $('quickLines'), grid = $('quickGrid'); if (!box) return;
   const list = state.lineList || [];
-  box.hidden = list.length < 2; grid.textContent = ''; if (box.hidden) return;
+  box.hidden = list.length < 2; grid.textContent = ''; if (box.hidden) { QSEL = ''; quickCard(); return; }
   const ORD = { wind: 0, string: 1, perc: 2, etc: 3 };
   const rows = list.map((l, idx) => { const key = cfgKey(l.id), c = state.lineCfg[key]; return { l, idx, key, c, fam: familyOf(l, c) }; }).sort((a, b) => ORD[a.fam] - ORD[b.fam] || a.idx - b.idx);
+  grid.classList.toggle('q5', rows.length > 16);
+  const anySolo = soloActive();
+  let fam = null;
   for (const r of rows) {
-    const full = dispName(r.l) || `${r.idx + 1}번째 줄`, on = r.c.role !== 'off';
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'qbtn'; b.dataset.fam = r.fam;
-    const bt = document.createElement('span'); bt.className = 'qb-t'; bt.textContent = full.replace(/\s*\(윗줄\)\s*$/, ' 위').replace(/\s*\(아랫줄\)\s*$/, ' 아래'); b.append(bt);
-    b.title = `${full} — ${on ? '켜져 있음 (누르면 끔)' : '꺼져 있음 (누르면 켬)'}`;
+    if (r.fam !== fam) {   // 갈래 구역 제목: ● 현악 5/7 [모두 켜기]
+      fam = r.fam; const fr = rows.filter(x => x.fam === fam), nOn = fr.filter(x => x.c.role !== 'off').length, all = nOn === fr.length;
+      const z = document.createElement('div'); z.className = 'qzone'; z.dataset.fam = fam;
+      z.append(tipNode('span', 'qz-dot'), tipNode('span', 'qz-t', FAM_NAME[fam]), tipNode('span', 'qz-n', `${nOn}/${fr.length}`));
+      if (fr.length > 1) {
+        const zb = tipNode('button', 'qz-all', all ? '모두 끄기' : '모두 켜기'); zb.type = 'button'; zb.title = `${FAM_NAME[fam]} ${all ? '모두 끄기' : '모두 켜기'}`;
+        zb.addEventListener('click', () => { for (const x of fr) { if (all) { if (x.c.role !== 'off') { x.c.lastRole = x.c.role; x.c.role = 'off'; } } else if (x.c.role === 'off') { x.c.role = roleOn(x.l, x.c); if (x.c.role === 'melody') { ensureInst(x.c); autoOct(x.key); } } } lineChanged(); renderLineList(); });
+        z.append(zb);
+      }
+      grid.appendChild(z);
+    }
+    const full = dispName(r.l) || `${r.idx + 1}번째 줄`, on = r.c.role !== 'off', mine = !!(MINE.inst && mineMatch(r.key));
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'qbtn' + (mine ? ' mine' : '') + (QSEL === r.key ? ' qsel' : '') + (on && (state.mute.has(r.key) || (anySolo && !state.solo.has(r.key))) ? ' qmute' : ''); b.dataset.fam = r.fam;
+    const bt = document.createElement('span'); bt.className = 'qb-t'; bt.textContent = full.replace(/\s*\(윗줄\)\s*$/, ' 위').replace(/\s*\(아랫줄\)\s*$/, ' 아래');
+    const ck = document.createElement('span'); ck.className = 'qb-ck'; ck.setAttribute('aria-hidden', 'true'); ck.innerHTML = '<svg><use href="#i-check"/></svg>';
+    b.append(bt, ck);
+    b.title = `${full}${mine ? ' (내 악기)' : ''} — ${on ? '켜져 있음 (누르면 끔)' : '꺼져 있음 (누르면 켬)'} · ${SV_TOUCH ? '길게 누르면' : '오른쪽 단추로'} 설정`;
     b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', `${full} ${on ? '켜짐' : '꺼짐'}`);
-    b.addEventListener('click', () => toggleLine(r.l, r.key, r.c));
+    let lp = 0, lpDone = false, sx = 0, sy = 0;
+    const lpStop = () => { clearTimeout(lp); lp = 0; };
+    b.addEventListener('pointerdown', ev => { lpDone = false; if (ev.pointerType === 'mouse') return; sx = ev.clientX; sy = ev.clientY; lpStop(); lp = setTimeout(() => { lp = 0; lpDone = true; quickOpen(r.key); }, 480); });
+    b.addEventListener('pointermove', ev => { if (lp && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 8) lpStop(); });
+    for (const t of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(t, lpStop);
+    b.addEventListener('contextmenu', ev => { ev.preventDefault(); lpStop(); lpDone = true; quickOpen(r.key); });
+    b.addEventListener('click', () => { if (lpDone) { lpDone = false; return; } toggleLine(r.l, r.key, r.c); });
     grid.appendChild(b);
   }
-  $('quickCount').textContent = `켠 악기 ${rows.filter(r => r.c.role !== 'off').length} / ${rows.length}`;
+  $('quickCount').textContent = `켠 악기 ${rows.filter(r => r.c.role !== 'off').length} / ${rows.length} · ${SV_TOUCH ? '길게 누르면' : '오른쪽 단추로'} 설정`;
+  quickCard();
+}
+// 378번: 맵 아래 설정 카드 하나 — 줄 카드(아래 목록)와 같은 값을 바꿈, [자세히]는 그 줄 카드를 펼쳐 보여 줌
+function quickCard() {
+  const el = $('quickCard'); if (!el) return;
+  const key = QSEL, l = key && (state.lineList || []).find(x => cfgKey(x.id) === key), c = l && state.lineCfg[key];
+  el.textContent = ''; el.hidden = !c; if (!c) { QSEL = ''; return; }
+  const fam = familyOf(l, c), name = dispName(l) || '줄'; el.dataset.fam = fam;
+  const h = tipNode('div', 'qc-h'); h.append(tipNode('span', 'qz-dot'), tipNode('b', '', name), tipNode('small', '', FAM_NAME[fam] + ' · ' + (l.clef === 'pitched' ? '선율 악보' : '타악 악보')));
+  const x = tipNode('button', 'qc-x'); x.type = 'button'; x.innerHTML = IC('x'); x.title = '설정 닫기'; x.setAttribute('aria-label', '설정 닫기'); x.addEventListener('click', () => { QSEL = ''; renderQuickLines(); }); h.append(x);
+  const seg = tipNode('div', 'seg qc-seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', '역할');
+  for (const [r, t] of [['melody', '선율'], ['perc', '타악'], ['off', '끄기']]) {
+    const b = tipNode('button', '', t); b.type = 'button'; b.setAttribute('aria-pressed', String(c.role === r));
+    if (r === 'melody' && !c.pitched) { b.disabled = true; b.title = '음높이를 읽을 수 없는 타악 악보입니다'; }
+    b.addEventListener('click', () => setLineRole(key, c, r)); seg.append(b);
+  }
+  el.append(h, seg);
+  const range = (label, id, min, max, step, val, fmt, commit) => {
+    const f = tipNode('div', 'qc-f'); f.innerHTML = `<label class="small" for="${id}"></label><div class="vol"><input type="range" id="${id}" min="${min}" max="${max}" step="${step}"><span class="num"></span></div>`;
+    f.querySelector('label').textContent = label; const inp = f.querySelector('input'), out = f.querySelector('.num');
+    inp.value = val; out.textContent = fmt(+inp.value); inp.addEventListener('input', () => { out.textContent = fmt(+inp.value); });
+    inp.addEventListener('change', () => { commit(+inp.value); renderLineList(); }); return f;
+  };
+  if (c.role === 'melody') {
+    el.append(selField('소리', INST_OPTIONS, c.inst, v => { c.inst = v; c.instDefaulted = false; autoOct(key); changed(); renderLineList(); }, 'qc-f qc-snd'));
+    const pf = range('좌우', 'qpan-' + key, -100, 100, 10, Math.round(panOf(c) * 100), v => v === 0 ? '가운데' : `${v < 0 ? '왼' : '오른'} ${Math.abs(v)}`, v => { c.pan = v / 100; liveChanged(); });
+    if (!$('sStereo').checked) { pf.querySelector('input').disabled = true; pf.title = '소리 다듬기에서 좌우 배치를 켜면 바꿀 수 있습니다'; }
+    el.append(pf);
+  }
+  const row = tipNode('div', 'qc-row');
+  if (c.role !== 'off') {
+    el.append(range('음량', 'qvol-' + key, 0, 200, 5, Math.round(volToPct(c.vol)), v => v + '%', v => { c.vol = pctToVol(v); liveChanged(); }));
+    const so = tipNode('button', 'qc-solo', 'S 솔로'); so.type = 'button'; so.title = '이 줄만 듣기 (다시 누르면 원래대로)'; so.setAttribute('aria-pressed', String(state.solo.has(key)));
+    so.addEventListener('click', () => { if (state.solo.has(key)) state.solo.delete(key); else { state.solo.add(key); state.mute.delete(key); } soloChanged(); });
+    const mu = tipNode('button', 'qc-mute', 'M 음소거'); mu.type = 'button'; mu.title = '이 줄만 잠깐 끄기 (다시 누르면 원래대로)'; mu.setAttribute('aria-pressed', String(state.mute.has(key)));
+    mu.addEventListener('click', () => { if (state.mute.has(key)) state.mute.delete(key); else { state.mute.add(key); state.solo.delete(key); } soloChanged(); });
+    row.append(so, mu);
+  }
+  const more = tipNode('button', 'qc-more'); more.type = 'button'; more.innerHTML = IC('info') + ' 자세히'; more.title = '아래 줄 목록에서 이 줄의 모든 설정(옥타브·이름 등) 펼치기';
+  more.addEventListener('click', () => { openLines.add(key); renderLineList(); const cd = [...document.querySelectorAll('#lineList .lcard')].find(e => e.dataset.key === key); if (cd) cd.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+  row.append(more); el.append(row);
 }
 function setLineRole(key, c, r) { if (c.role === r) return; if (c.role !== 'off') c.lastRole = c.role; c.role = r; if (r === 'melody') { ensureInst(c); autoOct(key); } lineChanged(); renderLineList(); }
 function renderLineList() {
