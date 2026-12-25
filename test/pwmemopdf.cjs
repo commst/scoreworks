@@ -90,6 +90,11 @@ const annots = async f => {   // 335번: 메모는 쪽 그림(SWMemo 흐름 안 
     ok('[💾 PDF에 메모 저장]·[다른 이름으로 저장] 단추', await w.evaluate(() => document.getElementById('memoPdfBtn').textContent === '💾 PDF에 메모 저장' && !!document.getElementById('memoPdfAsBtn')));
     await w.click('#memoPdfBtn'); await w.waitForFunction(() => window.__closed, null, { timeout: 30000 }).catch(() => {});
     ok('연 파일에 바로 저장(권한 묻고, 저장 창 없이)', await w.evaluate(n => window.__closed === n && window.__perm === 1 && !window.__sug && window.__wr.n > 1000 && window.__memoPdfLast.how === 'over', nm), await w.evaluate(() => JSON.stringify([window.__closed, window.__perm, window.__sug, window.__memoPdfLast])));
+    // 362번(사용자 12-25): 저장했다는 표시 — 단추 글이 3초 '✓ 저장했습니다', 겹쳐 뜨는 알림
+    await w.waitForTimeout(200);
+    ok('362: 저장 뒤 단추 \'✓ 저장했습니다\'·알림이 겹쳐 뜸', await w.evaluate(() => { const b = document.getElementById('memoPdfBtn'), m = document.getElementById('msg'); return b.textContent === '✓ 저장했습니다' && b.classList.contains('done') && !m.hidden && /저장했습니다/.test(m.textContent) && getComputedStyle(m).position === 'fixed'; }), await w.evaluate(() => document.getElementById('memoPdfBtn').textContent + ' | ' + document.getElementById('msg').textContent));
+    await w.waitForTimeout(3200);
+    ok('362: 3초 뒤 단추 글 되돌림', await w.evaluate(() => document.getElementById('memoPdfBtn').textContent === '💾 PDF에 메모 저장'));
     // 실패: 원본 그대로(abort), 안내
     await w.evaluate(([n, s]) => { window.__closed = null; window.__memo.fh(n, s, window.__fake(n, true)); }, [nm, size0]);
     await w.click('#svMemo').catch(() => {}); await w.waitForTimeout(200); if (await w.isHidden('#memoPdfBtn')) { await w.click('#svMemo'); await w.waitForTimeout(200); }

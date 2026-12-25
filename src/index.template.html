@@ -493,6 +493,7 @@ body.no-edit #svModes { display: none !important; }
 .sv-memo.drag .memo-h { cursor: grabbing; }
 .memo-hover { position: fixed; z-index: 50; width: 32px; height: 32px; min-height: 32px; padding: 0; border-radius: 50%; border: 1px solid #e3cf5a; background: #fff8c8; box-shadow: 0 2px 6px #0003; font-size: 16px; line-height: 1; cursor: pointer; }
 .memo-hover:hover { background: #fff2a0; transform: scale(1.08); }
+.memo-pop .btn.done { background: #2e7d32; border-color: #2e7d32; color: #fff; }   /* 362번: [💾 PDF에 메모 저장] 끝나면 3초 '✓ 저장했습니다' */
 .memo-fmt { position: fixed; z-index: 60; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; max-width: calc(100vw - 12px); padding: 4px 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--card, #fff); box-shadow: 0 4px 14px #0003; }
 .memo-fmt .memo-c { width: 24px; height: 24px; min-height: 24px; }
 .memo-fmt .memo-fs, .memo-fmt .memo-fb { min-width: 30px; min-height: 30px; padding: 0 6px; border-radius: 7px; border: 1px solid var(--line); background: var(--btn-bg); color: var(--ink); font-weight: 700; cursor: pointer; line-height: 1; }
@@ -1558,15 +1559,11 @@ body:not(.all-panes) .lcard:not(.open) .sm-row button.solo::after { content: 'S'
 body:not(.all-panes) .lcard:not(.open) .sm-row button.mute::after { content: 'M'; font-size: 11px; font-weight: 700; }
 @media (max-width: 400px) { body:not(.all-panes) .lcard:not(.open) .cfg { flex-wrap: wrap; } body:not(.all-panes) .lcard:not(.open) .cfg .k-vol { flex: 1 1 100%; } }
 .pane2 h2, .pane2 section, .pane2 .savebox { scroll-margin-top: 60px; }
-/* 안내 글: 창·서랍 위에도 보이게 위에 띄움, 누르면 닫힘 */
-.app2 > #msg { position: relative; margin: 10px 16px 0; padding: 10px 40px 10px 14px; cursor: pointer; }
-/* 넓은 화면: 왼쪽 설정 칸이 고정되어 있어 안내 글 앞부분이 그 밑에 가려지던 것 → 가운데 칸 자리에서 시작 */
-@media (min-width: 901px) { body:not(.welcome):not(.files-open):not(.help-open) .app2 > #msg { margin-left: 396px; } }
-@media (min-width: 901px) and (max-width: 1180px) { body:not(.welcome):not(.files-open):not(.help-open) .app2 > #msg { margin-left: 356px; } }
+/* 안내 글(362번): 위 막대 바로 아래 가운데에 겹쳐 뜸 — 악보·도구를 밀지 않고, 몇 초 뒤 저절로 사라짐(누르면 바로). 창·서랍 위에도 보이게 */
+.app2 > #msg { position: fixed; z-index: 90; top: calc(var(--tbh) + 8px); left: 50%; transform: translateX(-50%); width: max-content; max-width: min(720px, calc(100vw - 24px)); box-sizing: border-box; margin: 0; padding: 10px 40px 10px 14px; cursor: pointer; box-shadow: 0 8px 24px rgba(20, 26, 40, .22); transition: opacity .25s; }
+.app2 > #msg.msg-out { opacity: 0; }
 .app2 > #msg::after { content: '✕'; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 14px; }
-body.welcome .app2 > #msg { max-width: 1120px; margin: 12px auto 0; }
-/* 창이나 서랍이 떠 있을 때는 그 위에 보이게 */
-body.files-open .app2 > #msg, body.help-open .app2 > #msg, body.sheet-open .app2 > #msg { position: fixed; z-index: 90; top: calc(var(--tbh) + 8px); left: 50%; transform: translateX(-50%); width: min(760px, calc(100vw - 24px)); margin: 0; box-shadow: 0 8px 24px rgba(20, 26, 40, .22); }
+body.welcome .app2 > #msg { position: relative; top: auto; left: auto; transform: none; width: auto; max-width: 1120px; margin: 12px auto 0; box-shadow: none; }
 /* 악보로 보기: 악보 칸이 화면 남은 높이를 다 쓰게 */
 #scoreView { scroll-margin-top: calc(var(--tbh) + 6px); }
 body.sv-mode .score-view:not(.sv-full) .sv-wrap { height: calc(100vh - var(--tbh) - var(--vsh, 0px) - var(--dockh) - 72px); height: calc(100dvh - var(--tbh) - var(--vsh, 0px) - var(--dockh) - 72px); min-height: 260px; }
@@ -2479,7 +2476,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
           <label class="sv-base" id="svBaseLbl" hidden title="율명의 황종(黃)을 어느 음으로 볼지 — 정악은 보통 E♭4">황종 <select id="svBase" aria-label="황종 높이"><option value="57">A3</option><option value="58">B♭3</option><option value="59">B3</option><option value="60">C4</option><option value="61">C♯4</option><option value="62">D4</option><option value="63">E♭4 (정악)</option><option value="64">E4</option><option value="65">F4</option><option value="66">F♯4</option><option value="67">G4</option><option value="68">A♭4</option></select></label><label class="chk sv-hanja" id="svHanjaLbl" hidden title="율명을 한자로 적습니다(黃·太·仲·林… 옥타브는 倍·淸)"><input type="checkbox" id="svHanja">한자</label>
           <span class="sv-modes sv-mode-sw" id="svModes" role="group" aria-label="모드"><button type="button" class="btn" id="svPractice" aria-pressed="true" title="연습: 마디를 누르면 그 마디부터 재생합니다">연습</button><button type="button" class="btn" id="svEdit" aria-pressed="false" title="편집: 다시 그린 악보에서 음을 눌러 고르고 검사기에서 높이·길이를 수정합니다. 원본 PDF에서 마디를 누르면 그 마디의 음 목록 창이 열립니다">✎ 편집</button></span>
           <span class="zoom" title="악보 크기"><span class="zoom-l">크기</span> <button type="button" id="svZoomOut" aria-label="작게">−</button><span id="svZoomVal">100%</span><button type="button" id="svZoomIn" aria-label="크게">+</button></span>
-          <label class="chk sv-follow" title="연주하는 동안 다음 단·다음 쪽으로 넘어가면 악보 칸이 따라 내려갑니다. 끄면 직접 넘겨 볼 수 있습니다"><input type="checkbox" id="svFollow" checked><span class="sv-follow-l">연주 위치 </span>따라가기</label>
+          <label class="chk sv-follow" title="연주하는 동안 다음 단·다음 쪽으로 넘어가면 악보 칸이 따라 내려갑니다(단이 화면보다 높으면 보던 높이를 지킴). 끄면 직접 넘겨 볼 수 있고, 다시 켜면 바로 지금 마디로 갑니다"><input type="checkbox" id="svFollow" checked><span class="sv-follow-l">연주 위치 </span>따라가기</label>
           <button type="button" class="btn sv-ab" id="abPick" aria-pressed="false" title="악보에서 처음 마디(A)와 끝 마디(B)를 차례로 누르면 그 구간을 되풀이합니다. PC는 마디를 누른 뒤 Shift를 누른 채 다른 마디를 눌러도 됩니다">⟲ 구간 고르기</button>
           <button type="button" class="btn sv-more" id="svMore" aria-expanded="false" aria-controls="scoreView" title="음표 따라가기·빨간 선·숨은 쉼표·마디 정보 같은 보기 설정을 펼치고 접습니다">보기 설정 ▾</button>
           <button type="button" class="btn sv-edfold" id="svEdFold" hidden aria-pressed="false" title="편집 중에는 요약 칩·편집 안내·마디 정보 줄을 접어 악보를 넓게 봅니다. 눌러 펴거나 다시 접습니다">ⓘ 안내</button>
@@ -2519,7 +2516,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
         <dl>
           <dt>원본 악보 · 다시 그린 악보 · 나란히 보기 · 정간보 보기</dt>
           <dd>위의 단추로 보기를 고릅니다(악보를 내려도 단추 줄은 위에 붙어 있음). 정간보 보기는 <b>[더 보기 ▾]</b> 안에 있습니다. <b>원본 악보</b>는 올린 악보 PDF를 그대로, <b>다시 그린 악보</b>는 읽어 낸 내용(내보낼 MusicXML)을 오선보로 그려, <b>나란히 보기</b>는 둘을 함께(컴퓨터는 좌우, 세로로 긴 화면은 위아래 — 한쪽을 넘기면 다른 쪽도 같은 마디로) 보여 줍니다. 쪽 그림이 없는 악보(MusicXML로 올린 악보·예시 장단)는 다시 그린 악보로 봅니다. 나란히 보기의 다시 그린 악보는 원본 PDF와 같은 자리에서 줄을 바꿔 그리고, 아주 빽빽한 단은 너무 작아지지 않게 옆으로 넓혀 그리므로 옆으로 밀어 봅니다. <b>정간보 보기</b>는 읽어 낸 내용을 한 악기씩 정간보로 보여 줍니다(한 줄 = 한 마디, 오른쪽부터 읽음, 악기는 '보기'에서 'OO만'으로 고름). 선율은 율명, 장구는 구음(덩·쿵·덕), 다른 타악은 치는 자리마다 갱(꽹과리)·징·궁(북)·박·챙(자바라)이고, 여러 악기가 섞인 줄은 ●입니다.
-            연주하는 동안 지금 마디가 노란 칸, 지금 위치가 빨간 선으로 따라 움직이고, 다음 단·다음 쪽으로 넘어가면 악보 칸이 따라 내려갑니다(화면 전체는 움직이지 않음). [보기 설정 ▾] 왼쪽의 <b>연주 위치 따라가기</b>를 끄면 직접 넘겨 볼 수 있습니다. 휴대폰은 악보 칸을 넓히려고 음표만·율명·구음, 크기 [−]·[+], 따라가기가 <b>[보기 설정 ▾]</b> 안에 있고, 보기 단추도 '원본·인식·나란히·정간보'로 짧게 적습니다.
+            연주하는 동안 지금 마디가 노란 칸, 지금 위치가 빨간 선으로 따라 움직이고, 다음 단·다음 쪽으로 넘어가면 악보 칸이 따라 내려갑니다(화면 전체는 움직이지 않음). [보기 설정 ▾] 왼쪽의 <b>연주 위치 따라가기</b>를 끄면 직접 넘겨 볼 수 있고, 다시 켜면 바로 지금 마디로 갑니다. 단이 화면보다 높으면(총보 한 단이 한 쪽) 단 안에서 보던 높이(아래쪽 내 악기 줄 등)를 지키며 따라갑니다. 휴대폰은 악보 칸을 넓히려고 음표만·율명·구음, 크기 [−]·[+], 따라가기가 <b>[보기 설정 ▾]</b> 안에 있고, 보기 단추도 '원본·인식·나란히·정간보'로 짧게 적습니다.
             마디를 누르면 그 마디부터 재생하고, [−]·[+]로 크기를 바꿉니다(50~300% — 100%보다 작게 하면 한 화면에 더 많이 보임). <b>[전체화면 보기]</b>를 누르면 화면 전체에 악보만 보이고, 아래 연주 막대로 연주를 다룹니다(✕ 닫기나 Esc로 돌아옴). 고른 보기와 크기는 이 기기에 기억됩니다.</dd>
           <dt>마디 미리보기</dt>
           <dd>컴퓨터는 마디 위에 마우스를 잠깐 두면, 휴대폰·태블릿은 마디를 길게 누르면 그 마디의 미리보기가 뜹니다. 위에는 마디 번호·박자·빠르기·반복·✎ 고침·⚠ 확인 필요 표시가, 아래에는 켠 악기마다 음이 나옵니다.
@@ -2571,6 +2568,19 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 
 <template id="histTpl">
+  <section class="hday"><h3>12월 25일</h3>
+      <h4>기능 업데이트 <small>3</small></h4><ul class="hlist">
+        <li><details><summary>알림이 악보를 밀지 않고 위에 잠깐 떴다 사라짐</summary><p>안내 글이 위 막대 바로 아래 가운데에 겹쳐 뜨고 몇 초 뒤 저절로 사라집니다(마우스를 올리면 기다리고, 누르면 바로 닫힘). 예전에는 뜨고 닫힐 때마다 악보가 아래위로 밀려, [⟲ 구간 고르기]에서 둘째 마디를 누를 자리가 바뀌었습니다. 구간·마디를 고르는 중 안내는 고르기가 끝날 때까지 남습니다.</p></details></li>
+        <li><details><summary>따라가기: 아래쪽 내 악기 줄을 보며 따라가기</summary><p>총보 한 단이 화면보다 높을 때(남도아리랑처럼 한 쪽에 한 단), 예전에는 마디가 바뀔 때마다 단 맨 위로 올라갔습니다. 이제 단 안에서 보던 높이(예: 해금 줄)를 지키고, 다음 단으로 넘어가도 그 높이로 갑니다. 따라가기를 껐다 다시 켜면 다음 마디를 기다리지 않고 바로 지금 마디로 갑니다.</p></details></li>
+        <li><details><summary>[💾 PDF에 메모 저장]을 누르면 '✓ 저장했습니다'</summary><p>저장이 끝나면 단추 글이 3초 동안 초록색 '✓ 저장했습니다'로 바뀌고, 위에 알림도 뜹니다.</p></details></li>
+      </ul>
+      <details class="hbug"><summary>버그 수정 <small>4건</small></summary><ul class="hlist">
+        <li><details><summary>따라가기가 곡 중반 이후에 첫 페이지로 가던 것</summary><p>원본 악보에서 악기를 골라 인쇄 모양(흰 종이 쪽)으로 볼 때, 따라가기·마디로 가기가 지금 마디 자리를 각 쪽 안에서만 재서 곡 중반 이후에도 첫 쪽 근처로 화면을 옮겼습니다. 다시 그린 악보 인쇄 모양도 같았습니다.</p></details></li>
+        <li><details><summary>줄 끝 마디에서 메모를 쓰면 색·크기 단추 줄이 글 칸을 가리던 것</summary><p>창 오른쪽 스크롤 막대 폭을 빼지 않고 재서 단추 줄이 두 줄로 접히며 아래로 늘어나 쓰는 글을 가렸습니다. 이제 한 줄로 글 칸 위(자리가 없으면 아래)에 놓입니다.</p></details></li>
+        <li><details><summary>곡을 바꾼 직후 새 곡의 재생 범위가 1~8마디로 굳던 것</summary><p>재생을 멈추자마자 다른 악보를 열면, 앞 곡의 자동 저장이 새 곡을 읽는 사이에 끼어 새 곡 범위가 1~8마디가 되고 그 곡에 저장해 둔 설정이 사라질 수 있었습니다.</p></details></li>
+        <li><details><summary>멈춘 채 편집 창을 열고 닫으면 노란 칸이 다른 마디에 남던 것</summary><p>다시 그린 악보에서 일시정지한 채 편집 창이 열리고 닫혀 악보 폭이 바뀌면, 지금 마디 노란 칸·빨간 선이 예전 자리에 남아 다른 마디를 가리켰습니다.</p></details></li>
+      </ul></details>
+  </section>
   <section class="hday"><h3>12월 24일</h3>
       <h4>기능 업데이트 <small>19</small></h4><ul class="hlist">
         <li><details><summary>사용설명서 그림을 지금 화면으로</summary><p>[? 프로그램 사용법] → [사용설명서 받기]로 받는 PDF의 그림 48장을 오늘 바뀐 화면(악보 칸 넓히기·[연습]/[편집]·[구간 고르기]·연주 막대 등)으로 다시 찍었습니다.</p></details></li>
@@ -3628,11 +3638,11 @@ function setPick(kind) {
   if (pickMode !== 'ab') { AB.a = null; abMarkClear(); }
   if (pickMode === 'ab') {
     if (!state.bars.length) { setPick(null); return; }
-    showMsg('되풀이할 구간의 첫 마디(A)를 악보에서 누르세요. (취소: Esc 또는 [⟲ 구간 고르기]를 다시 누르기)');
+    showMsg('되풀이할 구간의 첫 마디(A)를 악보에서 누르세요. (취소: Esc 또는 [⟲ 구간 고르기]를 다시 누르기)', { stay: true });
     if (window.matchMedia('(max-width: 900px)').matches) setSheet(false);
   } else if (pickMode) {
     if (!state.bars.length) { pickMode = null; document.body.classList.remove('picking'); $('tempoPick').setAttribute('aria-pressed', 'false'); $('ritPick').setAttribute('aria-pressed', 'false'); showMsg('마디가 없습니다. 악기를 하나 이상 켜 주세요.'); return; }
-    showMsg(`${pickMode === 'tempo' ? '빠르기 구간' : 'rit.'}을 넣을 마디를 악보나 마디맵에서 누르세요. (취소: Esc 또는 [마디 골라 넣기]를 다시 누르기)`);
+    showMsg(`${pickMode === 'tempo' ? '빠르기 구간' : 'rit.'}을 넣을 마디를 악보나 마디맵에서 누르세요. (취소: Esc 또는 [마디 골라 넣기]를 다시 누르기)`, { stay: true });
     if (window.matchMedia('(max-width: 900px)').matches) setSheet(false);   // 휴대폰: 설정 서랍을 내려 악보가 보이게
   }
 }
@@ -3640,7 +3650,7 @@ function setPick(kind) {
 function pickBar(n) {
   if (!pickMode) return false;
   if (pickMode === 'ab') {   // 356번: 첫 마디(A) → 끝 마디(B)
-    if (AB.a == null) { AB.a = n; abMark(state.bars.findIndex(b => b.number === n)); showMsg(`A: ${n}마디. 이제 끝 마디(B)를 누르세요. (같은 마디를 또 누르면 그 한 마디만)`); return true; }
+    if (AB.a == null) { AB.a = n; abMark(state.bars.findIndex(b => b.number === n)); showMsg(`A: ${n}마디. 이제 끝 마디(B)를 누르세요. (같은 마디를 또 누르면 그 한 마디만)`, { stay: true }); return true; }
     const a = Math.min(AB.a, n), b = Math.max(AB.a, n); setPick(null); abApply(a, b); return true;
   }
   const kind = pickMode; setPick(null); showMsg('');
@@ -4001,7 +4011,7 @@ $('viewScore').addEventListener('click', () => {
   if (!svHasPdf() && state.bars.length) { const t = state.score ? '원본은 PDF 악보를 올렸을 때만 볼 수 있어요 — 다시 그린 악보로 보여 드립니다' : '예시 장단에는 악보 그림이 없어요 — 다시 그린 악보로 보여 드립니다'; if (!nearTip($('viewScore'), t, true, true)) showMsg(t + '.'); }   // 293번: 맨 위 알림 대신 누른 탭 아래 말풍선
   if (PHONE_REC.auto && svSrcEff() !== 'pdf' && svPart) { PHONE_REC.auto = false; try { localStorage.setItem('hapju-phonerec', '0'); } catch (e) {} }   // 341번: 바꿔 준 뒤 원본으로 돌아가면 다음부터 안 바꿈
   const was = viewMode === 'score', k = svCurrent; if (svSrc !== 'pdf') svKey = null; setView('score', svHasPdf() ? 'pdf' : undefined); if (k >= 0) { svCurrent = -1; svShow(k, true); } svSwitchScroll(was); });
-$('svFollow').addEventListener('change', saveViewPref);
+$('svFollow').addEventListener('change', () => { saveViewPref(); svFollowNow(); });
 $('svCurNotes').addEventListener('change', saveViewPref);
 $('svNotes').addEventListener('change', () => { saveViewPref(); if (!$('svNotes').checked) svNotesClear(); });
 // 화면 가득 보기 (휴대폰·아이패드에서도 되게 브라우저 전체 화면 대신 화면을 덮는 칸으로)
@@ -4896,16 +4906,47 @@ async function svRender(pi) {
 }
 // 296번(속도): 노란 칸·따라 넘기기는 '재기(읽기)'와 '옮기기(쓰기)'를 나눔 — 쓰고 나서 재면 브라우저가 배치를 억지로 다시 함(인식 악보가 크면 한 번 PC 약 9ms, 태블릿 4배).
 // 마디가 바뀔 때 원본·인식 악보 둘 다 먼저 재고 나서 옮김(svShow)
+// 362번: 쪽 칸·조각(el)의 악보 칸(wrap) 안 자리(위·왼쪽, 굴리기 좌표). 인쇄 모양은 띠·조각이 쪽 카드(.sv-prn-page, position: relative) 안에 있어
+// offsetTop이 그 카드 안 자리였다 — 곡 중반 이후에도 첫 쪽 근처로 계산해 따라가기·마디로 가기·나란히 맞추기가 첫 페이지로 갔음(사용자 12-25)
+function offIn(el, wrap) {
+  let t = 0, l = 0, e = el;
+  while (e && e !== wrap) { t += e.offsetTop; l += e.offsetLeft; e = e.offsetParent; }
+  if (e) return { t, l };
+  const a = el.getBoundingClientRect(), w = wrap.getBoundingClientRect(); return { t: a.top - w.top - wrap.clientTop + wrap.scrollTop, l: a.left - w.left - wrap.clientLeft + wrap.scrollLeft };
+}
+// 따라 넘기기 세로 자리(원본·다시 그린 악보 공통): 단(y~yb, 칸 안 좌표)이 다 보이면 그대로, 아니면 단이 칸 위쪽 1/4쯤에 오게.
+// 362번(사용자 12-25 '따라가기를 껐다 켜면 엉뚱한 곳으로'): 단이 악보 칸보다 높으면(남도아리랑처럼 총보 한 단이 한 쪽) 마디마다 단 맨 위로 올라가,
+// 아래쪽 내 악기 줄을 보던 사람에게는 엉뚱한 곳으로 옮겨진 것처럼 보였다 → 높은 단의 일부를 보고 있으면 세로로 옮기지 않고,
+// 다음 단으로 넘어가면 앞 단에서 보던 높이(비율)로 옮김. 멀리 떨어진 곳(다른 쪽·도돌이표로 돌아감)은 바로(smooth 없이)
+function folY(wrap, y, yb) {
+  const st = wrap.scrollTop, ch = wrap.clientHeight, P = wrap._fol, see = Math.min(80, ch * 0.3), tall = h => h > ch - 20;
+  const frOf = (a, b) => Math.max(0, Math.min(1, (st - a) / (b - a))), sees = (a, b) => Math.min(b, st + ch) - Math.max(a, st) > see;
+  wrap._fol = { y, yb };
+  if (y >= st + 10 && yb <= st + ch - 10) return null;
+  if (tall(yb - y) && sees(y, yb)) { wrap._fr = frOf(y, yb); return null; }   // 보던 높이를 기억(따라가기를 껐다 켤 때·도돌이표로 멀리 갈 때 씀)
+  if (tall(yb - y) && P && tall(P.yb - P.y) && sees(P.y, P.yb)) wrap._fr = frOf(P.y, P.yb);
+  let top = y - ch * 0.22;
+  if (tall(yb - y) && wrap._fr > 0) top = Math.min(y + wrap._fr * (yb - y), yb - ch + 10);
+  top = Math.max(0, top);
+  return { top, behavior: Math.abs(top - st) > ch * 1.5 ? 'auto' : 'smooth' };
+}
+// 따라가기를 다시 켜면 다음 마디를 기다리지 않고 바로 지금 마디로(362번)
+function svFollowNow() {
+  if (viewMode !== 'score' || svCurrent < 0 || !$('svFollow').checked) return;
+  const k = svCurrent, src = svSrcEff();
+  if (src === 'jg') { jgShow(k, true); return; }
+  const RM = src !== 'pdf' ? recShowMeasure(k, true) : null, SM = src !== 'rec' ? svPlaceMeasure(k, true) : null;
+  if (RM) recShowScroll(RM); if (SM && SM.P) svPlaceScroll(SM);
+}
 function svPlaceMeasure(k, scroll) {
   const r = svRect(k), P = svPanelOf(r); if (!P || !P.w) return { k, P: null };
   const M = { k, r, P, w: P.el.clientWidth, sy: null, sx: null };
   if (scroll && $('svFollow').checked) {
-    // 악보 칸 안에서만 움직인다(화면 전체는 그대로). 지금 단이 칸 위쪽 1/4쯤에 오게
-    const wrap = $('svWrap'), y = P.el.offsetTop + (r.y0 - P.oy) / P.h * P.el.offsetHeight, x = P.el.offsetLeft + (r.x0 - P.ox) / P.w * P.el.offsetWidth;
-    const yb = P.el.offsetTop + (r.y1 - P.oy) / P.h * P.el.offsetHeight;
-    const far = Math.abs(y - wrap.scrollTop) > wrap.clientHeight * 1.5;   // 멀리 떨어진 곳(다른 쪽·도돌이표로 돌아감)은 바로 옮긴다
-    if (y < wrap.scrollTop + 10 || yb > wrap.scrollTop + wrap.clientHeight - 10) M.sy = { top: Math.max(0, y - wrap.clientHeight * 0.22), behavior: far ? 'auto' : 'smooth' };
-    if (x < wrap.scrollLeft || x + 40 > wrap.scrollLeft + wrap.clientWidth) M.sx = { left: Math.max(0, x - 30), behavior: far ? 'auto' : 'smooth' };
+    // 악보 칸 안에서만 움직인다(화면 전체는 그대로). 세로 자리는 folY
+    const wrap = $('svWrap'), o = offIn(P.el, wrap), y = o.t + (r.y0 - P.oy) / P.h * P.el.offsetHeight, x = o.l + (r.x0 - P.ox) / P.w * P.el.offsetWidth;
+    const yb = o.t + (r.y1 - P.oy) / P.h * P.el.offsetHeight;
+    M.sy = folY(wrap, y, yb);
+    if (x < wrap.scrollLeft || x + 40 > wrap.scrollLeft + wrap.clientWidth) M.sx = { left: Math.max(0, x - 30), behavior: M.sy && M.sy.behavior === 'auto' ? 'auto' : 'smooth' };
   }
   return M;
 }
@@ -5443,7 +5484,7 @@ function recAfterDraw(only) {
     const m = tipNode('span', 'sv-mark', '✎'); m.style.left = r.x + 'px'; m.style.top = r.y + 'px'; m.title = `${b.number}마디: 고친 음이 있음`; r.c.el.appendChild(m);
   });
   recMemoMarks(cs);
-  if (svCurrent >= 0) { const k = svCurrent; recShow(k, false); }
+  if (svCurrent >= 0) { const k = svCurrent; recShow(k, false); if (REC.cur && !REC.cur.hidden && REC.lastF && REC.lastF.k === k) { REC.curC = null; recCursor(k, REC.lastF.f); } }   // 362번: 재생 선도
   edAfterDraw();
   document.documentElement.dataset.recDrawn = String(REC.chunks.reduce((n, c) => n + (c.ms ? c.ms.length : 0), 0));
 }
@@ -5606,8 +5647,8 @@ function recShowMeasure(k, scroll) {
   const M = { k, r, sy: null };
   recCurGeom(k, r);
   if (scroll && $('svFollow').checked) {
-    const wrap = $('recWrap'), y = r.c.el.offsetTop + r.y, yb = y + r.h, far = Math.abs(y - wrap.scrollTop) > wrap.clientHeight * 1.5;
-    if (y < wrap.scrollTop + 10 || yb > wrap.scrollTop + wrap.clientHeight - 10) M.sy = { top: Math.max(0, y - wrap.clientHeight * 0.22), behavior: far ? 'auto' : 'smooth' };
+    const wrap = $('recWrap'), y = offIn(r.c.el, wrap).t + r.y;
+    M.sy = folY(wrap, y, y + r.h);
   }
   return M;
 }
@@ -5642,8 +5683,18 @@ function recCursor(k, f) {
   if (E.hidden) E.hidden = false;
   if (E._at !== C) { E._at = C; E.style.top = C.y + 'px'; E.style.height = C.h + 'px'; }
   curMove(E, C.xa + (C.xb - C.xa) * f);   // 296번: 매 화면은 가로 자리만
+  REC.lastF = { k, f };   // 362번: 칸 크기가 바뀌면 멈춘 자리에 다시 놓게(recHlRefresh)
 }
-if ('ResizeObserver' in window) new ResizeObserver(() => { REC.curC = null; REC.rgen++; }).observe($('recWrap')); else window.addEventListener('resize', () => { REC.curC = null; REC.rgen++; });
+// 362번: 멈춘 채 편집 창이 열리고 닫혀 다시 그린 악보 칸 폭이 바뀌면(다시 그리지 않고 늘거나 줄기만 함) 노란 칸·빨간 선이 예전 자리에 남아
+// 다른 마디를 가리켰다(재생 중이면 다음 마디에서야 바로잡힘) → 칸 크기가 바뀌면 지금 마디 표시와 재생 선을 다시 놓음
+function recHlRefresh() {
+  clearTimeout(REC.hlT); REC.hlT = setTimeout(() => {
+    const src = svSrcEff(); if (viewMode !== 'score' || svCurrent < 0 || src === 'pdf' || src === 'jg' || !REC.hl || REC.hl.hidden) return;
+    const k = svCurrent; recShowApply(recShowMeasure(k, false));
+    if (REC.cur && !REC.cur.hidden && REC.lastF && REC.lastF.k === k) { REC.curC = null; recCursor(k, REC.lastF.f); }
+  }, 120);
+}
+if ('ResizeObserver' in window) new ResizeObserver(() => { REC.curC = null; REC.rgen++; recHlRefresh(); }).observe($('recWrap')); else window.addEventListener('resize', () => { REC.curC = null; REC.rgen++; recHlRefresh(); });
 function recNotesClear() { for (const el of REC.on) el.classList.remove('rec-on'); REC.on = []; REC.noteKey = ''; }
 function recNotesAt(t, M) {
   if (!M || !M.length || !$('svNotes').checked || !REC.evIds || !REC.idx.size) { if (REC.on.length) recNotesClear(); return; }
@@ -5716,19 +5767,19 @@ window.addEventListener('resize', () => {
   clearTimeout(recResizeT); recResizeT = setTimeout(() => { if (svSrcEff() !== 'pdf' && Math.abs(REC.width - recWidth()) >= 48) { REC.width = recWidth(); recBuildSerial(); } }, 400);
 });
 // 나란히: 한쪽을 넘기면 다른 쪽도 같은 마디가 칸 높이 1/3에 오게
-function svBarTopPdf(k) { const r = svRect(k), P = svPanelOf(r); return P && P.w ? P.el.offsetTop + (r.y0 - P.oy) / P.h * P.el.offsetHeight : null; }
+function svBarTopPdf(k) { const r = svRect(k), P = svPanelOf(r); return P && P.w ? offIn(P.el, $('svWrap')).t + (r.y0 - P.oy) / P.h * P.el.offsetHeight : null; }
 function svBarAtPdf(y) {
-  const G = svGeo(); if (!G) return -1; let best = -1, bd = Infinity;
-  G.geo.forEach((g, k) => { if (!g) return; const r = svRect(k), P = svPanelOf(r); if (!P || !P.w) return; const a = P.el.offsetTop + (r.y0 - P.oy) / P.h * P.el.offsetHeight, b = P.el.offsetTop + (r.y1 - P.oy) / P.h * P.el.offsetHeight, d = y < a ? a - y : y > b ? y - b : 0; if (d < bd) { bd = d; best = k; } });
+  const G = svGeo(); if (!G) return -1; let best = -1, bd = Infinity; const W = $('svWrap');
+  G.geo.forEach((g, k) => { if (!g) return; const r = svRect(k), P = svPanelOf(r); if (!P || !P.w) return; const t0 = offIn(P.el, W).t, a = t0 + (r.y0 - P.oy) / P.h * P.el.offsetHeight, b = t0 + (r.y1 - P.oy) / P.h * P.el.offsetHeight, d = y < a ? a - y : y > b ? y - b : 0; if (d < bd) { bd = d; best = k; } });
   return best;
 }
-function recBarTop(k) { const r = recRect(k); return r ? r.c.el.offsetTop + r.y : null; }
+function recBarTop(k) { const r = recRect(k); return r ? offIn(r.c.el, $('recWrap')).t + r.y : null; }
 // 233번: 마디의 위·아래(칸 안 좌표) — 나란히 함께 넘기기에서 단 안의 같은 높이(같은 악기 줄 근처)를 맞추려고
-function recBarSpan(k) { const r = recRect(k); return r ? [r.c.el.offsetTop + r.y, r.c.el.offsetTop + r.y + r.h] : null; }
-function svBarSpanPdf(k) { const r = svRect(k), P = svPanelOf(r); if (!P || !P.w) return null; const f = v => P.el.offsetTop + (v - P.oy) / P.h * P.el.offsetHeight; return [f(r.y0), f(r.y1)]; }
+function recBarSpan(k) { const r = recRect(k); if (!r) return null; const t = offIn(r.c.el, $('recWrap')).t; return [t + r.y, t + r.y + r.h]; }
+function svBarSpanPdf(k) { const r = svRect(k), P = svPanelOf(r); if (!P || !P.w) return null; const t = offIn(P.el, $('svWrap')).t, f = v => t + (v - P.oy) / P.h * P.el.offsetHeight; return [f(r.y0), f(r.y1)]; }
 function recBarAt(y) {
   let best = -1, bd = Infinity;
-  for (const c of REC.chunks) { if (!c.ms) continue; const top = c.el.offsetTop; c.ms.forEach((m, i) => { if (!m || i >= c.to - c.from) return; const r = recRectOf(c, m), a = top + r.y, b = a + r.h, d = y < a ? a - y : y > b ? y - b : 0; if (d < bd) { bd = d; best = c.from + i; } }); }   // 296번: 담아 둔 마디 칸으로(조각마다 찾기·다시 재기 없이)
+  const W = $('recWrap'); for (const c of REC.chunks) { if (!c.ms) continue; const top = offIn(c.el, W).t; c.ms.forEach((m, i) => { if (!m || i >= c.to - c.from) return; const r = recRectOf(c, m), a = top + r.y, b = a + r.h, d = y < a ? a - y : y > b ? y - b : 0; if (d < bd) { bd = d; best = c.from + i; } }); }   // 296번: 담아 둔 마디 칸으로(조각마다 찾기·다시 재기 없이)
   return best;
 }
 function svSideSync(from) {
@@ -5828,7 +5879,7 @@ function edRevealPdf(k) {
   const r = svRect(k), P = r && svPanelOf(r); if (!P) return;
   const ent = [...svPages.entries()].find(([, q]) => q === P); if (ent) svRender(ent[0]);
   const wrap = $('svWrap'), hgt = P.h ? P.el.offsetHeight / P.h : 0; if (!hgt) { setTimeout(edPdfRing, 400); return; }
-  const y = P.el.offsetTop + (r.y0 - P.oy) * hgt, yb = P.el.offsetTop + (r.y1 - P.oy) * hgt;
+  const t0 = offIn(P.el, wrap).t, y = t0 + (r.y0 - P.oy) * hgt, yb = t0 + (r.y1 - P.oy) * hgt;
   const wbr = wrap.getBoundingClientRect(), pal = PAL.el && !PAL.el.hidden ? PAL.el.getBoundingClientRect() : null, dockH = $('scoreView').classList.contains('sv-full') ? 0 : (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dockh')) || 0), visB = Math.min(wbr.bottom, innerHeight - dockH, pal && pal.left < wbr.right && pal.right > wbr.left ? pal.top : Infinity), cover = Math.max(0, wbr.bottom - visB);   // 음표판(222번)·연주 막대·화면 밖에 가리는 아래쪽
   if (y < wrap.scrollTop + 10 || yb > wrap.scrollTop + wrap.clientHeight - 10 - cover) { REC.sync = performance.now() + 700; wrap.scrollTop = Math.max(0, y - wrap.clientHeight * 0.25); }   // 나란히 함께 넘기기가 다시 그린 악보를 끌고 가지 않게
   { const tb = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tbh')) || 56, sy = wrap.getBoundingClientRect().top + (y - wrap.scrollTop); if (sy > visB - 30 || sy < tb) window.scrollBy(0, sy - (tb + (visB - tb) * 0.35)); }   // 악보 칸 자체가 화면 아래로 밀려 있으면 쪽을 굴려 보이게(222번)
@@ -7517,9 +7568,14 @@ function memoFmtSync() { const E = MEMO.ed; if (!E) return; for (const x of E.fm
 function memoFmtPos() {
   const E = MEMO.ed; if (!E) return;
   if (!E.tag.isConnected) { memoEndEdit(true); return; }   // 악보를 다시 그려 쪽지가 사라졌으면 저장하고 마침
-  const r = E.tag.getBoundingClientRect(), f = E.fmt, fh = f.offsetHeight || 36, fw = f.offsetWidth || 300;
+  // 362번(사용자 12-25 화면): 줄 오른쪽 끝 마디에서 단추 줄이 두 줄로 접혀(창 폭 innerWidth에 세로 스크롤 막대가 들어 있어 실제 자리보다 넓게 셈)
+  // 한 줄 높이로 놓은 자리 아래로 늘어나 글 칸을 가렸다 → 스크롤 막대를 뺀 폭으로, 제 폭(한 줄)을 먼저 재서 놓고, 놓은 자리에서 높이를 다시 재서 위·아래를 정함
+  const r = E.tag.getBoundingClientRect(), f = E.fmt, vw = document.documentElement.clientWidth || innerWidth;
+  f.style.left = '0px'; f.style.top = '0px';
+  const fw = f.offsetWidth || 300; f.style.left = Math.round(Math.max(6, Math.min(r.left, vw - fw - 6))) + 'px';
+  const fh = f.offsetHeight || 36;
   let top = r.top - fh - 6; if (top < 6) top = r.bottom + 6;
-  f.style.top = Math.round(top) + 'px'; f.style.left = Math.round(Math.max(6, Math.min(r.left, innerWidth - fw - 6))) + 'px';
+  f.style.top = Math.round(top) + 'px';
 }
 // 고른 글(없으면 메모 전체)의 색(c)·크기(s)를 바꿈
 function memoApply(attr, val) {
@@ -7664,7 +7720,7 @@ function memoPopSet(on) {
   }
   memoPopSync(); p.hidden = false; $('svMemo').setAttribute('aria-expanded', 'true');
   const r = $('svMemo').getBoundingClientRect(), pw = p.offsetWidth || 300;
-  p.style.top = Math.round(r.bottom + 6) + 'px'; p.style.left = Math.round(Math.max(6, Math.min(r.left, innerWidth - pw - 6))) + 'px';
+  p.style.top = Math.round(r.bottom + 6) + 'px'; p.style.left = Math.round(Math.max(6, Math.min(r.left, (document.documentElement.clientWidth || innerWidth) - pw - 6))) + 'px';   // 362번: 스크롤 막대 뺀 폭
 }
 function memoPopSync() {
   const p = $('memoPop'); if (!p) return;
@@ -7808,7 +7864,7 @@ async function memoPdfHandle(over, name) {   // 사용자 누름 바로 뒤에 �
   return showSaveFilePicker({ suggestedName: name, types: PDF_TYPES });
 }
 async function memoPdfSave(btn, over) {
-  if (btn && btn.disabled) return; const t0 = btn && btn.textContent; if (btn) { btn.disabled = true; btn.textContent = '만드는 중…'; }
+  if (btn && btn.disabled) return; if (btn && !btn._label) btn._label = btn.textContent; const t0 = btn && btn._label; let done = ''; if (btn) { clearTimeout(btn._t); btn.classList.remove('done'); btn.disabled = true; btn.textContent = '만드는 중…'; }
   try {
     const sc0 = memoOnePart() || state.score, base = String((sc0 && sc0.fileName) || fileBase()).replace(/\.pdf$/i, '');
     let h = null;
@@ -7820,13 +7876,13 @@ async function memoPdfSave(btn, over) {
       try { await w.write(r.bytes); await w.close(); } catch (e) { try { await w.abort(); } catch (x) {} throw e; }
       FH.set(fhKey(h.name, r.bytes.length), h);   // 다음 저장은 묻지 않고 같은 파일에
       if (over && r.sc && h.name === r.sc.fileName) FH.set(fhKey(r.sc.fileName, (await r.sc.doc.getDownloadInfo().catch(() => ({ length: 0 }))).length), h);
-      showMsg(`메모 ${r.count}개를 '${h.name}'에 저장했습니다. 이 PDF를 ScoreWorks에서 다시 열면(다른 기기도) 메모를 고치고 지울 수 있습니다.`);
+      showMsg(`✓ 저장했습니다 — 메모 ${r.count}개를 '${h.name}'에 넣었습니다. 이 PDF를 ScoreWorks에서 다시 열면(다른 기기도) 메모를 고치고 지울 수 있습니다.`); done = '✓ 저장했습니다';
     } else {
       downloadBytes(r.bytes, r.name, 'application/pdf');
-      showMsg(`메모 ${r.count}개를 넣은 PDF를 새 파일로 저장했습니다(${r.name}${over ? ' — 이 브라우저는 연 파일에 바로 저장하지 못합니다' : ''}). 이 PDF를 ScoreWorks에서 다시 열면 메모를 고치고 지울 수 있습니다.`);
+      showMsg(`✓ 저장했습니다 — 메모 ${r.count}개를 넣은 PDF를 새 파일로 내려받았습니다(${r.name}${over ? ' — 이 브라우저는 연 파일에 바로 저장하지 못합니다' : ''}). 이 PDF를 ScoreWorks에서 다시 열면 메모를 고치고 지울 수 있습니다.`); done = '✓ 내려받았습니다';
     }
   } catch (e) { console.warn('메모 PDF', e); showMsg('메모를 PDF에 저장하지 못했습니다(원래 파일은 그대로입니다): ' + (e && e.message || e)); }
-  finally { if (btn) { btn.disabled = false; btn.textContent = t0; } }
+  finally { if (btn) { btn.disabled = false; btn.textContent = done || t0; if (done) { btn.classList.add('done'); btn._t = setTimeout(() => { btn.textContent = t0; btn.classList.remove('done'); }, 3000); } } }   // 362번(사용자 12-25): 저장했는지 단추에서도 바로 보이게
 }
 // 연 파일의 손잡이 받기: [총보·파트보 올리기]를 누르면(지원 브라우저) 파일 고르는 창을 직접 열고, 끌어 놓기에서도 받음
 async function pickWithHandles(multiple) {
@@ -9074,7 +9130,7 @@ function svGoBar(k) {
   const r = svRect(k), P = svPanelOf(r); if (!P || !P.w) return false;
   const wrap = $('svWrap');
   try { const sv = $('scoreView').getBoundingClientRect(); if (sv.top < 0 || sv.top > innerHeight * 0.3) $('scoreView').scrollIntoView({ block: 'start' }); } catch (e) {}
-  const y = P.el.offsetTop + (r.y0 - P.oy) / P.h * P.el.offsetHeight, x = P.el.offsetLeft + (r.x0 - P.ox) / P.w * P.el.offsetWidth;
+  const o = offIn(P.el, wrap), y = o.t + (r.y0 - P.oy) / P.h * P.el.offsetHeight, x = o.l + (r.x0 - P.ox) / P.w * P.el.offsetWidth;
   wrap.scrollTo({ top: Math.max(0, y - wrap.clientHeight * 0.22), left: Math.max(0, x - 30), behavior: 'smooth' });
   if (!svFlashEl) { svFlashEl = document.createElement('div'); svFlashEl.className = 'sv-flash'; }
   if (svFlashEl.parentNode !== P.el) P.el.appendChild(svFlashEl);
@@ -9170,7 +9226,7 @@ function warnGo(n) {
 let recFlashEl = null;
 function recGoBar(k) {
   const r = recRect(k); if (!r) return false;
-  const wrap = $('recWrap'), y = r.c.el.offsetTop + r.y;
+  const wrap = $('recWrap'), y = offIn(r.c.el, wrap).t + r.y;
   try { const sv = $('scoreView').getBoundingClientRect(); if (sv.top < 0 || sv.top > innerHeight * 0.3) $('scoreView').scrollIntoView({ block: 'start' }); } catch (e) {}
   REC.sync = performance.now() + 800; wrap.scrollTo({ top: Math.max(0, y - wrap.clientHeight * 0.22), behavior: 'smooth' });
   if (!recFlashEl) { recFlashEl = document.createElement('div'); recFlashEl.className = 'sv-flash'; }
@@ -9440,8 +9496,11 @@ window.addEventListener('storage', ev => {
 });
 function scheduleAutoSave() {
   if (!prefs.autoSave || setRestoring || !settingsKey()) return;
-  clearTimeout(setTimer); setTimer = setTimeout(() => writeSettings(false), 700);
+  clearTimeout(setTimer); setTimer = setTimeout(() => { setTimer = 0; if (!loadingNew) writeSettings(false); }, 700);   // 362번: 새 악보를 읽는 동안에는 쓰지 않음(아래 autoSaveFlush)
 }
+// 362번: 곡을 바꾸기 직전 0.7초 안에 미룬 자동 저장이 남아 있으면, 새 악보를 읽는 사이에 그 저장이 새 곡 이름으로 예시 장단 값(1~8마디)을 써
+// 새 곡의 재생 범위가 1~8로 굳고 그 곡에 저장해 둔 설정이 사라졌다 → 앞 악보를 지우기 전에 남은 저장을 앞 악보 값으로 바로 끝냄
+function autoSaveFlush() { if (!setTimer) return; clearTimeout(setTimer); setTimer = 0; try { if (!setRestoring && settingsKey()) writeSettings(false); } catch (e) { console.warn('자동 저장', e); } }
 // 줄 설정 입히기 (only: 이 열쇠들만)
 function applyLineSettings(S, only) {
   let n = 0; const fixed = [];
@@ -9900,9 +9959,19 @@ setTimeout(() => { concertRender(); concertFetch(true); }, 0);   // 처음: 이 
 window.__concert = () => ({ S: CC.S, shown: !$('lvConcert').hidden, items: [...document.querySelectorAll('#ccList li')].map(li => ({ t: li.querySelector('.cc-t').textContent, go: !!li.querySelector('.cc-go'), now: !!li.querySelector('.cc-now') })) });
 
 // ---------- PDF 읽기 ----------
-function showMsg(t) { $('msg').hidden = !t; $('msg').textContent = t || ''; }
+// 362번: 알림은 악보 위에 겹쳐 뜨고(화면을 밀지 않음) 몇 초 뒤 저절로 사라짐 — 마우스를 올리면 기다림, 누르면 바로 닫힘.
+// 고르는 중 안내(구간·마디 고르기)는 o.stay로 고르기가 끝날 때까지. 사라져도 글은 남겨 둠(읽기 실패 안내가 그 글을 씀)
+function showMsg(t, o) {
+  const m = $('msg'); clearTimeout(m._t); m.classList.remove('msg-out');
+  m.hidden = !t; m.textContent = t || ''; m._stay = !!(o && o.stay);
+  if (t && !m._stay) msgLater(m, Math.min(20000, (/못했|오류|실패|없습니다|확인해/.test(t) ? 7000 : 4500) + t.length * 55));
+}
+function msgLater(m, ms) { clearTimeout(m._t); m._t = setTimeout(() => { m.classList.add('msg-out'); m._t = setTimeout(() => { m.hidden = true; m.classList.remove('msg-out'); }, 260); }, ms); }
 $('msg').addEventListener('click', () => showMsg(''));
+$('msg').addEventListener('mouseenter', () => { const m = $('msg'); clearTimeout(m._t); m.classList.remove('msg-out'); });
+$('msg').addEventListener('mouseleave', () => { const m = $('msg'); if (!m.hidden && !m._stay) msgLater(m, 2500); });
 $('msg').title = '누르면 닫힙니다';
+window.__showMsg = (t, o) => showMsg(t, o);   // 시험용(362번)
 // PDF 한 개를 읽는다 (총보·파트보·더한 악보 공통)
 async function readPdf(file, onPage) {
   const data = new Uint8Array(await file.arrayBuffer());
@@ -9972,6 +10041,7 @@ function clearScoreUi() {
 }
 let loadingNew = false;   // 새 악보를 읽는 동안: 앞 악보를 지워도 첫 화면으로 돌아가지 않게
 function resetEmpty(text, quiet) {
+  autoSaveFlush();   // 362번: 앞 악보 값으로(지우기 전에)
   stop(); if (!quiet) { loadSeq++; loadProgEnd(); }   // 읽는 중이던 악보가 있으면 버린다(305번: 진행 막대도 숨김)
   clearScoreUi();
   // 모두 빼면 처음 화면처럼 예시 장단으로 돌아간다 (빈 상태에서 재생·저장을 눌러도 아무 일이 없던 문제)
