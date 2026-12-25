@@ -90,7 +90,7 @@ const msg = p => p.evaluate(() => { const m = document.getElementById('msg'); re
   await q.evaluate(() => document.getElementById('viewScore').click()); await q.waitForTimeout(800);
   await pickOne('대금');
   const a = await src(), am = await msg(q);
-  ok('342 휴대폰 원본에서 악기 하나 → 다시 그린 악보로', a.rec && /대금/.test(a.part) && /다시 그린 악보/.test(am), JSON.stringify(a) + ' ' + am);
+  ok('342 휴대폰 원본에서 악기 하나 → 다시 그린 악보로', a.rec && /대금/.test(a.part) && /인식 악보/.test(am), JSON.stringify(a) + ' ' + am);
   await q.evaluate(() => { document.getElementById('msg').hidden = true; document.getElementById('viewScore').click(); }); await q.waitForTimeout(1500);
   const c = await src();
   ok('342 [원본]으로 돌아가면 원본 + 다음부터 안 바꿈', c.pdf && /대금/.test(c.part) && c.ls === '0', JSON.stringify(c));

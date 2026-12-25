@@ -5,6 +5,7 @@ const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리 �
 const { chromium } = require('playwright'); const fs = require('fs');
 const html = require('path').resolve(process.argv[2] || 'dist/index.html'), SM = process.env.SAMPLES || __SWR + '/samples/';
 const VRV = process.env.VRV || __SWR + '/work/vrv/node_modules/verovio/dist/';
+const GY = (b, tail) => b === '가야금' + tail || b === '가야금 (윗줄)' + tail;   // 두 오선 가야금 파트보는 333번부터 '가야금 (윗줄)'
 const pick = pre => { const t = '/tmp/pick-' + pre + '.pdf'; fs.copyFileSync(SM + fs.readdirSync(SM).find(f => f.startsWith(pre)), t); return t; };
 const files = ['d05f62e5', 'cea72ef3', '73cd1274', 'f7251c34', 'e6c23822'].map(pick);   // 방황 가야금·거문고·해금·대금·타악
 let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
@@ -28,14 +29,14 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
  ok(await p.evaluate(() => [...document.querySelectorAll('#svPartPop input')].every(x => x.type === 'radio')) && /하나씩/.test(await p.textContent('#svPartPop')), '원본: 고르기는 동그라미(하나만)와 안내');
  await choose('해금'); await choose('가야금'); await close();
  s = await st();
- ok(s.btn === '가야금만' && s.cs === '원본: 가야금 파트보' && s.pages === 6, '둘째로 고르면 앞의 것은 풀리고 가야금 파트보 6쪽 ' + JSON.stringify(s));
- await view('다시 그린 악보'); await p.waitForTimeout(1500);
+ ok(GY(s.btn, '만') && s.cs === '원본: 가야금 파트보' && s.pages === 6, '둘째로 고르면 앞의 것은 풀리고 가야금 파트보 6쪽 ' + JSON.stringify(s));
+ await view('인식 악보'); await p.waitForTimeout(1500);
  await open();
  ok(await p.evaluate(() => [...document.querySelectorAll('#svPartPop input')].every(x => x.type === 'checkbox')), '인식 악보: 예전처럼 여럿(네모)');
  await choose('해금'); await close(); s = await st();
- ok(s.btn === '가야금·해금' && s.cs === null, '인식 악보에서 둘 + 원본 이름 숨김 ' + JSON.stringify(s));
+ ok(GY(s.btn, '·해금') && s.cs === null, '인식 악보에서 둘 + 원본 이름 숨김 ' + JSON.stringify(s));
  await view('원본 악보'); s = await st();
- ok(s.btn === '가야금만' && s.cs === '원본: 가야금 파트보', '원본으로 오면 첫 악기만 ' + JSON.stringify(s));
+ ok(GY(s.btn, '만') && s.cs === '원본: 가야금 파트보', '원본으로 오면 첫 악기만 ' + JSON.stringify(s));
  await view('나란히'); s = await st();
  ok(s.cs === '원본: 가야금 파트보' && s.pages === 6, '나란히 보기도 같은 파트보 ' + JSON.stringify(s));
  await view('원본 악보'); await open(); await p.click('#svPartPop .pp-all'); await close(); s = await st();
