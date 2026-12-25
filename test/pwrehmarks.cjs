@@ -50,7 +50,7 @@ const mode = process.argv[2]; let fail = 0; const ok = (c, m) => { console.log((
     ok(rg[0] === 11 && rg[1] === 24, 'B 구간 11~24 (' + rg + ')');
     I = await info(); ok(I.n === 1 && /^B/.test(I.labs[0]), '구간 안 번호만 눈금 (' + I.labs.join(' ') + ')');
     await p.evaluate(() => { const s = document.getElementById('rehMode'); s.value = 'play'; s.dispatchEvent(new Event('change')); });
-    await p.click('#rangeAll'); await p.waitForTimeout(400); I = await info(); ok(I.n >= 10, '전곡으로 돌리면 눈금 다시 ' + I.n);
+    await p.click('#rangeAll'); await p.waitForTimeout(400); I = await info(); ok(I.n >= 10, '전 구간으로 돌리면 눈금 다시 ' + I.n);
   } else {
     ok(I.pe === 'none', '휴대폰: 눈금 글자는 보기만');
     ok(I.labs.length <= 2 && I.labs[0] === 'A 1', '휴대폰: 지금·다음 글자만 (' + I.labs.join(' | ') + ')');

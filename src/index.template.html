@@ -2112,7 +2112,7 @@ html:not(#_):not(#_) .sv-prn-page .sv-strip { box-shadow: none; border: 0; backg
 /* 음표만·율명·구음 같은 폭 */
 html:not(#_):not(#_) .sv-tools .sv-labs:not([hidden]) { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
 html:not(#_):not(#_) .sv-tools .sv-labs .btn { justify-content: center; text-align: center; }
-/* 연주 막대 전곡·구간 반복·구간 고르기 같은 폭·같은 높이 */
+/* 연주 막대 전 구간·구간 반복·구간 고르기 같은 폭·같은 높이 */
 @media (min-width: 901px) {
   html:not(#_):not(#_) .dock #rangeAll, html:not(#_):not(#_) .dock #dockLoop, html:not(#_):not(#_) .dock #abPick { box-sizing: border-box; width: 112px; min-width: 112px; height: 36px; min-height: 36px; padding: 0 8px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; font-size: 14px; }
   html:not(#_):not(#_) .dock #rangeAll { border-radius: 10px; }
@@ -2129,6 +2129,15 @@ html:not(#_):not(#_) .savebox .save-format-row .btn { flex: 1 1 100%; margin-lef
 .store-all { display: flex; justify-content: flex-end; margin: 6px 0 -2px; }
 .store-all .x { font-size: 13px; padding-right: 8px; }   /* 줄마다 [지우기]와 같은 글자·오른쪽 끝 */
 .store-all[hidden] { display: none; }
+/* 384번(사용자 12-26): 연주 막대 아래 줄 단추를 창 폭에 맞춰 고르게 — [■ ▶]는 왼쪽에 붙이고 나머지 묶음마다 왼쪽 auto 여백(남는 폭을 같은 몫으로 나눔, 줄을 넘기면 줄마다) */
+@media (min-width: 901px) {
+  html:not(#_):not(#_) .dock .dock-row > .dock-jump, html:not(#_):not(#_) .dock .dock-row > .dock-range, html:not(#_):not(#_) .dock .dock-row > #dockLoop, html:not(#_):not(#_) .dock .dock-row > #abPick, html:not(#_):not(#_) .dock .dock-row > .dock-speed, html:not(#_):not(#_) .dock .dock-row > #dockMine, html:not(#_):not(#_) .dock .dock-row > .dock-metro { margin-left: auto; }
+}
+@media (min-width: 901px) and (max-width: 1199px) {   /* 좁은 PC·가로 태블릿: 한 줄에 들어가게 사이·단추 폭을 조금 줄이고 '속도' 글자는 숨김(− 100% +는 그대로) */
+  html:not(#_):not(#_) .dock .dock-row { column-gap: 8px; }
+  html:not(#_):not(#_) .dock #rangeAll, html:not(#_):not(#_) .dock #dockLoop, html:not(#_):not(#_) .dock #abPick { width: 88px; min-width: 88px; }
+  html:not(#_):not(#_) .dock .dock-speed .dock-lab { display: none; }
+}
 </style>
 
 <!-- 374번: 선 아이콘 한 벌(Lucide, ISC 허가 https://lucide.dev — 무료, 저작권 표시 뒤 자유롭게 씀). 쓰는 법: <svg class="ic"><use href="#i-이름"/></svg>, 코드에서는 IC('이름') -->
@@ -2574,7 +2583,7 @@ html:not(#_):not(#_) .savebox .save-format-row .btn { flex: 1 1 100%; margin-lef
             <dt>재생 · 진행 막대</dt>
             <dd>재생 버튼으로 시작하고 다시 누르면 멈춥니다. 진행 막대를 누르면 그 위치로 건너뜁니다. 연주 막대의 <b>◀◀ [4] ▶▶</b>는 지금 자리에서 적은 마디 수만큼 앞·뒤로 옮겨 재생합니다(연주 순서대로, 숫자는 이 기기에 기억). 지금 연주 중인 마디는 악보에서 노란색으로 표시됩니다.</dd>
             <dt>마디 ○부터 ○까지</dt>
-            <dd>그 범위만 연주하고 저장합니다. <b>전곡</b>을 누르면 처음부터 끝까지로 돌아갑니다.
+            <dd>그 범위만 연주하고 저장합니다. <b>전 구간</b>을 누르면 처음부터 끝까지로 돌아갑니다.
               <span class="eg">어려운 25~32마디만 → 25부터 32까지</span></dd>
             <dt>도돌이표대로 반복</dt>
             <dd>켜면 악보의 도돌이표, 1·2번 괄호, D.S.·코다를 따라 실제 연주 순서대로 칩니다. 끄면 반복 없이 처음부터 끝까지 한 번씩 지나갑니다(1·2번 괄호는 마지막 괄호만).</dd>
@@ -2657,7 +2666,7 @@ html:not(#_):not(#_) .savebox .save-format-row .btn { flex: 1 1 100%; margin-lef
           <div class="range">
             <label for="sFrom">마디</label><input type="number" id="sFrom" min="1" value="1" class="num" aria-label="저장 시작 마디">
             <span>부터</span><input type="number" id="sTo" min="1" value="8" class="num" aria-label="저장 끝 마디"><span>까지</span>
-            <button class="x" id="sAll" type="button">전곡</button>
+            <button class="x" id="sAll" type="button" title="처음부터 끝 마디까지">전 구간</button>
             <button class="x" id="sSync" type="button">재생 설정 가져오기</button>
           </div>
           <div class="opts">
@@ -2898,7 +2907,7 @@ html:not(#_):not(#_) .savebox .save-format-row .btn { flex: 1 1 100%; margin-lef
       <div class="dock-range"><div class="range">
           <label for="from">마디</label><input type="number" id="from" min="1" value="1" class="num" aria-label="시작 마디">
           <span>부터</span><input type="number" id="to" min="1" value="8" class="num" aria-label="끝 마디"><span>까지</span>
-          <button class="x" id="rangeAll" type="button">전곡</button>
+          <button class="x" id="rangeAll" type="button" title="처음부터 끝 마디까지">전 구간</button>
         </div></div>
       <button class="dock-btn" id="dockLoop" type="button" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-repeat"/></svg> 구간 반복</button>
       <button class="dock-btn sv-ab" id="abPick" type="button" aria-pressed="false" title="악보에서 처음 마디(A)와 끝 마디(B)를 차례로 누르면 그 구간을 되풀이합니다. PC는 마디를 누른 뒤 Shift를 누른 채 다른 마디를 눌러도 됩니다"><span class="ab-l">구간 고르기</span><span class="ab-s">A–B</span></button>
@@ -2918,7 +2927,9 @@ html:not(#_):not(#_) .savebox .save-format-row .btn { flex: 1 1 100%; margin-lef
 
 <template id="histTpl">
   <section class="hday"><h3>12월 26일</h3>
-      <h4>기능 업데이트 <small>10</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>12</small></h4><ul class="hlist">
+        <li><details><summary>연주 막대 단추를 창 폭에 맞춰 고르게</summary><p>컴퓨터 화면에서 아래 연주 막대의 단추들이 왼쪽에 몰려 있던 것을, 창 폭에 맞춰 고르게 벌려 놓았습니다(메트로놈이 오른쪽 끝). 좁은 창에서도 한 줄에 들어갑니다.</p></details></li>
+        <li><details><summary>[전곡] → [전 구간]</summary><p>연주 막대와 [저장] 칸의 [전곡] 단추 이름을 <b>[전 구간]</b>으로 바꿨습니다. 옆 [구간 반복]·[구간 고르기]와 말을 맞췄고, 누르면 예전처럼 처음부터 끝 마디까지로 돌아갑니다.</p></details></li>
         <li><details><summary>악보 위 머리 부분을 얇게</summary><p>위 막대 아래의 보기 단추 줄·도구 줄과 그 사이 빈칸을 줄여, 악보 칸이 컴퓨터 화면에서 약 70px 더 위에서 시작합니다(휴대폰도 조금).</p></details></li>
         <li><details><summary>[정간보 보기]를 보기 단추 줄에 바로</summary><p>[더 보기 ▾] 안에 정간보 보기 하나만 있어, [원본 악보 · 인식 악보 · 나란히 보기 · 정간보 보기] 네 단추로 바로 고르게 했습니다(휴대폰 '정간보').</p></details></li>
         <li><details><summary>[재생 ○ 편집] 스위치</summary><p>오른쪽 위 [연습 | 편집] 두 단추가 <b>재생 ○ 편집</b> 스위치가 되었습니다. 가운데 손잡이를 누르면 편집이 켜지고(자주색) 다시 누르면 재생으로 돌아옵니다. '재생'·'편집' 글자를 눌러도 됩니다.</p></details></li>
@@ -2926,7 +2937,7 @@ html:not(#_):not(#_) .savebox .save-format-row .btn { flex: 1 1 100%; margin-lef
         <li><details><summary>메모 쓰기 아이콘을 '메모 입력' 꼬리표로</summary><p>악보 위에 마우스를 멈추면 뜨던 노란 동그라미 📝 대신, 작은 먹색 꼬리표 <b>[메모 입력]</b>이 뜹니다. 누르면 그 자리에 메모를 씁니다.</p></details></li>
         <li><details><summary>[📄 PDF 만들기]</summary><p>'보기' 창의 [📄 고른 악기 PDF로 만들기]가 줄이 넘어가 [📄 PDF 만들기]로 줄였습니다(파트보 합친 총보는 [📄 총보 PDF 만들기]).</p></details></li>
         <li><details><summary>나란히 보기: 왼쪽 원본도 인쇄 모양</summary><p>나란히 보기에서 악기를 고르면 왼쪽 원본 악보도 인쇄 모양(흰 종이 쪽)으로 보입니다. 예전에는 오선 띠만 잘라 붙여 빠르기·연습 번호처럼 오선 위 표시가 잘렸습니다. 위 '인쇄 모양' 줄에서 공백을 바꾸고 [PDF로 저장]도 됩니다.</p></details></li>
-        <li><details><summary>단추 폭 맞춤</summary><p>[음표만 · 율명 · 구음]과 아래 연주 막대 [전곡]·[구간 반복]·[구간 고르기]가 저마다 같은 폭입니다.</p></details></li>
+        <li><details><summary>단추 폭 맞춤</summary><p>[음표만 · 율명 · 구음]과 아래 연주 막대 [전 구간]·[구간 반복]·[구간 고르기]가 저마다 같은 폭입니다.</p></details></li>
         <li><details><summary>설정 칸 고르기 칸·단추 폭</summary><p>[연주] 칸의 고르기 칸(메트로놈 치는 단위·크기·쉬는 마디 박 짚기)이 같은 폭이고, 줄을 넘기는 '연습 번호를 누르면'은 다음 줄 끝까지 넓게 보입니다. [저장] 칸 [MP3 저장]은 '형식' 글자부터 고르기 칸 끝까지, [📋 연주회 곡 목록]은 위 두 단추 폭에 맞췄습니다.</p></details></li>
         <li><details><summary>이 기기에 저장된 악보: [모두 지우기]</summary><p>[저장] 칸 맨 아래 '이 기기에 저장된 악보' 목록 위에 <b>모두 지우기</b>가 생겼습니다. 지금 연 악보를 뺀 나머지 악보의 설정·음 수정·메모를 한꺼번에 지웁니다(한 번 묻고, 되돌릴 수 없음).</p></details></li>
       </ul>
@@ -4025,7 +4036,7 @@ function abApply(a, b) {
   $('from').value = a; $('to').value = b;
   if (!$('optLoop').checked) $('optLoop').click();
   changed(); updateOut(); if (saveLinked) syncSaveFromPlay(); scheduleAutoSave(); dockMoreSync();
-  showMsg(`${a === b ? a + '마디' : a + '~' + b + '마디'}를 되풀이합니다${was ? '' : '. [▶]을 누르면 시작'}. 그만하려면 [⟲ 구간 반복]을 끄거나 [전곡]을 누르세요.`);
+  showMsg(`${a === b ? a + '마디' : a + '~' + b + '마디'}를 되풀이합니다${was ? '' : '. [▶]을 누르면 시작'}. 그만하려면 [⟲ 구간 반복]을 끄거나 [전 구간]을 누르세요.`);
   if (was && !tempoBlocked()) { unlockAudio(); play(0); }
 }
 function setPick(kind) {
