@@ -47,16 +47,19 @@ const stop = p => p.evaluate(() => { const s = window.__st; if (s && s.playing) 
   const b = await chromium.launch();
   let p;
   // ── 1. 연변목가 총보(PC) ──
-  if (want('01_welcome', '03_main', '02_files', '06_inst_tab', '04_card_melody', '05_card_perc', '04b_rename', '07_solo', '08_tempo_tab', '08b_tempo_pick', '10_play_tab', '11_save_tab', '11b_save_tab2', '11c_share', '16a_map_top', '16d_bar_tip', '16c_map_detail', '15_edit', '12_score_play', '13_dock', '29_full', '14_mypart', '31_rec', '32_side', '18_dock_ramp', '19_history', '27_tone_tab', '28_report', '34_edit', '40_review', '42_pal', '43_insert', '45_undo')) {
+  if (want('01_welcome', '03_main', '02_files', '53_memo', '55_inst_map', '06_inst_tab', '04_card_melody', '05_card_perc', '04b_rename', '07_solo', '08_tempo_tab', '08b_tempo_pick', '10_play_tab', '11_save_tab', '11b_save_tab2', '11c_share', '16a_map_top', '16d_bar_tip', '16c_map_detail', '15_edit', '12_score_play', '13_dock', '29_full', '14_mypart', '31_rec', '32_side', '18_dock_ramp', '19_history', '27_tone_tab', '28_report', '34_edit', '40_review', '42_pal', '43_insert', '45_undo')) {
     p = await setup(b, 1280, 800);
     await shot(p, '01_welcome');
     await load(p);
     await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(400);
     await shot(p, '03_main');
+    if (want('53_memo')) {   // 379번: 메모 설정(글꼴 칸)
+      await p.click('#svMemo'); await p.waitForTimeout(1200); await clip(p, '53_memo', ['#svMemo', '#memoPop'], 10); await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+    }
     if (want('02_files')) { await p.click('#filesBtn'); await p.waitForTimeout(400); await shot(p, '02_files'); await p.click('#filesClose'); await p.waitForTimeout(300); }
     // 왼쪽 설정 패널 열기(서랍)
     const sideOpen = async () => { if (!(await p.evaluate(() => !document.body.classList.contains('side-off')))) { await p.click('#sideTgl'); await p.waitForTimeout(500); } };
-    if (want('06_inst_tab', '04_card_melody', '05_card_perc', '04b_rename', '07_solo', '08_tempo_tab', '08b_tempo_pick', '10_play_tab', '11_save_tab', '11b_save_tab2', '11c_share', '27_tone_tab')) {
+    if (want('55_inst_map', '06_inst_tab', '04_card_melody', '05_card_perc', '04b_rename', '07_solo', '08_tempo_tab', '08b_tempo_pick', '10_play_tab', '11_save_tab', '11b_save_tab2', '11c_share', '27_tone_tab')) {
       await sideOpen();
       const ns = await names(p); console.log('  줄', ns.join(' / '));
       const di = Math.max(0, ns.findIndex(n => /대금/.test(n)));
@@ -71,6 +74,17 @@ const stop = p => p.evaluate(() => { const s = window.__st; if (s && s.playing) 
       }
       await p.evaluate(() => document.getElementById('sidebar').scrollTop = 0); await p.waitForTimeout(200);
       await el(p, '#sidebar', '06_inst_tab', 0);
+      if (want('55_inst_map')) {   // 378번 악기 맵: 피리를 끄고 대금을 오른쪽 단추로 눌러 설정 카드
+        const tile = re => p.evaluate(src => { const b = [...document.querySelectorAll('#quickGrid .qbtn')].find(b => new RegExp(src).test(b.textContent)); if (!b) return null; const q = b.getBoundingClientRect(); return { x: q.x + q.width / 2, y: q.y + q.height / 2 }; }, re);
+        const pi = await tile('^피리'); if (pi) { await p.mouse.click(pi.x, pi.y); await p.waitForTimeout(800); }
+        await p.setViewportSize({ width: 1280, height: 1100 }); await p.waitForTimeout(400);   // 맵 + 설정 카드가 한 그림에 들어가게(연주 막대는 잠깐 숨김)
+        await p.evaluate(() => { document.getElementById('dock').style.visibility = 'hidden'; const q = document.getElementById('quickLines'), sb = document.getElementById('sidebar'); sb.scrollTop += q.getBoundingClientRect().top - sb.getBoundingClientRect().top - 60; });
+        const dg = await tile('^대금'); if (dg) { await p.mouse.click(dg.x, dg.y, { button: 'right' }); await p.waitForTimeout(500); }
+        await el(p, '#quickLines', '55_inst_map', 6);
+        await p.evaluate(() => { document.getElementById('dock').style.visibility = ''; }); await p.setViewportSize({ width: 1280, height: 800 }); await p.waitForTimeout(400);
+        await p.click('#quickCard .qc-x').catch(() => {}); const pi2 = await tile('^피리'); if (pi2) { await p.mouse.click(pi2.x, pi2.y); await p.waitForTimeout(800); }
+        await p.evaluate(() => document.getElementById('sidebar').scrollTop = 0); await p.waitForTimeout(200);
+      }
       if (want('07_solo')) { await p.click(card(di) + ' .sm-row .solo'); await p.waitForTimeout(300); await p.evaluate(() => document.getElementById('sidebar').scrollTop = 0); await el(p, '#sidebar', '07_solo', 0); await p.click('#soloClear'); }
       await p.click('#tab-tempo'); await p.waitForTimeout(300); await el(p, '#sidebar', '08_tempo_tab', 0);
       if (want('08b_tempo_pick')) { await p.click('#tempoPick'); await p.waitForTimeout(500); await shot(p, '08b_tempo_pick'); await p.click('#tempoPick').catch(() => {}); await p.waitForTimeout(300); await sideOpen(); }

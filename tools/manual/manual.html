@@ -170,7 +170,15 @@ th { background: var(--soft); font-weight: 700; }
 <div class="box warn"><span class="t">주의</span> 총보를 올리면 파트보 목록이 비워지고, 파트보를 올리면 총보가 비워집니다. 둘을 함께 쓰려면 3-5의 '악보 추가'를 쓰세요.</div>
 
 <h3>3-2. 들을 악기 고르기</h3>
-<p>왼쪽 <span class="tab">악기</span> 칸에 악보의 줄이 위에서부터 차례로 나옵니다. 처음에는 모든 줄이 켜져 있고, 악기 소리는 줄 이름을 보고 짐작해 둡니다.</p>
+<p>왼쪽 <span class="tab">악기</span> 칸 맨 위의 <b>악기 맵</b>에서 들을 악기를 한 번에 고릅니다. 악기가 관악·현악·타악 구역으로 모여 있고, 처음에는 모두 켜져 있습니다. 악기 소리는 줄 이름을 보고 짐작해 둡니다.</p>
+<ul>
+  <li>악기를 누르면 켜고 끕니다. <b>켠 악기</b>는 옅은 갈래 색 칸에 ✓, <b>끈 악기</b>는 빈 칸입니다.</li>
+  <li>구역 제목 옆 숫자는 켠 수(예: 현악 5/7)이고, 그 옆 <span class="btn">모두 켜기</span>·<span class="btn">모두 끄기</span>는 그 갈래만 한꺼번에 바꿉니다. 맵 맨 위의 [모두 켜기]·[모두 끄기]는 모든 악기를 바꿉니다.</li>
+  <li>악기를 <b>길게 누르면</b>(컴퓨터는 <b>오른쪽 단추</b>) 맵 아래에 그 악기의 설정 카드가 열립니다. 역할(선율·타악·끄기), 소리, 좌우, 음량, <span class="btn">S 솔로</span>·<span class="btn">M 음소거</span>를 바로 바꾸고, <span class="btn">자세히</span>는 아래 줄 목록에서 그 악기를 펼쳐 줍니다.</li>
+  <li><b>내 악기</b>로 정한 악기에는 노란 '내' 표가 붙습니다.</li>
+</ul>
+<figure class="half"><img src="img/55_inst_map.png"><figcaption>악기 맵. 피리를 끄고(빈 칸) 대금을 오른쪽 단추로 눌러 연 설정 카드</figcaption></figure>
+<p>맵 아래에는 악보의 줄이 위에서부터 차례로 나옵니다. 줄마다 켜기 스위치·솔로·음소거와 소리·음량이 있습니다.</p>
 <ol class="steps">
   <li><b>대금</b> 줄 오른쪽의 스위치를 눌러 켭니다. 스위치가 파랗게 되면 켜진 것입니다.</li>
   <li>같은 방법으로 <b>가야금</b>(윗줄·아랫줄 두 줄이면 둘 다)과 <b>장고</b>를 켭니다.</li>
@@ -445,12 +453,12 @@ th { background: var(--soft); font-weight: 700; }
 <h3>마디 메모: 마디마다 글 남기기</h3>
 <p>마디마다 <b>조금 빠르게</b>, <b>홍길동</b>, <b>이 마디는 무시</b> 같은 글을 남길 수 있습니다. 원본·인식 악보 위에서 마우스를 잠깐 멈추면 마우스 옆에 <span class="btn">📝</span>가 뜹니다. 누르면 <b>그 자리에 바로</b> 글 칸이 열리니 쓰고 Enter를 누르세요(줄바꿈은 Shift+Enter). 메모는 가장 가까운 마디에 붙어, 확대·축소하거나 인식 악보·인쇄 모양으로 바꿔도 그 마디를 따라갑니다.</p>
 <div class="two">
-  <figure><img src="img/53_memo.png"><figcaption>도구줄 [📝 메모 ▾]의 메모 설정: 새 메모의 기본 글자 색·크기, 마우스 옆 📝, 메모 쓰기, 메모 목록</figcaption></figure>
+  <figure><img src="img/53_memo.png"><figcaption>도구줄 [메모 ▾]의 메모 설정: 새 메모의 기본 글자 색·크기·글꼴, 마우스 옆 📝, 메모 쓰기, 메모 목록, PDF에 메모 저장</figcaption></figure>
   <figure><img src="img/53_memo_dlg.png"><figcaption>그 자리에서 고치기: '홍길동'만 골라 파랑·아주 크게. 위 서식 줄로 고른 부분만 바뀜</figcaption></figure>
 </div>
 <ul>
-  <li><b>메모 설정</b>: 악보 칸 도구줄 <span class="btn">📝 메모 ▾</span>에서 새로 쓰는 메모의 글자 색(6가지)과 크기(작게·보통·크게·아주 크게)를 정합니다. 이 기기에 기억합니다.</li>
-  <li><b>고치기</b>: 노란 쪽지의 글을 누르면 그 자리에서 고칩니다. 글을 끌어 고른 뒤 위 서식 줄의 색·크기를 누르면 <b>고른 부분만</b> 바뀌고, 고르지 않으면 메모 전체가 바뀝니다. <span class="btn">↺ 자리</span>는 처음 자리로, <span class="btn">🗑</span>는 지우기, <span class="btn pri">완료</span>(또는 Enter·Esc·바깥 누르기)는 저장입니다.</li>
+  <li><b>메모 설정</b>: 악보 칸 도구줄 <span class="btn">📝 메모 ▾</span>에서 새로 쓰는 메모의 글자 색(6가지), 크기(작게·보통·크게·아주 크게), <b>글꼴</b>(기본·손글씨·붓글씨·명조·굵은 글씨)을 정합니다. 이 기기에 기억합니다. 글꼴은 처음 고를 때 한 번 받습니다.</li>
+  <li><b>고치기</b>: 노란 쪽지의 글을 누르면 그 자리에서 고칩니다. 글을 끌어 고른 뒤 위 서식 줄의 색·크기를 누르면 <b>고른 부분만</b> 바뀌고, 고르지 않으면 메모 전체가 바뀝니다. 서식 줄의 <span class="btn">가 기본 ▾</span>로 그 메모의 글꼴을 바꿉니다(메모 전체). <span class="btn">↺ 자리</span>는 처음 자리로, <span class="btn">🗑</span>는 지우기, <span class="btn pri">완료</span>(또는 Enter·Esc·바깥 누르기)는 저장입니다.</li>
   <li><b>옮기기</b>: 쪽지 왼쪽의 <b>📝 손잡이</b>를 끌어 원하는 곳에 놓습니다(손가락도 됨).</li>
   <li><b>휴대폰·태블릿</b>: <span class="btn">📝 메모 ▾</span> → <span class="btn">✏️ 메모 쓰기</span>를 켜면 악보를 누르는 곳에 메모가 써집니다. 다 쓰면 악보 위 줄의 <span class="btn">끝내기</span>.</li>
   <li><b>메모 목록</b>(같은 메뉴): 모아 보고 <span class="btn">가기</span>·<span class="btn">고치기</span>·<span class="btn">▶ 여기부터</span>, 마디 번호를 넣어 새 메모도 씁니다. 정보 줄의 <span class="btn">📝 메모</span>로도 그 마디 메모를 쓰고 고칩니다.</li>
@@ -684,6 +692,7 @@ th { background: var(--soft); font-weight: 700; }
 <table>
   <tr><th style="width:26%">항목</th><th>설명과 예</th></tr>
   <tr><td>켜기 스위치</td><td>그 줄을 듣거나 끕니다. 다시 켜면 끄기 전 역할(선율/타악)로 돌아옵니다.</td></tr>
+  <tr><td>악기 맵</td><td>맨 위 카드. 관악·현악·타악 구역마다 켠 수와 [모두 켜기/끄기]. 누르면 켜기·끄기, 길게 누르면(컴퓨터는 오른쪽 단추) 맵 아래 설정 카드(역할·소리·좌우·음량·솔로·음소거·자세히).</td></tr>
   <tr><td>모두 켜기·모두 끄기</td><td>한꺼번에. 모두 켜기는 높은음자리표로 적은 북·심벌 같은 타악 줄도 타악으로 켭니다.</td></tr>
   <tr><td>켠 악기 설정 모두 펼치기</td><td>켠 줄의 자세한 설정을 한꺼번에 펼칩니다. 다시 누르면 모두 접힙니다.</td></tr>
   <tr><td>역할</td><td><b>선율</b>: 음높이까지 연주 / <b>타악</b>: 리듬만, 윗·아랫성부를 고른 타악기로 / <b>끄기</b>.</td></tr>
@@ -756,7 +765,7 @@ th { background: var(--soft); font-weight: 700; }
   <figure class="phone"><img src="img/54_phone_focus.png"><figcaption>재생하면 악보만 보기</figcaption></figure>
 </div>
 <ol class="steps">
-  <li>연주 막대 맨 아래의 <span class="btn">악기</span> <span class="btn">빠르기</span> <span class="btn">연주</span> <span class="btn">저장</span> 중 하나를 누르면 그 칸이 서랍으로 올라옵니다.</li>
+  <li>화면 맨 아래 탭 막대의 <span class="btn">악기</span> <span class="btn">빠르기</span> <span class="btn">연주</span> <span class="btn">저장</span> 중 하나를 누르면 그 칸이 서랍으로 올라옵니다. 그 위의 둥근 먹색 카드가 연주 막대입니다.</li>
   <li>같은 단추를 다시 누르거나, 서랍의 ✕, 서랍 바깥을 누르면 닫힙니다.</li>
   <li>서랍이 열려 있어도 연주 막대의 재생·정지는 그대로 쓸 수 있습니다.</li>
   <li>연주 막대에는 재생 줄(■·▶·진행 막대·속도)과 네 칸 단추만 늘 보입니다. <b>연습 번호·구간(○~○)·구간 반복(⟲)·구간 고르기(A–B)·마디 이동(◀◀ ▶▶)·메트로놈(♩ ▾)</b>은 연주 막대 위 가운데의 작은 손잡이 <span class="btn">구간 · 마디 이동 · 연습 번호 ▴</span>를 누르거나 위로 밀면 펼쳐집니다(다시 누르거나 아래로 밀면 접힘, 기기에 기억). 구간 반복을 켠 채 접으면 손잡이에 '⟲ 33~42마디 반복 중'처럼 보입니다.</li>
