@@ -298,10 +298,13 @@ const stop = p => p.evaluate(() => { const s = window.__st; if (s && s.playing) 
     await p.context().close();
   }
   // ── 8. 휴대폰 ──
-  if (want('22_phone_main', '23_phone_sheet', '33_phone_rec')) {
+  if (want('22_phone_main', '23_phone_sheet', '33_phone_rec', '54_phone_focus')) {
     p = await setup(b, 390, 844, true); await load(p);
     await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(400); await shot(p, '22_phone_main');
     if (want('23_phone_sheet')) { await p.click('.dtab[data-tab="inst"]'); await p.waitForTimeout(500); await shot(p, '23_phone_sheet'); await p.click('#sheetClose'); await p.waitForTimeout(300); }
+    if (want('54_phone_focus')) {   // 364번: 재생하면 악보만 보기
+      await p.click('#playBtn'); await p.waitForFunction(() => document.body.classList.contains('sv-focus') && /\d+\s*마디/.test(document.getElementById('nowText').textContent), null, { timeout: 90000 }).catch(() => {});
+      await p.waitForTimeout(2500); await shot(p, '54_phone_focus'); await p.click('#playBtn'); await p.waitForTimeout(900); await p.evaluate(() => scrollTo(0, 0)); }
     if (want('33_phone_rec')) { await p.click('#viewRec'); await recReady(p); await p.evaluate(() => { const s = document.getElementById('svPartSel'); const o = [...s.options].find(o => /소금/.test(o.textContent)); if (o) { s.value = o.value; s.dispatchEvent(new Event('change')); } }); await p.waitForTimeout(2500); await toView(p, 90); await shot(p, '33_phone_rec'); }
     await p.context().close();
   }
