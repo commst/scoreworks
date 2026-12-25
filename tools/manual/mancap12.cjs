@@ -128,7 +128,7 @@ const stop = p => p.evaluate(() => { const s = window.__st; if (s && s.playing) 
     // 재생: 원본 악보 + 음표 따라가기, 연주 막대, 전체화면, 인식 악보, 나란히
     if (want('12_score_play', '13_dock', '29_full', '31_rec', '32_side')) {
       await p.evaluate(() => scrollTo(0, 0));
-      const rb = await p.$$('#rehBtns button'); if (rb.length > 3) await rb[3].click(); else await p.click('#playBtn');
+      const rb = await p.$$('#rehMarks .rm button'); if (rb.length > 3) await rb[3].click(); else await p.click('#playBtn');
       await p.waitForTimeout(8000); await toView(p); await p.waitForTimeout(1500); await shot(p, '12_score_play');
       await el(p, '#dock', '13_dock', 0);
       if (want('29_full')) { await p.click('#svFull'); await p.waitForTimeout(3500); await shot(p, '29_full'); await p.keyboard.press('Escape'); await p.waitForTimeout(600); }
@@ -151,7 +151,7 @@ const stop = p => p.evaluate(() => { const s = window.__st; if (s && s.playing) 
     if (want('18_dock_ramp')) {
       await p.evaluate(() => scrollTo(0, 0));
       await p.evaluate(() => { const r = document.getElementById('optRamp'); if (!r.checked) r.click(); });
-      await p.selectOption('#rehMode', 'range').catch(() => {}); const rb2 = await p.$$('#rehBtns button'); if (rb2.length > 3) await rb2[3].click();
+      await p.selectOption('#rehMode', 'range').catch(() => {}); const rb2 = await p.$$('#rehMarks .rm button'); if (rb2.length > 3) await rb2[3].click();
       await p.waitForTimeout(8000); await el(p, '#dock', '18_dock_ramp', 0); await stop(p);
       await p.evaluate(() => { const r = document.getElementById('optRamp'); if (r.checked) r.click(); }); await p.selectOption('#rehMode', 'play').catch(() => {}); await p.click('#rangeAll').catch(() => {}); await p.waitForTimeout(400);
     }

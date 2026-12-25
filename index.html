@@ -2057,6 +2057,36 @@ html:not(#_):not(#_) #famLegend { display: none; }   /* 갈래 이름은 맵 구
   .dock .dtab.on:not(#_):not(#_) { background: transparent; color: var(--c-primary); font-weight: 800; }
   .dock .dtab.on .ic { stroke-width: 2.3; }
 }
+
+/* 382번(디자인 개편 시안): 연습 번호를 진행 막대 위 눈금으로. PC는 진행 막대가 연주 막대 맨 위 한 줄 전체(지금 마디·시간 왼쪽), 번호 단추 줄 대신 눈금 글자를 누름.
+   휴대폰은 눈금은 보기만, 번호 단추는 서랍 안 그대로, 눈금 글자는 지금(노랑)·다음 번호만 마디 번호와 함께 */
+.reh-marks { position: relative; z-index: 1; height: 15px; pointer-events: none; }
+.reh-marks[hidden] { display: none; }
+.reh-marks .rm { position: absolute; top: 0; bottom: 0; width: 0; }
+.reh-marks .rm::after { content: ''; position: absolute; left: -1px; top: 15px; width: 2px; height: 11px; border-radius: 1px; background: var(--dock-soft, #8a93a6); opacity: .55; }
+.reh-marks .rm button { position: absolute; left: 0; top: 0; transform: translateX(-50%); pointer-events: auto; border: 0; background: none; padding: 0 3px; margin: 0; height: 15px; font: 700 11.5px/15px var(--font-ui, inherit); color: var(--dock-soft, #b6bccb); cursor: pointer; white-space: nowrap; border-radius: 4px; }
+.reh-marks .rm button:hover { color: #ffffff; background: var(--dock-2); }
+.reh-marks .rm.past button { color: #dfe3ec; }
+.reh-marks .rm.on button { color: var(--hi); }
+.reh-marks .rm.on::after { background: var(--hi); opacity: 1; }
+.reh-marks .rm.nolab button { visibility: hidden; }
+.reh-marks .rm button small { display: none; font-weight: 600; font-size: 10px; }
+.bar-track.snap .track-tip { background: var(--hi); color: var(--hi-ink); }
+@media (min-width: 901px) {
+  .dock .transport:not(#_) { display: contents; }
+  .dock .pos:not(#_) { order: -1; flex: 1 0 100%; display: grid; grid-template-columns: minmax(190px, max-content) minmax(0, 1fr); grid-template-areas: ". mk" "now tr"; column-gap: 20px; row-gap: 3px; align-items: center; padding: 0 6px 2px; }
+  .dock .pos .now { grid-area: now; }
+  .dock .pos .reh-marks { grid-area: mk; }
+  .dock .pos .bar-track { grid-area: tr; }
+  .dock .reh-row:not(#_) { display: none !important; }
+}
+@media (max-width: 900px) {
+  .dock .pos .reh-marks { height: 13px; margin-bottom: -3px; }
+  .reh-marks .rm button { pointer-events: none; font-size: 11px; height: 13px; line-height: 13px; padding: 0 2px; }
+  .reh-marks .rm.on button small, .reh-marks .rm.next button small { display: inline; }
+  .reh-marks .rm.next button { color: #ffffff; }
+  .reh-marks .rm::after { top: 13px; height: 10px; }
+}
 </style>
 </head>
 <body>
@@ -2191,7 +2221,7 @@ html:not(#_):not(#_) #famLegend { display: none; }   /* 갈래 이름은 맵 구
     <nav class="hp-toc" aria-label="사용법 차례"><span class="hp-toc-t">쓰는 순서</span><button type="button" class="hp-go" data-hp="hp-up">① 올리기</button><button type="button" class="hp-go" data-hp="hp-listen">② 듣기</button><button type="button" class="hp-go" data-hp="hp-loop">③ 구간 연습</button><button type="button" class="hp-go" data-hp="hp-edit">④ 편집</button><button type="button" class="hp-go" data-hp="hp-save">⑤ 저장</button><button type="button" class="hp-go" data-hp="hp-etc">⑥ 휴대폰·그 밖</button></nav>
     <h4 class="hp-h" id="hp-up">① 올리기</h4>
     <dl>
-      <dt>악보 올리기 <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=7" target="_blank" rel="noopener" title="사용설명서 7쪽 열기">설명서 7쪽</a></dt>
+      <dt>악보 올리기 <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=8" target="_blank" rel="noopener" title="사용설명서 8쪽 열기">설명서 8쪽</a></dt>
       <dd>새 악보를 올리거나 같은 악보를 다시 올리면 앞 악보의 정보를 모두 지우고 새로 읽습니다(저장해 둔 이 악보의 설정·음 수정은 다시 불러옴). 읽을 수 없는 악보(스캔 PDF·손상된 파일)는 이유를 보여 주고 첫 화면으로 돌아갑니다. 읽는 동안에는 화면 위쪽 가운데에 <b>진행 막대</b>가 떠서 지금 하는 일(쪽 읽기 → 악기 줄 읽기 → 화면에 그리기)과 몇 %인지 보여 주고, 다 읽으면 저절로 사라집니다.
         총보 PDF를 올리면 악보를 읽은 뒤 왼쪽 <b>[악기]</b> 탭(휴대폰·태블릿은 아래 [악기] 단추)에 악보 줄이 위에서부터 차례로 나옵니다. 줄마다 악보에 적힌 이름과 그 줄의 첫 단 그림이 보입니다. 이름이 잘리거나 없으면 그림으로 확인하세요. 같은 카드의 <b>악보 추가</b>로 총보에 없는 악기(피아노·건반 등)의 악보를 더 올려 함께 연주할 수 있습니다. 총보에 있는 악기를 파트보로 바꾸고 싶으면, [악기] 탭에서 그 줄을 <b>끄기</b>로 하고 그 악기의 파트보를 악보 추가로 올리면 됩니다(총보의 줄 대신 파트보 줄이 연주됨).</dd>
       <dt>MusicXML 올리기 <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=3" target="_blank" rel="noopener" title="사용설명서 3쪽 열기">설명서 3쪽</a></dt>
@@ -2200,65 +2230,65 @@ html:not(#_):not(#_) #famLegend { display: none; }   /* 갈래 이름은 맵 구
       <dd>위 막대의 곡 이름(또는 [악보])을 누르면 악보 파일 창이 열립니다. 창 위쪽 <b>최근 연 악보</b>(첫 화면에도)에서 전에 연 곡을 파일을 찾지 않고 바로 엽니다(이 기기에 최근 8개, ✕는 목록에서만 뺌). 올린 파일을 보고 ✕로 빼거나 더 올리고, 맨 위 <b>곡 제목</b> 칸에서 제목을 고칩니다(위 막대·음원·MusicXML·MIDI 파일 이름에 쓰임, 비우면 악보에서 읽은 제목). 휴대폰이 메모리 때문에 페이지를 다시 열어 악보가 사라지면 저절로 다시 불러오고, 새로 연 화면에서는 첫 화면의 <b>지난번 악보 다시 열기</b>를 누르세요.</dd>
       <dt>이번 연주회 곡</dt>
       <dd>관리자가 올린 연주회 곡 목록·연습 메모가 첫 화면과 [악보 파일] 창 맨 위에 보입니다(날짜·D-n). 악보 PDF는 저작권 때문에 각자 받은 파일로 열고, 이 기기에서 한 번 연 곡은 [열기]로 바로 열립니다. 목록에 있는 곡을 열면 위 막대에 <b>[다음 곡 ▶]</b>이 생겨 목록 순서대로 다음 곡을 바로 엽니다. 인터넷이 없어도 마지막에 받은 목록이 보입니다. 관리자(저장 토큰을 넣은 기기)는 [저장] 칸의 <b>[📋 연주회 곡 목록]</b>이나 목록의 [✎ 고치기]로 제목·날짜·메모·곡(이름·파일 이름·메모)을 고쳐 올립니다.</dd>
-      <dt>파트보로 총보 만들기 (총보 PDF가 없을 때) <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=19" target="_blank" rel="noopener" title="사용설명서 19쪽 열기">설명서 19쪽</a></dt>
+      <dt>파트보로 총보 만들기 (총보 PDF가 없을 때) <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=20" target="_blank" rel="noopener" title="사용설명서 20쪽 열기">설명서 20쪽</a></dt>
       <dd>총보 없이 파트보 PDF만 있을 때 파트보를 모아 총보를 만듭니다. ① 첫 화면 [파트보 올리기](악보를 연 뒤에는 [악보 파일] → [파트보 추가])로 파트보를 올립니다. <b>올린 순서가 총보의 악기 순서</b>이니, 순서를 정하려면 위에 올 악기부터 하나씩 올리세요(여러 개를 한꺼번에 고르면 파일 고르기 창의 차례대로 들어갑니다. 순서를 바꾸려면 ✕로 빼고 다시 올림). ② 다 읽으면 파트마다 연습 번호·박자 바뀜·D.S.·Fine 같은 표시를 견줘 마디를 자동으로 맞춥니다(여러 마디 쉼표 숫자를 잘못 읽어 뒤가 밀린 파트는 쉬는 마디를 늘리거나 줄여 맞춤 — 음 있는 마디는 그대로). 반복을 펼쳐 적은 파트보가 섞여 있으면, 두 번 적힌 음이 같을 때 도돌이표로 접어 맞춥니다. 결과는 악보 파일 창 파트보 칸에 '마디 맞추기: …'로 나옵니다. ③ 파트보 칸의 <b>[마디 맞추기 확인]</b>(확인할 곳이 있으면 '(확인할 곳 n)')을 누르면 파트 × 구간 표가 나옵니다(✓ 맞음, 자동 = 자동으로 맞춤, ? = 확인할 곳, 쉼 = 쉬는 구간). 칸을 누르면 그 구간을 파트마다 <b>원본 조각으로 위아래 나란히</b> 보여 주고(세로로 같은 칸이 같은 마디, ◀ 앞으로·뒤로 ▶), 어긋난 곳은 조각을 눌러 고른 뒤 [이 마디 앞에 쉬는 마디 넣기]·[이 쉬는 마디 빼기]로 맞춥니다. 손으로 고친 것은 이 기기에만 기억되고, [이 파트 손으로 고친 것 지우기]로 되돌립니다. ④ <b>MusicXML</b>: [저장] 칸 [MusicXML 저장] — 켠 파트가 올린 순서대로 들어가고 줄·쪽 나눔은 뮤즈스코어·피날레가 총보에 맞게 다시 나눕니다(곡 제목은 파트보에 적힌 제목, 곡 제목 칸에서 바꿀 수 있음). ⑤ <b>총보 PDF</b>: 악보 칸 [인식 악보]에서 '보기'를 '총보 전체'로 두고 '보기' 창 맨 위 [📄 총보 PDF로 만들기] → 위 '인쇄 모양' 줄에서 '단 사이'·'오선 크기'를 맞추고 [PDF로 저장](A4, 파일 이름 '곡_총보.pdf', 켠 파트 모두).</dd>
     </dl>
     <h4 class="hp-h" id="hp-listen">② 듣기</h4>
     <dl>
-      <dt>줄마다 역할 정하기 <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=8" target="_blank" rel="noopener" title="사용설명서 8쪽 열기">설명서 8쪽</a></dt>
+      <dt>줄마다 역할 정하기 <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=9" target="_blank" rel="noopener" title="사용설명서 9쪽 열기">설명서 9쪽</a></dt>
       <dd><b>선율</b>은 음높이까지 읽어 고른 악기 소리로 가락을 연주하고, <b>타악</b>은 리듬만 읽어 장구·북 같은 소리로 칩니다. <b>끄기</b>는 듣지 않습니다.
         <span class="eg">가야금 연습 → 가야금 줄: 선율 / 장구 줄: 타악 / 나머지: 끄기</span>
         <span class="eg">내 파트 빼고 반주 → 내 줄: 끄기 / 다른 선율 줄과 장구·북 줄: 켜기</span>
         <b>악기 맵</b>: [악기] 칸 맨 위 카드에 악기가 관악·현악·타악 구역으로 모여 있습니다. 누르면 켜고 끄고(켬 = 색 칸·✓), 구역 제목 옆 [모두 켜기·끄기]로 한 갈래를 한꺼번에. 악기를 <b>길게 누르면</b>(컴퓨터는 오른쪽 단추) 맵 아래에 그 악기 설정 카드(역할·소리·좌우·음량·솔로·음소거, [자세히])가 열립니다.
         <b>내 악기</b>: [악기] 칸 맵 아래에서 내 악기(예: 대금, 번호가 있으면 '2번 줄')를 한 번 정해 두면 이 기기에 기억합니다. 어느 악보든 열 때 줄 이름으로 내 줄을 찾아 그 줄만 크게 보여 주고(끌 수 있음), 줄 카드에 '내 줄' 표가 붙고, 아래 연주 막대에 <b>[🎧 내 줄 빼고 반주]</b>가 생깁니다(누르면 내 줄만 음소거, 다시 누르면 함께). 휴대폰은 연주 막대 서랍 안에 있습니다. 정한 뒤에는 상자가 한 줄로 접히고, [바꾸기]로 다시 펼 수 있습니다.</dd>
-      <dt>소리 · 음량 · 옥타브 <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=54" target="_blank" rel="noopener" title="사용설명서 54쪽 열기">설명서 54쪽</a></dt>
+      <dt>소리 · 음량 · 옥타브 <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=55" target="_blank" rel="noopener" title="사용설명서 55쪽 열기">설명서 55쪽</a></dt>
       <dd>줄마다 악기 소리를 고르고 음량 막대로 크기를 맞춥니다. 장구는 작게 깔고 내 악기는 크게 하는 식입니다. 음량은 0~200%, 들리는 크기 기준입니다(200%는 두 배로 크게, 50%는 절반). 타악 줄은 윗성부·아랫성부 소리를 따로 고르고, <b>S</b>(솔로)·<b>M</b>(음소거)으로 한 줄만 듣거나 잠깐 뺄 수 있습니다. 선율 줄의 <b>옥타브</b>는 악보보다 한두 옥타브 높이거나 낮춰 낼 때 씁니다(대금·소금처럼 악보와 실제 소리 높이가 다른 악기).</dd>
-      <dt>템포 · 재생 <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=11" target="_blank" rel="noopener" title="사용설명서 11쪽 열기">설명서 11쪽</a></dt>
+      <dt>템포 · 재생 <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=12" target="_blank" rel="noopener" title="사용설명서 12쪽 열기">설명서 12쪽</a></dt>
       <dd>악보의 빠르기 표시를 찾아 템포 구간을 미리 채웁니다. 템포를 못 읽은 구간은 노란 칸으로 표시되고, BPM 숫자를 넣기 전에는 재생·저장되지 않습니다. 연습 속도, 연주 범위, 카운트인, 메트로놈, 쉬는 마디 박 짚기를 정하고 재생하거나 MP3·WAV로 저장합니다. 템포 표시, 도돌이표, D.S.·코다는 단 맨 위에만 적혀 있어도 고른 모든 줄에 함께 적용됩니다. 곡 중간에 빠르기가 바뀌면 [빠르기] 칸 표의 줄 오른쪽 <b>[+]</b>로 구간을 넣거나, <b>[마디 골라 넣기]</b>를 누른 뒤 악보에서 그 마디를 누릅니다(rit.·accel.도 같은 방법). 아래 연주 막대의 <b>⟲</b>로 구간을 계속 반복하고, [연주] 칸의 <b>반복할 때마다 빠르게</b>로 느리게 시작해 조금씩 빨라지게 연습할 수 있습니다.</dd>
-      <dt>음색 · 기본 음량 (모든 곡에 함께) <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=57" target="_blank" rel="noopener" title="사용설명서 57쪽 열기">설명서 57쪽</a></dt>
+      <dt>음색 · 기본 음량 (모든 곡에 함께) <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=58" target="_blank" rel="noopener" title="사용설명서 58쪽 열기">설명서 58쪽</a></dt>
       <dd><b>[연주]</b> 칸 맨 아래 <b>[음색 · 기본 음량 ▸]</b>를 펴서 악기마다 기본 음량과 음색(낮은음·가운데·높은음, −6~+6dB)을 정합니다. 곡과 상관없이 이 기기에서 여는 모든 곡에 적용되므로, 어느 곡에서나 늘 크거나 작게 들리는 악기, 내 스피커·이어폰에서 날카롭거나 먹먹한 악기를 한 번만 맞춰 두면 됩니다. 맨 위 <b>전체</b>는 모든 소리를 섞은 뒤의 음색입니다. <b>[▶ 들어보기]</b>로 바꾼 소리를 바로 들어 보고, <b>[기본값으로]</b>(그 악기만)·<b>[모두 기본값으로]</b>로 되돌립니다. 곡마다 다른 크기는 [악기] 탭의 음량 막대로 맞추세요(둘은 곱해집니다).
         <span class="eg">휴대폰 스피커에서 북이 안 들림 → 북: 가운데 +4dB / 태평소가 늘 따가움 → 태평소: 높은음 −3dB, 음량 80%</span></dd>
-      <dt>원본 악보 · 인식 악보 · 나란히 보기 · 정간보 보기 <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=29" target="_blank" rel="noopener" title="사용설명서 29쪽 열기">설명서 29쪽</a></dt>
+      <dt>원본 악보 · 인식 악보 · 나란히 보기 · 정간보 보기 <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=30" target="_blank" rel="noopener" title="사용설명서 30쪽 열기">설명서 30쪽</a></dt>
       <dd>악보 칸 위의 [원본 악보 · 인식 악보 · 나란히 보기]로 볼 것을 고릅니다(악보를 아래로 내려도 이 단추 줄은 위에 붙어 있습니다). <b>정간보 보기</b>는 그 옆 <b>[더 보기 ▾]</b> 안에 있습니다. <b>파트보를 여러 개 올렸을 때</b> 원본 악보·나란히 보기는 파트보 PDF를 하나씩 봅니다 — '총보 전체'면 맨 위 파트보('보기' 옆에 '원본: 대금 파트보'처럼 이름), '보기'에서 파트보를 하나 고르면 그 PDF. 여러 악기를 함께 보려면 인식 악보를 쓰세요. <b>인식 악보</b>는 프로그램이 읽어 낸 내용(내보낼 MusicXML과 같은 것)을 깨끗한 오선보로 그려 보여 주고, <b>나란히 보기</b>는 원본 PDF와 인식 악보를 함께 놓아(컴퓨터는 좌우, 세로로 긴 화면은 위아래) 틀리게 읽은 곳을 눈으로 견줄 수 있게 합니다. 한쪽을 넘기면 다른 쪽도 같은 마디로 따라옵니다. 나란히 보기의 인식 악보는 원본 PDF와 같은 자리에서 줄을 바꿔 그리고, 아주 빽빽한 단은 너무 작아지지 않게 옆으로 넓혀 그리므로 옆으로 밀어 봅니다. <b>정간보 보기</b>는 읽어 낸 내용을 한 악기씩 정간보로 보여 줍니다(한 줄 = 한 마디, 오른쪽부터 읽음, 악기는 '보기'에서 'OO만'으로 고름). 선율은 율명, 장구는 구음(덩·쿵·덕), 다른 타악은 치는 자리마다 갱(꽹과리)·징·궁(북)·박·챙(자바라)이고, 여러 악기가 섞인 줄은 ●입니다.
         두 보기 모두 재생하면 지금 마디(노란 칸)·빨간 선·소리 나는 음표를 따라가고, 마디를 누르면 그 마디부터 재생합니다. [연습 | ✎ 편집]·'OO만' 보기·크기 −/+도 함께 씁니다. 원본 악보에서 '보기'로 악기를 고르면 처음부터 <b>인쇄 모양</b>(PDF 쪽 모양, 흰 종이)으로 보여 주고 그 모양 그대로 재생합니다. 띠로 이어 보려면 [✕ 끄기](이 기기에 기억 — 그때는 고른 오선만 잘라 이어 보여 주고 띠마다 왼쪽에 악기 이름을 적음, '보기' 창 [📄 고른 악기 PDF로 만들기]로 다시 켬, 휴대폰은 처음엔 띠). <b>고른 악기만 PDF로</b>: 인쇄 모양은 원본 악보 그대로(첫 쪽 맨 위 곡 제목, 원본의 악기 이름) 고른 악기만 이어 붙이고, 악기 묶음(관악·현악·타악)이 바뀌는 곳과 단 사이에 공백을 둡니다. 위 '인쇄 모양' 줄에서 '묶음 사이'·'단 사이' 공백(mm)을 바꾸고 [PDF로 저장]. 예: 타악 총보 = 타악기를 모두 고르기. <b>인식 악보</b> 보기에서도 악기를 고르면 바로 고른 악기만 인식 악보로 A4 쪽에 다시 그려(곡 제목·악기 이름·쪽 번호) 보여 주고(그대로 재생·따라가기, ✎ 편집 중에는 보통 인식 악보), '단 사이'·'오선 크기'를 바꿔 [PDF로 저장]합니다. 휴대폰은 처음에 첫 줄 하나만 보여 줍니다('보기'에서 '총보 전체'로 바꿀 수 있음).
         MusicXML로 올린 악보처럼 쪽 그림이 없는 악보도 인식 악보로 볼 수 있습니다. 인식 악보를 처음 열 때 악보 그리기 도구(약 2MB)를 한 번 받습니다.</dd>
     </dl>
     <h4 class="hp-h" id="hp-loop">③ 구간 연습</h4>
     <dl>
-      <dt>구간 반복 · 구간 고르기 <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=14" target="_blank" rel="noopener" title="사용설명서 14쪽 열기">설명서 14쪽</a></dt>
-      <dd>어려운 대목만 되풀이할 때는 아래 연주 막대의 <b>[⟲ 구간 반복]</b>을 켭니다. 연습 번호가 있으면 [연주] 칸의 연습 번호(A·B…)를 눌러 그 번호부터 다음 번호 전까지를 구간으로 고르고, 연주 막대의 마디 칸에 '25부터 32까지'처럼 직접 넣어도 됩니다.
+      <dt>구간 반복 · 구간 고르기 <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=15" target="_blank" rel="noopener" title="사용설명서 15쪽 열기">설명서 15쪽</a></dt>
+      <dd>어려운 대목만 되풀이할 때는 아래 연주 막대의 <b>[⟲ 구간 반복]</b>을 켭니다. 연습 번호가 있으면 [연주] 칸 '연습 번호를 누르면'을 '다음 번호 전까지 구간으로'로 바꾼 뒤 진행 막대 위 연습 번호(A·B… — 휴대폰은 서랍 안 단추)를 눌러 그 번호부터 다음 번호 전까지를 구간으로 고르고, 연주 막대의 마디 칸에 '25부터 32까지'처럼 직접 넣어도 됩니다.
         연습 번호가 없는 곳은 [⟲ 구간 반복] 옆 <b>[구간 고르기]</b>(휴대폰은 연주 막대 위 손잡이로 여는 서랍 안 [A–B])를 누르고 악보에서 첫 마디와 끝 마디를 차례로 누르세요. 그 사이가 구간이 되고 구간 반복이 켜집니다. 같은 마디를 두 번 누르면 그 한 마디만, 취소는 단추를 다시 누르기(컴퓨터는 Esc도). 컴퓨터는 마디를 누른 뒤 Shift를 누른 채 다른 마디를 눌러도 됩니다.
         [연주] 칸의 <b>반복할 때마다 빠르게</b>를 켜면 70%에서 시작해 한 바퀴마다 5%씩 빨라집니다.
         <span class="eg">빠른 대목 연습 → 구간 고르기로 41~48마디 → 반복할 때마다 빠르게 켜기 → 재생</span></dd>
-      <dt>마디 메모 <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=36" target="_blank" rel="noopener" title="사용설명서 36쪽 열기">설명서 36쪽</a></dt>
+      <dt>마디 메모 <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=37" target="_blank" rel="noopener" title="사용설명서 37쪽 열기">설명서 37쪽</a></dt>
       <dd>마디마다 글을 남길 수 있습니다(예: 조금 빠르게, 홍길동, 이 마디는 무시). 원본·인식 악보 위에서 마우스를 잠깐 멈추면 옆에 <b>📝</b>가 뜨고, 누르면 <b>그 자리에 바로</b> 씁니다(Enter로 마침, Shift+Enter 줄바꿈). 새 메모의 글자 색·크기·<b>글꼴</b>(기본·손글씨·붓글씨·명조·굵은 글씨)은 악보 칸 도구줄 <b>[📝 메모 ▾]</b>의 <b>메모 설정</b>에서 정하고, 쓰는 중 서식 줄의 <b>[가 기본 ▾]</b>로 메모마다 바꿉니다(글꼴은 처음 쓸 때 한 번 받음). 써 둔 메모(노란 쪽지)의 글을 누르면 그 자리에서 고치고, 글을 끌어 고른 뒤 위에 뜨는 서식 줄에서 색·크기를 누르면 <b>고른 부분만</b> 바뀝니다(안 고르면 메모 전체). 쪽지 왼쪽 <b>📝 손잡이</b>를 끌면 옮기고, 서식 줄의 ↺ 자리로 처음 자리, 🗑로 지웁니다. 휴대폰·태블릿은 [📝 메모 ▾] → <b>[✏️ 메모 쓰기]</b>를 켠 동안 악보를 누르는 곳에 메모가 써집니다. 같은 메뉴의 [메모 목록]에서 모아 보고(가기·고치기·▶ 여기부터), 마디 번호로 새로 쓸 수도 있습니다. 📝를 누를 때마다 새 메모가 생기므로 한 마디에 여러 개를 쓸 수 있고(정보 줄의 [📝 메모]도 누를 때마다 새 메모), 📝 손잡이로 끌어 다른 마디에 놓으면 그 마디의 메모가 됩니다. 메모는 이 기기에 저절로 저장되어 같은 악보를 다시 열면 그대로 있으며, 설정 파일·공유 설정에도 함께 들어가 단원들과 나눌 수 있습니다. <b>[💾 PDF에 메모 저장]</b>(같은 메뉴)은 연 PDF 파일 전체(모든 쪽·모든 악기)에 메모를 바로 저장하고(컴퓨터 크롬·엣지 — 처음 한 번 파일을 고쳐도 되는지 묻습니다. 휴대폰·사파리·파이어폭스는 새 파일 이름_메모.pdf로 내려받음), <b>[다른 이름으로 저장]</b>은 원래 PDF를 그대로 두고 새 PDF로 저장합니다. 그 PDF를 다시 열면 다른 기기에서도 메모를 고치고 지울 수 있습니다(다시 저장하면 지운 메모는 PDF에서도 빠짐). 재생에는 영향을 주지 않습니다. 고른 악기 PDF(인쇄 모양)에는 <b>[메모 넣기]</b>로 넣고 빼며(처음엔 넣음), MusicXML에는 내보내기 칸의 <b>[MusicXML에 마디 메모도 넣기]</b>를 켜면 마디 위 글로 들어갑니다.</dd>
     </dl>
     <h4 class="hp-h" id="hp-edit">④ 편집</h4>
     <dl>
-      <dt>음 고치기 (편집) <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=37" target="_blank" rel="noopener" title="사용설명서 37쪽 열기">설명서 37쪽</a></dt>
+      <dt>음 고치기 (편집) <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=38" target="_blank" rel="noopener" title="사용설명서 38쪽 열기">설명서 38쪽</a></dt>
       <dd>잘못 읽힌 음은 악보 칸 위 <b>[연습 | ✎ 편집]</b>에서 편집을 켜고 고칩니다(컴퓨터·태블릿 — 휴대폰은 보기만). ① 인식 악보에서 음을 누르면(원본 PDF의 음표 머리를 눌러도 됨) 파랗게 골라지고 검사기가 열립니다. ② 아래 음표판으로 높이(↓8 ♭ ♮ ♯ ↑8)·길이(온~32분·점·셋잇단)·붙임줄을 고치거나, 음 머리를 끌어 위아래로 높이·옆으로 자리를 바꿉니다. 컴퓨터는 자판으로 음을 넣고 복사·붙여넣기도 됩니다. ③ <b>[▶ 이 마디]</b>로 들어 봅니다. 고친 음은 보라색이 되고, <b>[↶ 되돌리기]</b>(Ctrl+Z)로 하나씩, [↺ 되돌리기]로 그 음을 원래대로 돌립니다.
         고친 내용은 이 악보에 자동 저장되고 재생·MusicXML 내보내기에 그대로 들어갑니다. 어느 마디를 확인할지는 악보 위 <b>[확인 n]</b>의 경고 목록에서 고릅니다. 단축키는 음표판의 [⌨ 단축키]에 있습니다.</dd>
-      <dt>MusicXML로 내보내 악보 프로그램에서 고치기 <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=48" target="_blank" rel="noopener" title="사용설명서 48쪽 열기">설명서 48쪽</a></dt>
+      <dt>MusicXML로 내보내 악보 프로그램에서 고치기 <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=49" target="_blank" rel="noopener" title="사용설명서 49쪽 열기">설명서 49쪽</a></dt>
       <dd>[저장] 칸의 [MusicXML 저장]으로 켠 줄을 피날레·뮤즈스코어에서 여는 악보 파일로 내보냅니다. 저장하면 내보낸 음을 원래 PDF의 음표 머리와 자동으로 대조해, 맞지 않는 마디를 굵은 빨간 번호로 보여 줍니다. 번호를 누르면 악보 위에 동그라미(파랑 = 맞음, 빨강 = 다름, 빨간 네모 = 빠짐 — ♯·♭ 반음 차이는 동그라미로 나타나지 않음)로 겹쳐 보여 주니, 음 높이·길이 문제는 ✎로 고친 뒤 다시 저장하고, 빠진 음·남는 음은 악보 프로그램에서 고치세요. 자세한 것은 [저장] 칸의 'MusicXML 대조 결과 보는 법과 고치는 법'.</dd>
     </dl>
     <h4 class="hp-h" id="hp-save">⑤ 저장 · 내보내기</h4>
     <dl>
-      <dt>설정 저장 · 불러오기 <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=62" target="_blank" rel="noopener" title="사용설명서 62쪽 열기">설명서 62쪽</a></dt>
+      <dt>설정 저장 · 불러오기 <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=63" target="_blank" rel="noopener" title="사용설명서 63쪽 열기">설명서 63쪽</a></dt>
       <dd>템포 표, 연습 속도, 줄마다 켜기·끄기·악기 소리·음량·옥타브, 재생·음원 저장 옵션은 바꿀 때마다 그 악보에 묶여 이 브라우저에 자동 저장되고, 같은 악보를 다시 열면 자동으로 불러옵니다(파일 이름이 달라도 내용이 같으면 같은 악보). <b>이 악보의 설정</b> 칸에서 자동 저장·자동 불러오기를 끄거나, 직접 저장·불러오기, 파일로 내보내 다른 기기로 옮길 수 있습니다. 그 아래 <b>공유 설정</b>은 관리자가 저장소에 올려 둔 그 악보의 설정(악기 이름·소리·음량, 빠르기 표, 음 수정)을 받는 기능입니다. 같은 악보를 열면 자동으로 찾아, 이 기기에 저장한 설정이 없거나 저장소 것이 더 최신이면 "불러와 적용할까요?"라고 물어보고, [예]를 누르면 적용합니다([아니오]는 그대로 둠). [음색] 탭의 값은 곡 설정이 아니라 이 기기 설정이라 파일·공유 설정에 들어가지 않습니다.</dd>
-      <dt>총보에서 파트보 뽑기 (고른 악기만 PDF로) <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=31" target="_blank" rel="noopener" title="사용설명서 31쪽 열기">설명서 31쪽</a></dt>
+      <dt>총보에서 파트보 뽑기 (고른 악기만 PDF로) <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=32" target="_blank" rel="noopener" title="사용설명서 32쪽 열기">설명서 32쪽</a></dt>
       <dd>총보 PDF에서 한 악기(또는 몇 악기)만 뽑아 파트보·타악 총보를 만듭니다. ① 악보 칸 <b>[원본 악보]</b>에서 '보기'를 눌러 뽑을 악기를 체크합니다(파트보 하나면 한 악기만, 타악 총보면 타악기를 모두). ② 고르면 악보 칸이 바로 PDF 쪽 모양(흰 종이)으로 바뀝니다(띠로 보이게 꺼 두었으면 '보기' 창 맨 위 <b>[📄 고른 악기 PDF로 만들기]</b>) — 원본 악보 그대로(원본의 악기 이름, 첫 쪽 맨 위 곡 제목) 고른 악기 오선만 이어 붙인 모양입니다. ③ 위 '인쇄 모양' 줄에서 '묶음 사이'(관악·현악·타악이 바뀌는 곳)·'단 사이' 공백(mm)과 <b>마디 번호</b>(모든 마디·줄 첫 마디·안 함)를 맞추고 <b>[PDF로 저장]</b>(파일 이름 '곡_악기.pdf'). 다 봤으면 [✕ 끄기]. 빠르기·연습 번호·큰 박자표처럼 맨 위 악기 위에만 적힌 표시는 단마다 고른 악기 위에 함께 옮깁니다. 만든 PDF를 ScoreWorks로 다시 열면 그 악기들만 읽고, 만들 때의 악기 설정(악기·소리·크기)이 그대로 들어옵니다. <b>깨끗하게 다시 그린 파트보</b>가 필요하면 [인식 악보]에서 같은 방법으로 — 고른 악기만 A4 쪽에 다시 그리고 '단 사이'·'오선 크기'를 바꿔 저장합니다(쪽마다 고해상도 그림). <b>이어 편집할 파트보</b>는 [악기] 칸에서 그 줄만 켜고 [저장] 칸 [MusicXML 저장] — 몇 악기만 켜면 파트보처럼 A4·보통 크기 오선으로 담겨 뮤즈스코어·피날레에서 열립니다. 원본 그대로 뽑기는 총보에서만 됩니다(파트보 여러 개를 올렸을 때는 인식 악보로).</dd>
     </dl>
     <h4 class="hp-h" id="hp-etc">⑥ 휴대폰 · 그 밖</h4>
     <dl>
-      <dt>휴대폰: 재생하면 악보만 보기 <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=60" target="_blank" rel="noopener" title="사용설명서 60쪽 열기">설명서 60쪽</a></dt>
+      <dt>휴대폰: 재생하면 악보만 보기 <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=61" target="_blank" rel="noopener" title="사용설명서 61쪽 열기">설명서 61쪽</a></dt>
       <dd>휴대폰·태블릿 세로에서 재생하면 위 막대·보기 단추·도구·마디 정보 줄이 접히고 악보가 화면을 채웁니다. 위 가운데 <b>[▾ 도구]</b>를 누르면 다시 보이고, 멈추면 저절로 돌아옵니다. 싫으면 [보기 설정 ▾]의 <b>재생하면 악보만 보기</b>를 끄세요. 휴대폰에서는 [확인 n]도 [보기 설정 ▾] 안에 있습니다. 가로로 들면 위 줄들이 붙지 않아 화면을 밀어 악보를 볼 수 있습니다.</dd>
       <dt>화면 켜 두기 · 잠금 화면 단추</dt>
       <dd>[보기 설정 ▾] 맨 아래 <b>화면 켜 두기</b>로 휴대폰·태블릿 화면이 저절로 꺼지지 않게 합니다(악보 보는 동안 — 휴대폰·태블릿 처음 값 / 재생 중만 — 컴퓨터 처음 값 / 끔). 재생 중에는 잠금 화면·이어폰·블루투스 단추로 재생·일시정지하고, 앞·뒤 단추로 마디를 옮깁니다.</dd>
       <dt>인터넷 없이 · 홈 화면에 추가</dt>
       <dd>웹 주소에서 한 번 연 앱·악보 읽기 도구·글꼴·악기 녹음은 이 기기에 기억해 두므로, 연습실에서 인터넷이 끊겨도 앱이 열리고 PDF를 읽고 녹음 소리로 재생합니다(아직 한 번도 고르지 않은 악기 녹음·'인식 악보' 도구는 인터넷이 있을 때 한 번 써 두세요). <b>사용설명서 PDF</b>도 한 번 열어 두면 인터넷 없이 열립니다. 휴대폰 브라우저의 <b>홈 화면에 추가</b>로 앱처럼 아이콘을 만들면 주소창 없이 악보를 더 넓게 봅니다(아이폰: Safari 공유 단추 → 홈 화면에 추가). 인터넷이 되면 새 판은 그대로 받습니다.</dd>
-      <dt>알아 둘 점 <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=67" target="_blank" rel="noopener" title="사용설명서 67쪽 열기">설명서 67쪽</a></dt>
+      <dt>알아 둘 점 <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=68" target="_blank" rel="noopener" title="사용설명서 68쪽 열기">설명서 68쪽</a></dt>
       <dd>가야금·거문고·양금·대금·소금·피리·대피리·태평소·생황·해금·아쟁·피아노와 장구·꽹과리·징·바라와 심벌·하이햇·베이스드럼·스네어드럼은 녹음한 소리를 씁니다(북·북 테는 합성음, 북은 녹음도 고를 수 있음). 긴 음에는 녹음한 농현·요성을 넣을 수 있고(줄마다 켜고 끄기), 추성·퇴성 같은 시김새는 악보 기호를 읽지 못해 나오지 않습니다. 녹음 소리는 앱과 따로, 켠 악기 것만 처음 한 번 받아 두며(장구·타악 녹음은 앱을 열 때) 새 판이 나와도 다시 받지 않습니다. 받지 못하면 합성음으로 연주하고 알려 줍니다. 음높이는 음자리표·조표·임시표로 읽습니다. 트레몰로·굴림은 되풀이해 치는 소리로, 셈여림 꺾쇠를 따라 커지고 작아집니다.</dd>
-      <dt>문제점 신고하기 <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=65" target="_blank" rel="noopener" title="사용설명서 65쪽 열기">설명서 65쪽</a></dt>
+      <dt>문제점 신고하기 <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=66" target="_blank" rel="noopener" title="사용설명서 66쪽 열기">설명서 66쪽</a></dt>
       <dd>잘못 읽힌 음, 이상한 동작, 있었으면 하는 기능은 이 창 맨 위의 <b>[문제점 신고하기]</b>로 알려 주세요. 분류·곡명·마디 위치·내용을 적고 [전송]을 누르면 됩니다(마디 위치는 지금 재생 위치를 미리 넣어 둡니다). <b>악보 파일 첨부</b>에서 [열린 악보 파일 첨부]를 체크하면 지금 연 악보 PDF를 함께 보내고, [파일 고르기]로 화면 그림 같은 다른 파일도 붙일 수 있습니다(모두 합쳐 10MB까지, 여러 개면 zip 하나로 묶임). 악보 파일은 첨부를 고를 때만 전송됩니다. 바로 보내지 못하면 메일 앱으로 넘기는데, 이때는 파일을 메일에 직접 붙여 주세요.</dd>
     </dl>
   </details>
@@ -2456,7 +2486,7 @@ html:not(#_):not(#_) #famLegend { display: none; }   /* 갈래 이름은 맵 구
               <option value="sub" selected>분박까지</option>
             </select></label>
           <label><input type="checkbox" id="optDyn" checked>셈여림 반영</label>
-          <label title="아래 연주 막대의 연습 번호(A·B…) 단추를 누를 때 할 일 — 이 기기에 기억(348번, 예전 연주 막대 안 고르기 칸)">연습 번호를 누르면
+          <label title="아래 연주 막대 진행 막대 위 연습 번호(A·B… — 휴대폰은 서랍 안 단추)를 누를 때 할 일 — 이 기기에 기억(348번, 예전 연주 막대 안 고르기 칸)">연습 번호를 누르면
             <select id="rehMode" class="mini">
               <option value="play">그 자리부터 재생</option>
               <option value="range">다음 번호 전까지 구간으로</option>
@@ -2511,7 +2541,7 @@ html:not(#_):not(#_) #famLegend { display: none; }   /* 갈래 이름은 맵 구
             <dt>구간 계속 반복</dt>
             <dd>아래 연주 막대의 <b>[구간 고르기]</b>([⟲ 구간 반복] 옆, 휴대폰은 막대 위 손잡이로 여는 서랍 안의 [A–B])를 누르고 악보에서 첫 마디(A, 노란 테두리)와 끝 마디(B)를 차례로 누르면 그 구간이 정해지고 구간 반복이 켜집니다(재생 중이면 A부터 바로, 같은 마디를 두 번 누르면 그 한 마디, 취소는 Esc). PC는 마디를 누른 뒤 Shift를 누른 채 다른 마디를 눌러도 됩니다. 정한 범위를 끝까지 연주하면 처음으로 돌아가 멈출 때까지 계속 반복합니다. 같은 가락을 여러 번 따라 칠 때 씁니다. 재생에만 적용되고 wav 파일은 한 번 분량으로 저장됩니다. 카운트인을 켜 두면 반복할 때마다 카운트인도 다시 나옵니다.</dd>
             <dt>연습 번호</dt>
-            <dd>악보에 네모 칸으로 적힌 연습 번호(A, B, C …, 2악장 등)를 찾아 마디 칸 아래에 단추로 보여 줍니다(작은 숫자는 마디 번호). 단추를 누르면 그 마디부터 재생합니다. 옆 상자에서 '다음 번호 전까지 구간으로'를 고르면 누른 번호부터 다음 번호 앞까지를 연주 범위로 정하고 재생합니다(구간 계속 반복과 함께 쓰면 그 대목만 반복 연습). 네모 칸에 넣은 마디 번호는 연습 번호로 치지 않습니다. 연습 번호를 못 찾은 악보에서는 이 줄이 보이지 않습니다.</dd>
+            <dd>악보에 네모 칸으로 적힌 연습 번호(A, B, C …, 2악장 등)를 찾아 아래 연주 막대의 <b>진행 막대 위 눈금</b>으로 보여 줍니다(지금 번호는 노랑). 컴퓨터는 눈금 글자를, 휴대폰은 연주 막대 손잡이로 연 서랍 안 단추(작은 숫자는 마디 번호)를 누르면 그 마디부터 재생합니다. 휴대폰 눈금은 지금·다음 번호 글자만 보입니다. 진행 막대를 끌다 눈금 가까이 오면 그 번호 첫 마디에 붙습니다. 옆 상자에서 '다음 번호 전까지 구간으로'를 고르면 누른 번호부터 다음 번호 앞까지를 연주 범위로 정하고 재생합니다(구간 계속 반복과 함께 쓰면 그 대목만 반복 연습). 네모 칸에 넣은 마디 번호는 연습 번호로 치지 않습니다. 연습 번호를 못 찾은 악보에서는 이 줄이 보이지 않습니다.</dd>
             <dt>반복할 때마다 빠르게</dt>
             <dd>어려운 대목을 느리게 시작해 점점 빠르게 익힐 때 씁니다. 켜면 구간 계속 반복도 함께 켜지고, 처음에는 연습 속도의 '처음 %'(기본 70%)로 연주하다가 한 바퀴 돌 때마다 '한 번에 +%'(기본 5%)씩 빨라져 연습 속도(100%)에 이르면 그 빠르기로 계속 반복합니다. 음 높이는 그대로입니다. 아래 연주 막대에 지금 몇 번째 반복인지, 몇 %인지 보입니다. 정지(⏹)하면 처음 %로 돌아갑니다.</dd>
             <dt>카운트인</dt>
@@ -2819,6 +2849,7 @@ html:not(#_):not(#_) #famLegend { display: none; }   /* 갈래 이름은 맵 구
           <button class="play" id="playBtn" type="button" aria-label="재생"><svg viewBox="0 0 24 24" id="playIcon"><path d="M7 4.5v15l13-7.5z"/></svg></button>
           <div class="pos">
             <div class="now" id="nowText"><b>정지</b></div>
+            <div class="reh-marks" id="rehMarks" role="group" aria-label="연습 번호" hidden></div>
             <div class="bar-track" id="track" role="slider" tabindex="0" aria-label="재생 위치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="처음"><i id="trackFill"></i><b class="track-knob" id="trackKnob" aria-hidden="true"></b><span class="track-tip" id="trackTip" hidden></span></div>
           </div>
         </div>
@@ -2846,7 +2877,8 @@ html:not(#_):not(#_) #famLegend { display: none; }   /* 갈래 이름은 맵 구
 
 <template id="histTpl">
   <section class="hday"><h3>12월 25일</h3>
-      <h4>기능 업데이트 <small>27</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>28</small></h4><ul class="hlist">
+        <li><details><summary>새 디자인: 연습 번호를 진행 막대 위 눈금으로</summary><p>연습 번호(A·B·C…)가 연주 막대 위 단추 줄 대신 진행 막대 위 눈금으로 바뀌었습니다. 곡의 어디쯤인지, 다음 번호까지 얼마나 남았는지 한눈에 보이고 지금 번호는 노랗게 표시됩니다. 컴퓨터는 진행 막대가 연주 막대 맨 위 한 줄 전체로 길어졌고, 눈금 글자를 누르면 예전 단추처럼 그 번호부터 재생(또는 다음 번호 전까지 구간)합니다. 휴대폰은 지금·다음 번호만 글자로 보이고, 누르는 단추는 서랍 안에 그대로 있습니다. 진행 막대를 끌다 눈금 가까이 오면 그 번호 첫 마디에 붙습니다. 사용설명서(PDF 68쪽) 그림도 새로 찍었습니다.</p></details></li>
         <li><details><summary>사용설명서를 새 디자인으로</summary><p>사용설명서(PDF 67쪽)의 그림을 새 디자인 화면으로 모두 다시 찍고, 악기 맵(길게 눌러 설정)·메모 글꼴·휴대폰 아래 탭 막대 설명을 더했습니다. [? 사용법] 창의 '설명서 n쪽' 링크도 새 쪽 번호로 맞췄습니다.</p></details></li>
         <li><details><summary>새 디자인: 휴대폰 연주 막대·아래 탭</summary><p>휴대폰·태블릿 세로 화면에서 연주 막대가 둥근 먹색 카드로 떠 있고, 그 아래 밝은 탭 막대에 [악기]·[빠르기]·[연주]·[저장]이 아이콘과 함께 있습니다. 누르는 자리와 동작은 그대로입니다.</p></details></li>
         <li><details><summary>메모 글꼴 네 가지</summary><p>마디 메모에 기본 글꼴 말고 <b>손글씨·붓글씨·명조·굵은 글씨</b>를 쓸 수 있습니다. [메모 ▾] 설정의 '글꼴'에서 새 메모의 글꼴을 고르고, 메모를 쓰는 중에는 위 서식 줄의 [가 기본 ▾]로 그 메모만 바꿉니다. 메모 넣은 PDF·인쇄 모양 PDF에도 그 글꼴로 들어가고, MusicXML에는 글꼴 이름이 함께 갑니다. 글꼴은 처음 쓸 때 쓰인 글자만 받아 앱은 그대로 가볍습니다.</p></details></li>
@@ -15804,6 +15836,7 @@ function warnOpenSet(on, quiet) {
 function updateOut() {
   const from = +$('from').value || 1, to = +$('to').value || lastBar();
   document.querySelectorAll('.b').forEach(el => el.classList.toggle('out', +el.dataset.n < from || +el.dataset.n > to));
+  rehMarks();   // 382번: 연습 번호 눈금 자리(범위가 바뀌면)
 }
 
 // ---------- 줄 설정 (역할·소리·음량·옥타브) ----------
@@ -16001,7 +16034,7 @@ async function runPre() {
     if (!r || abort()) { if (!building) state.dirty = true; return; }   // 256번: 다 만들었어도 버리면 '새로 만들어야 함'으로
     if (audioUrl && (!state.rendered || audioUrl === state.rendered.url) && !state.playing) URL.revokeObjectURL(audioUrl);
     audioUrl = URL.createObjectURL(r.blob);
-    state.rendered = { plan: r.plan, blob: r.blob, url: audioUrl, speed: r.speed, bars: r.bars };
+    state.rendered = { plan: r.plan, blob: r.blob, url: audioUrl, speed: r.speed, bars: r.bars }; rehMarks();
     if (resumeAt) resumeAt.t = 0;   // 일시정지한 뒤 바뀐 소리면 이어 재생은 그 마디부터(시각이 달라졌을 수 있음 — resume()이 pendingBar로)
     if (window.__perfDbg) console.warn('소리 미리 만듦');
   })();
@@ -16081,7 +16114,7 @@ async function buildAudio(onProgress, o = null, bg = false, abort = null) {
   if (bg) return { plan, blob: wavBlob, speed: o.speed, bars: barsRef };
   if (audioUrl) URL.revokeObjectURL(audioUrl);
   audioUrl = URL.createObjectURL(wavBlob);
-  state.rendered = { plan, blob: wavBlob, url: audioUrl, speed: o.speed, bars: barsRef };
+  state.rendered = { plan, blob: wavBlob, url: audioUrl, speed: o.speed, bars: barsRef }; rehMarks();
 }
 // 속도를 바꾼 뒤: 뒤에서 새 속도로 소리를 다시 만들고, 다 되면 듣던 자리(같은 마디의 같은 위치)에서 이어 바꿔 끼운다
 let bgRunning = false, bgTok = 0, swapping = false;
@@ -16108,7 +16141,7 @@ function mapTime(pa, pb, t) {   // 옛 소리의 시각 → 새 소리에서 같
 function adopt(r) {
   LIVE.wait = false; tick.html = null;   // 360번
   const old = state.rendered, url = URL.createObjectURL(r.blob);
-  state.rendered = { plan: r.plan, blob: r.blob, url, speed: r.speed, bars: r.bars }; audioUrl = url;
+  state.rendered = { plan: r.plan, blob: r.blob, url, speed: r.speed, bars: r.bars }; audioUrl = url; rehMarks();
   if (resumeAt && resumeAt.t > 0) resumeAt.t = mapTime(old.plan, r.plan, resumeAt.t);
   if (state.playing && audio.src === old.url && audio.readyState >= 1) {
     const nt = mapTime(old.plan, r.plan, audio.currentTime || 0), tok = ++playTok;
@@ -16164,7 +16197,7 @@ window.__focus = () => ({ on: document.body.classList.contains('sv-focus'), off:
 $('miniUp').addEventListener('click', () => $('tPlay').scrollIntoView({ block: 'start', behavior: 'smooth' }));
 new MutationObserver(() => { $('miniNow').innerHTML = $('nowText').innerHTML; }).observe($('nowText'), { childList: true, subtree: true, characterData: true });
 new MutationObserver(() => { $('miniFill').style.width = $('trackFill').style.width; }).observe($('trackFill'), { attributes: true, attributeFilter: ['style'] });
-if ('IntersectionObserver' in window) new IntersectionObserver(es => { for (const e of es) $('mini').hidden = e.isIntersecting || !document.querySelector('#bars .b'); }).observe(document.querySelector('.transport'));
+if ('IntersectionObserver' in window) new IntersectionObserver(es => { for (const e of es) $('mini').hidden = e.isIntersecting || !document.querySelector('#bars .b'); }).observe($('playBtn'));   // 382번: PC는 .transport가 상자 없이(display: contents) 풀리므로 재생 단추로 봄
 function fmt(s) { s = Math.max(0, s); return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`; }
 // 337번: 보이는 재생 시각은 첫 마디(카운트인·앞 0.3초 뒤)를 0:00으로 — 예전에는 카운트인까지 세어 1마디가 0:06처럼 보였음. 진행 막대 길이·자리는 그대로 소리 전체
 const songT = (plan, t) => Math.max(0, t - ((plan && plan.t0) || 0)), songTotal = plan => Math.max(0, plan.total - (plan.t0 || 0));
@@ -16302,7 +16335,7 @@ function stop(silent) {
   try { audio.pause(); } catch (e) {}
   cancelAnimationFrame(raf);
   state.playing = false; setPlayIcon(false);
-  if (!silent) { svShow(-1); svNotesClear(); tick.html = null; lastNow = null; $('nowText').innerHTML = '<b>정지</b>'; document.querySelectorAll('.b.now').forEach(e => e.classList.remove('now')); }   // lastNow도 지워야 같은 마디부터 다시 재생할 때 노란 표시가 나온다
+  if (!silent) { svShow(-1); svNotesClear(); tick.html = null; lastNow = null; $('nowText').innerHTML = '<b>정지</b>'; rehCur(null); document.querySelectorAll('.b.now').forEach(e => e.classList.remove('now')); }   // lastNow도 지워야 같은 마디부터 다시 재생할 때 노란 표시가 나온다
 }
 // 반복할 때마다 빠르게: 소리는 연습 속도로 한 번 만들고, 재생 빠르기(playbackRate, 음 높이는 그대로)를 반복마다 올린다
 const rampOn = () => $('optRamp').checked && $('optLoop').checked;
@@ -16347,7 +16380,7 @@ function tick() {
     document.querySelectorAll('.b.now').forEach(e => e.classList.remove('now'));
     if (n) { const el = document.querySelector(`.b[data-n="${n}"]`); if (el) el.classList.add('now'); }
     if (viewMode === 'score') svShow(cur ? cur.idx : -1, true);   // 지금 마디는 노란색으로만 표시하고 화면은 따라 움직이지 않는다(보던 곳을 그대로 두게)
-    lastNow = n;
+    lastNow = n; rehCur(n);
   }
   raf = requestAnimationFrame(tick);
 }
@@ -16371,22 +16404,25 @@ document.addEventListener('keydown', ev => {
 let trackDrag = null;
 function barAtT(plan, t) { const bt = plan.barTimes; let k = -1; for (let i = 0; i < bt.length; i++) { if (bt[i].abs <= t + 0.01) k = i; else break; } return k >= 0 ? bt[k] : null; }
 function trackFrac(ev) { const r = $('track').getBoundingClientRect(); return r.width > 0 ? Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) : 0; }
-function trackShow(f) {
+function trackShow(f, snap) {
   const w = (f * 100).toFixed(2) + '%'; $('trackFill').style.width = w; $('trackKnob').style.left = w; tick.w = null;
-  const tip = $('trackTip'), r = state.rendered;
-  if (!r) { tip.hidden = true; return; }   // 아직 소리를 만들기 전: 손을 떼면 만든 뒤 그 자리로
-  const t = f * r.plan.total, b = barAtT(r.plan, t);
-  tip.textContent = b ? `${b.number}마디 · ${fmt(songT(r.plan, t) / spdRate())}` : '카운트인';
+  const tip = $('trackTip'), r = state.rendered, sh = snap && (state.rehearsal || [])[snap.i];
+  $('track').classList.toggle('snap', !!sh);
+  if (!r && !sh) { tip.hidden = true; return; }   // 아직 소리를 만들기 전: 손을 떼면 만든 뒤 그 자리로
+  const t = r ? f * r.plan.total : 0, b = r ? barAtT(r.plan, t) : null;
+  tip.textContent = sh ? (/^\d+$/.test(sh.text) ? `${sh.number}마디` : `${sh.text} · ${sh.number}마디`) : b ? `${b.number}마디 · ${fmt(songT(r.plan, t) / spdRate())}` : '카운트인';   // 382번: 연습 번호 눈금에 붙으면 그 번호
   tip.hidden = false;
   const tw = $('track').getBoundingClientRect().width, half = tip.offsetWidth / 2;
   tip.style.left = (tw > 2 * half ? Math.max(half, Math.min(tw - half, f * tw)) : tw / 2) + 'px';
 }
 function trackEnd(apply) {
   const d = trackDrag; if (!d) return; trackDrag = null;
-  $('track').classList.remove('drag'); $('trackTip').hidden = true;
+  $('track').classList.remove('drag', 'snap'); $('trackTip').hidden = true;
   if (!apply) return;
   if (building) return;
   if (noBars() || tempoBlocked()) return;
+  const sh = d.snap && (state.rehearsal || [])[d.snap.i];
+  if (sh) { unlockAudio(); playFromBar(sh.number); return; }   // 382번: 연습 번호 눈금에 붙여 놓았으면 그 번호 첫 마디부터
   const r = state.rendered;
   if (fresh()) { play(d.f * r.plan.total); return; }
   // 설정이 바뀌어 소리를 다시 만들어야 하면: 만든 뒤 고른 마디로 (처음이면 같은 비율 자리로)
@@ -16399,9 +16435,10 @@ $('track').addEventListener('pointerdown', ev => {
   if (ev.button !== 0 || building) return;
   ev.preventDefault();
   try { $('track').setPointerCapture(ev.pointerId); } catch (e) {}
-  trackDrag = { id: ev.pointerId, f: trackFrac(ev) }; $('track').classList.add('drag'); trackShow(trackDrag.f);
+  trackDrag = { id: ev.pointerId, f: 0, snap: null }; $('track').classList.add('drag'); trackMove(ev);
 });
-$('track').addEventListener('pointermove', ev => { if (!trackDrag || ev.pointerId !== trackDrag.id) return; trackDrag.f = trackFrac(ev); trackShow(trackDrag.f); });
+function trackMove(ev) { const f = trackFrac(ev), m = rehSnap(f, ev); trackDrag.f = m ? m.f : f; trackDrag.snap = m; trackShow(trackDrag.f, m); }
+$('track').addEventListener('pointermove', ev => { if (!trackDrag || ev.pointerId !== trackDrag.id) return; trackMove(ev); });
 $('track').addEventListener('pointerup', ev => { if (trackDrag && ev.pointerId === trackDrag.id) trackEnd(true); });
 $('track').addEventListener('pointercancel', () => { trackEnd(false); tick.w = null; if (!state.playing) { const r = state.rendered, f = r ? Math.min(1, (audio.currentTime || 0) / r.plan.total) : 0; const w = (f * 100).toFixed(1) + '%'; $('trackFill').style.width = w; $('trackKnob').style.left = w; } });
 const JUMP_PRE = 0.05;   // 마디로 옮길 때 첫 음이 잘리지 않게 그만큼 앞에서 시작(209번: 지금 마디를 셀 때도 더함)
@@ -16439,16 +16476,82 @@ function renderRehearsal() {
     const b = document.createElement('button'); b.type = 'button'; b.textContent = h.text;
     if (!/^\d+$/.test(h.text)) { const sm = document.createElement('small'); sm.textContent = h.number; b.appendChild(sm); }
     b.title = `${h.text}: ${h.number}마디`;
-    b.addEventListener('click', () => {
-      if ($('rehMode').value === 'range') {
-        const nx = list[i + 1], to = nx ? Math.max(h.number, nx.number - 1) : lastBar();
-        stop(); $('from').value = h.number; $('to').value = to; changed(); updateOut(); if (saveLinked) syncSaveFromPlay(); scheduleAutoSave();
-        if (!tempoBlocked()) { unlockAudio(); play(0); }
-      } else playFromBar(h.number);
-    });
+    b.addEventListener('click', () => rehGo(i));
     box.appendChild(b);
   });
+  rehMarks();
 }
+function rehGo(i) {
+  const list = state.rehearsal || [], h = list[i]; if (!h) return;
+  if ($('rehMode').value === 'range') {
+    const nx = list[i + 1], to = nx ? Math.max(h.number, nx.number - 1) : lastBar();
+    stop(); $('from').value = h.number; $('to').value = to; changed(); updateOut(); if (saveLinked) syncSaveFromPlay(); scheduleAutoSave();
+    if (!tempoBlocked()) { unlockAudio(); play(0); }
+  } else playFromBar(h.number);
+}
+// 382번(디자인 개편 시안): 연습 번호를 진행 막대 위 눈금으로. 자리는 만든 소리(plan.barTimes — 카운트인·반복 포함)가 지금 것이면 그 시각,
+// 아니면 연주 범위 마디 길이로 어림. PC는 눈금 글자를 눌러 예전 단추처럼(rehGo), 휴대폰은 보기만(단추는 서랍 안) — 글자는 지금·다음 번호만 마디 번호와 함께(막대가 약 120px).
+// 막대를 끄는 동안 눈금 가까이 오면 그 번호 첫 마디에 붙음(rehSnap)
+var REHM = [];
+function rehMarks() {
+  const box = $('rehMarks'); if (!box) return;
+  const list = state.score ? (state.rehearsal || []) : [];
+  const from = +$('from').value || 1, to = +$('to').value || lastBar();
+  const r = state.rendered, plan = r && fresh() && r.plan.total > 0 ? r.plan : null;
+  REHM = [];
+  if (list.length && plan) {
+    list.forEach((h, i) => { const bt = plan.barTimes.find(b => b.number === h.number); if (bt) REHM.push({ i, f: bt.abs / plan.total }); });
+  } else if (list.length) {
+    const w = b => (b.barLen && b.barLen.v > 0 ? b.barLen.v : 1), at = new Map(); let acc = 0;
+    for (const b of state.bars) { if (b.number < from || b.number > to) continue; if (!at.has(b.number)) at.set(b.number, acc); acc += w(b); }
+    if (acc > 0) list.forEach((h, i) => { if (at.has(h.number)) REHM.push({ i, f: at.get(h.number) / acc }); });
+  }
+  box.textContent = ''; box.hidden = !REHM.length;
+  for (const m of REHM) {
+    const h = list[m.i], s = document.createElement('span'), b = document.createElement('button');
+    s.className = 'rm'; s.style.left = (m.f * 100).toFixed(2) + '%';
+    b.type = 'button'; b.textContent = h.text; if (!/^\d+$/.test(h.text)) { const sm = document.createElement('small'); sm.textContent = ' ' + h.number; b.appendChild(sm); } b.title = `${h.text}: ${h.number}마디 — ${$('rehMode').value === 'range' ? '다음 번호 전까지 구간으로' : '여기부터 재생'}`;
+    b.addEventListener('click', () => rehGo(m.i));
+    s.appendChild(b); box.appendChild(s); m.el = s;
+  }
+  rehLayout(); rehCur(lastNow);
+}
+function rehLayout() {   // 글자가 겹치면 뒤 글자는 숨기고 눈금 줄만(지금 번호 글자는 늘 보임)
+  const box = $('rehMarks'); if (!box || box.hidden) return;
+  const W = box.clientWidth; if (!W) return;
+  const ph = matchMedia('(max-width: 900px)').matches;   // 휴대폰: 막대가 짧아 지금·다음 번호 글자만
+  let lastR = -1e9;
+  for (const m of REHM || []) {
+    const cl = m.el.classList, on = cl.contains('on');
+    cl.remove('nolab'); const bt = m.el.firstChild, bw = bt.offsetWidth, x = m.f * W;
+    const sh = Math.max(0, Math.min(x, Math.max(bw / 2, bw - (W - x))));   // 양 끝 글자는 막대 밖으로 나가지 않게 안쪽으로
+    bt.style.transform = `translateX(${-sh}px)`;
+    if (ph && !on && !cl.contains('next')) { cl.add('nolab'); continue; }
+    if (x - sh < lastR + 3 && !on) {
+      if (ph && lastR + 5 + bw <= W) { bt.style.transform = `translateX(${lastR + 5 - x}px)`; lastR += 5 + bw; }   // 휴대폰 다음 번호: 겹치면 지금 번호 글자 뒤로 밀어 보임
+      else cl.add('nolab');
+    } else lastR = x - sh + bw;
+  }
+}
+function rehCur(n) {   // 지금 번호(노랑)·지나간 번호·다음 번호 표시 — 휴대폰은 지금·다음 글자만 마디 번호와 함께 보임
+  const list = state.score ? (state.rehearsal || []) : [];
+  const at = n != null ? n : (+$('from').value || 1);
+  let c = -1; for (let i = 0; i < list.length; i++) if (list[i].number <= at) c = i;
+  let lay = false;
+  for (const m of REHM || []) {
+    const on = m.i === c, nx = m.i === c + 1;
+    if (on !== m.el.classList.contains('on') || nx !== m.el.classList.contains('next')) { m.el.classList.toggle('on', on); m.el.classList.toggle('next', nx); lay = true; }
+    m.el.classList.toggle('past', m.i < c);
+  }
+  if (lay) rehLayout();
+}
+function rehSnap(f, ev) {   // 끄는 자리 가까이(마우스 7px, 손가락 14px)에 눈금이 있으면 그 자리로
+  const W = $('track').getBoundingClientRect().width; if (!W || !REHM || !REHM.length) return null;
+  const thr = ev && ev.pointerType && ev.pointerType !== 'mouse' ? 14 : 7;
+  let best = null; for (const m of REHM) { const d = Math.abs(m.f - f) * W; if (d <= thr && (!best || d < best.d)) best = { d, m }; }
+  return best && best.m;
+}
+if (window.ResizeObserver) new ResizeObserver(() => rehLayout()).observe($('rehMarks'));
 // 악보로 보기에서 마디로 가기: '연주 위치 따라가기'와 상관없이 악보 칸을 그 마디로 옮기고(화면도 악보 칸으로), 그 마디를 노란 테두리로 잠깐 깜빡
 // (예전에는 연주 위치 칸(svPlace)을 옮겨 따라가기를 끈 채면 움직이지 않았다, 189번)
 let svFlashEl = null;
@@ -20456,7 +20559,7 @@ document.querySelectorAll('#fullHelp .hp-go').forEach(b => b.addEventListener('c
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-25 22:13';
+const APP_VERSION = '2026-12-25 22:53';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();
