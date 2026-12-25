@@ -39,7 +39,7 @@ export const INSTRUMENTS = {
 
 // 줄 이름으로 악기 짐작
 export function guessInstrument(name = '') {
-  if (/가야금|가야|^가\.?\s*\d|현금|^현소?\s*[0-9IⅠⅡ]*$/.test(name)) return 'gayageum';   // 현·현금 = 25현 가야금 (총보 줄임 이름)
+  if (/가야금|가야|^가\.?\s*\d|현금|^\d*\s*현소?\s*[0-9IⅠⅡ]*$/.test(name)) return 'gayageum';   // 현·현금 = 25현 가야금 (총보 줄임 이름)
   if (/거문고/.test(name)) return 'geomungo';
   if (/양금/.test(name)) return 'yanggeum';
   if (/소금/.test(name)) return 'sogeum';

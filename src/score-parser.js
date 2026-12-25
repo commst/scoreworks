@@ -684,6 +684,8 @@ export function pageLayout(pg) {
   const leftAll = pg.glyphs.filter(g => !isMusicFont(g.font) && g.x1 <= Math.min(...staves.map(s => s.x0)) + 1 && g.code > 32 && g.size < 14);
   // 숫자는 마디 번호일 수 있어 빼되, 글자 바로 뒤에 붙은 숫자('가야금2', '해금 1')는 이름의 일부로 남긴다
   const leftGlyphs = leftAll.filter(g => !isDigit(g.code) || leftAll.some(o => !isDigit(o.code) && Math.abs(o.oy - g.oy) < 1.5 && g.x0 - o.x1 > -1 && g.x0 - o.x1 < Math.max(3, g.size * 0.4)));
+  // 365번: 글자 바로 앞에 붙은 숫자('18현금 Ⅰ', '5고' — 남도아리랑)도 이름의 일부 — 예전에는 뒤에 붙은 숫자만 남겨 '현금 Ⅰ'·'고'로 읽음. 숫자가 이어지면('18') 오른쪽부터 차례로
+  for (let pass = 0; pass < 3; pass++) for (const g of leftAll) if (isDigit(g.code) && !leftGlyphs.includes(g) && leftGlyphs.some(o => Math.abs(o.oy - g.oy) < 1.5 && Math.abs(o.size - g.size) < 0.6 && o.x0 - g.x1 > -1 && o.x0 - g.x1 < Math.max(3, g.size * 0.4))) leftGlyphs.push(g);
   const nearestStaff = y => { let b = -1, bd = 26; staves.forEach((st, i) => { const d = Math.max(0, st.top - y, y - st.bottom - 4); if (d < bd) { bd = d; b = i; } }); return b; };
   // 한글 글꼴의 유니코드 표가 깨져 같은 글자로 나오는 PDF(예: '피리'→'피피', '거문고'→'거거거', '대고'→'대거'):
   // 이 쪽 이름 글자 가운데 떨어져 찍힌 같은 글자가 이어지는 이름이 둘 이상인 글꼴은 깨진 것으로 보고,
@@ -731,6 +733,13 @@ export function pageLayout(pg) {
     // x 순서로만 이으면 두 줄의 글자가 섞인다('C꽹ym가b리징al'). 글자 하나씩 세로로 쓴 이름(장/구)은 그대로 붙인다
     const rowsG = [];
     for (const g of [...gs].sort((a, b) => a.oy - b.oy)) { const r = rowsG.find(r => Math.abs(r.y - g.oy) < Math.max(1.5, g.size * 0.3)); if (r) r.g.push(g); else rowsG.push({ y: g.oy, g: [g] }); }
+    // 365번: 오선 위에 작은 글씨로 한 번 더 적은 악기 이름(남도아리랑 6.7pt — 오선 앞 이름은 7.7pt)을 함께 붙여 '소금 / 소금'·'해 / 해금 Ⅰ / 해금 Ⅱ / 소아'(아래 줄의 작은 이름 조각까지)로 읽던 것
+    //  → 이름 줄이 여럿이고 글자 크기가 다르면, 가장 큰 글자보다 확실히 작은(0.92배 아래) 한글 몇 글자짜리 줄은 뺌. 같은 이름이 두 번이면 하나만. 큰 줄이 한글 이름일 때만('Score' 머리글 + '소금'은 그대로 — Fly to the sky)
+    if (rowsG.length > 1) {
+      const med = r => { const a = r.g.map(g => g.size).sort((x, y) => x - y); return a[a.length >> 1]; }, mx = Math.max(...rowsG.map(med));
+      const cap = r => med(r) < mx * 0.92 && r.g.length <= 6 && r.g.every(g => (g.code >= 0xAC00 && g.code <= 0xD7A3) || isDigit(g.code) || g.code === 32);
+      if (rowsG.some(r => !cap(r) && r.g.some(g => g.code >= 0xAC00 && g.code <= 0xD7A3))) for (let k = rowsG.length - 1; k >= 0; k--) if (cap(rowsG[k])) rowsG.splice(k, 1);
+    }
     const readRow = list => { let raw = '', t = '', prev = null;
       for (const g of list.sort((a, b) => a.ox - b.ox)) {
         const c = g.uni || String.fromCodePoint(g.code);
@@ -758,7 +767,7 @@ export function pageLayout(pg) {
     // 한 줄 이름은 첫 글자만으로 단정하지 않음('저피'(저피리)를 저해금, '대피'를 대아쟁으로 바꾸던 것) — 두 줄 이름, 또는 타악 줄의 두 글자 '대…'(대고)만
     const parts = rowsG.map(r => { let sr = rowsG.length > 1 ? stackRow(r.g) : null; if (!sr && rowsG.length === 1 && isPercSt) { const s1 = stackRow(r.g); if (s1 === '대고') sr = s1; } if (sr) return [sr, sr]; const p = readRow(r.g); return r.g.some(g => brokenFonts.has(g.font)) ? [p[0], p[1].split(/\s+/).map(w => fixBroken(w, isPercSt)).join(' ')] : p; }).filter(p => p[1]);
     const vertical = parts.length > 1 && parts.every(p => [...p[1].replace(/\s/g, '')].length <= 1);
-    let raw = parts.map(p => p[0]).join(''), t = parts.length > 1 && !vertical ? parts.map(p => p[1]).join(' / ') : parts.map(p => p[1].replace(/\s+/g, '')).join('');
+    let raw = parts.map(p => p[0]).join(''), t = parts.length > 1 && !vertical ? parts.map(p => p[1]).filter((x, k, a) => a.indexOf(x) === k).join(' / ') : parts.map(p => p[1].replace(/\s+/g, '')).join('');   // 365번: 같은 이름 줄은 하나만
     // 일부 PDF(Finale Type3 한글 글꼴)는 둘째 글자 이후를 모두 '소'로 잘못 알려 준다 → 알려진 악기 이름으로 교정
     const MISLABEL = { '소소': '소금', '대소': '대금', '태소': '태평소', '태태소': '태평소', '해소': '해금', '양소': '양금', '가소': '가야금', '가가소': '가야금' };
     // Finale+Ghostscript의 Type3 한글 글꼴: 글자가 모두 같은 자리에 찍히고 둘째 글자부터 엉뚱한 글자로 나온다.
@@ -3201,8 +3210,8 @@ export async function loadScore(pdfjs, data, onPage) {
   const { layouts, lines } = assignLines(pages);
   const isFull = layouts.some(L => L.systems.some(g => g.length > 1));
   // 한글이 없는 제목(영문 등): 맨 위의 가장 큰 글자 줄
-  const latinTitle = () => {
-    const all = (pages[0]?.glyphs || []).filter(g => !isMusicFont(g.font) && !g.font.includes('Engraver') && g.oy < 130 && g.code >= 32);
+  const latinTitle = (yMax = 130) => {
+    const all = (pages[0]?.glyphs || []).filter(g => !isMusicFont(g.font) && !g.font.includes('Engraver') && g.oy < yMax && g.code >= 32);
     const big = Math.max(0, ...all.filter(g => g.code > 32).map(x => x.size));
     if (big < 16) return '';
     const y = all.find(g => g.size > big - 1 && g.code > 32).oy;
@@ -3220,7 +3229,12 @@ export async function loadScore(pdfjs, data, onPage) {
       if (bTop >= 24 && bTop > gTop * 1.8) g = big;
     }
     // 표지 쪽: 제목이 쪽 위쪽 1/3 안의 큰 글자로 따로 있다
-    if (!g.length && pages[0]) g = pages[0].glyphs.filter(g => !isMaestro(g) && !g.font.includes('Engraver') && g.oy < pages[0].height * 0.35 && g.code >= 0xAC00 && g.size >= 18);
+    if (!g.length && pages[0]) {
+      g = pages[0].glyphs.filter(g => !isMaestro(g) && !g.font.includes('Engraver') && g.oy < pages[0].height * 0.35 && g.code >= 0xAC00 && g.size >= 18);
+      // 365번: 표지 쪽에 영문 제목이 한글(작곡가 이름 '양 방언')보다 훨씬 크게 있으면 영문 제목 — 프론티어 총보가 '양방언'으로 읽히던 것('FRONTIER' 33pt, 이름 21.9pt)
+      if (g.length) { const yMax = pages[0].height * 0.35, latinBig = Math.max(0, ...pages[0].glyphs.filter(x => !isMusicFont(x.font) && !x.font.includes('Engraver') && x.oy < yMax && x.code > 64 && x.code < 0x2000).map(x => x.size));
+        if (latinBig >= Math.max(...g.map(x => x.size)) + 4) { const lt = latinTitle(yMax); if (lt) return lt; } }
+    }
     // 영문 제목이 한글(작곡자·빠르기 말 등)보다 훨씬 크면 영문 제목 ('Frontier', 'Fly to the sky')
     if (g.length && pages[0]) {
       const latinBig = Math.max(0, ...pages[0].glyphs.filter(x => !isMusicFont(x.font) && !x.font.includes('Engraver') && x.oy < 130 && x.code > 64 && x.code < 0x2000).map(x => x.size));
