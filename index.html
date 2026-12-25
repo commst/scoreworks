@@ -1346,13 +1346,33 @@ body.sv-mode .stage .bars-panel { row-gap: 10px; }
 .dock-speed b { min-width: 46px; text-align: center; }
 .dock-lab { color: var(--dock-soft); font-size: 13px; }
 .dock-metro { flex: none; white-space: nowrap; }
+/* 366번: 연주 막대 [♩ 메트로놈 | ▾] — ▾로 치는 단위(몇 박으로 칠지)·크기를 바로 고르는 작은 창. 고른 단위가 '박마다'가 아니면 ▾ 앞에 짧게(8분 등) */
+.dock-metro { position: relative; display: inline-flex; align-items: stretch; }
+.dock-metro .dmt-tg { border-radius: 8px 0 0 8px; padding: 0 9px 0 12px; }
+.dock-metro .dmt-more { border-radius: 0 8px 8px 0; border-left-color: transparent; padding: 0 7px; min-width: 24px; font-size: 13px; color: #dfe5f2; }
+.dock-metro .dmt-more .dmt-u:not(:empty) { margin-right: 3px; font-size: 13px; color: #ffffff; }
+.dock-metro .dmt-tg[aria-pressed="true"] + .dmt-more { border-color: var(--hi); border-left-color: rgba(246, 214, 107, .35); color: var(--hi); background: rgba(246, 214, 107, .12); }
+.dock-metro .dmt-tg[aria-pressed="true"] + .dmt-more .dmt-u { color: var(--hi); font-weight: 600; }
+.dock-metro .dmt-more[aria-expanded="true"] { background: var(--dock-2); }
+.dmt-pop { position: absolute; right: 0; bottom: calc(100% + 12px); z-index: 70; width: 318px; max-width: calc(100vw - 16px); padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; white-space: normal; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 8px 24px rgba(20, 30, 60, .24); font-size: 14px; text-align: left; }
+.dmt-pop[hidden] { display: none; }
+.dmt-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 15px; }
+.dmt-on { min-width: 64px; height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 16px; background: transparent; color: var(--muted); font-size: 13.5px; font-weight: 600; }
+.dmt-on[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.dmt-sec { margin-top: 4px; font-size: 12.5px; color: var(--muted); }
+.dmt-sec small { font-size: 11.5px; }
+.dmt-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.dmt-opts button { min-height: 34px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--ink); font-size: 13.5px; }
+.dmt-opts button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.dmt-hint { font-size: 12px; color: var(--muted); line-height: 1.4; }
+.dmt-hint:empty { display: none; }
 /* 355번(기능 ③): '내 악기' 한 번 정하기 — 악기 칸 위 줄, 줄 카드 '내 줄' 표, 연주 막대 [내 줄 빼고 반주], 보기 창 [★ 내 줄만] */
 .dock-mine { flex: none; white-space: nowrap; }
 .dock-mine .dmi-s { display: none; }
 @media (max-width: 1365px) { .dock-mine .dmi-l { display: none; } .dock-mine .dmi-s { display: inline; } }   /* 1280 폭에서 연주 막대가 두 줄로 넘어가지 않게 */
 /* 363번: [구간 고르기]가 연주 막대로 와도 1180~1440 폭에서 연주 막대가 한 줄이게 — [⟲ 반복]으로 줄이고, 메트로놈은 ♩만, 태블릿은 구간 칸을 '1 ~ 8' 모양으로 */
 @media (min-width: 901px) and (max-width: 1439px) { #dockLoop { font-size: 0; } #dockLoop::after { content: '⟲ 반복'; font-size: 14px; } }
-@media (min-width: 901px) and (max-width: 1599px) { .dock-row.has-mine .dmt-l { display: none; } }
+@media (min-width: 901px) and (max-width: 1599px) { .dock-row.has-mine .dmt-l, .dock-row.has-mine .dmt-u { display: none; } .dock-row.has-mine .transport { flex-basis: 200px; } }   /* 366번: ▾가 붙은 만큼 재생 줄 기본 폭을 줄여 한 줄 유지 */
 @media (min-width: 901px) and (max-width: 1365px) { .dock-metro .dmt-l { display: none; } .dock-row.has-mine .transport { flex-basis: 200px; } }
 @media (min-width: 901px) and (max-width: 1279px) { .dock-range .range > label, .dock-range .range > span:last-of-type { display: none; } .dock-range .range > span:first-of-type { font-size: 0; } .dock-range .range > span:first-of-type::after { content: '~'; font-size: 13px; } }
 .mine-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 2px 0 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); }
@@ -1510,7 +1530,10 @@ body.welcome .stage .vs-bar { position: static; }
   .dock-range { order: 2; }
   .dock-speed { order: 1; margin-left: auto; }   /* 211번: 속도는 재생 줄 오른쪽(폭이 모자라면 아래로) — 연주 막대 한 줄 줄임 */
   #dockLoop, #abPick { order: 3; } .dock-jump { order: 4; }   /* 휴대폰: 구간·반복·구간 고르기 한 줄, 마디 이동·속도 한 줄 */
-  .dock-metro { display: none; }
+  .dock-metro { order: 4; }   /* 366번: 휴대폰·태블릿 세로는 서랍 안(마디 이동 옆) — 예전에는 없었음 */
+  .dock:not(.dm-open) .dock-metro { display: none !important; }
+  .dmt-pop { position: fixed; left: 8px; right: 8px; width: auto; max-width: 420px; margin: 0 auto; bottom: calc(var(--dockh) + 8px); }
+  .dmt-opts button { min-height: 40px; }
   .dock-mine { order: 3; }   /* 355번: 휴대폰은 서랍 안(구간 반복 옆) */
   /* 348번(화면 ④): 휴대폰·태블릿 연주 막대는 재생 줄·설정 탭만 늘 보이고, 연습 번호·구간·구간 반복·마디 이동은 위로 밀어 여는 서랍(#dockMore) */
   .dock-more { display: flex; align-items: center; justify-content: center; gap: 6px; position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); max-width: calc(100% - 24px); height: 24px; padding: 0 14px; border: 0; border-radius: 12px 12px 0 0; background: var(--dock); color: #ffffff; font-size: 12.5px; font-weight: 600; white-space: nowrap; touch-action: none; box-shadow: 0 -3px 8px rgba(20, 30, 60, .14); }
@@ -2326,7 +2349,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
             <dd>연주 시작 전에 한 마디 동안 박에 맞춰 "똑, 딱, 딱, 딱" 클릭을 들려줍니다. 첫 박은 높은 소리입니다. 같이 칠 때 들어갈 타이밍을 잡는 용도입니다. 연주 막대의 시간은 카운트인을 빼고 1마디를 0:00으로 셉니다.
               <span class="eg">12/8, ♩.=84 → 점4분 4번 클릭 후 연주 시작</span></dd>
             <dt>메트로놈</dt>
-            <dd>연주하는 동안 내내 박마다 클릭을 깔아 줍니다. 마디 첫 박은 더 높은 소리입니다. 박은 템포 구간의 기준 음표 단위로 칩니다. 빠르기가 흔들리지 않게 연습할 때 켜세요. 클릭은 악기 소리가 적은 높은 대역의 짧은 '틱' 소리이고 음악과 따로 크기를 맞춰 묻히지 않습니다. 그래도 작으면 <b>메트로놈·카운트인 크기</b>를 '크게'·'아주 크게'로.</dd>
+            <dd>연주하는 동안 내내 박마다 클릭을 깔아 줍니다. 마디 첫 박은 더 높은 소리입니다. 박은 템포 구간의 기준 음표 단위로 칩니다. 아래 연주 막대의 <b>[♩ 메트로놈]</b>으로 켜고 끄고, 옆 <b>[▾]</b>를 누르면 몇 박으로 칠지(박마다·박 + 반박·4분·8분·16분음표마다)와 크기를 바로 고릅니다(휴대폰은 연주 막대 위 손잡이로 여는 서랍 안). 재생 중에 바꿔도 멈추지 않고 몇 초 뒤 바뀝니다. 빠르기가 흔들리지 않게 연습할 때 켜세요. 클릭은 악기 소리가 적은 높은 대역의 짧은 '틱' 소리이고 음악과 따로 크기를 맞춰 묻히지 않습니다. 그래도 작으면 <b>메트로놈·카운트인 크기</b>를 '크게'·'아주 크게'로.</dd>
             <dt>쉬는 마디 박 짚기</dt>
             <dd>칠 음이 하나도 없는 마디(여러 마디 쉼표, 빈 마디, 총보에서 고른 줄이 쉬는 마디)에서만 나무 막대 소리로 박을 짚어 줍니다. 악기 소리, 메트로놈 클릭과 다른 소리라 쉬는 구간이 바로 구분됩니다. 마디 첫 박은 높은 소리, 나머지 박은 낮은 소리입니다.
               <b>박만</b>은 기준 음표마다 한 번, <b>분박까지</b>는 박 사이를 8분음표 단위로 쪼개 작은 "착" 소리를 더합니다(점4분 박은 셋, 4분 박은 둘로 쪼갬). 쉬는 동안 아래 연주 막대에 "쉼 3/8마디"처럼 몇 번째 쉬는 마디인지도 보여 줍니다. 저장하는 파일에도 들어갑니다.
@@ -2640,7 +2663,13 @@ body, button, input, select, textarea { font-family: var(--font-body); }
       <button class="dock-btn sv-ab" id="abPick" type="button" aria-pressed="false" title="악보에서 처음 마디(A)와 끝 마디(B)를 차례로 누르면 그 구간을 되풀이합니다. PC는 마디를 누른 뒤 Shift를 누른 채 다른 마디를 눌러도 됩니다"><span class="ab-l">구간 고르기</span><span class="ab-s">A–B</span></button>
       <div class="dock-speed" role="group" aria-label="연습 속도"><span class="dock-lab">속도</span><button class="dock-btn sq" id="dockSpdDown" type="button" aria-label="느리게">−</button><b class="num" id="dockSpd">100%</b><button class="dock-btn sq" id="dockSpdUp" type="button" aria-label="빠르게">+</button></div>
       <button class="dock-btn dock-mine" id="dockMine" type="button" aria-pressed="false" hidden title="내 악기 줄 소리만 빼고 나머지(반주)를 들려줍니다. 다시 누르면 함께 들립니다">🎧 <span class="dmi-l">내 줄 빼고 반주</span><span class="dmi-s">반주만</span></button>
-      <button class="dock-btn dock-metro" id="dockMetro" type="button" aria-pressed="false" aria-label="메트로놈" title="메트로놈 켜기·끄기([연주] 칸 '메트로놈'과 같음). 음원 저장은 [저장] 칸에">♩<span class="dmt-l"> 메트로놈</span></button>
+      <span class="dock-metro" id="dockMetroWrap"><button class="dock-btn dmt-tg" id="dockMetro" type="button" aria-pressed="false" aria-label="메트로놈" title="메트로놈 켜기·끄기([연주] 칸 '메트로놈'과 같음). 옆 ▾에서 치는 단위·크기를 고릅니다">♩<span class="dmt-l"> 메트로놈</span></button><button class="dock-btn dmt-more" id="dockMetroMore" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="dockMetroPop" aria-label="메트로놈 치는 단위·크기" title="메트로놈을 몇 박으로 칠지(박마다·박 + 반박·4분·8분·16분음표마다)와 크기를 고릅니다"><span class="dmt-u" id="dockMetroU"></span>▾</button>
+        <div class="dmt-pop" id="dockMetroPop" role="group" aria-label="메트로놈 설정" hidden>
+          <div class="dmt-head"><b>메트로놈</b><button type="button" class="dmt-on" id="dmtOn" aria-pressed="false">꺼짐</button></div>
+          <div class="dmt-sec">치는 단위</div><div class="dmt-opts dmt-div" id="dmtDiv"></div>
+          <div class="dmt-hint" id="dmtHint"></div>
+          <div class="dmt-sec">크기 <small>(카운트인도 같이)</small></div><div class="dmt-opts dmt-vol" id="dmtVol"></div>
+        </div></span>
     </div>
   </div>
 </div>
@@ -2648,9 +2677,10 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 25일</h3>
-      <h4>기능 업데이트 <small>13</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>14</small></h4><ul class="hlist">
         <li><details><summary>사용설명서 PDF도 인터넷 없이</summary><p>[사용설명서 받기]나 [설명서 n쪽]으로 한 번 연 사용설명서는 이 기기에 기억해 두어, 연습실에서 인터넷이 끊겨도 열립니다. 인터넷이 되면 새 판을 받습니다.</p></details></li>
         <li><details><summary>[사용법] 창: 쓰는 순서 차례, 설명서 쪽 번호</summary><p>맨 위 [? 프로그램 사용법] 창이 쓰는 순서(① 올리기 → ② 듣기 → ③ 구간 연습 → ④ 편집 → ⑤ 저장 → ⑥ 휴대폰·그 밖)로 묶였고, 맨 위 차례 단추를 누르면 그 묶음으로 갑니다. '구간 반복 · 구간 고르기'와 '음 고치기 (편집)' 설명을 새로 넣었고, 항목 옆 [설명서 n쪽]을 누르면 사용설명서 PDF의 그 쪽이 열립니다.</p></details></li>
+        <li><details><summary>연주 막대에서 메트로놈 박 고르기</summary><p>아래 연주 막대 [♩ 메트로놈] 옆 <b>[▾]</b>를 누르면 몇 박으로 칠지(박마다·박 + 반박·4분·8분·16분음표마다)와 크기를 바로 고릅니다. 단위를 고르면 메트로놈도 켜지고, 박마다가 아니면 ▾ 앞에 '8분'처럼 보입니다. 재생 중에 켜고 끄거나 바꿔도 멈추지 않고 몇 초 뒤 바뀝니다. 휴대폰은 연주 막대 위 손잡이로 여는 서랍 안(마디 이동 옆)에 있습니다.</p></details></li>
         <li><details><summary>휴대폰: 재생하면 '악보만 보기'</summary><p>휴대폰·태블릿 세로에서 재생하면 위 막대·보기 단추·도구·마디 정보 줄·연주 막대 아래 단추를 접고 악보가 화면을 채웁니다(아이폰 13 세로 악보 칸 280 → 535px). 위 가운데 [▾ 도구]를 누르면 다시 보이고, 멈추면 저절로 돌아옵니다. 싫으면 [보기 설정 ▾] '재생하면 악보만 보기'를 끄세요. 끈 채 재생해도 악보가 연주 막대 위까지 보이게 화면을 내립니다.</p></details></li>
         <li><details><summary>휴대폰: 도구 한 줄, 위 빈 띠 없앰</summary><p>휴대폰 악보 위 도구가 [총보 전체 ▾][📝 메모 ▾][보기 설정 ▾] 한 줄입니다([확인 n]은 [보기 설정 ▾] 안). 위 막대 접기 손잡이를 보기 단추 줄 오른쪽으로 옮겨 그 위 빈 띠가 없어졌습니다.</p></details></li>
         <li><details><summary>휴대폰 가로: 악보가 보이게</summary><p>휴대폰을 가로로 들면 위 막대·보기 단추·도구 줄을 위에 붙이지 않아 화면을 밀면 악보가 보이고, 재생하면 악보만 보기로 악보가 화면을 채웁니다(연주 막대도 한 줄).</p></details></li>
@@ -15648,7 +15678,8 @@ function explainTempo() {
   if (sp !== 1) { const h = document.createElement('div'); h.style.color = 'var(--muted)'; h.textContent = `연습 속도 ${Math.round(sp * 100)}%를 적용한 실제 빠르기`; el.appendChild(h); }
   for (const l of lines) { const d = document.createElement('div'); d.textContent = l; el.appendChild(d); }
 }
-['optCount', 'optMetro', 'optMetroVol', 'optMetroDiv', 'optDyn', 'ritF', 'accF', 'optRest'].forEach(id => $(id).addEventListener('change', changed));
+['optCount', 'optDyn', 'ritF', 'accF', 'optRest'].forEach(id => $(id).addEventListener('change', changed));
+['optMetro', 'optMetroVol', 'optMetroDiv'].forEach(id => $(id).addEventListener('change', liveChanged));   // 366번: 재생 중 메트로놈 켜기·끄기·치는 단위·크기는 멈추지 않고 몇 초 뒤 바뀜(360번 줄 켜기와 같은 방식)
 $('optRepeat').addEventListener('change', () => { refreshOrder(); changed(); });
 function refreshOrder() {
   const manual = !!state.manualOrder;
@@ -16441,9 +16472,45 @@ try { if (localStorage.getItem('hapju-dockmore') === '1') dockMoreSet(true); } c
 try { const rm = localStorage.getItem('hapju-rehmode'); if (rm === 'range' || rm === 'play') $('rehMode').value = rm; } catch (e) {}
 $('rehMode').addEventListener('change', () => { try { localStorage.setItem('hapju-rehmode', $('rehMode').value); } catch (e) {} });
 // 346번: 연주 막대 [♩ 메트로놈] = [연주] 칸 '메트로놈' 체크와 같음(예전 이 자리 [음원 저장]은 [저장] 칸에만)
-function dockMetroSync() { const b = $('dockMetro'); if (b) b.setAttribute('aria-pressed', String($('optMetro').checked)); }
-$('dockMetro').addEventListener('click', () => { const c = $('optMetro'); c.checked = !c.checked; c.dispatchEvent(new Event('change', { bubbles: true })); });
-$('optMetro').addEventListener('change', dockMetroSync);
+// 366번: 옆 [▾]로 치는 단위(몇 박으로 칠지)·크기를 고르는 작은 창 — [연주] 칸 '메트로놈 치는 단위'·'메트로놈·카운트인 크기'와 같은 칸을 바꿈. 단위를 고르면 메트로놈도 켬
+function dockMetroSync() {   // 시작 때 불릴 수 있어 전역 const를 쓰지 않음(113번)
+  const b = $('dockMetro'); if (!b) return; const on = $('optMetro').checked, dv = $('optMetroDiv').value, vol = +$('optMetroVol').value || 1;
+  b.setAttribute('aria-pressed', String(on));
+  const dsel = $('optMetroDiv').selectedOptions[0], vsel = $('optMetroVol').selectedOptions[0];
+  $('dockMetroU').textContent = { beat2: '박+반', q: '4분', e: '8분', s: '16분' }[dv] || '';
+  $('dockMetroMore').title = `메트로놈 ${on ? '켜짐' : '꺼짐'} · ${dsel ? dsel.textContent : ''} · 크기 ${vsel ? vsel.textContent : ''} — 눌러서 몇 박으로 칠지(박마다·박 + 반박·4분·8분·16분음표마다)와 크기를 고릅니다`;
+  const pop = $('dockMetroPop'); if (pop.hidden) return;
+  $('dmtOn').setAttribute('aria-pressed', String(on)); $('dmtOn').textContent = on ? '켜짐' : '꺼짐';
+  for (const x of pop.querySelectorAll('[data-div]')) x.setAttribute('aria-pressed', String(x.dataset.div === dv));
+  for (const x of pop.querySelectorAll('[data-vol]')) x.setAttribute('aria-pressed', String(+x.dataset.vol === vol));
+  // '박마다'의 박 = 지금 마디 빠르기 구간의 기준 음표(12/8 곡의 점4분음표 등)
+  let hint = '';
+  try { const rows = [...state.tempoRows].sort((a, c) => a.start - c.start), n = +$('from').value || 1, r = rows.filter(x => x.start <= n).pop() || rows[0];
+    if (r && UNIT_WORD[r.unit]) hint = `박 = 빠르기 표의 기준 음표(${rows.length > 1 ? n + '마디: ' : ''}${UNIT_WORD[r.unit]}). 마디 첫 박은 강하게, 박이 아닌 분박은 작게 칩니다`; } catch (e) {}
+  $('dmtHint').textContent = hint;
+}
+function dockMetroBuild() {
+  const mk = (box, sel, key) => { box.textContent = ''; for (const o of sel.options) { const x = document.createElement('button'); x.type = 'button'; x.dataset[key] = o.value; x.textContent = o.textContent; box.appendChild(x); } };
+  mk($('dmtDiv'), $('optMetroDiv'), 'div'); mk($('dmtVol'), $('optMetroVol'), 'vol');
+}
+function dockMetroSet(open) {
+  const pop = $('dockMetroPop'); if (open && !$('dmtDiv').firstChild) dockMetroBuild();
+  pop.hidden = !open; $('dockMetroMore').setAttribute('aria-expanded', String(!!open));
+  if (open) { dockMetroSync(); const f = pop.querySelector('[aria-pressed="true"][data-div]'); if (f) f.focus({ preventScroll: true }); }
+}
+function metroSetCtl(id, v) { const c = $(id); if (c.type === 'checkbox') { if (c.checked === v) return; c.checked = v; } else { if (c.value === v) return; c.value = v; } c.dispatchEvent(new Event('change', { bubbles: true })); }
+$('dockMetro').addEventListener('click', () => metroSetCtl('optMetro', !$('optMetro').checked));
+$('dockMetroMore').addEventListener('click', ev => { ev.stopPropagation(); dockMetroSet($('dockMetroPop').hidden); });
+$('dockMetroPop').addEventListener('click', ev => {
+  const x = ev.target.closest && ev.target.closest('button'); if (!x) return;
+  if (x.id === 'dmtOn') metroSetCtl('optMetro', !$('optMetro').checked);
+  else if (x.dataset.div) { metroSetCtl('optMetroDiv', x.dataset.div); metroSetCtl('optMetro', true); }   // 단위를 고르면 듣고 싶은 것 — 꺼져 있으면 켬
+  else if (x.dataset.vol) metroSetCtl('optMetroVol', x.dataset.vol);
+  dockMetroSync();
+});
+document.addEventListener('pointerdown', ev => { if (!$('dockMetroPop').hidden && !(ev.target.closest && ev.target.closest('#dockMetroWrap'))) dockMetroSet(false); }, true);
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('dockMetroPop').hidden) { dockMetroSet(false); $('dockMetroMore').focus(); } });
+for (const id of ['optMetro', 'optMetroDiv', 'optMetroVol']) $(id).addEventListener('change', dockMetroSync);
 $('saveDiff').addEventListener('toggle', () => { if (!$('saveDiff').open && !saveLinked) { saveLinked = true; syncSaveFromPlay(); } });
 $('saveBtn').addEventListener('click', async () => {
   if (noBars()) return;
@@ -20090,7 +20157,7 @@ document.querySelectorAll('#fullHelp .hp-go').forEach(b => b.addEventListener('c
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-25 15:37';
+const APP_VERSION = '2026-12-25 15:40';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();
