@@ -1852,7 +1852,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
   --c-hanji: #F3F1EC; --c-surface: #FFFFFF; --c-surface-2: #FAF9F6; --c-sunken: #ECE9E2;
   --c-ink: #1B1F2A; --c-ink-2: #4B5263; --c-ink-3: #5A6170; --c-line: #E4E0D7; --c-line-2: #D4CFC4;
   --c-primary: #3446A8; --c-primary-ink: #FFFFFF; --c-primary-soft: #E8EAF7; --c-primary-soft-ink: #2B3A8C;
-  --c-edit: #7446C8; --c-edit-soft: #F1EBFB; --c-play: #F2C14E; --c-play-ink: #2A2108; --c-now: #FCEFC4;
+  --c-edit: #7446C8; --c-edit-soft: #F1EBFB; --c-on-edit: #fff; --c-play: #F2C14E; --c-play-ink: #2A2108; --c-now: #FCEFC4;
   --c-danger: #C2453A; --c-danger-soft: #FBE9E6; --c-warn: #A8620E; --c-warn-soft: #FBF0DE; --c-ok: #2E8B6E; --c-ok-ink: #2E7A5F;
   --c-wind: #2E8B6E; --c-string: #3F63C9; --c-perc: #D0603A; --c-etc: #8A5CC7;
   --c-wind-soft: #E1F0E9; --c-wind-ink: #1D664F; --c-string-soft: #E5EBFA; --c-string-ink: #2C4AA0; --c-perc-soft: #FBE8DF; --c-perc-ink: #A2452A;
@@ -1876,7 +1876,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
   --c-hanji: #111319; --c-surface: #1A1D25; --c-surface-2: #20242D; --c-sunken: #0D0F14;
   --c-ink: #ECEEF3; --c-ink-2: #B4BAC6; --c-ink-3: #A3AAB8; --c-line: #2A2F3A; --c-line-2: #363C49;
   --c-primary: #9AA8F5; --c-primary-ink: #12162B; --c-primary-soft: #262C4A; --c-primary-soft-ink: #C9D0FA;
-  --c-edit: #B497F0; --c-edit-soft: #2C2440; --c-play: #F2C14E; --c-play-ink: #2A2108; --c-now: #4A3F22;
+  --c-edit: #B497F0; --c-edit-soft: #2C2440; --c-on-edit: #1B1430; --c-play: #F2C14E; --c-play-ink: #2A2108; --c-now: #4A3F22;
   --c-danger: #F08A76; --c-danger-soft: #3A2220; --c-warn: #F0B45F; --c-warn-soft: #352A19; --c-ok: #6CCBA6; --c-ok-ink: #6CCBA6;
   --c-wind: #4FB58F; --c-string: #7F99EC; --c-perc: #EB8A68; --c-etc: #B08FE6;
   --c-wind-soft: #183329; --c-wind-ink: #8FD8BC; --c-string-soft: #1F2945; --c-string-ink: #B3C4F7; --c-perc-soft: #3A2219; --c-perc-ink: #F4B49B;
@@ -1895,7 +1895,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
   --c-hanji: #111319; --c-surface: #1A1D25; --c-surface-2: #20242D; --c-sunken: #0D0F14;
   --c-ink: #ECEEF3; --c-ink-2: #B4BAC6; --c-ink-3: #A3AAB8; --c-line: #2A2F3A; --c-line-2: #363C49;
   --c-primary: #9AA8F5; --c-primary-ink: #12162B; --c-primary-soft: #262C4A; --c-primary-soft-ink: #C9D0FA;
-  --c-edit: #B497F0; --c-edit-soft: #2C2440; --c-play: #F2C14E; --c-play-ink: #2A2108; --c-now: #4A3F22;
+  --c-edit: #B497F0; --c-edit-soft: #2C2440; --c-on-edit: #1B1430; --c-play: #F2C14E; --c-play-ink: #2A2108; --c-now: #4A3F22;
   --c-danger: #F08A76; --c-danger-soft: #3A2220; --c-warn: #F0B45F; --c-warn-soft: #352A19; --c-ok: #6CCBA6; --c-ok-ink: #6CCBA6;
   --c-wind: #4FB58F; --c-string: #7F99EC; --c-perc: #EB8A68; --c-etc: #B08FE6;
   --c-wind-soft: #183329; --c-wind-ink: #8FD8BC; --c-string-soft: #1F2945; --c-string-ink: #B3C4F7; --c-perc-soft: #3A2219; --c-perc-ink: #F4B49B;
@@ -1933,7 +1933,7 @@ html:not(#_):not(#_) .stage .view-switch button[aria-pressed="true"] { backgroun
 html:not(#_):not(#_) .sv-modes { background: var(--c-sunken); }
 html:not(#_):not(#_) .sv-modes .btn { color: var(--c-ink); }
 html:not(#_):not(#_) .sv-modes .btn[aria-pressed="true"], html:not(#_):not(#_) .sv-modes .btn[aria-pressed="true"]:hover { background: var(--c-surface); color: var(--c-ink); box-shadow: 0 1px 2px rgba(27, 31, 42, .12), 0 0 0 .5px rgba(27, 31, 42, .06); }
-html:not(#_):not(#_) .sv-modes #svEdit[aria-pressed="true"], html:not(#_):not(#_) .sv-modes #svEdit[aria-pressed="true"]:hover { background: var(--c-edit); color: #fff; box-shadow: none; }
+html:not(#_):not(#_) .sv-modes #svEdit[aria-pressed="true"], html:not(#_):not(#_) .sv-modes #svEdit[aria-pressed="true"]:hover { background: var(--c-edit); color: var(--c-on-edit); box-shadow: none; }
 /* 마디 정보 줄 칩 */
 html:not(#_):not(#_) .sv-info .si-chip { border-color: transparent; background: var(--c-surface); }
 html:not(#_):not(#_) .sv-info .si-chip.edit { color: var(--c-edit); }
@@ -1974,12 +1974,24 @@ body:not(.welcome) .score-view:not(.sv-full) .sv-tools:not(#_) { background: var
 body:not(.welcome) .score-view:not(.sv-full) .sv-wrap:not(.rec-wrap):not(#_):not(#_) { background: transparent; border-color: transparent; }
 body:not(.welcome) .score-view:not(.sv-full) .sv-wrap.rec-wrap:not(#_):not(#_) { border-color: transparent; box-shadow: var(--sh-2); }   /* 인식 악보는 흰 종이 한 장 그대로 */
 .sv-page:not(#_) { box-shadow: var(--sh-2); }
+
+/* 377번 디자인 개편 4-3: 편집 화면 — 편집은 자주색 하나로(음표판·검사기의 켠 단추, 악보 칸 둘레), 음표판·검사기는 떠 있는 카드 */
+html:not(#_):not(#_) .score-view.sv-editing .sv-panes { outline-color: var(--c-edit); }
+html:not(#_):not(#_) .ed-pal { border-color: transparent; border-radius: 16px; box-shadow: var(--sh-3); background: var(--c-surface); }
+html:not(#_):not(#_) .ed-pal button { border-color: transparent; background: transparent; }
+html:not(#_):not(#_) .ed-pal select.pal-dyn { border-color: transparent; background: var(--c-surface-2); }
+html:not(#_):not(#_) .ed-pal button:not(:disabled):not([aria-disabled="true"]):not([aria-pressed="true"]):hover { background: var(--c-edit-soft); }
+html:not(#_):not(#_) .ed-pal button[aria-pressed="true"], html:not(#_):not(#_) .ed-insp button[aria-pressed="true"] { background: var(--c-edit); color: var(--c-on-edit); border-color: var(--c-edit); }
+html:not(#_):not(#_) .ed-pal .pal-grp { border-right-color: var(--c-line); }
+html:not(#_):not(#_) .ed-insp { border-color: transparent; border-radius: 16px; box-shadow: var(--sh-3); }
+html:not(#_):not(#_) .ed-insp button:not(.primary):not([aria-pressed="true"]) { border-color: var(--c-line); background: var(--c-surface); }
+html:not(#_):not(#_) .memo-fb .ic { width: 15px; height: 15px; }
 </style>
 </head>
 <body>
 
 <!-- 374번: 선 아이콘 한 벌(Lucide, ISC 허가 https://lucide.dev — 무료, 저작권 표시 뒤 자유롭게 씀). 쓰는 법: <svg class="ic"><use href="#i-이름"/></svg>, 코드에서는 IC('이름') -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><symbol id="i-sticky-note" viewBox="0 0 24 24"><path d="M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z"/> <path d="M15 3v5a1 1 0 0 0 1 1h5"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/> <path d="m15 5 4 4"/></symbol><symbol id="i-maximize" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"/> <path d="M21 8V5a2 2 0 0 0-2-2h-3"/> <path d="M3 16v3a2 2 0 0 0 2 2h3"/> <path d="M16 21h3a2 2 0 0 0 2-2v-3"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/> <path d="m6 6 12 12"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/> <path d="M12 16v-4"/> <path d="M12 8h.01"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/> <path d="M3 11v-1a4 4 0 0 1 4-4h14"/> <path d="m7 22-4-4 4-4"/> <path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol><symbol id="i-headphones" viewBox="0 0 24 24"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></symbol><symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/> <path d="M12 9v4"/> <path d="M12 17h.01"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/> <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/> <path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol><symbol id="i-keyboard" viewBox="0 0 24 24"><path d="M10 8h.01"/> <path d="M12 12h.01"/> <path d="M14 8h.01"/> <path d="M16 12h.01"/> <path d="M18 8h.01"/> <path d="M6 8h.01"/> <path d="M7 16h10"/> <path d="M8 12h.01"/> <rect width="20" height="16" x="2" y="4" rx="2"/></symbol><symbol id="i-undo-2" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6"/> <path d="M14 11v6"/> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/> <path d="M3 6h18"/> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M3 5h.01"/> <path d="M3 12h.01"/> <path d="M3 19h.01"/> <path d="M8 5h13"/> <path d="M8 12h13"/> <path d="M8 19h13"/></symbol><symbol id="i-circle-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/> <path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/> <path d="M12 17h.01"/></symbol><symbol id="i-folder-open" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><symbol id="i-sticky-note" viewBox="0 0 24 24"><path d="M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z"/> <path d="M15 3v5a1 1 0 0 0 1 1h5"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/> <path d="m15 5 4 4"/></symbol><symbol id="i-maximize" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"/> <path d="M21 8V5a2 2 0 0 0-2-2h-3"/> <path d="M3 16v3a2 2 0 0 0 2 2h3"/> <path d="M16 21h3a2 2 0 0 0 2-2v-3"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/> <path d="m6 6 12 12"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/> <path d="M12 16v-4"/> <path d="M12 8h.01"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/> <path d="M3 11v-1a4 4 0 0 1 4-4h14"/> <path d="m7 22-4-4 4-4"/> <path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol><symbol id="i-headphones" viewBox="0 0 24 24"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></symbol><symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/> <path d="M12 9v4"/> <path d="M12 17h.01"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/> <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/> <path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol><symbol id="i-keyboard" viewBox="0 0 24 24"><path d="M10 8h.01"/> <path d="M12 12h.01"/> <path d="M14 8h.01"/> <path d="M16 12h.01"/> <path d="M18 8h.01"/> <path d="M6 8h.01"/> <path d="M7 16h10"/> <path d="M8 12h.01"/> <rect width="20" height="16" x="2" y="4" rx="2"/></symbol><symbol id="i-undo-2" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6"/> <path d="M14 11v6"/> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/> <path d="M3 6h18"/> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M3 5h.01"/> <path d="M3 12h.01"/> <path d="M3 19h.01"/> <path d="M8 5h13"/> <path d="M8 12h13"/> <path d="M8 19h13"/></symbol><symbol id="i-circle-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/> <path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/> <path d="M12 17h.01"/></symbol><symbol id="i-folder-open" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-mouse-pointer-2" viewBox="0 0 24 24"><path d="M13.97 15.76a3 3 0 0 1 1.8-1.8l5.71-2.08a1 1 0 0 0-.1-1.8l-17-7a1 1 0 0 0-1.3 1.3l7 17a1 1 0 0 0 1.86-.04z" /></symbol><symbol id="i-volume-2" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <path d="M16 9a5 5 0 0 1 0 6" /> <path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></symbol><symbol id="i-volume-x" viewBox="0 0 24 24"><path d="M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z" /> <path d="m16.5 14.5 5-5" /> <path d="m16.5 9.5 5 5" /></symbol></svg>
 <div class="app2" id="app2">
   <div class="msg openext" id="bootMsg" role="alert"><span id="bootText">이 화면에서는 프로그램이 실행되지 않습니다. 카카오톡·파일 앱·메일에서 html 파일을 누르면 미리보기로 열려 버튼이 동작하지 않습니다. 컴퓨터에서는 파일을 내려받아 두 번 누르면 브라우저에서 열리고, 안드로이드는 파일을 저장한 뒤 [다른 앱으로 열기] → Chrome을 고르세요. 아이폰·아이패드는 파일로는 열 수 없어 웹 주소(링크)로 열어야 합니다.</span>
     <a class="btn primary" id="bootOpen" href="https://commst.github.io/scoreworks/" target="_blank" rel="noopener">브라우저에서 실행</a></div>
@@ -2762,7 +2774,8 @@ body:not(.welcome) .score-view:not(.sv-full) .sv-wrap.rec-wrap:not(#_):not(#_) {
 
 <template id="histTpl">
   <section class="hday"><h3>12월 25일</h3>
-      <h4>기능 업데이트 <small>22</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>23</small></h4><ul class="hlist">
+        <li><details><summary>새 디자인: 편집 화면은 자주색</summary><p>편집을 켜면 악보 칸 둘레와 음표판·검사기에서 켠 단추가 모두 자주색이라 연습 화면과 한눈에 구별됩니다. 음표판과 검사기는 떠 있는 카드가 되었고, 🗑·↶·⌨️·🔊 대신 같은 모양의 선 아이콘을 씁니다.</p></details></li>
         <li><details><summary>새 디자인: 악보가 종이 한 장처럼</summary><p>연습 화면에서 악보 둘레의 테두리와 흰 판을 걷어 내, 한지색 바탕 위에 악보 쪽만 종이처럼 떠 보입니다. 인식 악보는 흰 종이 한 장 그대로입니다.</p></details></li>
         <li><details><summary>새 디자인: 컴퓨터 연주 막대가 떠 있게</summary><p>컴퓨터 화면에서 아래 연주 막대가 바닥에 붙지 않고 양옆·아래를 조금 띄운 둥근 먹색 막대로 떠 있습니다. 연습 번호는 테두리 없는 알약 모양(고른 번호는 송화색)입니다. 단추 자리는 그대로이고, 휴대폰은 바닥에 붙은 그대로입니다.</p></details></li>
         <li><details><summary>새 디자인 3단계: 선 아이콘</summary><p>📝·✎·⛶·⟲·🎧 같은 그림 글자가 기기마다 모양이 달라, 악보 위 도구 줄([전체화면]·[메모]·[편집]·[경고])과 연주 막대([구간 반복]·[내 줄 빼고 반주]), 설정 칸 [자세히] 단추를 같은 굵기의 선 아이콘으로 바꿨습니다. 앱 안에 들어 있어 인터넷 없이도 보입니다.</p></details></li>
@@ -13679,7 +13692,7 @@ function palRender() {
   const PAL_EXTRA = ['잇기·성부', '꾸밈', '마디', '복사'];   // 352번: 자주 안 쓰는 묶음 — [더 ▾]를 눌러야 보임(자판은 늘 됨)
   el.classList.toggle('pal-more', !!PAL.more);
   const grp = (l, ...xs) => { const g = tipNode('span', 'pal-grp' + (PAL_EXTRA.includes(l) ? ' pal-extra' : '')); g.dataset.l = l; g.setAttribute('role', 'group'); g.setAttribute('aria-label', l); g.append(...xs); el.append(g); return g; };   // 249번: 묶음마다 이름(도구·길이·높이·잇기·성부·되돌리기)
-  grp('도구', btn('↖ 고르기', () => palSetMode('sel'), { pressed: PAL.mode === 'sel', title: '음을 눌러 고르기 (Esc)' }), btn('음표 넣기', () => palSetMode(PAL.mode === 'note' ? 'sel' : 'note'), { icon: noteIcon('q', '<path d="M17 25h7M20.5 21.5v7" stroke="currentColor" stroke-width="1.8"/>'), iconText: '넣기', pressed: PAL.mode === 'note', cls: 'pal-ins-b', title: '오선 위를 누르면 그 박·그 높이에 음표 (N)' }), btn('지우기(쉼표로)', () => palSetMode(PAL.mode === 'rest' ? 'sel' : 'rest'), { icon: ICON_REST, iconText: '지우기', pressed: PAL.mode === 'rest', title: '누르는 음을 지움(쉼표가 됨) (R)' }), btn('음 듣기', () => nsSet(!NS.on), { icon: NS.on ? '🔊' : '🔇', iconText: '소리', pressed: NS.on, cls: 'pal-snd-b', title: NS.on ? '음을 고르거나 바꾸면 그 음 소리를 들려줌 — 누르면 끔' : '음 소리 꺼짐 — 누르면 켬(음을 고르거나 바꾸면 그 음 소리)' }));
+  grp('도구', btn('고르기', () => palSetMode('sel'), { icon: IC('mouse-pointer-2'), iconText: '고르기', pressed: PAL.mode === 'sel', title: '음을 눌러 고르기 (Esc)' }), btn('음표 넣기', () => palSetMode(PAL.mode === 'note' ? 'sel' : 'note'), { icon: noteIcon('q', '<path d="M17 25h7M20.5 21.5v7" stroke="currentColor" stroke-width="1.8"/>'), iconText: '넣기', pressed: PAL.mode === 'note', cls: 'pal-ins-b', title: '오선 위를 누르면 그 박·그 높이에 음표 (N)' }), btn('지우기(쉼표로)', () => palSetMode(PAL.mode === 'rest' ? 'sel' : 'rest'), { icon: ICON_REST, iconText: '지우기', pressed: PAL.mode === 'rest', title: '누르는 음을 지움(쉼표가 됨) (R)' }), btn('음 듣기', () => nsSet(!NS.on), { icon: IC(NS.on ? 'volume-2' : 'volume-x'), iconText: '소리', pressed: NS.on, cls: 'pal-snd-b', title: NS.on ? '음을 고르거나 바꾸면 그 음 소리를 들려줌 — 누르면 끔' : '음 소리 꺼짐 — 누르면 켬(음을 고르거나 바꾸면 그 음 소리)' }));
   const selDur = c && !c.s.tie && PAL.mode === 'sel';
   grp('길이', ...ED_DUR.map(([v, t], i) => palDurBtn(v, btn(t + '음표', () => { if (Date.now() - (PAL.dragDone || 0) < 400) return; PAL.dur = v; PAL.dot = false; PAL.tri = false; if (selDur) edDur(v); palRender(); }, { icon: noteIcon(NOTE_KIND[i]), pressed: (selDur ? String(c.ce.dur) === v : PAL.dur === v && !PAL.dot && !PAL.tri) || (!selDur && PAL.dur === v), title: `${t}음표 (${i + 1})${selDur ? ' — 고른 음 길이' : ' — 넣을 길이'} · 악보로 끌어다 놓으면 그 자리에 넣기` }))),
     btn('점', () => { if (selDur) edDot(); else { PAL.dot = !PAL.dot; if (PAL.dot) PAL.tri = false; palRender(); } }, { icon: ICON_DOT, pressed: !selDur && PAL.dot, title: '점 (.)' }),
@@ -13703,8 +13716,8 @@ function palRender() {
       mk('pal-ks', '고른 마디부터 조표 고치기(소리 높이는 그대로)', [...Array.from({ length: 15 }, (_, i) => [String(i - 7), ksName(i - 7)]), ['-', '악보대로']], kfNow != null ? '조표 ' + (kfNow ? (kfNow > 0 ? '♯' : '♭') + Math.abs(kfNow) : '♮') : '조표', v => metaSet('ks', v == null ? null : +v)),
       btn('빠르기', () => { const bb = state.bars[c.k]; if (bb) insertTempoAt(bb.number); }, { disabled: !c, cls: 'pal-tempo-b', title: '고른 마디부터 빠르기 바꾸기(빠르기 표에 줄을 더함)' })); }
   grp('복사', btn('범위', () => { PAL.rng = !PAL.rng; palRender(); if (PAL.rng) showMsg('범위: 첫 음을 고른 뒤 끝 음을 누르세요(컴퓨터는 Shift+누르기).'); }, { pressed: !!PAL.rng, cls: 'pal-rng-b', title: '켜고 음을 누르면 고른 음부터 그 음까지 범위 (Shift+누르기)' }), btn('복사', () => clipCopy(false), { disabled: !c && !ED.rng, cls: 'pal-copy-b', title: '고른 음·범위 복사 (Ctrl+C)' }), btn('붙여넣기', clipPaste, { disabled: !ED.clip || (!c && !ED.ptgt && !(PAL.mode === 'note' && ED.cur)), cls: 'pal-paste-b', title: ED.clip ? `복사한 음 ${ED.clip.cnt}개를 고른 음 자리부터 붙이기 (Ctrl+V)` : '먼저 복사하세요' }));
-  grp('되돌리기', btn('🗑', () => ED.rng ? rngClear() : palDelete(), { disabled: no && !ED.rng, cls: 'pal-del-b', title: '고른 음(범위) 지우기 (Delete)' }),
-    (b => { if (!canUndo) b.setAttribute('aria-disabled', 'true'); return b; })(btn('↶ 되돌리기', undoTap, { cls: 'pal-undo-b', title: canUndo ? '방금 한 편집을 하나씩 되돌리기 (Ctrl+Z)' : '되돌릴 편집이 없습니다' })),   // 287번: 흐려도 누를 수 있게(누르면 '더 되돌릴 편집이 없습니다')
+  grp('되돌리기', btn('고른 음 지우기', () => ED.rng ? rngClear() : palDelete(), { icon: IC('trash-2'), disabled: no && !ED.rng, cls: 'pal-del-b', title: '고른 음(범위) 지우기 (Delete)' }),
+    (b => { if (!canUndo) b.setAttribute('aria-disabled', 'true'); return b; })(btn('되돌리기', undoTap, { icon: IC('undo-2'), iconText: '되돌리기', cls: 'pal-undo-b', title: canUndo ? '방금 한 편집을 하나씩 되돌리기 (Ctrl+Z)' : '되돌릴 편집이 없습니다' })),   // 287번: 흐려도 누를 수 있게(누르면 '더 되돌릴 편집이 없습니다')
     btn('마디 모두 되돌리기', () => { const n = state.bars[c.k] ? state.bars[c.k].number : c.bi + 1; if (clearLineBar(c.key, c.bi)) showMsg(`${n}마디 ${c.name} 수정을 모두 되돌렸습니다. 다시 살리려면 ↶ 되돌리기.`); }, { disabled: !barEd, cls: 'pal-undoall-b', title: barEd ? '고른 음이 있는 마디(이 악기)의 수정을 모두 원래대로' : '음을 고르면 그 마디의 수정을 모두 되돌립니다(고친 것이 있을 때)' }));
   { const g = grp('더 보기', btn(PAL.more ? '접기 ▴' : '더 ▾', () => { PAL.more = !PAL.more; try { localStorage.setItem('hapju-palmore', PAL.more ? '1' : '0'); } catch (e) {} palRender(); }, { cls: 'pal-more-b', pressed: !!PAL.more, title: PAL.more ? '잇기·성부·꾸밈·마디·복사 묶음 접기' : '잇기·성부(붙임줄·화음)·꾸밈(악센트·이음줄·셈여림)·마디(박자·조표·빠르기)·복사 묶음 펴기' })); g.dataset.l = ''; g.classList.add('pal-more-g'); }   // 352번
   const hint = PAL.mode === 'note' ? `넣기: 오선 위를 누르면 ${durName(String(palDur()))} · ${PAL.voice === 'R' ? '윗' : '아랫'}성부${PAL.chord ? ' · 화음' : ''}${SV_TOUCH ? '' : ' · 자판 C~B 음 · 0 쉼표 · Shift+글자 화음 · T 붙임줄'}` : PAL.mode === 'rest' ? '지우기: 누르는 음을 지웁니다' : '';
@@ -14380,7 +14393,7 @@ function edRender() {
   { const ok = barOk(c.key, c.bi), row = tipNode('div', 'ei-row');
     row.append(btn(ok ? '✓ 맞음 (확인함)' : '✓ 이 마디 맞음', () => setBarOk(c.key, c.bi, !ok), { cls: 'ei-ok', pressed: ok, title: ok ? `${c.name} ${c.nb.number}마디를 확인할 곳으로 되돌립니다` : `${c.name} ${c.nb.number}마디를 PDF와 견줘 맞다고 표시합니다 — 겹쳐 보기·MusicXML 확인 창의 확인할 곳에서 빠짐` }));
     el.append(row); }
-  if (!SV_TOUCH) { const kr = tipNode('div', 'ei-keys'); kr.append(btn('⌨️ 단축키', openKeysDlg, { cls: 'ei-keys-b', title: '편집 자판·마우스 쓰는 법 모두 보기 (?)' }), tipNode('span', '', ' 음 머리를 위아래로 끌면 높이, 누르면 그 음 소리')); el.append(kr); }   // 352번: 긴 단축키 글 → [⌨️ 단축키] 창
+  if (!SV_TOUCH) { const kr = tipNode('div', 'ei-keys'); kr.append(btn('단축키', openKeysDlg, { icon: IC('keyboard'), iconText: '단축키', cls: 'ei-keys-b', title: '편집 자판·마우스 쓰는 법 모두 보기 (?)' }), tipNode('span', '', ' 음 머리를 위아래로 끌면 높이, 누르면 그 음 소리')); el.append(kr); }   // 352번: 긴 단축키 글 → [⌨️ 단축키] 창
   el.scrollTop = keep;
   palRender();
 }
@@ -14730,7 +14743,7 @@ function memoStartEdit(tag, id, isNew, pos) {
   [['작게', 1], ['보통', 2], ['크게', 3], ['아주 크게', 4]].forEach(([nm, s]) => { const sb = tipNode('button', 'memo-fs', '가'); sb.type = 'button'; sb.dataset.s = s; sb.style.fontSize = [0, 11, 13, 16, 19][s] + 'px'; sb.title = `${nm} — 고른 글(없으면 메모 전체)`; sb.setAttribute('aria-label', '글자 ' + nm); sb.addEventListener('click', () => memoApply('s', s)); fmt.append(sb); });
   fmt.append(tipNode('span', 'memo-sep'));
   const rs = tipNode('button', 'memo-fb', '↺ 자리'); rs.type = 'button'; rs.title = '끌어 옮긴 메모를 처음 자리(마디 왼쪽 위)로 되돌립니다'; rs.hidden = !(M && M.x != null); rs.addEventListener('click', () => { E.reset = true; memoEndEdit(true); });
-  const del = tipNode('button', 'memo-fb', '🗑'); del.type = 'button'; del.title = '이 메모 지우기'; del.setAttribute('aria-label', '메모 지우기'); del.addEventListener('click', () => { E.body.textContent = ''; memoEndEdit(true); });
+  const del = tipNode('button', 'memo-fb'); del.innerHTML = IC('trash-2'); del.type = 'button'; del.title = '이 메모 지우기'; del.setAttribute('aria-label', '메모 지우기'); del.addEventListener('click', () => { E.body.textContent = ''; memoEndEdit(true); });
   const ok = tipNode('button', 'memo-fb pri', '완료'); ok.type = 'button'; ok.title = '저장(Enter)'; ok.addEventListener('click', () => memoEndEdit(true));
   fmt.append(rs, del, ok); document.body.appendChild(fmt);
   body.addEventListener('keydown', E.kd = ev => {
@@ -20269,7 +20282,7 @@ document.querySelectorAll('#fullHelp .hp-go').forEach(b => b.addEventListener('c
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-25 20:56';
+const APP_VERSION = '2026-12-25 21:19';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();
