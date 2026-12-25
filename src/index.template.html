@@ -1904,6 +1904,45 @@ body, button, input, select, textarea { font-family: var(--font-body); }
   --wm-a: #EEF1FB; --wm-b1: #9AA8F5; --wm-b2: #B497F0; --wm-b3: #F29AB8;
   color-scheme: dark;
 }
+
+/* ===== 디자인 4 부품 (373번, 디자인 개편 2단계) =====
+   단추 4종(주 단추 쪽빛 채움 · 연한 단추 · 글자 단추 · 위험) 모양을 한 벌로, 고르기 칸은 '흰 판이 떠오름', 편집은 자주색, 떠 있는 판(메뉴·창)은 테두리 대신 그림자.
+   html:not(#_):not(#_)는 예전 층(:root:not(#_) …)보다 앞서게 하려는 것. 크기(높이·여백)는 그대로 둠 — 배치가 바뀌지 않게 */
+html:not(#_):not(#_) .btn { transition: background-color .12s, color .12s, box-shadow .12s, transform .08s; }
+html:not(#_):not(#_) .btn:active:not(:disabled) { transform: scale(.97); }
+html:not(#_):not(#_) .btn.primary { background: var(--c-primary); border-color: var(--c-primary); color: var(--c-primary-ink); }
+html:not(#_):not(#_) .btn.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--c-primary) 88%, #000); }
+/* 연한 단추(기본): 테두리 없이 옅은 쪽빛 */
+html:not(#_):not(#_) .btn:not(.primary):not([aria-pressed="true"]) { border-color: transparent; }
+html:not(#_):not(#_) .btn:not(.primary):not([aria-pressed="true"]):hover:not(:disabled) { border-color: transparent; background: var(--b-hover); }
+html:not(#_):not(#_) .btn:focus-visible { outline: 3px solid color-mix(in srgb, var(--c-primary) 45%, transparent); outline-offset: 2px; }
+html:not(#_):not(#_) .btn.danger, html:not(#_):not(#_) .btn.tb-report { color: var(--c-danger); }
+/* 도구 줄: 글자 단추(테두리 없음, 올리면 바탕) */
+html:not(#_):not(#_) .sv-tools .btn:not(.primary):not([aria-pressed="true"]):not(.sv-modes .btn) { background: transparent; border-color: transparent; color: var(--c-ink); }
+html:not(#_):not(#_) .sv-tools .btn:not(.primary):not([aria-pressed="true"]):not(.sv-modes .btn):hover { background: var(--c-sunken); }
+/* 고르기 칸(보기·연습|편집·음표만|율명|구음): 고른 칸은 흰 판이 떠오름 */
+html:not(#_):not(#_) .stage .view-switch { background: var(--c-sunken); border-radius: 12px; }
+html:not(#_):not(#_) .stage .view-switch button { border-radius: 9px; color: var(--c-ink); font-weight: 600; }
+html:not(#_):not(#_) .stage .view-switch button[aria-pressed="true"] { background: var(--c-surface); color: var(--c-ink); box-shadow: 0 1px 2px rgba(27, 31, 42, .12), 0 0 0 .5px rgba(27, 31, 42, .06); }
+html:not(#_):not(#_) .sv-modes { background: var(--c-sunken); }
+html:not(#_):not(#_) .sv-modes .btn { color: var(--c-ink); }
+html:not(#_):not(#_) .sv-modes .btn[aria-pressed="true"], html:not(#_):not(#_) .sv-modes .btn[aria-pressed="true"]:hover { background: var(--c-surface); color: var(--c-ink); box-shadow: 0 1px 2px rgba(27, 31, 42, .12), 0 0 0 .5px rgba(27, 31, 42, .06); }
+html:not(#_):not(#_) .sv-modes #svEdit[aria-pressed="true"], html:not(#_):not(#_) .sv-modes #svEdit[aria-pressed="true"]:hover { background: var(--c-edit); color: #fff; box-shadow: none; }
+/* 마디 정보 줄 칩 */
+html:not(#_):not(#_) .sv-info .si-chip { border-color: transparent; background: var(--c-surface); }
+html:not(#_):not(#_) .sv-info .si-chip.edit { color: var(--c-edit); }
+html:not(#_):not(#_) .sv-info .si-more { border-color: transparent; border-radius: var(--rad-full); }
+/* 떠 있는 판: 테두리 대신 그림자, 모서리 14 */
+html:not(#_):not(#_) .sv-part-pop, html:not(#_):not(#_) .memo-pop, html:not(#_):not(#_) .sv-rev-pop, html:not(#_):not(#_) .dmt-pop, html:not(#_):not(#_) .vs-more-pop, html:not(#_):not(#_) .bar-tip { border-color: transparent; border-radius: 14px; box-shadow: var(--sh-3); }
+@media (min-width: 901px) { html:not(#_):not(#_) .sv-tools .sv-pop { border-color: transparent; border-radius: 14px; box-shadow: var(--sh-3); } }
+/* 알림: 흰 판에 그림자, 왼쪽 색 띠는 그대로 */
+html:not(#_):not(#_) .app2 > #msg { background: var(--c-surface); border-radius: 14px; box-shadow: var(--sh-3); }
+body.welcome .app2 > #msg:not(#_):not(#_) { box-shadow: var(--sh-1); }
+/* 고르기 상자·스위치 색 */
+html:not(#_):not(#_) input[type="checkbox"], html:not(#_):not(#_) input[type="radio"], html:not(#_):not(#_) input[type="range"] { accent-color: var(--c-primary); }
+html:not(#_):not(#_) .lsw[aria-checked="true"], html:not(#_):not(#_) .lsw[aria-pressed="true"] { background: var(--c-primary); }
+/* 설정 칸 카드: 테두리 대신 옅은 그림자 */
+html:not(#_):not(#_) .pane2 .panel { border-color: transparent; box-shadow: var(--sh-1); }
 </style>
 
 <div class="app2" id="app2">
