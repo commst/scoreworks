@@ -1597,6 +1597,21 @@ body.sv-mode .score-view:not(.sv-full) .sv-panes.side.rows > .sv-wrap { height: 
 /* 233번: 악보 칸 높이는 위에 붙은 줄들(위 막대·보기 단추 줄·보기 설정 줄)과 마디 정보 줄의 실제 높이로 셈(--svwh, svFit) — 끝까지 내려도 칸 윗부분이 가리지 않게 */
 body.sv-mode.svfit .score-view:not(.sv-full) .sv-wrap { height: var(--svwh); }
 body.sv-mode.svfit .score-view:not(.sv-full) .sv-panes.side.rows > .sv-wrap { height: calc((var(--svwh) - 10px) / 2); }
+/* 364번: 휴대폰·태블릿 세로(900px 이하) '악보만 보기' — 재생하면 위 막대·보기 단추·도구·마디 정보 줄·연주 막대 탭을 접고 악보 칸이 화면을 채움. 위 가운데 [▾ 도구]로 펴고, 멈추면 돌아옴 */
+.sv-focus-x { display: none; }
+@media (max-width: 900px) {
+  body.sv-focus:not(.welcome) .topbar, body.sv-focus .stage .vs-bar, body.sv-focus .score-view:not(.sv-full) .sv-tools, body.sv-focus #svInfo, body.sv-focus #topTgl, body.sv-focus .dock-tabs, body.sv-focus .dock-more { display: none !important; }
+  body.sv-focus:not(.welcome) .sv-focus-x { display: block; position: fixed; z-index: 47; top: 0; left: 50%; transform: translateX(-50%); height: 26px; padding: 0 16px; border: 1px solid var(--line); border-top: 0; border-radius: 0 0 12px 12px; background: var(--card); color: var(--ink); font: 600 12.5px/24px var(--font-body); box-shadow: 0 2px 8px rgba(20, 30, 60, .14); }
+  body.sv-focus .sv-focus-x::before { content: ''; position: absolute; inset: -4px -14px -12px; }
+}
+@media (min-width: 901px) { .sv-focus-opt { display: none !important; } }
+/* 364번: 휴대폰은 [확인 n]을 [보기 설정 ▾] 안으로(휴대폰은 편집을 막아 두어 고칠 수 없음) — 도구 한 줄 */
+body.no-edit .sv-tools #svRevBox { order: 20; } body.no-edit .sv-tools .sv-pop { order: 21; }
+body.no-edit .sv-tools:not(.open) #svRevBox { display: none; }
+/* 364번: 휴대폰은 위 손잡이를 보기 단추 줄 오른쪽 빈 곳에(가운데면 보기 단추와 겹쳐 그 위에 22px 빈 띠가 생겼음) */
+@media (max-width: 600px) { #topTgl { left: auto; right: max(12px, env(safe-area-inset-right)); transform: none; } }
+/* 364번: 휴대폰 가로처럼 낮은 화면은 위 막대·보기 단추·도구 줄을 위에 붙이지 않음(모두 붙으면 악보 자리가 없었음 — 342px 중 312px) */
+@media (max-width: 900px) and (max-height: 540px) { .topbar { position: relative; } .stage .vs-bar, .score-view:not(.sv-full) .sv-tools { position: relative; top: auto; } #topTgl { display: none; } body.sv-mode .score-view:not(.sv-full) .sv-wrap { min-height: 140px; } }
 /* 휴대폰 가로처럼 낮은 화면: 연주 막대를 두 줄로 줄이고 설정 서랍은 왼쪽에서 */
 @media (max-width: 900px) and (max-height: 540px) {
   .topbar { min-height: 46px; padding-top: 4px; padding-bottom: 4px; }
@@ -1969,6 +1984,8 @@ body, button, input, select, textarea { font-family: var(--font-body); }
       <dd>PDF 말고 <b>MusicXML</b>(.musicxml, .xml, 압축된 .mxl) 파일도 총보·파트보·악보 추가 칸에 그대로 올릴 수 있습니다. 뮤즈스코어·도리코·시벨리우스·피날레에서 '내보내기 → MusicXML'로 만든 파일입니다. 음 높이·길이·빠르기·셈여림·도돌이표·연습 번호가 파일에 그대로 들어 있어 PDF처럼 잘못 읽는 일이 없습니다. 파트(악기)마다 한 줄이고, 피아노처럼 오선이 둘인 파트는 윗줄·아랫줄로 나뉩니다. 쪽 그림이 없어 원본 PDF로는 볼 수 없고 다시 그린 악보(오선보)로 봅니다. PDF와 섞어 올려도 됩니다.</dd>
       <dt>인터넷 없이 · 홈 화면에 추가</dt>
       <dd>웹 주소에서 한 번 연 앱·악보 읽기 도구·글꼴·악기 녹음은 이 기기에 기억해 두므로, 연습실에서 인터넷이 끊겨도 앱이 열리고 PDF를 읽고 녹음 소리로 재생합니다(아직 한 번도 고르지 않은 악기 녹음·'다시 그린 악보' 도구는 인터넷이 있을 때 한 번 써 두세요). 휴대폰 브라우저의 <b>홈 화면에 추가</b>로 앱처럼 아이콘을 만들면 주소창 없이 악보를 더 넓게 봅니다(아이폰: Safari 공유 단추 → 홈 화면에 추가). 인터넷이 되면 새 판은 그대로 받습니다.</dd>
+      <dt>휴대폰: 재생하면 악보만 보기</dt>
+      <dd>휴대폰·태블릿 세로에서 재생하면 위 막대·보기 단추·도구·마디 정보 줄이 접히고 악보가 화면을 채웁니다. 위 가운데 <b>[▾ 도구]</b>를 누르면 다시 보이고, 멈추면 저절로 돌아옵니다. 싫으면 [보기 설정 ▾]의 <b>재생하면 악보만 보기</b>를 끄세요. 휴대폰에서는 [확인 n]도 [보기 설정 ▾] 안에 있습니다. 가로로 들면 위 줄들이 붙지 않아 화면을 밀어 악보를 볼 수 있습니다.</dd>
       <dt>화면 켜 두기 · 잠금 화면 단추</dt>
       <dd>[보기 설정 ▾] 맨 아래 <b>화면 켜 두기</b>로 휴대폰·태블릿 화면이 저절로 꺼지지 않게 합니다(악보 보는 동안 — 휴대폰·태블릿 처음 값 / 재생 중만 — 컴퓨터 처음 값 / 끔). 재생 중에는 잠금 화면·이어폰·블루투스 단추로 재생·일시정지하고, 앞·뒤 단추로 마디를 옮깁니다.</dd>
       <dt>원본 악보 · 다시 그린 악보 · 나란히 보기 · 정간보 보기</dt>
@@ -2477,7 +2494,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
         <button type="button" id="viewSide" aria-pressed="false" title="원본 PDF와 다시 그린 악보를 나란히 놓고 같은 마디를 함께 봅니다">나란히<span class="vs-w"> 보기</span></button>
         <span class="vs-more-wrap"><button type="button" id="viewMore" class="vs-more" aria-haspopup="true" aria-expanded="false" aria-pressed="false" title="다른 보기 — 정간보(351번에 보기 단추 줄에서 옮김)"><span id="viewMoreLab">더 보기</span> ▾</button><span class="vs-more-pop" id="viewMorePop" role="menu" hidden><button type="button" id="viewJg" role="menuitemradio" aria-pressed="false" title="읽어 낸 내용을 정간보로(한 악기씩 — 보기에서 악기를 고름). 율명, 장구는 구음, 다른 타악은 갱·징·궁 등">정간보 보기</button></span></span>
       </div></div>
-      <button type="button" class="drawer-h" id="sideTgl" aria-expanded="true" aria-label="설정 패널 열기·닫기" title="설정 패널(악기·빠르기·연주·저장) 열기·닫기"><span>›</span><span class="dh-lab" aria-hidden="true">악기·설정</span></button><button type="button" class="drawer-h" id="topTgl" aria-expanded="true" aria-label="위 막대·보기 설정 줄 접기·펴기" title="위 막대(곡 이름·악보·이력·사용법)와 보기 설정 줄 접기·펴기"><span>▴</span></button>
+      <button type="button" class="drawer-h" id="sideTgl" aria-expanded="true" aria-label="설정 패널 열기·닫기" title="설정 패널(악기·빠르기·연주·저장) 열기·닫기"><span>›</span><span class="dh-lab" aria-hidden="true">악기·설정</span></button><button type="button" class="drawer-h" id="topTgl" aria-expanded="true" aria-label="위 막대·보기 설정 줄 접기·펴기" title="위 막대(곡 이름·악보·이력·사용법)와 보기 설정 줄 접기·펴기"><span>▴</span></button><button type="button" class="sv-focus-x" id="svFocusX" aria-label="위 막대·도구 다시 보기" title="악보만 보기를 풀고 위 막대·보기 단추·도구를 다시 보입니다(이번 재생 동안)">▾ 도구</button>
       <div class="summary" id="summary"></div>
       <div class="warnlist" id="warnList"></div>
       <div class="score-view" id="scoreView" hidden>
@@ -2498,6 +2515,7 @@ body, button, input, select, textarea { font-family: var(--font-body); }
           <button type="button" class="btn sv-more" id="svMore" aria-expanded="false" aria-controls="scoreView" title="음표 따라가기·빨간 선·숨은 쉼표·마디 정보 같은 보기 설정을 펼치고 접습니다">보기 설정 ▾</button>
           <button type="button" class="btn sv-edfold" id="svEdFold" hidden aria-pressed="false" title="편집 중에는 요약 칩·편집 안내·마디 정보 줄을 접어 악보를 넓게 봅니다. 눌러 펴거나 다시 접습니다">ⓘ<span class="sv-tl"> 안내</span></button>
           <div class="sv-pop" id="svPop" role="group" aria-label="보기 설정">
+            <label class="chk sv-focus-opt" title="휴대폰·태블릿 세로에서 재생하면 위 막대·보기 단추·도구를 접고 악보를 화면 가득 보여 줍니다(364번). 위 가운데 [▾ 도구]를 누르거나 멈추면 다시 보입니다"><input type="checkbox" id="svFocusOpt" checked>재생하면 악보만 보기</label>
             <label class="chk" title="재생하는 동안 지금 소리 나는 음표 머리를 악기 갈래 색으로 칠하며 따라갑니다(켠 줄, 'OO만' 보기면 그 줄)"><input type="checkbox" id="svNotes" checked>음표 따라가기</label>
             <span class="sv-fixed" hidden><input type="checkbox" id="svCurNotes" tabindex="-1" aria-hidden="true"><input type="checkbox" id="svHidden" checked tabindex="-1" aria-hidden="true"><select id="svTipMode" tabindex="-1" aria-hidden="true"><option value="strip">정보 줄</option><option value="hover">떠오르는 창</option><option value="off">끔</option></select></span>   <!-- 350번(화면 ⑥): '빨간 선 음표 따라'(끔)·'숨은 쉼표'(켬)·'마디 정보'(정보 줄)는 기본값으로 고정, 단추는 뺌 -->
             <label class="sv-wake" title="휴대폰·태블릿을 보면대에 두고 쓸 때 화면이 저절로 꺼지지 않게 합니다(353번). 배터리가 걱정되면 '재생 중만'">화면 켜 두기 <select id="wakeMode"><option value="score">악보 보는 동안</option><option value="play">재생 중만</option><option value="off">끔</option></select></label>
@@ -2587,7 +2605,10 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 25일</h3>
-      <h4>기능 업데이트 <small>8</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>11</small></h4><ul class="hlist">
+        <li><details><summary>휴대폰: 재생하면 '악보만 보기'</summary><p>휴대폰·태블릿 세로에서 재생하면 위 막대·보기 단추·도구·마디 정보 줄·연주 막대 아래 단추를 접고 악보가 화면을 채웁니다(아이폰 13 세로 악보 칸 280 → 535px). 위 가운데 [▾ 도구]를 누르면 다시 보이고, 멈추면 저절로 돌아옵니다. 싫으면 [보기 설정 ▾] '재생하면 악보만 보기'를 끄세요. 끈 채 재생해도 악보가 연주 막대 위까지 보이게 화면을 내립니다.</p></details></li>
+        <li><details><summary>휴대폰: 도구 한 줄, 위 빈 띠 없앰</summary><p>휴대폰 악보 위 도구가 [총보 전체 ▾][📝 메모 ▾][보기 설정 ▾] 한 줄입니다([확인 n]은 [보기 설정 ▾] 안). 위 막대 접기 손잡이를 보기 단추 줄 오른쪽으로 옮겨 그 위 빈 띠가 없어졌습니다.</p></details></li>
+        <li><details><summary>휴대폰 가로: 악보가 보이게</summary><p>휴대폰을 가로로 들면 위 막대·보기 단추·도구 줄을 위에 붙이지 않아 화면을 밀면 악보가 보이고, 재생하면 악보만 보기로 악보가 화면을 채웁니다(연주 막대도 한 줄).</p></details></li>
         <li><details><summary>[구간 고르기]가 아래 연주 막대 [⟲ 구간 반복] 옆으로</summary><p>구간 칸·반복 단추와 한 곳에 모였습니다. 휴대폰은 연주 막대 위 손잡이로 여는 서랍 안에 [A–B]로 있고, 누르면 서랍이 닫혀 악보에서 바로 두 마디를 고를 수 있습니다. 1180~1440 폭에서는 [⟲ 반복]·메트로놈 ♩로 줄여 연주 막대가 한 줄입니다.</p></details></li>
         <li><details><summary>연습 중 마디 정보 줄의 경고는 회색 '⚠ 개수'만</summary><p>연습할 때는 빨간 긴 글 대신 회색 '⚠ 4'처럼 개수만 보이고, 마우스를 올리면 글이 나옵니다. 편집 중에는 예전처럼 빨간 글로 보입니다.</p></details></li>
         <li><details><summary>내 악기: 정한 뒤에는 한 줄로 접힘</summary><p>[악기] 칸 맨 위 '내 악기' 상자가 정한 뒤에는 '내 악기 · 대금 · 이 악보: 대금 [바꾸기]' 한 줄입니다. [바꾸기]를 누르면 펴지고 [접기]로 다시 접힙니다.</p></details></li>
@@ -3991,13 +4012,15 @@ function svSyncView() {
     const B = document.body.classList;   // 클래스는 바뀔 때만 — classList.add는 같은 값이어도 속성을 다시 써서 body 관찰자들이 끝없이 돌았음
     if (!tools || !panes || !panes.offsetParent || B.contains('welcome')) { if (B.contains('svfit')) B.remove('svfit'); return; }
     const sticky = getComputedStyle(tools).position === 'sticky';
-    const top = ($('topbar').offsetHeight || 57) + (vb && vb.offsetParent && getComputedStyle(vb).position === 'sticky' ? vb.offsetHeight : 0) + (sticky ? tools.offsetHeight + mg(tools) : 0);
+    const tb = $('topbar'), tcs = getComputedStyle(tb);   // 364번: 숨긴(접기·악보만 보기)·붙이지 않은(낮은 화면) 위 막대는 빼고 셈 — 예전에는 접어도 57px을 뺐음
+    const top = (tcs.display === 'none' || tcs.position !== 'sticky' ? 0 : (tb.offsetHeight || 57)) + (vb && vb.offsetParent && getComputedStyle(vb).position === 'sticky' ? vb.offsetHeight : 0) + (sticky ? tools.offsetHeight + mg(tools) : 0);
     const inf = $('svInfo'), prb = $('svPrnBar'), infH = (inf && !inf.hidden ? inf.offsetHeight + mg(inf) : 0) + (prb && !prb.hidden ? prb.offsetHeight + mg(prb) : 0);
     // 243번: 아래 끝은 본문(#shell) 끝 + body 아래 여백(연주 막대 자리)으로 셈 — 문서 높이(scrollHeight)는 닫힌 아래 서랍(화면 밖으로 밀어 둔 설정 칸)까지 세어 태블릿 세로에서 악보 칸이 280px로 줄었음
     const sh = $('shell'), pb = panes.getBoundingClientRect().bottom;
     const hp = document.querySelector('.stage .bars-panel > details.help'), hpH = hp && hp.offsetParent && !hp.open ? hp.offsetHeight + mg(hp) + 10 : 0;   // 345번: 악보 아래 '설명 보기'(접힌 것)는 화면 밖으로 — 악보 칸이 화면을 채우고 설명은 내려 보면 있음
     const after = Math.max(0, (sh ? Math.max(0, sh.getBoundingClientRect().bottom - pb) + px(getComputedStyle(document.body).paddingBottom) : document.documentElement.scrollHeight - (pb + scrollY)) - hpH);
-    const minH = innerWidth <= 900 ? 280 : 320, H = Math.max(minH, Math.floor(innerHeight - after - top - infH - 6));
+    const minH = innerWidth <= 900 ? (innerHeight <= 540 ? 150 : 280) : 320,   // 364번: 휴대폰 가로는 150(280이면 화면보다 커서 악보 칸이 잘렸음)
+          H = Math.max(minH, Math.floor(innerHeight - after - top - infH - 6));
     const v = H + 'px'; if (v !== lastH) { lastH = v; document.documentElement.style.setProperty('--svwh', v); }
     if (!B.contains('svfit')) B.add('svfit');
   };
@@ -5182,6 +5205,7 @@ function setSvEdit(on) {
   svEditing = on; $('svEdit').setAttribute('aria-pressed', String(on)); $('svPractice').setAttribute('aria-pressed', String(!on)); $('svEditHint').hidden = !on;
   $('scoreView').classList.toggle('sv-editing', on); document.body.classList.toggle('ed-mode', on);
   $('svEdFold').hidden = !on; edFoldApply();   // 343번
+  if (on) focusSet(false);   // 364번
   if (svInfoK >= 0 && state.bars[svInfoK]) svInfoShow(svInfoK);   // 363번: 경고 칩 모양(연습 회색·편집 빨강)
   if (!on && svEhl) svEhl.hidden = true;
   if (!on) { svEhlMirror(-1); recEhlMirror(-1); }
@@ -8862,14 +8886,40 @@ function speedChanged() {
   bgBuild();
 }
 
+// 364번: 휴대폰·태블릿 세로 '악보만 보기' — 재생하면 위쪽(위 막대·보기 단추·도구·마디 정보 줄·연주 막대 탭)을 접고 악보 칸이 화면을 채움.
+// 멈추면(0.5초 뒤 — 바꿔 끼우기 등 잠깐 멈춤은 무시) 돌아오고, [▾ 도구]를 누르면 이번 재생 동안 폄. 시작 때 부를 수 있어 전역 let/const를 쓰지 않음(113번)
+function focusNarrow() { return matchMedia('(max-width: 900px)').matches; }
+function focusPref() { try { return localStorage.getItem('hapju-focus') !== '0'; } catch (e) { return true; } }
+function focusSet(on) {
+  const B = document.body.classList; if (B.contains('sv-focus') === !!on) return;
+  B.toggle('sv-focus', !!on); try { setBarVars(); } catch (e) {}
+  setTimeout(() => { try { if (window.__svFit) window.__svFit(); playScrollIn(); } catch (e) {} }, 80);
+}
+function focusSync(p) {
+  clearTimeout(focusSync.t);
+  if (p) {
+    if (!focusSync.off && focusPref() && focusNarrow() && viewMode === 'score' && !svEditing && state.score && !document.body.classList.contains('welcome')) focusSet(true);
+    else if (focusNarrow()) setTimeout(playScrollIn, 80);
+  } else focusSync.t = setTimeout(() => { focusSync.off = false; focusSet(false); }, 500);
+}
+function playScrollIn() {   // 364번: 휴대폰은 재생하면 악보 칸이 연주 막대 위까지 다 보이게 페이지를 내림(예전에는 직접 밀어 올려야 했음)
+  const pn = $('svPanes'); if (!pn || !pn.offsetParent || !focusNarrow() || viewMode !== 'score') return;
+  const r = pn.getBoundingClientRect(), d = r.bottom - (innerHeight - ($('dock').offsetHeight || 0)) + 4;
+  if (d > 4 || (d < -4 && document.body.classList.contains('sv-focus'))) window.scrollBy(0, d);
+}
 function setPlayIcon(p) {
   const d = p ? '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>' : '<path d="M7 4.5v15l13-7.5z"/>';
   $('playIcon').innerHTML = d; $('miniIcon').innerHTML = d; $('svfIcon').innerHTML = d; $('svPlay').setAttribute('aria-label', p ? '일시정지' : '재생');
   $('playBtn').setAttribute('aria-label', p ? '정지' : '재생'); $('miniPlay').setAttribute('aria-label', p ? '정지' : '재생');
   wakeSync(); msSync();   // 353번
+  focusSync(p);   // 364번
 }
 // 아래 작은 연주 막대: 연주 칸이 화면 밖에 있을 때만 보인다 (휴대폰에서 마디 지도를 보며 재생·정지)
 $('miniPlay').addEventListener('click', () => $('playBtn').click());
+$('svFocusX').addEventListener('click', () => { focusSync.off = true; focusSet(false); });   // 364번
+$('svFocusOpt').checked = focusPref();
+$('svFocusOpt').addEventListener('change', e => { try { localStorage.setItem('hapju-focus', e.target.checked ? '1' : '0'); } catch (x) {} if (!e.target.checked) focusSet(false); });
+window.__focus = () => ({ on: document.body.classList.contains('sv-focus'), off: !!focusSync.off, pref: focusPref() });
 $('miniUp').addEventListener('click', () => $('tPlay').scrollIntoView({ block: 'start', behavior: 'smooth' }));
 new MutationObserver(() => { $('miniNow').innerHTML = $('nowText').innerHTML; }).observe($('nowText'), { childList: true, subtree: true, characterData: true });
 new MutationObserver(() => { $('miniFill').style.width = $('trackFill').style.width; }).observe($('trackFill'), { attributes: true, attributeFilter: ['style'] });
@@ -11874,7 +11924,8 @@ function goPane(t, el) {
 // 위 막대·연주 막대 높이를 CSS 변수로 (서랍·옆 칸 높이 계산)
 const setBarVars = () => {
   const r = document.documentElement.style, set = (k, v) => { if (r.getPropertyValue(k) !== v) r.setProperty(k, v); };   // 286번: 바뀔 때만(같은 값도 쓰면 문서 전체 스타일을 다시 셈)
-  set('--tbh', (document.body.classList.contains('top-off') && !document.body.classList.contains('welcome') ? 0 : ($('topbar').offsetHeight || 57)) + 'px');
+  const tb = $('topbar'), tcs = getComputedStyle(tb);   // 364번: 위 막대를 숨기거나(접기·악보만 보기) 붙이지 않으면(낮은 화면) 0
+  set('--tbh', ((document.body.classList.contains('top-off') && !document.body.classList.contains('welcome')) || tcs.display === 'none' || tcs.position !== 'sticky' ? 0 : (tb.offsetHeight || 57)) + 'px');
   set('--dockh', (document.body.classList.contains('welcome') ? 0 : ($('dock').offsetHeight || 112)) + 'px');
 };
 if ('ResizeObserver' in window) { const ro = new ResizeObserver(setBarVars); ro.observe($('topbar')); ro.observe($('dock')); }

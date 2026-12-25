@@ -44,9 +44,9 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   // 하나씩 되돌리기
   await p.click('#edPal .pal-undo-b'); await p.waitForTimeout(800);
   ok('↶ 한 번 → ① 뒤 상태', (await evs()) === e1);
-  await p.click('#edPal .pal-undo-b'); await p.waitForTimeout(800);
+  await p.click('#edPal .pal-undo-b'); const n2 = await note(p); await p.waitForTimeout(800);   // 말풍선은 1.8초 뒤 사라짐 — 바쁜 기계에선 되돌리기에 1초 넘게 걸려 누른 바로 뒤에 읽음
   ok('↶ 두 번 → 처음 상태', (await evs()) === e0);
-  ok('287 마지막 하나를 되돌리면 그것도 알림', /되돌렸습니다 · 더 되돌릴 편집이 없습니다/.test(await note(p)), await note(p));
+  ok('287 마지막 하나를 되돌리면 그것도 알림', /되돌렸습니다 · 더 되돌릴 편집이 없습니다/.test(n2), n2);
   await p.keyboard.press('Control+z'); await p.waitForTimeout(300);
   ok('287 Ctrl+Z도 더 없으면 알림', /^더 되돌릴 편집이 없습니다/.test(await note(p)), await note(p));
   st = await btnState();
