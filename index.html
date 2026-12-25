@@ -1953,6 +1953,18 @@ html:not(#_):not(#_) .pane2 .panel { border-color: transparent; box-shadow: var(
 /* 374번(디자인 개편 3단계): 선 아이콘 — 글자 크기를 따라가고 글자 색을 씀 */
 .ic { display: inline-block; flex: none; width: 1.1em; height: 1.1em; vertical-align: -0.18em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .btn .ic { margin-right: 1px; }
+
+/* 375번(디자인 개편 4-1): 연주 막대 — PC는 화면 아래에 떠 있는 먹색 막대(양옆·아래 띄우고 둥글게, 그림자). 휴대폰·태블릿 세로(900px 이하)는 그대로 바닥에 붙임.
+   --dockh는 막대 높이 + 띄운 만큼(setBarVars) — 옆 칸·악보 칸 높이가 따라옴 */
+@media (min-width: 901px) {
+  .dock:not(#_) { left: 14px; right: 14px; bottom: calc(10px + env(safe-area-inset-bottom)); padding: 8px 16px 10px; border-radius: 20px; box-shadow: var(--sh-3); }
+}
+@media (min-width: 901px) and (max-width: 1365px) { .dock:not(#_) { left: 6px; right: 6px; bottom: calc(6px + env(safe-area-inset-bottom)); padding: 8px 10px 10px; } }   /* 1280폭 등: 안쪽 폭을 예전과 같게(연주 막대가 두 줄로 늘지 않게 — 355번) */
+
+.dock .reh-btns button:not(#_) { border-color: transparent; background: var(--dock-2); border-radius: 999px; padding: 3px 10px; }
+.dock .reh-btns button:not(#_):hover, .dock .reh-btns button.on:not(#_), .dock .reh-btns button[aria-pressed="true"]:not(#_) { background: var(--hi); color: var(--hi-ink); }
+.dock .play:not(#_) { box-shadow: 0 0 0 5px rgba(242, 193, 78, .18), 0 6px 16px rgba(242, 193, 78, .25); }
+.dock .btn:not(#_):not(.play):not([aria-pressed="true"]) { border-color: transparent; }
 </style>
 </head>
 <body>
@@ -2741,7 +2753,8 @@ html:not(#_):not(#_) .pane2 .panel { border-color: transparent; box-shadow: var(
 
 <template id="histTpl">
   <section class="hday"><h3>12월 25일</h3>
-      <h4>기능 업데이트 <small>20</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>21</small></h4><ul class="hlist">
+        <li><details><summary>새 디자인: 컴퓨터 연주 막대가 떠 있게</summary><p>컴퓨터 화면에서 아래 연주 막대가 바닥에 붙지 않고 양옆·아래를 조금 띄운 둥근 먹색 막대로 떠 있습니다. 연습 번호는 테두리 없는 알약 모양(고른 번호는 송화색)입니다. 단추 자리는 그대로이고, 휴대폰은 바닥에 붙은 그대로입니다.</p></details></li>
         <li><details><summary>새 디자인 3단계: 선 아이콘</summary><p>📝·✎·⛶·⟲·🎧 같은 그림 글자가 기기마다 모양이 달라, 악보 위 도구 줄([전체화면]·[메모]·[편집]·[경고])과 연주 막대([구간 반복]·[내 줄 빼고 반주]), 설정 칸 [자세히] 단추를 같은 굵기의 선 아이콘으로 바꿨습니다. 앱 안에 들어 있어 인터넷 없이도 보입니다.</p></details></li>
         <li><details><summary>새 디자인 2단계: 단추·고르기 칸·메뉴</summary><p>단추를 한 모양으로 정리했습니다. 주 단추는 쪽빛, 나머지는 테두리 없는 연한 단추, 악보 위 도구 줄은 글자 단추입니다. 원본·인식·나란히와 연습|편집처럼 고르는 칸은 고른 칸이 흰 판으로 떠오르고, <b>편집</b>을 고르면 자주색이 됩니다. 보기 설정·메모 같은 떠 있는 창은 테두리 대신 그림자로 보입니다. 단추 자리와 크기는 그대로입니다.</p></details></li>
         <li><details><summary>새 디자인 1단계: 한지색 바탕, 먹색 연주 막대</summary><p>화면 디자인을 차례로 새로 바꾸기 시작했습니다. 1단계로 앱 곳곳에 흩어져 있던 색을 한 벌(한지·먹·쪽빛·자주·송화·연지 등 국악 색 이름)로 모았습니다. 바탕이 따뜻한 한지색, 아래 연주 막대가 먹색이 되고 주 색 쪽빛이 조금 밝아졌습니다. 쓰는 방법은 그대로입니다. 단추·아이콘·악기 맵·메모 글꼴은 다음 단계에서 바뀝니다.</p></details></li>
@@ -19077,7 +19090,8 @@ const setBarVars = () => {
   const r = document.documentElement.style, set = (k, v) => { if (r.getPropertyValue(k) !== v) r.setProperty(k, v); };   // 286번: 바뀔 때만(같은 값도 쓰면 문서 전체 스타일을 다시 셈)
   const tb = $('topbar'), tcs = getComputedStyle(tb);   // 364번: 위 막대를 숨기거나(접기·악보만 보기) 붙이지 않으면(낮은 화면) 0
   set('--tbh', ((document.body.classList.contains('top-off') && !document.body.classList.contains('welcome')) || tcs.display === 'none' || tcs.position !== 'sticky' ? 0 : (tb.offsetHeight || 57)) + 'px');
-  set('--dockh', (document.body.classList.contains('welcome') ? 0 : ($('dock').offsetHeight || 112)) + 'px');
+  const dk = $('dock'), dkb = parseFloat(getComputedStyle(dk).bottom) || 0;   // 375번: PC는 떠 있는 연주 막대 — 아래 띄운 만큼 더함
+  set('--dockh', (document.body.classList.contains('welcome') ? 0 : (dk.offsetHeight || 112) + (dkb > 0 && dkb < 60 ? dkb + 6 : 0)) + 'px');
 };
 if ('ResizeObserver' in window) { const ro = new ResizeObserver(setBarVars); ro.observe($('topbar')); ro.observe($('dock')); }
 window.addEventListener('resize', setBarVars);
@@ -20245,7 +20259,7 @@ document.querySelectorAll('#fullHelp .hp-go').forEach(b => b.addEventListener('c
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-25 20:38';
+const APP_VERSION = '2026-12-25 20:45';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();

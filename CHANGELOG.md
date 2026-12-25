@@ -1965,6 +1965,12 @@
 - 남은 것: 꺾쇠(< >)는 아직 경계에서 끊김
 - 시험: 새 test/pwxtie.cjs(월광 총보 모든 줄 — 시작·끝 붙임줄 41·이음줄 20, 제자리·누르기 안 받음·크기 바꿔도 한 겹, 휴대폰), pwrec·pwside·pwed·pwed2·pwpal·pwdnd·pwyul·pwnomap·pwboot ALL OK
 
+## 2026-12-25 (375) · 디자인 개편 4-1: PC 연주 막대를 화면 아래에 떠 있게
+- 사용자 요청(12-25 디자인 개편, 정할 것 ② 추천안 '떠 있는 어두운 막대')
+- 고친 것: 901px 넘는 화면은 `.dock`을 양옆·아래에서 띄우고(1366px 이상 14·10px, 901~1365px은 6px — 안쪽 폭을 예전과 같게 해 355번 '연주 막대가 두 줄로 늘지 않음' 지킴) 모서리 20·그림자. `setBarVars`의 `--dockh` = 막대 높이 + 띄운 만큼 + 6 — 옆 칸·악보 칸·검사기 높이가 따라옴. 연습 번호 칩은 테두리 없는 알약(고른 것 송화), 재생 단추에 송화 빛, 막대 안 단추 테두리 없앰. 휴대폰·태블릿 세로(900px 이하)는 그대로 바닥에 붙임(5단계에서)
+- 연습 번호를 진행 막대 위 눈금으로 옮기는 것은 다음에(재생 위치·누르기 동작과 얽혀 따로 시험 필요)
+- 시험: pwab·pwjump·pwmetro·pwmine(처음엔 1180·1280폭에서 두 줄이 되어 FAIL → 가운데 폭 띄움을 줄여 통과)·pw364 ALL OK, pwboot
+
 ## 2026-12-25 (374) · 디자인 개편 3단계: 이모지·글자 기호 대신 선 아이콘
 - 사용자 요청(12-25 디자인 개편 진행, 발표 자료 11장): 📝·✎·⛶·⟲·🎧·ⓘ·⚠·✕가 기기마다 모양·크기가 달랐음
 - 고친 것: 앱 맨 앞(.app2 앞)에 Lucide 선 아이콘 묶음(SVG symbol 15개 — sticky-note·pencil·maximize·x·info·repeat·headphones·triangle-alert·save·keyboard·undo-2·trash-2·list·circle-help·folder-open, ISC 허가). `.ic`(글자 크기·색을 따름), 코드에서는 `IC('이름')`(앞쪽 script 맨 처음 선언). 바꾼 단추: [전체화면]·[닫기](#svFull, 글은 innerHTML로), [메모 ▾](#svMemo — memoBtnSync도), [경고](#svWarn), [편집]·[악보대로]·[악보와 다르게]·[고치기](#svEdit·#svFix·#svDiff·#ccEdit), [안내](#svEdFold — edFoldApply도), 설정 칸 [자세히] 7곳, 연주 막대 [구간 반복]·[내 줄 빼고 반주], 시트·인쇄 모양 닫기 ✕. 인터넷 없이도 보임(파일 안에 있음)
