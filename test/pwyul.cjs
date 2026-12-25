@@ -55,7 +55,7 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   ok('  아래 글자 구음: 적은 구음 + 장구 구음, 율명은 없음', g1.includes('동') && g1.some(x => /덩|덕|쿵/.test(x)) && !g1.includes('중'), g1.slice(0, 8).join(' '));
   await p.click('#svPractice'); await p.waitForTimeout(300);
   // ③ 정간보
-  await p.click('#viewMore'); await p.waitForTimeout(150); await p.click('#viewJg'); await p.waitForTimeout(1500);   // 351번: 정간보는 [더 보기 ▾] 안
+  await p.click('#viewJg'); await p.waitForTimeout(1500);   // 383번: 정간보 보기 단추가 다시 보기 단추 줄에
   const jg = await p.evaluate(() => { const cols = document.querySelectorAll('#jgWrap .jg-col'); return { n: cols.length, txt: [...cols].slice(0, 4).map(c => c.textContent).join(' | '), head: (document.querySelector('#jgWrap .jg-head') || {}).textContent, vis: !document.getElementById('jgWrap').hidden && document.getElementById('recWrap').hidden && document.getElementById('svWrap').hidden }; });
   ok('③ 정간보: 마디마다 한 줄(170)', jg.n === 170 && jg.vis, JSON.stringify({ n: jg.n, head: jg.head }));
   await setSel('svLab', 'yul'); await p.waitForTimeout(800);
@@ -84,6 +84,10 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   await p.screenshot({ path: '/tmp/pwyul-' + (phone ? 'phone' : 'pc') + '.png' });
   await p.click('#viewRec'); await p.waitForTimeout(500);
   ok('정간보 → 인식 악보로 돌아옴', await p.evaluate(() => document.getElementById('jgWrap').hidden && !document.getElementById('recWrap').hidden));
+  // 383번: 황종·한자는 율명이 보이는 보기에서만 — 원본 악보에서는 숨김, 인식 악보(율명)에서는 보임
+  ok('  인식 악보 + 율명: 황종·한자 보임', await p.evaluate(() => !document.getElementById('svBaseLbl').hidden && !document.getElementById('svHanjaLbl').hidden));
+  await p.click('#viewScore'); await p.waitForTimeout(400);
+  ok('  원본 악보: 황종·한자 숨김(율명이 안 보이므로)', await p.evaluate(() => document.getElementById('svBaseLbl').hidden && document.getElementById('svHanjaLbl').hidden));
   // ④ 늘 보이는 [음표만·율명·구음] 단추(226번 뒤): 원본 PDF에서 율명을 누르면 인식 악보 + 율명
   await p.click('#viewScore'); await p.waitForTimeout(400);
   await p.click('#svLabLbl button[data-lab="none"]'); await p.waitForTimeout(300);

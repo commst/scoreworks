@@ -96,7 +96,7 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   await p.waitForTimeout(400); await p.mouse.click(p20.x, p20.y); await p.waitForTimeout(400);
   const n20 = await p.evaluate(() => window.__memo.editing());
   ok('모드에서 누르면 그 자리에 쓰기(재생 안 함)', n20 > 0 && await p.evaluate(() => { const a = document.querySelector('audio'); return !(a && !a.paused); }), String(n20));
-  await p.keyboard.type('여기 숨'); await p.mouse.click(p20.x + 200, p20.y + 150); await p.waitForTimeout(400);
+  await p.keyboard.type('여기 숨'); await p.mouse.click(p20.x + 200, p20.y - 60);   // 383번: 머리가 얇아져 +150은 떠 있는 연주 막대(진행 막대)에 닿음 — 악보 위 빈 곳 await p.waitForTimeout(400);
   ok('바깥을 누르면 저장(모드에서 새 메모는 안 생김)', await p.evaluate(n => { const l = window.__memo.list(); return l.some(m => m.n === n && m.t === '여기 숨') && l.length === 3 && !window.__memo.editing(); }, n20), JSON.stringify(await L()));
   await p.click('#memoModeBar .btn'); await p.waitForTimeout(200);
   ok('모드 끝내기', await p.evaluate(() => document.getElementById('memoModeBar').hidden));

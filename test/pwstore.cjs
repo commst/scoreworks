@@ -4,6 +4,7 @@ const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리 �
 //  ② 저장이 실패하면 까닭을 나눠 알림: 저장 공간이 꽉 참(쓴 양이 많을 때) / 사생활 보호 모드 등
 //  ③ 다른 창(탭)이 같은 악보를 고치면(storage 이벤트) 한 번만 알림
 //  ④ 화면: 넓은 화면은 보기 단추 위 손잡이 자리(tgl-pad)가 없고, 휴대폰 띠 보기의 'n쪽'은 숨김, 마디 정보 줄은 옆으로 밀림
+//  ①-2 383번: [모두 지우기](지금 연 악보는 남김)
 //  ⑤ 342번: 휴대폰에서 원본 악보로 악기 하나를 고르면 다시 그린(인식) 악보로 바뀜, [원본]으로 돌아가면 다음부터 안 바뀜
 // NODE_PATH=$NPM_TOOLS/node_modules node test/pwstore.cjs [dist/index.html]
 const { chromium, devices } = require('playwright'); const fs = require('fs'), path = require('path');
@@ -48,6 +49,11 @@ const msg = p => p.evaluate(() => { const m = document.getElementById('msg'); re
   await p.evaluate(() => { const li = [...document.querySelectorAll('#storeList li')].find(li => /^다른 곡/.test(li.textContent)); li.querySelector('button').click(); }); await p.waitForTimeout(200);
   ok('지우면 그 악보의 열쇠가 모두 없어짐', await p.evaluate(() => !localStorage.getItem('hapju-settings:other-1') && !localStorage.getItem('hapju-memo:other-1') && ![...document.querySelectorAll('#storeList li')].some(li => /^다른 곡/.test(li.textContent))));
   ok('지금 악보 설정은 남음', await p.evaluate(fp => !!localStorage.getItem('hapju-settings:' + fp), fp));
+  // 383번: [모두 지우기] — 한 번 묻고(시험은 dialog 수락) 지금 연 악보만 남김
+  ok('[모두 지우기] 보임(지울 악보가 남았을 때)', await p.evaluate(() => !document.getElementById('storeAllBox').hidden && /모두 지우기/.test(document.getElementById('storeClearAll').textContent)));
+  await p.evaluate(() => document.getElementById('storeClearAll').click()); await p.waitForTimeout(200);
+  ok('모두 지우면 다른 악보 열쇠가 다 없어지고 지금 악보는 남음', await p.evaluate(fp => !localStorage.getItem('hapju-settings:parts:part-8+part-9') && !localStorage.getItem('hapju-partfix-part-9') && !!localStorage.getItem('hapju-settings:' + fp) && [...document.querySelectorAll('#storeList li')].every(li => li.classList.contains('cur')), fp));
+  ok('다 지우면 [모두 지우기] 숨김', await p.evaluate(() => document.getElementById('storeAllBox').hidden));
   // ② 저장 실패 까닭
   await p.evaluate(() => {
     localStorage.setItem('zz-fill', 'x'.repeat(200000));   // 쓴 양 400KB 넘게
