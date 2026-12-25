@@ -6,6 +6,7 @@
 ## ★ 디자인 개편 (12-25~) — 진행 중
 - 발표 자료: https://claude.ai/artifact/NSVcxYsVohNgeTxnYc3p25 (23장). 사용자 12-25 "이제 수정을 시작해". 정할 것 세 가지는 추천안: 바탕 한지색, 떠 있는 어두운 연주 막대, 1단계부터 차례로. 사용자 요청으로 **악기 맵(켜기·끄기 타일) 컨셉은 살림**(구역 맵·옅은 가족 색·스크롤 없이), **메모 글꼴 네 가지 더함**(나눔손글씨 펜·붓, 고운바탕, 도현 — OFL)
 - 단계: 1 토큰(372 끝) → 2 기본 부품(단추·고르기 칸·스위치·칩·메뉴·알림) → 3 선 아이콘(Lucide 약 30개 SVG) → 4 화면별(연주 막대 → 연습 화면 → 편집 → 악기 맵 → 메모 글꼴) → 5 휴대폰·어두운 모드·사용설명서 그림. 단계마다 main 배포. 단추 id는 그대로(시험 선택자)
+- 380: 휴대폰·태블릿 세로(높이 541+) 연주 막대 = .dock::before 먹색 카드 + 밝은 .dock-tabs(아이콘). 다음: 5-2 어두운 모드 점검 → 5-3 사용설명서 글·그림(mancap12.cjs, manual.pdf)
 - 379: 메모 글꼴 MEMO_FONTS·fonts/memo/(dist 시험은 dist/fonts → ../fonts 이음, pwmemofont가 만듦). 4단계 끝 — 남은 것 5단계(휴대폰 작은 재생기·탭 막대, 어두운 모드 확인, 사용설명서 글·그림)
 - 378: 악기 맵 = renderQuickLines(구역 .qzone·타일 .qbtn — 시험 선택자 그대로) + quickCard(QSEL, 길게 누르기·contextmenu). #quickLines는 [악기] 칸 맨 위로 옮김
 - 377: 편집 색 = --c-edit(켠 단추·악보 칸 둘레), 자주 위 글자 --c-on-edit. 음표판 아이콘 IC('mouse-pointer-2'·'volume-2'·'volume-x'·'trash-2'·'undo-2'). pwpal은 #svFull 단계에서 멈춤(363 뒤 원래부터)

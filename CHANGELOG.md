@@ -1965,6 +1965,11 @@
 - 남은 것: 꺾쇠(< >)는 아직 경계에서 끊김
 - 시험: 새 test/pwxtie.cjs(월광 총보 모든 줄 — 시작·끝 붙임줄 41·이음줄 20, 제자리·누르기 안 받음·크기 바꿔도 한 겹, 휴대폰), pwrec·pwside·pwed·pwed2·pwpal·pwdnd·pwyul·pwnomap·pwboot ALL OK
 
+## 2026-12-25 (380) · 디자인 개편 5-1: 휴대폰 떠 있는 작은 재생기 + 아래 탭 막대
+- 사용자 요청(12-25 디자인 개편, 발표 자료 '휴대폰'): 휴대폰은 아래 탭 막대·작은 재생기·아래 시트
+- 고친 것: 900px 이하이면서 높이 541px 이상(휴대폰·태블릿 세로)에서 `.dock` 바탕을 한지색으로, 재생 줄·연습 번호·서랍 부분은 `.dock::before` 둥근 먹색 카드(그림자) 위에, [악기]·[빠르기]·[연주]·[저장](.dtab)은 맨 아래 밝은 탭 막대(흰 면·윗줄, 아이콘 audio-lines·gauge·sliders-horizontal·save + 이름, 연 탭은 쪽빛). '악보만 보기'(재생 중 sv-focus)는 탭이 숨으므로 카드도 아래까지. .dock-row·.reh-row에도 카드 색(대비 검사가 글자 뒤 바탕을 알게). 낮은 가로 화면(높이 540 이하)은 예전 모양(.dtab 아이콘 숨김). 단추 자리·id·동작은 그대로
+- 시험: pw364·pwab·pwjump·pwmetro·pwsheetx ALL OK, pwcontrast 26(처음엔 카드가 ::before라 50으로 셈 → 줄에 바탕색을 줘 26), pwboot
+
 ## 2026-12-25 (379) · 디자인 개편 4-5: 메모 글꼴 네 가지
 - 사용자 요청(12-25 19:45 KST): 메모를 쓸 때 종류가 많지 않아도 몇 가지 글꼴을 더 쓰고 싶음
 - 고친 것: MEMO_FONTS = 기본 + 손글씨(Nanum Pen Script)·붓글씨(Nanum Brush Script)·명조(Gowun Batang 700)·굵은 글씨(Do Hyeon), 모두 OFL — `fonts/memo/`에 @fontsource 한글 조각 woff2(약 5.7MB, 저장소에만)와 `memo-fonts.css`(unicode-range 376개), 허가서 LICENSE-*.txt. 앱(index.html)은 그대로 가볍고, 메모 글꼴을 처음 쓸 때 `memoFontsLoad`가 CSS를 붙이면 브라우저가 쓰인 글자의 조각만 받음. sw.js `fonts/` → 기억한 것 먼저(sw-fonts-1). 메모 자료 `f`(memoClean이 지키고 이상한 값은 버림), [메모 ▾] 설정에 글꼴 칸(새 메모 기본값 `hapju-memofont`, 글꼴마다 '가나다' 보기), 쓰는 중 서식 줄 [가 기본 ▾](메모 전체 — 글·색·크기 그대로). 손글씨·붓글씨는 같은 크기에서 작아 보여 1.45·1.4배. PDF 메모 그림(`memoPng(runs, f)`)은 `memoFontsReady`로 그 글꼴·글자를 받은 뒤 그림(6초 넘으면 기본 글꼴), MusicXML words에 `font-family`(손글씨 등은 font-weight normal), 메모 목록 글도 그 글꼴
