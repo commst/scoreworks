@@ -16,7 +16,7 @@ VER = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).strf
 h = (src('index.template.html').replace('/*__VERSION__*/', VER).replace('/*__BANK_RANGES__*/{}', json.dumps(ranges)).replace('/*__SAMPLES__*/', '/*__SAMPLES__*/null')
      .replace('/*__PARSER__*/', parser).replace('/*__ENGINE__*/', strip(src('audio-engine.js'))).replace('/*__MELODY__*/', strip(src('melody-engine.js')))
      .replace('/*__STUDIO__*/', src('studio-bundle.js')))   # Studio 기능 묶음(전역 SWS) — src/studio/*.ts를 고치면 먼저 node tools/build-studio.mjs
-mm = re.match(r'(<title>.*?</title>\s*<meta[^>]*>\s*(?:<(?:link|meta)[^>]*>\s*)*<style>.*?</style>)(.*)', h, re.S)   # 357번: 머리에 manifest·theme-color 등 meta도
+mm = re.match(r'(<title>.*?</title>\s*<meta[^>]*>\s*(?:<(?:link|meta)[^>]*>\s*|<script>[^<]*</script>\s*)*<style>.*?</style>)(.*)', h, re.S)   # 357번: 머리에 manifest·theme-color 등 meta도, 387번: 짧은 <script>(설치 제안 받기)도
 doc = ('<!doctype html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
        '<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}body{margin:0}</style>\n'
        + mm.group(1) + '\n</head>\n<body>' + mm.group(2) + '\n</body>\n</html>\n')

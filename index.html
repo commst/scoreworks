@@ -13,6 +13,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ScoreWorks">
+<script>/* 387번: 홈 화면 아이콘 — 크롬·엣지·삼성 인터넷의 설치 제안(beforeinstallprompt)은 일찍 올 수 있어 머리에서 받아 둠(단추를 누르면 prompt) */
+window.__bip = null; window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__bip = e; });</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&display=swap">
 <style>
@@ -1431,6 +1433,22 @@ body.files-open .lv-inner, body.help-open .hv-inner { max-width: 900px; margin: 
 .hero-btns { position: relative; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .hero .hist-btn { position: relative; margin-top: 0; text-decoration: none; padding: 8px 16px; border: 1px solid var(--hero-card-line); border-radius: 999px; background: var(--hero-card); color: var(--accent); font: 600 14px/1.3 var(--font-body); }
 .hero .hist-btn:hover { background: var(--accent-soft); }
+/* 387번: 홈 화면 아이콘 만들기 — 첫 화면 알약 단추 + 안내 창 */
+.load-view .hero .hero-a2hs { position: relative; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 10px; margin: 14px auto 0; }
+.load-view .hero .hero-a2hs[hidden] { display: none; }
+.load-view .hero .hero-a2hs .a2hs-n { font-size: 12.5px; color: var(--muted); }
+.hero .a2hs-btn { display: inline-flex; align-items: center; gap: 6px; }
+.a2hs-dlg { width: min(520px, 100%); }
+.a2hs-dlg > h2 { margin: 0 0 6px; font: 700 18px/1.3 var(--font-display); color: var(--ink); letter-spacing: 0; }
+.a2hs-dlg .a2hs-sub { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); }
+.a2hs-dlg .a2hs-where { margin: 0 0 6px; font-size: 14px; }
+.a2hs-dlg .a2hs-steps { margin: 0 0 10px; padding-left: 1.4em; font-size: 14.5px; line-height: 1.75; }
+.a2hs-dlg .a2hs-steps li + li { margin-top: 4px; }
+.a2hs-dlg .a2hs-k { display: inline-flex; align-items: center; gap: 3px; padding: 0 7px; border: 1px solid var(--line); border-radius: 6px; background: var(--accent-soft); color: var(--accent); font-weight: 600; white-space: nowrap; line-height: 1.6; }
+.a2hs-dlg .a2hs-ki { padding: 0 4px; } .a2hs-dlg .a2hs-ki .ic { width: 1.25em; height: 1.25em; stroke-width: 2.6; }
+.help-view .lv-title { white-space: nowrap; }
+.a2hs-dlg .a2hs-foot { margin: 0 0 12px; font-size: 12.5px; }
+.a2hs-dlg .a2hs-btns { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
 /* 악보·마디맵 전환: 작게 */
 .stage .bars-panel > .row:first-child { display: none; }
 .stage .view-switch { display: inline-grid; width: auto; grid-auto-flow: column; grid-template-columns: none; border: 0; border-radius: 9px; background: var(--chip); padding: 3px; margin: 0; gap: 2px; }
@@ -2161,7 +2179,7 @@ html:not(#_):not(#_) .dock .dock-range .range #rangeAll[aria-pressed="true"] { b
 <body>
 
 <!-- 374번: 선 아이콘 한 벌(Lucide, ISC 허가 https://lucide.dev — 무료, 저작권 표시 뒤 자유롭게 씀). 쓰는 법: <svg class="ic"><use href="#i-이름"/></svg>, 코드에서는 IC('이름') -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><symbol id="i-sticky-note" viewBox="0 0 24 24"><path d="M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z"/> <path d="M15 3v5a1 1 0 0 0 1 1h5"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/> <path d="m15 5 4 4"/></symbol><symbol id="i-maximize" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"/> <path d="M21 8V5a2 2 0 0 0-2-2h-3"/> <path d="M3 16v3a2 2 0 0 0 2 2h3"/> <path d="M16 21h3a2 2 0 0 0 2-2v-3"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/> <path d="m6 6 12 12"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/> <path d="M12 16v-4"/> <path d="M12 8h.01"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/> <path d="M3 11v-1a4 4 0 0 1 4-4h14"/> <path d="m7 22-4-4 4-4"/> <path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol><symbol id="i-headphones" viewBox="0 0 24 24"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></symbol><symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/> <path d="M12 9v4"/> <path d="M12 17h.01"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/> <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/> <path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol><symbol id="i-keyboard" viewBox="0 0 24 24"><path d="M10 8h.01"/> <path d="M12 12h.01"/> <path d="M14 8h.01"/> <path d="M16 12h.01"/> <path d="M18 8h.01"/> <path d="M6 8h.01"/> <path d="M7 16h10"/> <path d="M8 12h.01"/> <rect width="20" height="16" x="2" y="4" rx="2"/></symbol><symbol id="i-undo-2" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6"/> <path d="M14 11v6"/> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/> <path d="M3 6h18"/> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M3 5h.01"/> <path d="M3 12h.01"/> <path d="M3 19h.01"/> <path d="M8 5h13"/> <path d="M8 12h13"/> <path d="M8 19h13"/></symbol><symbol id="i-circle-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/> <path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/> <path d="M12 17h.01"/></symbol><symbol id="i-folder-open" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-mouse-pointer-2" viewBox="0 0 24 24"><path d="M13.97 15.76a3 3 0 0 1 1.8-1.8l5.71-2.08a1 1 0 0 0-.1-1.8l-17-7a1 1 0 0 0-1.3 1.3l7 17a1 1 0 0 0 1.86-.04z" /></symbol><symbol id="i-volume-2" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <path d="M16 9a5 5 0 0 1 0 6" /> <path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></symbol><symbol id="i-volume-x" viewBox="0 0 24 24"><path d="M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z" /> <path d="m16.5 14.5 5-5" /> <path d="m16.5 9.5 5 5" /></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-audio-lines" viewBox="0 0 24 24"><path d="M2 10v3" /> <path d="M6 6v11" /> <path d="M10 3v18" /> <path d="M14 8v7" /> <path d="M18 5v13" /> <path d="M22 10v3" /></symbol><symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4" /> <path d="M3.34 19a10 10 0 1 1 17.32 0" /></symbol><symbol id="i-sliders-horizontal" viewBox="0 0 24 24"><path d="M10 5H3" /> <path d="M12 19H3" /> <path d="M14 3v4" /> <path d="M16 17v4" /> <path d="M21 12h-9" /> <path d="M21 19h-5" /> <path d="M21 5h-7" /> <path d="M8 10v4" /> <path d="M8 12H3" /></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><symbol id="i-sticky-note" viewBox="0 0 24 24"><path d="M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z"/> <path d="M15 3v5a1 1 0 0 0 1 1h5"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/> <path d="m15 5 4 4"/></symbol><symbol id="i-maximize" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"/> <path d="M21 8V5a2 2 0 0 0-2-2h-3"/> <path d="M3 16v3a2 2 0 0 0 2 2h3"/> <path d="M16 21h3a2 2 0 0 0 2-2v-3"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/> <path d="m6 6 12 12"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/> <path d="M12 16v-4"/> <path d="M12 8h.01"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/> <path d="M3 11v-1a4 4 0 0 1 4-4h14"/> <path d="m7 22-4-4 4-4"/> <path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol><symbol id="i-headphones" viewBox="0 0 24 24"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></symbol><symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/> <path d="M12 9v4"/> <path d="M12 17h.01"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/> <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/> <path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol><symbol id="i-keyboard" viewBox="0 0 24 24"><path d="M10 8h.01"/> <path d="M12 12h.01"/> <path d="M14 8h.01"/> <path d="M16 12h.01"/> <path d="M18 8h.01"/> <path d="M6 8h.01"/> <path d="M7 16h10"/> <path d="M8 12h.01"/> <rect width="20" height="16" x="2" y="4" rx="2"/></symbol><symbol id="i-undo-2" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6"/> <path d="M14 11v6"/> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/> <path d="M3 6h18"/> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M3 5h.01"/> <path d="M3 12h.01"/> <path d="M3 19h.01"/> <path d="M8 5h13"/> <path d="M8 12h13"/> <path d="M8 19h13"/></symbol><symbol id="i-circle-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/> <path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/> <path d="M12 17h.01"/></symbol><symbol id="i-folder-open" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-mouse-pointer-2" viewBox="0 0 24 24"><path d="M13.97 15.76a3 3 0 0 1 1.8-1.8l5.71-2.08a1 1 0 0 0-.1-1.8l-17-7a1 1 0 0 0-1.3 1.3l7 17a1 1 0 0 0 1.86-.04z" /></symbol><symbol id="i-volume-2" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <path d="M16 9a5 5 0 0 1 0 6" /> <path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></symbol><symbol id="i-volume-x" viewBox="0 0 24 24"><path d="M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z" /> <path d="m16.5 14.5 5-5" /> <path d="m16.5 9.5 5 5" /></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-audio-lines" viewBox="0 0 24 24"><path d="M2 10v3" /> <path d="M6 6v11" /> <path d="M10 3v18" /> <path d="M14 8v7" /> <path d="M18 5v13" /> <path d="M22 10v3" /></symbol><symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4" /> <path d="M3.34 19a10 10 0 1 1 17.32 0" /></symbol><symbol id="i-sliders-horizontal" viewBox="0 0 24 24"><path d="M10 5H3" /> <path d="M12 19H3" /> <path d="M14 3v4" /> <path d="M16 17v4" /> <path d="M21 12h-9" /> <path d="M21 19h-5" /> <path d="M21 5h-7" /> <path d="M8 10v4" /> <path d="M8 12H3" /></symbol><symbol id="i-square-plus" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M8 12h8" /> <path d="M12 8v8" /></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 2v13" /> <path d="m16 6-4-4-4 4" /> <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" /></symbol><symbol id="i-ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" /> <circle cx="19" cy="12" r="1" /> <circle cx="5" cy="12" r="1" /></symbol><symbol id="i-ellipsis-vertical" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" /> <circle cx="12" cy="5" r="1" /> <circle cx="12" cy="19" r="1" /></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 12h16" /> <path d="M4 18h16" /> <path d="M4 6h16" /></symbol></svg>
 <div class="app2" id="app2">
   <div class="msg openext" id="bootMsg" role="alert"><span id="bootText">이 화면에서는 프로그램이 실행되지 않습니다. 카카오톡·파일 앱·메일에서 html 파일을 누르면 미리보기로 열려 버튼이 동작하지 않습니다. 컴퓨터에서는 파일을 내려받아 두 번 누르면 브라우저에서 열리고, 안드로이드는 파일을 저장한 뒤 [다른 앱으로 열기] → Chrome을 고르세요. 아이폰·아이패드는 파일로는 열 수 없어 웹 주소(링크)로 열어야 합니다.</span>
     <a class="btn primary" id="bootOpen" href="https://commst.github.io/scoreworks/" target="_blank" rel="noopener">브라우저에서 실행</a></div>
@@ -2205,6 +2223,7 @@ html:not(#_):not(#_) .dock .dock-range .range #rangeAll[aria-pressed="true"] { b
     <p class="hero-tag">국악관현악 악보 분석 및 재생 도구</p>
     <p class="lede">국악 악보 PDF를 올리면 가야금·대금·해금 같은 선율과 장구·꽹과리 장단을 직접 녹음한 국악기 소리로 함께 들려줍니다. 내 가락을 장단에 맞춰 들어 보거나, 내 줄만 빼고 반주로 틀어 놓고 연습하세요. 악보 파일은 이 브라우저 안에서만 처리됩니다.</p>
     <div class="hero-cta"><label class="btn primary hero-up" for="pdfInput">총보 올리기</label><label class="btn hero-up2" for="partsInput">파트보 올리기</label><span class="hero-cta-n">PDF·MusicXML · 아래 상자에 끌어 놓아도 됩니다</span></div>   <!-- 295번: 첫 화면 첫 눈에 올리기 단추 -->
+    <p class="hero-a2hs" hidden><button class="hist-btn a2hs-btn" id="a2hsBtn" type="button" hidden><svg class="ic" aria-hidden="true"><use href="#i-square-plus"/></svg> <span class="a2hs-l">홈 화면에 아이콘 만들기</span></button><span class="a2hs-n">아이콘을 누르면 주소 입력 없이 바로 실행</span></p>   <!-- 387번 -->
     <p class="caution">악보를 자동으로 읽기 때문에 템포·악기 이름·음표가 실제와 다르게 인식될 수 있습니다. 재생하기 전에 줄 이름과 빠르기 표를 악보와 한 번 맞춰 보세요.</p>
     <ol class="hero-steps">
       <li><span class="hs-n" aria-hidden="true">1</span><span><b>악보 올리기</b>위 [총보 올리기]를 누르거나 총보·파트보 PDF(또는 MusicXML)를 아래 상자에 끌어 놓습니다.</span></li>
@@ -2284,7 +2303,7 @@ html:not(#_):not(#_) .dock .dock-range .range #rangeAll[aria-pressed="true"] { b
 
   <div class="help-view" id="helpView" role="dialog" aria-labelledby="helpTitle">
     <div class="hv-inner">
-      <div class="lv-head"><span class="lv-title" id="helpTitle">프로그램 사용법</span><span class="row" style="gap:8px"><a class="btn manual-link" id="manualBtn3" href="https://commst.github.io/scoreworks/manual.pdf" download="ScoreWorks_사용설명서.pdf" target="_blank" rel="noopener">사용설명서 받기 (PDF)</a><button class="btn" id="histBtn" type="button" title="고친 것·새 기능 목록">업데이트 이력</button><button class="btn tb-report" id="reportBtn3" type="button">문제점 신고하기</button><button class="btn" id="helpClose" type="button">닫기</button></span></div>
+      <div class="lv-head"><span class="lv-title" id="helpTitle">프로그램 사용법</span><span class="row" style="gap:8px"><a class="btn manual-link" id="manualBtn3" href="https://commst.github.io/scoreworks/manual.pdf" download="ScoreWorks_사용설명서.pdf" target="_blank" rel="noopener">사용설명서 받기 (PDF)</a><button class="btn a2hs-btn" id="a2hsBtn2" type="button" hidden><svg class="ic" aria-hidden="true"><use href="#i-square-plus"/></svg> <span class="a2hs-l">홈 화면 아이콘</span></button><button class="btn" id="histBtn" type="button" title="고친 것·새 기능 목록">업데이트 이력</button><button class="btn tb-report" id="reportBtn3" type="button">문제점 신고하기</button><button class="btn" id="helpClose" type="button">닫기</button></span></div>
       <details class="help panel" id="fullHelp">
     <summary>사용법 (처음 쓰신다면)</summary>
     <nav class="hp-toc" aria-label="사용법 차례"><span class="hp-toc-t">쓰는 순서</span><button type="button" class="hp-go" data-hp="hp-up">① 올리기</button><button type="button" class="hp-go" data-hp="hp-listen">② 듣기</button><button type="button" class="hp-go" data-hp="hp-loop">③ 구간 연습</button><button type="button" class="hp-go" data-hp="hp-edit">④ 편집</button><button type="button" class="hp-go" data-hp="hp-save">⑤ 저장</button><button type="button" class="hp-go" data-hp="hp-etc">⑥ 휴대폰·그 밖</button></nav>
@@ -2353,8 +2372,8 @@ html:not(#_):not(#_) .dock .dock-range .range #rangeAll[aria-pressed="true"] { b
       <dd>휴대폰·태블릿 세로에서 재생하면 위 막대·보기 단추·도구·마디 정보 줄이 접히고 악보가 화면을 채웁니다. 위 가운데 <b>[▾ 도구]</b>를 누르면 다시 보이고, 멈추면 저절로 돌아옵니다. 싫으면 [보기 설정 ▾]의 <b>재생하면 악보만 보기</b>를 끄세요. 휴대폰에서는 [확인 n]도 [보기 설정 ▾] 안에 있습니다. 가로로 들면 위 줄들이 붙지 않아 화면을 밀어 악보를 볼 수 있습니다.</dd>
       <dt>화면 켜 두기 · 잠금 화면 단추</dt>
       <dd>[보기 설정 ▾] 맨 아래 <b>화면 켜 두기</b>로 휴대폰·태블릿 화면이 저절로 꺼지지 않게 합니다(악보 보는 동안 — 휴대폰·태블릿 처음 값 / 재생 중만 — 컴퓨터 처음 값 / 끔). 재생 중에는 잠금 화면·이어폰·블루투스 단추로 재생·일시정지하고, 앞·뒤 단추로 마디를 옮깁니다.</dd>
-      <dt>인터넷 없이 · 홈 화면에 추가</dt>
-      <dd>웹 주소에서 한 번 연 앱·악보 읽기 도구·글꼴·악기 녹음은 이 기기에 기억해 두므로, 연습실에서 인터넷이 끊겨도 앱이 열리고 PDF를 읽고 녹음 소리로 재생합니다(아직 한 번도 고르지 않은 악기 녹음·'인식 악보' 도구는 인터넷이 있을 때 한 번 써 두세요). <b>사용설명서 PDF</b>도 한 번 열어 두면 인터넷 없이 열립니다. 휴대폰 브라우저의 <b>홈 화면에 추가</b>로 앱처럼 아이콘을 만들면 주소창 없이 악보를 더 넓게 봅니다(아이폰: Safari 공유 단추 → 홈 화면에 추가). 인터넷이 되면 새 판은 그대로 받습니다.</dd>
+      <dt>인터넷 없이 · 홈 화면 아이콘</dt>
+      <dd>웹 주소에서 한 번 연 앱·악보 읽기 도구·글꼴·악기 녹음은 이 기기에 기억해 두므로, 연습실에서 인터넷이 끊겨도 앱이 열리고 PDF를 읽고 녹음 소리로 재생합니다(아직 한 번도 고르지 않은 악기 녹음·'인식 악보' 도구는 인터넷이 있을 때 한 번 써 두세요). <b>사용설명서 PDF</b>도 한 번 열어 두면 인터넷 없이 열립니다. 첫 화면이나 이 창 위의 <b>[홈 화면 아이콘]</b>(컴퓨터는 [바로가기 아이콘])을 누르면 ScoreWorks 아이콘을 만듭니다 — 안드로이드·컴퓨터의 Chrome·Edge·삼성 인터넷은 바로 설치 창이 뜨고, 아이폰·아이패드·맥 Safari는 따라 할 순서(공유 → 홈 화면에 추가)를 보여 줍니다. 아이콘을 누르면 주소 입력 없이 주소창 없는 앱으로 열려 악보를 더 넓게 봅니다. 인터넷이 되면 새 판은 그대로 받습니다.</dd>
       <dt>알아 둘 점 <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=68" target="_blank" rel="noopener" title="사용설명서 68쪽 열기">설명서 68쪽</a></dt>
       <dd>가야금·거문고·양금·대금·소금·피리·대피리·태평소·생황·해금·아쟁·피아노와 장구·꽹과리·징·바라와 심벌·하이햇·베이스드럼·스네어드럼은 녹음한 소리를 씁니다(북·북 테는 합성음, 북은 녹음도 고를 수 있음). 긴 음에는 녹음한 농현·요성을 넣을 수 있고(줄마다 켜고 끄기), 추성·퇴성 같은 시김새는 악보 기호를 읽지 못해 나오지 않습니다. 녹음 소리는 앱과 따로, 켠 악기 것만 처음 한 번 받아 두며(장구·타악 녹음은 앱을 열 때) 새 판이 나와도 다시 받지 않습니다. 받지 못하면 합성음으로 연주하고 알려 줍니다. 음높이는 음자리표·조표·임시표로 읽습니다. 트레몰로·굴림은 되풀이해 치는 소리로, 셈여림 꺾쇠를 따라 커지고 작아집니다.</dd>
       <dt>문제점 신고하기 <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=66" target="_blank" rel="noopener" title="사용설명서 66쪽 열기">설명서 66쪽</a></dt>
@@ -2947,7 +2966,8 @@ html:not(#_):not(#_) .dock .dock-range .range #rangeAll[aria-pressed="true"] { b
 
 <template id="histTpl">
   <section class="hday"><h3>12월 26일</h3>
-      <h4>기능 업데이트 <small>14</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>15</small></h4><ul class="hlist">
+        <li><details><summary>홈 화면에 아이콘 만들기 단추</summary><p>첫 화면과 [? 사용법] 창 위에 <b>[홈 화면에 아이콘 만들기]</b>(컴퓨터는 [바로가기 아이콘 만들기]) 단추가 생겼습니다. 한 번 만들어 두면 브라우저를 열고 주소를 넣지 않아도 아이콘을 눌러 바로 실행합니다. 안드로이드·컴퓨터의 Chrome·Edge·삼성 인터넷은 누르면 바로 설치 창이 뜨고, 아이폰·아이패드·맥 Safari는 웹페이지가 직접 만들 수 없어 따라 할 순서(공유 → 홈 화면에 추가)를 그림 단추와 함께 보여 줍니다. 카카오톡 안에서 열었으면 먼저 Safari·Chrome으로 여는 단추가 나옵니다. 아이콘으로 연 앱에서는 단추가 보이지 않습니다.</p></details></li>
         <li><details><summary>[전 구간]도 켜짐 표시</summary><p>연주 범위가 곡 전체(처음부터 끝 마디까지)이면 [전 구간] 단추가 [구간 반복]처럼 노랗게 표시됩니다. 마디 칸이나 연습 번호로 범위를 좁히면 꺼지고, 다시 누르면 곡 전체로 돌아가며 켜집니다.</p></details></li>
         <li><details><summary>[전 구간 | 구간 반복 | 구간 고르기]를 한 묶음으로</summary><p>컴퓨터 화면의 연주 막대에서 세 단추를 따로 떨어뜨리지 않고, 구간 칸(마디 ○부터 ○까지) 바로 뒤에 붙은 한 줄 단추로 묶었습니다. 켠 단추는 예전처럼 노랗게 표시됩니다.</p></details></li>
         <li><details><summary>연주 막대 단추를 창 폭에 맞춰 고르게</summary><p>컴퓨터 화면에서 아래 연주 막대의 단추들이 왼쪽에 몰려 있던 것을, 창 폭에 맞춰 고르게 벌려 놓았습니다(메트로놈이 오른쪽 끝). 좁은 창에서도 한 줄에 들어갑니다.</p></details></li>
@@ -20661,11 +20681,88 @@ function openReport() {
 ['reportBtn3'].forEach(id => $(id).addEventListener('click', openReport));
 try { if (/^https?:/.test(location.href) && /github\.io$/.test(location.hostname)) document.querySelectorAll('a.manual-link').forEach(a => { a.href = new URL('manual.pdf', location.href).href; if (!(navigator.standalone || matchMedia('(display-mode: standalone)').matches)) a.removeAttribute('target'); }); } catch (e) {}   // 357번: 홈 화면 앱(standalone)에서는 새 창으로(돌아올 단추가 없는 화면에 갇히지 않게)
 $('histBtn').addEventListener('click', openHistory); $('histBtn2').addEventListener('click', openHistory);
+// ---------- 홈 화면 아이콘 만들기 (387번) ----------
+// 크롬·엣지·삼성 인터넷(안드로이드·PC)은 머리 스크립트가 받아 둔 설치 제안(window.__bip)으로 바로 설치 창을 띄운다.
+// 아이폰·아이패드(Safari·크롬)·맥 Safari·파이어폭스는 웹페이지가 설치를 직접 할 수 없어 브라우저 메뉴 순서를 안내한다
+const A2HS_UA = navigator.userAgent || '';
+const A2HS_IOS = /iPhone|iPad|iPod/.test(A2HS_UA) || (/Macintosh/.test(A2HS_UA) && navigator.maxTouchPoints > 0);
+const A2HS_MOBILE = A2HS_IOS || /Android|Mobi|Tablet/i.test(A2HS_UA);
+function a2hsStandalone() { try { return !!navigator.standalone || ['standalone', 'fullscreen', 'minimal-ui', 'window-controls-overlay'].some(m => matchMedia('(display-mode: ' + m + ')').matches); } catch (e) { return false; } }
+let a2hsDone = false;   // 이 화면에서 설치를 마침 → 단추 숨김
+function a2hsSync() {
+  let show = !a2hsDone && !a2hsStandalone() && /^https?:$/.test(location.protocol);
+  try { if (window.top !== window) show = false; } catch (e) { show = false; }   // claude.ai 미리보기 같은 틀 안
+  const label = A2HS_MOBILE ? '홈 화면에 아이콘 만들기' : '바로가기 아이콘 만들기';
+  for (const id of ['a2hsBtn', 'a2hsBtn2']) { const b = $(id); if (!b) continue; b.querySelector('.a2hs-l').textContent = id === 'a2hsBtn2' ? (A2HS_MOBILE ? '홈 화면 아이콘' : '바로가기 아이콘') : label; b.title = label + ' — 브라우저를 열고 주소를 넣지 않아도 아이콘을 눌러 바로 실행합니다'; }
+  if ($('a2hsBtn')) $('a2hsBtn').hidden = !show;
+  if ($('a2hsBtn2')) $('a2hsBtn2').hidden = !show;
+  const n = document.querySelector('.hero-a2hs'); if (n) n.hidden = !show;
+}
+// 브라우저별 메뉴 순서(단추 이름은 화면에 보이는 글자 그대로 [ ]로)
+function a2hsSteps() {
+  const ua = A2HS_UA, K = (t, ic) => `<span class="a2hs-k${t ? '' : ' a2hs-ki'}"${t ? '' : ` aria-label="${ic === 'menu' ? '메뉴' : '점 세 개'}"`}>${t}${ic ? (t ? ' ' : '') + IC(ic) : ''}</span>`;
+  const inapp = /KAKAOTALK/i.test(ua) ? '카카오톡' : /NAVER\(inapp|; NAVER/i.test(ua) ? '네이버 앱' : /Instagram/i.test(ua) ? '인스타그램' : /FBAN|FBAV/i.test(ua) ? '페이스북' : /\bLine\//i.test(ua) ? '라인' : /DaumApps|everytimeApp|BAND/i.test(ua) ? '앱' : '';
+  if (inapp) return { inapp: true, where: `<b>${inapp} 안의 브라우저</b>에서는 아이콘을 만들 수 없습니다.`, steps: [`아래 ${K('Safari·Chrome에서 열기')}를 누릅니다(안 되면 ${K('주소 복사')} 뒤 ${A2HS_IOS ? 'Safari' : 'Chrome'}에 붙여 넣기).`, `열린 브라우저에서 첫 화면의 ${K('홈 화면에 아이콘 만들기', 'square-plus')}를 다시 누릅니다.`] };
+  if (A2HS_IOS) {
+    const pad = /iPad/.test(ua) || /Macintosh/.test(ua);
+    if (/CriOS|EdgiOS/.test(ua)) return { where: `<b>${/EdgiOS/.test(ua) ? 'Edge' : 'Chrome'}(아이폰·아이패드)</b>에서는 단추로 바로 만들 수 없어 아래 순서대로 합니다.`, steps: [`주소창 오른쪽의 ${K('공유', 'share')}를 누릅니다(안 보이면 ${K('', 'ellipsis')} 메뉴 → ${K('공유')}).`, `목록에서 ${K('홈 화면에 추가', 'square-plus')}를 누릅니다(안 보이면 아래로 내리거나 ${K('더 보기')}).`, `오른쪽 위 ${K('추가')}를 누릅니다.`] };
+    if (/FxiOS|OPiOS|YaBrowser|Whale/.test(ua)) return { where: '<b>이 브라우저</b>에서는 단추로 바로 만들 수 없습니다.', steps: [`메뉴에서 ${K('공유', 'share')} → ${K('홈 화면에 추가', 'square-plus')}를 찾아 누릅니다.`, `없으면 ${K('주소 복사')} 뒤 <b>Safari</b>에 붙여 넣어 열고 이 단추를 다시 누릅니다.`] };
+    return { where: `<b>${pad ? '아이패드' : '아이폰'} Safari</b>는 웹페이지 단추로 아이콘을 바로 만들 수 없어, 아래 순서대로 한 번만 하면 됩니다.`, steps: [pad ? `주소창 오른쪽 위의 ${K('공유', 'share')}를 누릅니다(안 보이면 ${K('', 'ellipsis')} → ${K('공유')}).` : `주소창 옆 ${K('', 'ellipsis')}(점 세 개)를 누르고 ${K('공유', 'share')}를 누릅니다. 화면 아래에 ${K('공유', 'share')} 단추가 바로 보이면 그것을 누릅니다.`, `목록을 아래로 내려 ${K('홈 화면에 추가', 'square-plus')}를 누릅니다(안 보이면 ${K('더 보기')}).`, `'웹 앱으로 열기'가 보이면 켜 둔 채로 오른쪽 위 ${K('추가')}를 누릅니다.`] };
+  }
+  if (/Android/i.test(ua)) {
+    if (/SamsungBrowser/.test(ua)) return { where: '<b>삼성 인터넷</b>에서 바로 설치 창이 뜨지 않으면 아래 순서대로 합니다.', steps: [`아래쪽 ${K('', 'menu')} 메뉴를 누릅니다.`, `${K('현재 페이지 추가')}(또는 ${K('페이지 추가')}) → ${K('홈 화면')}을 누릅니다.`, `${K('추가')}를 누릅니다.`] };
+    if (/Firefox/.test(ua)) return { where: '<b>Firefox</b>에서는 아래 순서대로 합니다.', steps: [`오른쪽 ${K('', 'ellipsis-vertical')} 메뉴를 누릅니다.`, `${K('설치')} 또는 ${K('홈 화면에 추가')}를 누르고 ${K('추가')}를 누릅니다.`] };
+    return { where: '바로 설치 창이 뜨지 않으면 브라우저 메뉴로 만듭니다.', steps: [`Chrome 오른쪽 위 ${K('', 'ellipsis-vertical')} 메뉴를 누릅니다.`, `${K('홈 화면에 추가')}(또는 ${K('앱 설치')})를 누릅니다.`, `${K('설치')}(또는 ${K('추가')})를 누릅니다.`] };
+  }
+  // PC
+  if (/Edg\//.test(ua)) return { where: '<b>Edge</b>에서 바로 설치 창이 뜨지 않으면 아래 순서대로 합니다.', steps: [`주소창 오른쪽의 앱 설치 아이콘을 누르거나, ${K('', 'ellipsis')} 메뉴 → ${K('앱')} → ${K('이 사이트를 앱으로 설치')}를 누릅니다.`, `${K('설치')}를 누릅니다. 바탕 화면·시작 메뉴(맥은 응용 프로그램)에 아이콘이 생깁니다.`] };
+  if (/Firefox/.test(ua)) return { where: '<b>Firefox</b>는 웹 앱 아이콘 만들기를 거의 지원하지 않습니다.', steps: [`${K('주소 복사')}를 누르고 <b>Chrome</b>이나 <b>Edge</b>에 붙여 넣어 엽니다.`, `거기서 이 단추를 다시 누르면 바로 설치 창이 뜹니다.`] };
+  if (/Chrome|Chromium|Whale|OPR/.test(ua)) return { where: '<b>Chrome</b>에서 바로 설치 창이 뜨지 않으면 아래 순서대로 합니다.', steps: [`주소창 오른쪽 끝의 설치 아이콘(모니터에 ↓)을 누르거나, ${K('', 'ellipsis-vertical')} 메뉴 → ${K('전송, 저장, 공유')} → ${K('페이지를 앱으로 설치')}를 누릅니다.`, `${K('설치')}를 누릅니다. 바탕 화면·시작 메뉴(맥은 응용 프로그램·Launchpad)에 아이콘이 생깁니다.`] };
+  if (/Macintosh/.test(ua) && /Safari/.test(ua)) return { where: '<b>맥 Safari</b>(macOS Sonoma 이상)에서는 아래 순서대로 합니다.', steps: [`화면 맨 위 메뉴 ${K('파일')} → ${K('Dock에 추가')}를 누릅니다(또는 ${K('공유', 'share')} → ${K('Dock에 추가')}).`, `${K('추가')}를 누르면 Dock과 응용 프로그램에 아이콘이 생깁니다.`] };
+  return { where: '이 브라우저에서는 단추로 바로 만들 수 없습니다.', steps: [`브라우저 메뉴에서 '앱 설치' 또는 '홈 화면에 추가'를 찾아 누릅니다.`, `없으면 ${K('주소 복사')} 뒤 <b>Chrome</b>이나 <b>Edge</b>에서 열어 이 단추를 다시 누릅니다.`] };
+}
+function a2hsGuide() {
+  const g = a2hsSteps(), url = /^https?:/.test(location.href) ? location.href.split('#')[0].split('?')[0] : 'https://commst.github.io/scoreworks/';
+  const back = document.createElement('div'); back.className = 'edit-back';
+  const dlg = tipNode('div', 'edit-dlg a2hs-dlg'); dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', '아이콘 만들기 안내');
+  dlg.append(tipNode('h2', '', A2HS_MOBILE ? '홈 화면에 아이콘 만들기' : '바로가기 아이콘 만들기'));
+  dlg.append(tipNode('p', 'a2hs-sub', '한 번 만들어 두면 브라우저를 열고 주소를 넣지 않아도 아이콘을 눌러 바로 실행합니다. 주소창이 없어 악보를 더 넓게 보고, 한 번 연 앱은 인터넷이 끊겨도 열립니다.'));
+  const w = tipNode('p', 'a2hs-where'); w.innerHTML = g.where; dlg.append(w);
+  const ol = tipNode('ol', 'a2hs-steps'); for (const s of g.steps) { const li = document.createElement('li'); li.innerHTML = s; ol.append(li); } dlg.append(ol);
+  dlg.append(tipNode('p', 'hint a2hs-foot', '이미 만들었다면 ' + (A2HS_MOBILE ? '홈 화면(또는 앱 목록)' : '바탕 화면·시작 메뉴(맥은 Dock·응용 프로그램)') + '에서 ScoreWorks 아이콘을 누르세요. 새 판이 나오면 아이콘으로 연 앱도 그대로 새 판으로 바뀝니다.'));
+  const foot = tipNode('div', 'hist-foot a2hs-btns');
+  if (g.inapp && $('inappOpen')) { const o = tipNode('button', 'btn primary', 'Safari·Chrome에서 열기'); o.type = 'button'; o.addEventListener('click', () => $('inappOpen').click()); foot.append(o); }
+  const cp = tipNode('button', 'btn', '주소 복사'); cp.type = 'button';
+  cp.addEventListener('click', () => { const done = ok => { cp.textContent = ok ? '복사했습니다' : url; }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(() => done(true), () => done(false)); else done(false); });
+  const cl = tipNode('button', 'btn' + (g.inapp ? '' : ' primary'), '닫기'); cl.type = 'button'; foot.append(cp, cl); dlg.append(foot);
+  const close = () => { back.remove(); document.removeEventListener('keydown', esc, true); };
+  const esc = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } };
+  cl.addEventListener('click', close); back.addEventListener('click', ev => { if (ev.target === back) close(); });
+  document.addEventListener('keydown', esc, true);
+  back.append(dlg); document.body.append(back); cl.focus();
+}
+async function a2hsClick() {
+  const ev = window.__bip;
+  if (ev && typeof ev.prompt === 'function') {
+    window.__bip = null;   // 설치 제안은 한 번만 쓸 수 있음 — 취소하면 다음에는 메뉴 안내
+    try {
+      ev.prompt();
+      const r = await ev.userChoice;
+      if (r && r.outcome === 'accepted') showMsg(A2HS_MOBILE ? '홈 화면에 ScoreWorks 아이콘을 만들었습니다. 다음부터는 아이콘을 눌러 바로 여세요.' : 'ScoreWorks 앱 아이콘을 만들었습니다. 다음부터는 바탕 화면·시작 메뉴의 아이콘으로 바로 여세요.');
+      return;
+    } catch (e) { console.warn('설치 창', e); }
+  }
+  a2hsGuide();
+}
+for (const id of ['a2hsBtn', 'a2hsBtn2']) if ($(id)) $(id).addEventListener('click', a2hsClick);
+window.addEventListener('appinstalled', () => { window.__bip = null; a2hsDone = true; a2hsSync(); });
+try { matchMedia('(display-mode: standalone)').addEventListener('change', a2hsSync); } catch (e) {}
+a2hsSync();
 document.querySelectorAll('#fullHelp .hp-go').forEach(b => b.addEventListener('click', () => { const h = document.getElementById(b.dataset.hp); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));   // 367번: [사용법] 창 차례
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-26 14:47';
+const APP_VERSION = '2026-12-26 19:57';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();
