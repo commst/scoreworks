@@ -2148,6 +2148,8 @@ html:not(#_):not(#_) .savebox .save-format-row .btn { flex: 1 1 100%; margin-lef
   html:not(#_):not(#_) .dock .dock-row > #abPick { border-radius: 0 10px 10px 0; }
 }
 @media (min-width: 901px) and (max-width: 1199px) { html:not(#_):not(#_) .dock .dock-row > #dockLoop, html:not(#_):not(#_) .dock .dock-row > #abPick { margin-left: -9px; } }
+/* 386번(사용자 12-26): [전 구간] 켜짐(연주 범위 = 곡 전체) — [⟲ 구간 반복] 켬과 같은 노란 테두리·글자, 오른쪽 테두리가 [구간 반복] 밑에 가리지 않게 위로 */
+html:not(#_):not(#_) .dock .dock-range .range #rangeAll[aria-pressed="true"] { border-color: var(--hi); color: var(--hi); background: rgba(246, 214, 107, .12); font-weight: 600; position: relative; z-index: 2; }
 </style>
 
 <!-- 374번: 선 아이콘 한 벌(Lucide, ISC 허가 https://lucide.dev — 무료, 저작권 표시 뒤 자유롭게 씀). 쓰는 법: <svg class="ic"><use href="#i-이름"/></svg>, 코드에서는 IC('이름') -->
@@ -2593,7 +2595,7 @@ html:not(#_):not(#_) .savebox .save-format-row .btn { flex: 1 1 100%; margin-lef
             <dt>재생 · 진행 막대</dt>
             <dd>재생 버튼으로 시작하고 다시 누르면 멈춥니다. 진행 막대를 누르면 그 위치로 건너뜁니다. 연주 막대의 <b>◀◀ [4] ▶▶</b>는 지금 자리에서 적은 마디 수만큼 앞·뒤로 옮겨 재생합니다(연주 순서대로, 숫자는 이 기기에 기억). 지금 연주 중인 마디는 악보에서 노란색으로 표시됩니다.</dd>
             <dt>마디 ○부터 ○까지</dt>
-            <dd>그 범위만 연주하고 저장합니다. <b>전 구간</b>을 누르면 처음부터 끝까지로 돌아갑니다.
+            <dd>그 범위만 연주하고 저장합니다. <b>전 구간</b>을 누르면 처음부터 끝까지로 돌아갑니다(범위가 곡 전체이면 [전 구간]이 노랗게 켜져 보임).
               <span class="eg">어려운 25~32마디만 → 25부터 32까지</span></dd>
             <dt>도돌이표대로 반복</dt>
             <dd>켜면 악보의 도돌이표, 1·2번 괄호, D.S.·코다를 따라 실제 연주 순서대로 칩니다. 끄면 반복 없이 처음부터 끝까지 한 번씩 지나갑니다(1·2번 괄호는 마지막 괄호만).</dd>
@@ -2917,7 +2919,7 @@ html:not(#_):not(#_) .savebox .save-format-row .btn { flex: 1 1 100%; margin-lef
       <div class="dock-range"><div class="range">
           <label for="from">마디</label><input type="number" id="from" min="1" value="1" class="num" aria-label="시작 마디">
           <span>부터</span><input type="number" id="to" min="1" value="8" class="num" aria-label="끝 마디"><span>까지</span>
-          <button class="x" id="rangeAll" type="button" title="처음부터 끝 마디까지">전 구간</button>
+          <button class="x" id="rangeAll" type="button" aria-pressed="false" title="처음부터 끝 마디까지(연주 범위가 곡 전체면 노랗게)">전 구간</button>
         </div></div>
       <button class="dock-btn" id="dockLoop" type="button" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-repeat"/></svg> 구간 반복</button>
       <button class="dock-btn sv-ab" id="abPick" type="button" aria-pressed="false" title="악보에서 처음 마디(A)와 끝 마디(B)를 차례로 누르면 그 구간을 되풀이합니다. PC는 마디를 누른 뒤 Shift를 누른 채 다른 마디를 눌러도 됩니다"><span class="ab-l">구간 고르기</span><span class="ab-s">A–B</span></button>
@@ -2937,7 +2939,8 @@ html:not(#_):not(#_) .savebox .save-format-row .btn { flex: 1 1 100%; margin-lef
 
 <template id="histTpl">
   <section class="hday"><h3>12월 26일</h3>
-      <h4>기능 업데이트 <small>13</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>14</small></h4><ul class="hlist">
+        <li><details><summary>[전 구간]도 켜짐 표시</summary><p>연주 범위가 곡 전체(처음부터 끝 마디까지)이면 [전 구간] 단추가 [구간 반복]처럼 노랗게 표시됩니다. 마디 칸이나 연습 번호로 범위를 좁히면 꺼지고, 다시 누르면 곡 전체로 돌아가며 켜집니다.</p></details></li>
         <li><details><summary>[전 구간 | 구간 반복 | 구간 고르기]를 한 묶음으로</summary><p>컴퓨터 화면의 연주 막대에서 세 단추를 따로 떨어뜨리지 않고, 구간 칸(마디 ○부터 ○까지) 바로 뒤에 붙은 한 줄 단추로 묶었습니다. 켠 단추는 예전처럼 노랗게 표시됩니다.</p></details></li>
         <li><details><summary>연주 막대 단추를 창 폭에 맞춰 고르게</summary><p>컴퓨터 화면에서 아래 연주 막대의 단추들이 왼쪽에 몰려 있던 것을, 창 폭에 맞춰 고르게 벌려 놓았습니다(메트로놈이 오른쪽 끝). 좁은 창에서도 한 줄에 들어갑니다.</p></details></li>
         <li><details><summary>[전곡] → [전 구간]</summary><p>연주 막대와 [저장] 칸의 [전곡] 단추 이름을 <b>[전 구간]</b>으로 바꿨습니다. 옆 [구간 반복]·[구간 고르기]와 말을 맞췄고, 누르면 예전처럼 처음부터 끝 마디까지로 돌아갑니다.</p></details></li>
@@ -8969,6 +8972,12 @@ function updateOut() {
   const from = +$('from').value || 1, to = +$('to').value || lastBar();
   document.querySelectorAll('.b').forEach(el => el.classList.toggle('out', +el.dataset.n < from || +el.dataset.n > to));
   rehMarks();   // 382번: 연습 번호 눈금 자리(범위가 바뀌면)
+  rangeAllSync();
+}
+// 386번(사용자 12-26): [전 구간]도 [⟲ 구간 반복]처럼 켜짐 표시 — 연주 범위가 처음 ~ 끝 마디(곡 전체)면 노랗게. 누르면 곡 전체로 돌아가 켜지고, 범위를 좁히면 꺼짐
+function rangeAllSync() {
+  const b = $('rangeAll'); if (!b) return; const n = state.bars.length, f = +$('from').value || 1, t = +$('to').value || 0;
+  b.setAttribute('aria-pressed', String(n > 0 && f <= Math.max(1, state.bars[0].number) && t >= lastBar()));
 }
 
 // ---------- 줄 설정 (역할·소리·음량·옥타브) ----------
@@ -9030,7 +9039,7 @@ function changed() {
   const live = LIVE.on && state.playing && !building && !!state.rendered && state.rendered.bars.length === state.bars.length && state.bars.length > 0;
   if (live) { spdSetting = true; state.dirty = true; spdSetting = false; state.spdOnly = true; LIVE.wait = true; tick.html = null; bgBuild(250); }
   else { state.dirty = true; if (state.playing) pause(); }
-  explainTempo(); try { prefetchBanks(); } catch (e) {} overStale();
+  explainTempo(); try { prefetchBanks(); } catch (e) {} overStale(); rangeAllSync();
 }
 function liveChanged() { LIVE.on = true; try { changed(); } finally { LIVE.on = false; } }   // 360번
 // 줄 켜기·옥타브·음 고치기 등으로 내보낼 MusicXML이 바뀌면 겹쳐 보기 동그라미도 다시 (켜져 있을 때만, 잠깐 모아서)
@@ -9903,6 +9912,7 @@ document.addEventListener('click', ev => { const b = ev.target && ev.target.clos
 // 348번(화면 ④): 휴대폰·태블릿 연주 막대 서랍 — 누르거나 위로 밀면 연습 번호·구간·구간 반복·마디 이동을 폄(이 기기에 기억 hapju-dockmore)
 const DOCKMORE = { y: null, moved: false };
 function dockMoreSync() {
+  rangeAllSync();
   const lab = $('dockMoreLab'); if (!lab) return; const open = $('dock').classList.contains('dm-open'), loop = $('optLoop').checked;
   const mm = typeof mineMuted === 'function' && state.score && mineMuted();
   lab.textContent = open ? '접기' : loop ? `${mm ? '🎧 반주만 · ' : ''}⟲ ${$('from').value === $('to').value ? $('from').value : $('from').value + '~' + $('to').value}마디 반복 중` : mm ? '🎧 반주만 듣는 중 · 구간 · 마디 이동' : '구간 · 마디 이동 · 연습 번호';

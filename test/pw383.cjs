@@ -3,7 +3,7 @@ const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리(�
 // ③ [재생 ○ 편집] 스위치(글 '재생', 손잡이로 편집 켜고 끄기) ④ 마우스 옆 메모 꼬리표('메모 입력', 동그라미 아님)
 // ⑤ 인쇄 모양 띠에 그림자 없음 + 제목 부분 작곡·편곡 글이 첫 띠에 다시 보이지 않게 가림 ⑥ 보기 창 [📄 PDF 만들기]
 // ⑦ 나란히 보기에서 악기를 고르면 왼쪽 원본 칸도 인쇄 모양 + 두 칸 함께 넘기기 ⑧ 음표만·율명·구음 같은 폭, 연주 막대 전 구간·구간 반복·구간 고르기 같은 폭
-// ⑨ 설정 칸 [연주] 고르기 칸 같은 폭·줄 넘긴 칸은 끝까지, [저장] 칸 MP3 저장 단추 폭, 연주회 곡 목록 단추 두 칸 차지 ⑩ 연주 막대 아래 줄 단추 창 폭에 맞춰 고르게(384)·[전 구간 | 구간 반복 | 구간 고르기] 한 묶음(385)
+// ⑨ 설정 칸 [연주] 고르기 칸 같은 폭·줄 넘긴 칸은 끝까지, [저장] 칸 MP3 저장 단추 폭, 연주회 곡 목록 단추 두 칸 차지 ⑩ 연주 막대 아래 줄 단추 창 폭에 맞춰 고르게(384)·[전 구간 | 구간 반복 | 구간 고르기] 한 묶음(385) ⑪ [전 구간] 켜짐 표시(386)
 // NODE_PATH=$NPM_TOOLS/node_modules node test/pw383.cjs [접두어]
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
 const pre = process.argv[2] || '9203ad49', SM = __SWR + '/samples/', t = '/tmp/pick-' + pre + '.pdf';
@@ -94,6 +94,15 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
     ok(`  ${w}: [전 구간 | 구간 반복 | 구간 고르기] 붙은 한 묶음(테두리 1px 겹침)`, sp.seg.every(x => Math.abs(x) <= 1), JSON.stringify(sp.seg));
   }
   await p.setViewportSize({ width: 1440, height: 900 }); await p.waitForTimeout(400);
+  // ⑪ 386번: [전 구간] 켜짐 표시 — 범위가 곡 전체면 노랗게, 좁히면 꺼지고, 누르면 다시 켜짐
+  const raSt = () => p.evaluate(() => { const b = document.getElementById('rangeAll'); return { on: b.getAttribute('aria-pressed'), c: getComputedStyle(b).color, from: document.getElementById('from').value, to: document.getElementById('to').value }; });
+  await p.evaluate(() => document.getElementById('rangeAll').click()); await p.waitForTimeout(200);
+  const ra1 = await raSt();
+  await p.fill('#from', '5'); await p.press('#from', 'Enter'); await p.evaluate(() => document.getElementById('from').dispatchEvent(new Event('change'))); await p.waitForTimeout(200);
+  const ra2 = await raSt();
+  await p.click('#rangeAll'); await p.waitForTimeout(200);
+  const ra3 = await raSt();
+  ok('⑪ [전 구간] 켜짐 표시: 곡 전체면 켬(노랑), 범위를 좁히면 끔, 누르면 다시 켬', ra1.on === 'true' && ra2.on === 'false' && ra3.on === 'true' && ra3.from === '1' && ra1.c !== ra2.c, JSON.stringify([ra1, ra2, ra3]));
   // ⑨ 설정 칸
   await p.evaluate(() => { window.__layOpen && window.__layOpen(true); document.getElementById('tab-play').click(); }); await p.waitForTimeout(400);
   const so = await p.evaluate(() => { const w = id => Math.round(document.getElementById(id).getBoundingClientRect().width); const lb = document.getElementById('rehMode').closest('label').getBoundingClientRect(), rm = document.getElementById('rehMode').getBoundingClientRect(); return { div: w('optMetroDiv'), vol: w('optMetroVol'), rest: w('optRest'), reh: Math.round(rm.width), lab: Math.round(lb.width), dl: Math.round(rm.left - lb.left) }; });
