@@ -3,7 +3,7 @@ const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리(�
 // ③ [재생 ○ 편집] 스위치(글 '재생', 손잡이로 편집 켜고 끄기) ④ 마우스 옆 메모 꼬리표('메모 입력', 동그라미 아님)
 // ⑤ 인쇄 모양 띠에 그림자 없음 + 제목 부분 작곡·편곡 글이 첫 띠에 다시 보이지 않게 가림 ⑥ 보기 창 [📄 PDF 만들기]
 // ⑦ 나란히 보기에서 악기를 고르면 왼쪽 원본 칸도 인쇄 모양 + 두 칸 함께 넘기기 ⑧ 음표만·율명·구음 같은 폭, 연주 막대 전 구간·구간 반복·구간 고르기 같은 폭
-// ⑨ 설정 칸 [연주] 고르기 칸 같은 폭·줄 넘긴 칸은 끝까지, [저장] 칸 MP3 저장 단추 폭, 연주회 곡 목록 단추 두 칸 차지 ⑩ 연주 막대 아래 줄 단추 창 폭에 맞춰 고르게(384)
+// ⑨ 설정 칸 [연주] 고르기 칸 같은 폭·줄 넘긴 칸은 끝까지, [저장] 칸 MP3 저장 단추 폭, 연주회 곡 목록 단추 두 칸 차지 ⑩ 연주 막대 아래 줄 단추 창 폭에 맞춰 고르게(384)·[전 구간 | 구간 반복 | 구간 고르기] 한 묶음(385)
 // NODE_PATH=$NPM_TOOLS/node_modules node test/pw383.cjs [접두어]
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
 const pre = process.argv[2] || '9203ad49', SM = __SWR + '/samples/', t = '/tmp/pick-' + pre + '.pdf';
@@ -83,13 +83,15 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   ok('  1280 폭에서도 같은 폭', dw2.every(x => x === dw2[0] && x > 60), JSON.stringify(dw2));
   // ⑩ 384번: 연주 막대 아래 줄 단추를 창 폭에 맞춰 고르게(묶음 사이 같은 간격, 오른쪽 끝까지), 좁은 PC도 한 줄
   const spread = () => p.evaluate(() => { const row = document.querySelector('.dock .dock-row'), rr = row.getBoundingClientRect(), pl = document.getElementById('playBtn').getBoundingClientRect();
-    const g = [...row.children].filter(e => e.offsetParent && e.id !== 'barsStopBtn' && !e.classList.contains('transport')).map(e => e.getBoundingClientRect());
+    const g = [...row.children].filter(e => e.offsetParent && !['barsStopBtn', 'dockLoop', 'abPick'].includes(e.id) && !e.classList.contains('transport')).map(e => { const b = e.getBoundingClientRect(); return e.classList.contains('dock-range') ? { left: b.left, top: b.top, right: document.getElementById('abPick').getBoundingClientRect().right } : b; });   // 385번: 구간 반복·구간 고르기는 [전 구간]과 한 묶음
     const gaps = [Math.round(g[0].left - pl.right)].concat(g.slice(1).map((b, i) => Math.round(b.left - g[i].right)));
-    return { gaps, tops: [...new Set(g.map(b => Math.round(b.top)))], rightGap: Math.round(rr.right - g[g.length - 1].right) }; });
+    const sg = ['rangeAll', 'dockLoop', 'abPick'].map(id => document.getElementById(id).getBoundingClientRect()), seg = [Math.round(sg[1].left - sg[0].right), Math.round(sg[2].left - sg[1].right), Math.round(sg[1].top - sg[0].top), Math.round(sg[2].top - sg[0].top)];
+    return { gaps, seg, tops: [...new Set(g.map(b => Math.round(b.top)))], rightGap: Math.round(rr.right - g[g.length - 1].right) }; });
   for (const w of [2000, 1440, 1000, 920]) {
     await p.setViewportSize({ width: w, height: 900 }); await p.waitForTimeout(500);
     const sp = await spread(), inner = sp.gaps.slice(1);
     ok(`⑩ ${w}: 연주 막대 단추 고르게·한 줄·오른쪽 끝까지`, sp.tops.length === 1 && Math.max(...inner) - Math.min(...inner) <= 2 && sp.rightGap < 40 && (w < 1400 || Math.min(...inner) > 40), JSON.stringify(sp));
+    ok(`  ${w}: [전 구간 | 구간 반복 | 구간 고르기] 붙은 한 묶음(테두리 1px 겹침)`, sp.seg.every(x => Math.abs(x) <= 1), JSON.stringify(sp.seg));
   }
   await p.setViewportSize({ width: 1440, height: 900 }); await p.waitForTimeout(400);
   // ⑨ 설정 칸

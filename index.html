@@ -2137,13 +2137,23 @@ html:not(#_):not(#_) .savebox .save-format-row .btn { flex: 1 1 100%; margin-lef
 .store-all[hidden] { display: none; }
 /* 384번(사용자 12-26): 연주 막대 아래 줄 단추를 창 폭에 맞춰 고르게 — [■ ▶]는 왼쪽에 붙이고 나머지 묶음마다 왼쪽 auto 여백(남는 폭을 같은 몫으로 나눔, 줄을 넘기면 줄마다) */
 @media (min-width: 901px) {
-  html:not(#_):not(#_) .dock .dock-row > .dock-jump, html:not(#_):not(#_) .dock .dock-row > .dock-range, html:not(#_):not(#_) .dock .dock-row > #dockLoop, html:not(#_):not(#_) .dock .dock-row > #abPick, html:not(#_):not(#_) .dock .dock-row > .dock-speed, html:not(#_):not(#_) .dock .dock-row > #dockMine, html:not(#_):not(#_) .dock .dock-row > .dock-metro { margin-left: auto; }
+  html:not(#_):not(#_) .dock .dock-row > .dock-jump, html:not(#_):not(#_) .dock .dock-row > .dock-range, html:not(#_):not(#_) .dock .dock-row > .dock-speed, html:not(#_):not(#_) .dock .dock-row > #dockMine, html:not(#_):not(#_) .dock .dock-row > .dock-metro { margin-left: auto; }
 }
 @media (min-width: 901px) and (max-width: 1199px) {   /* 좁은 PC·가로 태블릿: 한 줄에 들어가게 사이·단추 폭을 조금 줄이고 '속도' 글자는 숨김(− 100% +는 그대로) */
   html:not(#_):not(#_) .dock .dock-row { column-gap: 8px; }
   html:not(#_):not(#_) .dock #rangeAll, html:not(#_):not(#_) .dock #dockLoop, html:not(#_):not(#_) .dock #abPick { width: 88px; min-width: 88px; }
   html:not(#_):not(#_) .dock .dock-speed .dock-lab { display: none; }
 }
+/* 385번(사용자 12-26): [전 구간 | 구간 반복 | 구간 고르기]를 따로 떨어진 단추가 아니라 한 묶음(붙은 단추 줄)으로 — 구간 칸(마디 ○부터 ○까지) 바로 뒤.
+   #rangeAll은 .range 안, 나머지 둘은 .dock-row 바로 아래라 줄 사이(gap) + 1px 왼쪽으로 당겨 테두리를 겹침(가운데 선 한 줄), 켠 것·마우스 올린 것은 위로 올려 테두리가 온전히 */
+@media (min-width: 901px) {
+  html:not(#_):not(#_) .dock .dock-row > #dockLoop, html:not(#_):not(#_) .dock .dock-row > #abPick { margin-left: -13px; position: relative; }
+  html:not(#_):not(#_) .dock .dock-row > #dockLoop[aria-pressed="true"], html:not(#_):not(#_) .dock .dock-row > #abPick[aria-pressed="true"], html:not(#_):not(#_) .dock .dock-row > #dockLoop:hover, html:not(#_):not(#_) .dock .dock-row > #abPick:hover, html:not(#_):not(#_) .dock .dock-row > #dockLoop:focus-visible, html:not(#_):not(#_) .dock .dock-row > #abPick:focus-visible { z-index: 1; }
+  html:not(#_):not(#_) .dock .dock-range .range #rangeAll { margin-left: 4px; border-radius: 10px 0 0 10px; }
+  html:not(#_):not(#_) .dock .dock-row > #dockLoop { border-radius: 0; }
+  html:not(#_):not(#_) .dock .dock-row > #abPick { border-radius: 0 10px 10px 0; }
+}
+@media (min-width: 901px) and (max-width: 1199px) { html:not(#_):not(#_) .dock .dock-row > #dockLoop, html:not(#_):not(#_) .dock .dock-row > #abPick { margin-left: -9px; } }
 </style>
 </head>
 <body>
@@ -2935,7 +2945,9 @@ html:not(#_):not(#_) .savebox .save-format-row .btn { flex: 1 1 100%; margin-lef
 
 <template id="histTpl">
   <section class="hday"><h3>12월 26일</h3>
-      <h4>기능 업데이트 <small>11</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>13</small></h4><ul class="hlist">
+        <li><details><summary>[전 구간 | 구간 반복 | 구간 고르기]를 한 묶음으로</summary><p>컴퓨터 화면의 연주 막대에서 세 단추를 따로 떨어뜨리지 않고, 구간 칸(마디 ○부터 ○까지) 바로 뒤에 붙은 한 줄 단추로 묶었습니다. 켠 단추는 예전처럼 노랗게 표시됩니다.</p></details></li>
+        <li><details><summary>연주 막대 단추를 창 폭에 맞춰 고르게</summary><p>컴퓨터 화면에서 아래 연주 막대의 단추들이 왼쪽에 몰려 있던 것을, 창 폭에 맞춰 고르게 벌려 놓았습니다(메트로놈이 오른쪽 끝). 좁은 창에서도 한 줄에 들어갑니다.</p></details></li>
         <li><details><summary>[전곡] → [전 구간]</summary><p>연주 막대와 [저장] 칸의 [전곡] 단추 이름을 <b>[전 구간]</b>으로 바꿨습니다. 옆 [구간 반복]·[구간 고르기]와 말을 맞췄고, 누르면 예전처럼 처음부터 끝 마디까지로 돌아갑니다.</p></details></li>
         <li><details><summary>악보 위 머리 부분을 얇게</summary><p>위 막대 아래의 보기 단추 줄·도구 줄과 그 사이 빈칸을 줄여, 악보 칸이 컴퓨터 화면에서 약 70px 더 위에서 시작합니다(휴대폰도 조금).</p></details></li>
         <li><details><summary>[정간보 보기]를 보기 단추 줄에 바로</summary><p>[더 보기 ▾] 안에 정간보 보기 하나만 있어, [원본 악보 · 인식 악보 · 나란히 보기 · 정간보 보기] 네 단추로 바로 고르게 했습니다(휴대폰 '정간보').</p></details></li>
@@ -20643,7 +20655,7 @@ document.querySelectorAll('#fullHelp .hp-go').forEach(b => b.addEventListener('c
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-26 08:33';
+const APP_VERSION = '2026-12-26 09:44';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();
