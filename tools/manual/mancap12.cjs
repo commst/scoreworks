@@ -343,6 +343,30 @@ const stop = p => p.evaluate(() => { const s = window.__st; if (s && s.playing) 
     }
     await p.context().close();
   }
+  // ── 7-3 이어서(395번 — 경우별 쓰기): 늦게 들어올 때 카드(뽑은 대금, 합주 소리) · 어두운 무대 + 손 잠금(총보) ──
+  if (want('62_pf_wait', '63_pf_dark')) {
+    p = await setup(b, 1180, 820);
+    await p.evaluate(() => { window.__pfNoFs = 1; localStorage.setItem('hapju-perform', JSON.stringify({ v: 2, src: 'hand' })); });
+    await p.setInputFiles('#pdfInput', pick('9203ad49', 'FRONTIER'));
+    await p.waitForFunction(() => /읽었습니다/.test(document.getElementById('fileInfo').textContent), null, { timeout: 200000 }); await p.waitForTimeout(1200); await msgOff(p);
+    const bars = () => p.evaluate(() => { document.getElementById('pf').classList.add('pf-bars'); clearTimeout(window.__pf.PF.hideT); });
+    const live = () => p.evaluate(() => { const P = window.__pf.PF; P.src = 'mic'; P.trk = P.trk || { pos: 0 }; P.hp = false; window.__pf.status('follow'); document.getElementById('pfRateTxt').textContent = '실제 빠르기 96%'; });
+    await p.evaluate(() => window.__pf.enter()); await p.waitForFunction(() => window.__pf.PF.on && window.__pf.PF.V && document.querySelector('#pfStage .pf-pg canvas'), null, { timeout: 90000 }); await p.waitForTimeout(800);
+    if (want('62_pf_wait')) {
+      await p.evaluate(() => window.__pf.look('prn:대금')); await p.waitForFunction(() => window.__pf.PF.V && window.__pf.PF.V.kind === 'prn' && document.querySelector('#pfStage .pf-pg canvas'), null, { timeout: 120000 }); await p.waitForTimeout(800);
+      await p.evaluate(() => { const P = window.__pf.PF; P.src = 'mic'; P.count = 0; window.__pf.setPos(0, 0); window.__pf.status('wait'); }); await p.waitForTimeout(400); await bars(); await p.waitForTimeout(300);
+      await shot(p, '62_pf_wait');
+      await p.evaluate(() => { window.__pf.PF.trk = null; window.__pf.status('off'); window.__pf.look('score'); }); await p.waitForFunction(() => window.__pf.PF.V && window.__pf.PF.V.kind === 'score' && document.querySelector('#pfStage .pf-pg canvas'), null, { timeout: 120000 }); await p.waitForTimeout(800);
+    }
+    if (want('63_pf_dark')) {
+      await p.evaluate(() => { document.getElementById('pfDark').click(); document.getElementById('pfLockOn').click(); }); await p.waitForTimeout(300);
+      await live(); await p.evaluate(() => { const o = window.__pf.order(), i = o.findIndex(k => window.__st.bars[k].number === 52); window.__pf.setPos(i, 0.3); }); await p.waitForTimeout(1500); await live();
+      await p.evaluate(() => { document.getElementById('pf').classList.remove('pf-bars'); document.getElementById('pfDot').hidden = false; }); await p.waitForTimeout(400);
+      await shot(p, '63_pf_dark');
+      await p.evaluate(() => { document.getElementById('pfDark').click(); document.getElementById('pfLockOn').click(); });   // 설정 원래대로
+    }
+    await p.evaluate(() => window.__pf.exit(true)); await p.context().close();
+  }
   // ── 8. 휴대폰 ──
   if (want('22_phone_main', '23_phone_sheet', '33_phone_rec', '54_phone_focus')) {
     p = await setup(b, 390, 844, true); await load(p);
