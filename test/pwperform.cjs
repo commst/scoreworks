@@ -1,6 +1,6 @@
 const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리(샘플·pdf.js·Verovio·저장소) — 맥 등은 SW_ROOT로 바꿈
 // 388번: 연주모드 화면 시험 — 가짜 마이크(크롬 --use-file-for-fake-audio-capture)로 WAV를 들려주고 자동 넘김·지금 마디를 봄
-// node test/pwperform.cjs <접두어> <마이크 WAV|-> [pc|ipad|phone] [듣기: all|줄 번호] [그림 접두어] [초]
+// node test/pwperform.cjs <접두어> <마이크 WAV|-> [pc|ipad|phone] [듣기: all|줄 번호] [그림 접두어] [초]   (389번: LOOK=prn:대금 이면 총보에서 뽑은 내 파트를 보며)
 //   예: node test/pwperform.cjs 9203ad49 /tmp/pfeval/s100.wav pc all /tmp/pf_pc 40
 const { chromium, devices } = require('playwright'); const fs = require('fs'), path = require('path');
 const [pre, wav, dev = 'pc', hear = 'all', shot = '', secs = '30'] = process.argv.slice(2), SM = __SWR + '/samples/';
@@ -25,6 +25,7 @@ const t = '/tmp/pick-' + pre + '.pdf'; fs.copyFileSync(SM + fs.readdirSync(SM).f
   if (vis) await p.click('#svPerform'); else await p.evaluate(() => window.__pf.enter());
   await p.waitForFunction(() => window.__pf.PF.on && document.querySelector('#pfStage .pf-pg canvas'), null, { timeout: 30000 });
   console.log('들어감 · 단추', vis ? '누름' : '시험 길', '· 쪽', await p.evaluate(() => window.__pf.PF.pages.length));
+  if (process.env.LOOK) { const t1 = Date.now(); await p.evaluate(v => window.__pf.look(v), process.env.LOOK); await p.waitForFunction(() => window.__pf.PF.V && document.querySelector('#pfStage .pf-pg canvas'), null, { timeout: 90000 }); console.log('보는 악보', await p.evaluate(() => window.__pf.PF.V.kind + ':' + window.__pf.PF.V.name + ' · 쪽 ' + window.__pf.PF.pages.length), ((Date.now() - t1) / 1000).toFixed(1) + '초'); }   // 389번: LOOK=prn:대금 · pdf:대금
   if (hear !== 'all') await p.evaluate(h => window.__pf.hear(h), hear);
   const t0 = Date.now(); await p.evaluate(() => window.__pf.ensureRef()); console.log('기준 소리', ((Date.now() - t0) / 1000).toFixed(1) + '초', await p.evaluate(() => window.__pf.PF.hear));
   const snap = () => p.evaluate(() => { const P = window.__pf.PF, o = window.__pf.order(), k = P.pos ? o[P.pos.i] : null; return { bar: k != null ? window.__st.bars[k].number : null, f: P.pos ? +P.pos.f.toFixed(2) : null, view: P.vkey, st: P.mst, rest: document.getElementById('pfRest').hidden ? '' : document.getElementById('pfRest').textContent, wait: document.getElementById('pfWait').hidden ? '' : document.getElementById('pfWaitN').textContent + ' · ' + document.getElementById('pfWaitT').textContent, txt: document.getElementById('pfMicTxt').textContent, lvl: +P.lvl.toFixed(2) }; });

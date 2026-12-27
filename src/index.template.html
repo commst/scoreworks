@@ -2174,6 +2174,7 @@ body.pf-on { overflow: hidden; }
 .pf[hidden] { display: none; }
 .pf.dark { background: #0E0F12; }
 .pf-stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 6px; padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0); }
+.pf-busy { color: #A7ABB5; font-size: 15px; }
 .pf-slot { flex: 1 1 0; height: 100%; display: flex; align-items: center; justify-content: center; position: relative; min-width: 0; }
 .pf-stage.two .pf-slot:first-child { justify-content: flex-end; } .pf-stage.two .pf-slot:last-child { justify-content: flex-start; }
 .pf-pg { position: relative; background: #fff; box-shadow: 0 2px 14px rgba(0, 0, 0, .35); flex: none; }
@@ -2271,6 +2272,7 @@ body.pf-on { overflow: hidden; }
 .pf-lab { display: block; margin: 14px 0 8px; font: 500 13px/1.3 var(--font-body); color: #4A5060; }
 .pf-stg { padding: 12px 16px 14px; border-radius: 14px; background: #F1EFE9; } .pf-stg .pf-sw { margin-top: 0; }
 .pf-set-f { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid #E2DED5; font: 500 13px/1.3 var(--font-body); color: #4A5060; }
+.pf-set-f { position: sticky; bottom: -18px; z-index: 1; background: #FBFAF7; padding-bottom: 18px; margin-bottom: -18px; }   /* 389번: 창이 화면보다 길어도 [연주 시작]이 보이게 */
 .pf-set-f b { color: #1B1F2A; font-size: 14px; } .pf-set-f > .ic { color: #3446A8; }
 .pf-lvl2 { width: 110px; height: 8px; border-radius: 4px; background: #ECE9E2; overflow: hidden; } .pf-lvl2 i { display: block; height: 100%; width: 0; background: #2E9E78; }
 .pf-vl { width: 1px; height: 28px; background: #E2DED5; margin: 0 4px; }
@@ -2478,7 +2480,8 @@ body.pf-on { overflow: hidden; }
       <dd>휴대폰·태블릿 세로에서 재생하면 위 막대·보기 단추·도구·마디 정보 줄이 접히고 악보가 화면을 채웁니다. 위 가운데 <b>[▾ 도구]</b>를 누르면 다시 보이고, 멈추면 저절로 돌아옵니다. 싫으면 [보기 설정 ▾]의 <b>재생하면 악보만 보기</b>를 끄세요. 휴대폰에서는 [확인 n]도 [보기 설정 ▾] 안에 있습니다. 가로로 들면 위 줄들이 붙지 않아 화면을 밀어 악보를 볼 수 있습니다.</dd>
       <dt>연주모드 (시험판) — 무대·합주에서</dt>
       <dd>원본 악보 칸 위 <b>[연주모드]</b>를 누르면 보면대 위 태블릿에 종이 악보처럼 쪽을 화면 가득 보여 줍니다(가로 두 쪽·세로 한 쪽). 처음에는 설정 창에서 <b>쪽 넘기는 방법</b>(소리 듣고 — 마이크로 연주를 듣고 따라감 / 앱 연주 / 빠르기대로 / 직접)과 <b>무엇을 듣고 따라갈지</b>(총보는 합주, 혼자 연습이면 그 악기)를 고르고 <b>[연주 시작]</b>을 누르세요. 지금 마디는 옅은 회색, 내 악기가 들어갈 마디는 옅은 쪽빛으로 보이고, 위 막대는 3.5초 뒤 숨어 구석에 지금 마디 번호만 남습니다(화면을 누르면 다시 보임). 양옆을 누르면 앞·다음 쪽, 마디를 길게 누르면 거기부터 따라갑니다. 무대에서는 <b>어두운 무대 보기</b>·<b>손 잠금</b>(양옆·페달만 받음)·<b>자신 없으면 넘기지 않기</b>를 켜 두세요. 블루투스 넘김 페달은 [키 맞추기]를 누르고 페달을 밟으면 됩니다(아이패드는 페달을 연결하면 화면 자판이 숨을 수 있음). 마이크 소리는 기기 밖으로 보내지 않습니다.
-        <span class="eg">합주 연습 → [연주모드] → 소리 듣고 · 합주 → [연주 시작] → 쪽이 저절로 넘어감 / 대금 혼자 연습 → 무엇을 듣고: 내 악기(대금)</span></dd>
+        <b>합주에서 내 파트만 보려면</b> 총보를 열고 [설정]의 <b>보는 악보</b>에서 '내 파트만 — 총보에서 뽑기'(악기 고르기)를 고르세요. 소리는 총보로 맞춰 잘 따라갑니다. 내 파트보 PDF가 있으면 [악보 추가]로 함께 올린 뒤 '내 파트보'를 고르면 그 쪽 그대로 보입니다(파트보만 열면 합주 소리와 맞추기 어려움).
+        <span class="eg">합주 연습 → 총보 열기 → [연주모드] → 소리 듣고 · 합주 · 보는 악보: 내 파트만(대금) → [연주 시작] → 대금 파트가 저절로 넘어감 / 대금 혼자 연습 → 무엇을 듣고: 내 악기(대금)</span></dd>
       <dt>화면 켜 두기 · 잠금 화면 단추</dt>
       <dd>[보기 설정 ▾] 맨 아래 <b>화면 켜 두기</b>로 휴대폰·태블릿 화면이 저절로 꺼지지 않게 합니다(악보 보는 동안 — 휴대폰·태블릿 처음 값 / 재생 중만 — 컴퓨터 처음 값 / 끔). 재생 중에는 잠금 화면·이어폰·블루투스 단추로 재생·일시정지하고, 앞·뒤 단추로 마디를 옮깁니다.</dd>
       <dt>인터넷 없이 · 홈 화면 아이콘</dt>
@@ -3075,7 +3078,8 @@ body.pf-on { overflow: hidden; }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 27일</h3>
-      <h4>기능 업데이트 <small>1</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>2</small></h4><ul class="hlist">
+        <li><details><summary>연주모드: 내 파트를 보며 총보 소리로 따라가기</summary><p>총보를 열고 연주모드 [설정]의 <b>보는 악보</b>에서 내 파트를 고르면, 화면에는 내 파트만 보이고 소리는 총보(합주)로 맞춰 따라갑니다. <b>내 파트만 — 총보에서 뽑기</b>는 총보에서 그 악기 오선만 뽑아 쪽으로 이어 붙이고(가로 화면이면 크게), 내 파트보 PDF가 있으면 [악보 추가]로 함께 올려 <b>내 파트보</b>를 고르면 그 쪽 그대로 보여 줍니다. 고른 것은 악보마다 기억합니다.</p></details></li>
         <li><details><summary>연주모드(시험판) — 무대·합주에서 종이 악보 대신</summary><p>원본 악보 칸의 <b>[연주모드]</b>를 누르면 악보를 화면 가득 쪽으로 보여 주고, 연주 소리를 듣고 지금 마디를 따라가며 쪽을 저절로 넘깁니다. 지금 마디는 선 없이 옅은 회색으로만 표시합니다. 처음에는 설정 창에서 쪽 넘기는 방법(소리 듣고·앱 연주·빠르기대로·직접), 무엇을 듣고 따라갈지(총보는 합주), 무대에서(어두운 무대 보기·손 잠금·자신 없으면 넘기지 않기), 블루투스 넘김 페달 키 맞추기를 고르고 [연주 시작]을 누릅니다. 위 막대는 잠시 뒤 숨고 구석에 지금 마디만 작게 보입니다. 내 악기가 늦게 들어오면 'n마디 남음' 카드가 뜹니다. 일부러 느리게 연습해도 실제 빠르기를 재어 따라갑니다. 마이크 소리는 기기 밖으로 보내지 않습니다. 시험판이라 메모 쓰기·확대·내 파트 화면은 다음 판에 더합니다.</p></details></li>
       </ul>
   </section>
@@ -3831,6 +3835,7 @@ body.pf-on { overflow: hidden; }
         <section id="pfCountS"><h3>내 악기가 쉬는 마디</h3><label class="pf-sw"><span><b>빠르기대로 세기</b><small>끄면 기다리다가, 내 악기 소리가 나면 들어갈 마디로 바로 맞춰요</small></span><input type="checkbox" id="pfCountDef" role="switch"></label></section>
       </div>
       <div class="pf-col">
+        <section id="pfLookS" hidden><h3>보는 악보</h3><div class="pf-radios" id="pfLook" role="radiogroup" aria-label="보는 악보"></div><p class="pf-note" id="pfLookNote"></p></section>
         <section><h3>쪽 보기</h3><div class="pf-seg2" id="pfView" role="group" aria-label="쪽 보기"><button type="button" data-two="null">자동</button><button type="button" data-two="false">한 쪽</button><button type="button" data-two="true">두 쪽</button></div>
           <label class="pf-sw"><span><b>반쪽 먼저 넘기기</b><small>아래 단을 연주하면 위 반에 다음 쪽을 먼저 보여 줘요</small></span><input type="checkbox" id="pfHalf" role="switch" checked></label>
           <span class="pf-lab">넘기는 때 (단이 하나뿐인 쪽)</span><div class="pf-seg2" id="pfTurnAt" role="group" aria-label="넘기는 때"><button type="button" data-v="0">끝 마디 시작</button><button type="button" data-v="0.5">끝 마디 가운데</button><button type="button" data-v="0.85">끝</button></div></section>
@@ -4661,9 +4666,10 @@ $('svFull').addEventListener('click', () => setFull(!$('scoreView').classList.co
 // 무대 설정: 어두운 무대 보기(dark) · 손 잠금(lock — 가운데·마디 누르기 막음) · 자신 없으면 넘기지 않기(safe). 넘김 페달은 →·PageDown·↓ / ←·PageUp·↑ + [키 맞추기]로 고른 키
 const PF = { on: false, src: 'mic', two: null, half: true, turnAt: 0.5, view: null, vkey: '', pos: null, hold: null, pages: [], vps: new Map(), cache: new Map(),
   ref: null, refKey: '', refBusy: null, mic: null, trk: null, mst: 'off', lvl: 0, lostT: 0, raf: 0, hideT: 0, wake: null, man: null, longT: 0, longAt: 0, sys: new Map(), prog: 0,
-  hear: 'all', rate0: 1, count: false, countDef: false, rest: null, muted: null, started: false, dark: false, lock: false, safe: true, keys: { next: [], prev: [] }, learn: null };
+  hear: 'all', rate0: 1, count: false, countDef: false, rest: null, muted: null, started: false, dark: false, lock: false, safe: true, keys: { next: [], prev: [] }, learn: null,
+  lookBy: {}, lookDef: 'score', V: null, lookTok: 0 };   // 389번: 보는 악보(PF.V = 지금 보는 쪽들과 마디 자리)
 const pfT = (el, t) => { el = typeof el === 'string' ? $(el) : el; if (el && el.textContent !== t) el.textContent = t; };
-function pfSave() { try { localStorage.setItem('hapju-perform', JSON.stringify({ v: 2, src: PF.src, two: PF.two, half: PF.half, turnAt: PF.turnAt, rate0: PF.rate0, countDef: PF.countDef, dark: PF.dark, lock: PF.lock, safe: PF.safe, keys: PF.keys })); } catch (e) {} }
+function pfSave() { try { localStorage.setItem('hapju-perform', JSON.stringify({ v: 2, src: PF.src, two: PF.two, half: PF.half, turnAt: PF.turnAt, rate0: PF.rate0, countDef: PF.countDef, dark: PF.dark, lock: PF.lock, safe: PF.safe, keys: PF.keys, lookDef: PF.lookDef, lookBy: PF.lookBy })); } catch (e) {} }
 function pfLoad() {   // 저장해 둔 설정이 있으면 true(처음 쓰는 기기는 설정 창부터)
   let o = null; try { o = JSON.parse(localStorage.getItem('hapju-perform') || 'null'); } catch (e) {} if (!o || typeof o !== 'object') return false;
   if (['mic', 'play', 'beat', 'hand'].includes(o.src)) PF.src = o.src; if (o.rate0 >= 0.3 && o.rate0 <= 1.5) PF.rate0 = o.rate0;
@@ -4671,6 +4677,8 @@ function pfLoad() {   // 저장해 둔 설정이 있으면 true(처음 쓰는 �
   PF.countDef = !!o.countDef; PF.dark = !!o.dark; PF.lock = !!o.lock; PF.safe = o.safe !== false;
   const ks = a => Array.isArray(a) ? a.filter(x => typeof x === 'string' && x.length < 24).slice(0, 4) : [];
   if (o.keys) PF.keys = { next: ks(o.keys.next), prev: ks(o.keys.prev) };
+  PF.lookDef = o.lookDef === 'part' ? 'part' : 'score';
+  if (o.lookBy && typeof o.lookBy === 'object') { PF.lookBy = {}; for (const [k, v] of Object.entries(o.lookBy).slice(-30)) if (typeof v === 'string' && v.length < 120) PF.lookBy[k] = v; }
   return true;
 }
 const PF_NX = ['ArrowRight', 'PageDown', 'ArrowDown'], PF_PV = ['ArrowLeft', 'PageUp', 'ArrowUp'];   // 블루투스 넘김 페달은 보통 화살표·PageDown/PageUp을 보냄
@@ -4679,6 +4687,7 @@ const pfLineName = k => (lineLabel(state.lineIds.find(i => cfgKey(i) === k)) || 
 // 내 악기 줄: 혼자 연습으로 고른 줄 → '내 악기'(355번)와 맞는 줄 → 줄이 하나뿐인 악보(파트보). 없으면 null(합주 — 쉬는 마디 표시 없음)
 function pfMyKeys() {
   if (PF.hear !== 'all') return [PF.hear];
+  if (PF.V && PF.V.key && state.lineIds.some(i => cfgKey(i) === PF.V.key)) return [PF.V.key];   // 389번: 내 파트를 보고 있으면 그 줄
   const keys = state.lineIds.map(cfgKey).filter(k => state.lineCfg[k] && state.lineCfg[k].role !== 'off');
   const mine = keys.filter(k => mineMatch(k)); if (mine.length) return mine;
   return keys.length === 1 ? keys : null;
@@ -4694,10 +4703,11 @@ function pfRestAt(i) {
 }
 const PF_HL = $('pfHl'), PF_IN = $('pfIn');   // 쪽 칸 안으로 옮겨 다니는 표시(쪽을 다시 그리면 문서 밖으로 빠지므로 처음에 잡아 둠)
 function pfOk() { return !!(state.scoreGeo && state.scoreGeo.sc && state.scoreGeo.sc.doc); }
-function pfRect(k) {
-  const G = state.scoreGeo, g = G && G.geo[k]; if (!g) return null;
-  const L = G.sc.layouts[g.page]; if (!L || !L.staves[g.staff]) return null;
-  const sys = svSystem(G.sc, g.page, g.staff);
+function pfRect(k) { return PF.V && PF.V.rects ? PF.V.rects[k] || null : null; }
+// 마디 자리(쪽 좌표): 그 마디가 든 단 전체 높이(내 파트·파트보는 그 오선 높이)
+function pfRectOf(sc, g) {
+  if (!g) return null; const L = sc.layouts[g.page]; if (!L || !L.staves[g.staff]) return null;
+  const sys = svSystem(sc, g.page, g.staff);
   const top = Math.min(...sys.map(i => L.staves[i].top)), bottom = Math.max(...sys.map(i => L.staves[i].bottom));
   return { page: g.page, sys: sys[0], x0: g.x0, x1: g.x1, y0: top - 10, y1: bottom + 10 };
 }
@@ -4711,13 +4721,13 @@ function pfOrder() {
 // 한 쪽의 단들(위→아래)과 반쪽 넘기기 자리(가운데에 가장 가까운 단 사이)
 function pfSystems(p) {
   if (PF.sys.has(p)) return PF.sys.get(p);
-  const m = new Map(); state.scoreGeo.geo.forEach((g, k) => { if (!g || g.page !== p) return; const r = pfRect(k); if (r && !m.has(r.sys)) m.set(r.sys, r); });
+  const m = new Map(); for (const r of PF.V.rects) { if (!r || r.page !== p) continue; if (!m.has(r.sys)) m.set(r.sys, r); }
   const list = [...m.values()].sort((a, b) => a.y0 - b.y0), vp = PF.vps.get(p);
   let split = null;
   if (list.length >= 2 && vp) { let bd = Infinity; for (let j = 1; j < list.length; j++) { const y = (list[j - 1].y1 + list[j].y0) / 2, d = Math.abs(y / vp.h - 0.5); if (d < bd) { bd = d; split = y; } } }
   const o = { list, split }; PF.sys.set(p, o); return o;
 }
-function pfTwoOn() { if (PF.two != null) return PF.two; const st = $('pfStage'); return !!st && st.clientWidth > st.clientHeight * 1.15; }
+function pfTwoOn() { if (PF.two != null) return PF.two; if (PF.V && PF.V.kind === 'prn') return false; const st = $('pfStage'); return !!st && st.clientWidth > st.clientHeight * 1.15; }
 // 지금 자리(연주 순서 i, 마디 안 비율 f) → 보여 줄 쪽
 function pfWant(i, f) {
   const ord = pfOrder(); let r = ord[i] != null ? pfRect(ord[i]) : null; if (!r) return null;
@@ -4750,15 +4760,19 @@ function pfTurn(d) {
 }
 async function pfCanvas(p, px) {   // 쪽 그림(폭 px 화소). 가까운 크기로 그린 것이 있으면 다시 쓰기
   const c0 = PF.cache.get(p); if (c0 && (c0._px >= px * 0.9 || c0._busy)) return c0._busy || c0;
-  const sc = state.scoreGeo.sc, job = (async () => {
-    const pg = await sc.doc.getPage(p + 1), vp1 = pg.getViewport({ scale: 1 }), s = Math.min(px, SV_LOWMEM ? 2400 : 3600) / vp1.width;
-    const vp = pg.getViewport({ scale: s }), c = document.createElement('canvas'); c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
-    const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height);
-    await pg.render(pdfRP(sc.doc, { canvasContext: cx, viewport: vp })).promise; c._px = px; c.className = 'pf-cv';
-    return c;
+  const V = PF.V, ln = V.layN, job = (async () => {
+    let c;
+    if (V.kind === 'prn') c = await pfPrnCanvas(V, p, px);   // 389번: 총보에서 뽑은 내 파트 쪽
+    else {
+      const sc = V.sc, pg = await sc.doc.getPage(p + 1), vp1 = pg.getViewport({ scale: 1 }), s = Math.min(px, SV_LOWMEM ? 2400 : 3600) / vp1.width;
+      const vp = pg.getViewport({ scale: s }); c = document.createElement('canvas'); c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
+      const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height);
+      await pg.render(pdfRP(sc.doc, { canvasContext: cx, viewport: vp })).promise;
+    }
+    c._px = px; c.className = 'pf-cv'; return c;
   })();
   const ph = { _busy: job, _px: px }; PF.cache.set(p, ph);
-  try { const c = await job; if (PF.cache.get(p) === ph) PF.cache.set(p, c); if (c0 && c0 !== c && c0.getContext) freeCanvas(c0); pfTrim(); return c; }
+  try { const c = await job; if (PF.V !== V || V.layN !== ln) { freeCanvas(c); return null; } if (PF.cache.get(p) === ph) PF.cache.set(p, c); if (c0 && c0 !== c && c0.getContext) freeCanvas(c0); pfTrim(); return c; }
   catch (e) { PF.cache.delete(p); throw e; }
 }
 function pfTrim() { const keep = SV_LOWMEM ? 6 : 10; if (PF.cache.size <= keep) return; const vis = new Set(PF.view ? PF.view.slots.flatMap(s => [s.page, s.half && s.half.next]) : []); for (const [p, c] of PF.cache) { if (PF.cache.size <= keep) break; if (!vis.has(p) && c.getContext) { freeCanvas(c); PF.cache.delete(p); } } }
@@ -4772,7 +4786,7 @@ function pfShow(v) {
     const slot = document.createElement('div'); slot.className = 'pf-slot'; st.appendChild(slot);
     const mk = (p, cls) => { const d = document.createElement('div'); d.className = 'pf-pg ' + (cls || ''); d.dataset.page = p; d.style.width = pw + 'px'; d.style.height = ph + 'px';
       d.appendChild(tipNode('span', 'pf-pno', `${p + 1}쪽`)); slot.appendChild(d);
-      pfCanvas(p, pw * dpr).then(c => { if (!d.isConnected) return; d.insertBefore(c, d.firstChild); }).catch(e => console.warn('연주모드 쪽 그림', e)); return d; };
+      pfCanvas(p, pw * dpr).then(c => { if (!c || !d.isConnected) return; d.insertBefore(c, d.firstChild); }).catch(e => console.warn('연주모드 쪽 그림', e)); return d; };
     if (s.half) {
       const yp = s.half.split / vp.h * 100;
       const up = mk(s.half.next, 'pf-up'); up.style.clipPath = `inset(0 0 ${(100 - yp).toFixed(2)}% 0)`;
@@ -4932,18 +4946,160 @@ async function pfEnter() {
   if (!pfOk()) { const t = '연주모드는 원본 악보(PDF)를 올렸을 때 쓸 수 있어요'; if (!nearTip($('svPerform'), t, true)) showMsg(t + '.'); return; }
   const had = pfLoad();
   if (state.playing) pause();
-  const G = state.scoreGeo, sc = G.sc;
-  PF.pages = [...new Set(G.geo.filter(Boolean).map(g => g.page))].sort((a, b) => a - b); PF.sys.clear();
-  const vps = await Promise.all(PF.pages.map(p => sc.doc.getPage(p + 1).then(pg => pg.getViewport({ scale: 1 })).catch(() => null)));
-  PF.pages.forEach((p, j) => PF.vps.set(p, vps[j] ? { w: vps[j].width, h: vps[j].height } : { w: 595, h: 842 }));
-  PF.on = true; PF.learn = null; document.body.classList.add('pf-on'); $('pf').hidden = false;
+  PF.on = true; PF.learn = null; PF.V = null; PF.pos = null; PF.view = null; document.body.classList.add('pf-on'); $('pf').hidden = false;
   const el = $('pf'), rq = el.requestFullscreen || el.webkitRequestFullscreen; if (rq && !window.__pfNoFs) { try { const r = rq.call(el); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
   try { if (navigator.wakeLock) PF.wake = await navigator.wakeLock.request('screen'); } catch (e) { PF.wake = null; }
-  pfT('pfTitle', (state.score && state.score.title) || '악보'); pfFillHear(); pfSyncSet();
+  pfFillHear(); pfSyncSet();
+  if (!await pfLookApply()) return;   // 389번: 보는 악보(총보·내 파트보·총보에서 뽑은 내 파트)의 쪽과 마디 자리
+  pfFillLook();
   const k0 = svCurrent >= 0 ? svCurrent : null, ord = pfOrder(); let i0 = k0 != null ? ord.indexOf(k0) : 0; if (i0 < 0) i0 = 0;
   PF.pos = null; PF.hold = null; PF.view = null; PF.vkey = ''; PF.started = had;   // 처음 쓰는 기기: 설정 창부터 — [연주 시작]을 누르면 마이크를 켬
   requestAnimationFrame(() => { pfSetPos(i0, 0); if (PF.src === 'hand') { PF.pos = null; pfMark(); } pfSrc(PF.src); if (had) pfBars(true); else pfSetOpen(true); });
   PF.raf = requestAnimationFrame(pfLoop);
+}
+// ---------- 389번: 보는 악보 — 총보 쪽 그대로 / 내 파트보(함께 올린 파트보 PDF 쪽 그대로) / 내 파트만(총보에서 그 악기 오선만 뽑은 모양) ----------
+// 무대·합주에서는 내 파트를 보지만, 소리는 어느 것을 봐도 총보(켠 악기 모두)로 맞춤 — 파트보만 열면 합주 소리와 맞추기 어려웠음(388번 시험 28%).
+// 뽑은 모양은 325번 인쇄 모양과 같은 배치(prnLayout — 오선 띠를 쪽 폭 그대로, 제목 부분·빠르기·연습 번호·새 마디 번호). 쪽 그림은 띠마다 원본 쪽의 그 부분만 그려 이어 붙임
+function pfScoreId() { const sc = state.scoreGeo && state.scoreGeo.sc; return sc ? String(sc.fp || sc.title || state.title || '').slice(0, 80) : ''; }
+function pfLooks() {   // 고를 수 있는 내 파트: [{ key, kind: 'pdf' | 'prn', sc, name, file }]
+  const G = state.scoreGeo, out = []; if (!G || !G.sc || !state.score || state.score.isComposite) return out;
+  for (const id of state.lineIds) {
+    const key = cfgKey(id), r = state.lineRes[key], l = state.lineList.find(x => cfgKey(x.id) === key);
+    if (!r || !r.geo || !l || r.bars.length !== state.bars.length || !r.geo.some(Boolean)) continue;
+    const sc = l.sourceScore || state.score; if (!sc || !sc.doc || !sc.layouts) continue;
+    if (sc !== G.sc) { if (!(sc.isFull && sc.lines.length > 1)) out.push({ key, kind: 'pdf', sc, name: pfLineName(key), file: String(l.sourceFileName || '').replace(/\.pdf$/i, '') }); }
+    else if (state.lineIds.length > 1 && sc.isFull) out.push({ key, kind: 'prn', sc, name: pfLineName(key) });
+  }
+  return out;
+}
+const pfLookVal = V => !V || V.kind === 'score' ? 'score' : V.kind + ':' + V.name;
+function pfLookPick() {
+  const L = pfLooks(); if (!L.length) return null;
+  const v = PF.lookBy[pfScoreId()] || (PF.lookDef === 'part' ? 'auto' : 'score'); if (v === 'score') return null;
+  const j = v.indexOf(':'), kind = j < 0 ? v : v.slice(0, j), name = j < 0 ? '' : v.slice(j + 1);
+  return L.find(x => x.kind === kind && x.name === name) || L.find(x => x.kind === 'pdf' && mineMatch(x.key)) || L.find(x => x.kind === 'prn' && mineMatch(x.key))
+    || L.find(x => x.kind === 'pdf') || (kind === 'prn' ? L.find(x => x.kind === 'prn') : null) || null;
+}
+// 보는 악보를 정해 쪽 목록·쪽 크기·마디 자리(PF.V)를 만듦. 다른 것으로 바꾸는 중이면 false
+async function pfLookApply() {
+  const tok = ++PF.lookTok, c = pfLookPick(), G = state.scoreGeo, st = $('pfStage');
+  for (const x of PF.cache.values()) if (x.getContext) freeCanvas(x); PF.cache.clear(); PF.sys.clear(); PF.vps.clear(); PF.V = null;
+  st.textContent = ''; st.appendChild(tipNode('div', 'pf-busy', c && c.kind === 'prn' ? `총보에서 ${c.name} 파트를 뽑는 중…` : '악보를 펼치는 중…'));
+  let V = null;
+  try {
+    if (c && c.kind === 'prn') V = await pfPrnBuild(c, () => tok !== PF.lookTok);
+    else {
+      const sc = c ? c.sc : G.sc, geo = c ? state.lineRes[c.key].geo : G.geo, pages = [...new Set(geo.filter(Boolean).map(g => g.page))].sort((a, b) => a - b);
+      const vps = await Promise.all(pages.map(p => sc.doc.getPage(p + 1).then(pg => pg.getViewport({ scale: 1 })).catch(() => null)));
+      V = { kind: c ? 'pdf' : 'score', key: c ? c.key : null, name: c ? c.name : '', sc, geo, pages, vps: new Map(pages.map((p, j) => [p, vps[j] ? { w: vps[j].width, h: vps[j].height } : { w: 595, h: 842 }])), rects: geo.map(g => pfRectOf(sc, g)) };
+    }
+  } catch (e) { console.error('연주모드 보는 악보', e); V = null; }
+  if (tok !== PF.lookTok || !PF.on) return false;
+  if (!V && c) { pfToast('내 파트 모양을 만들지 못해 총보로 보여요'); PF.lookBy[pfScoreId()] = 'score'; return pfLookApply(); }
+  PF.V = V; PF.pages = V.pages; for (const [p, v] of V.vps) PF.vps.set(p, v);
+  pfT('pfTitle', ((state.score && state.score.title) || '악보') + (V.name ? ' · ' + V.name : ''));
+  return true;
+}
+// 총보에서 한 악기의 오선 띠를 뽑아 쪽으로(인쇄 모양 배치) + 마디마다 그 쪽 안 자리
+async function pfPrnBuild(c, stale) {
+  const sc = c.sc, geo = state.lineRes[c.key].geo, G = { sc, geo }, pages = [...new Set(geo.filter(Boolean).map(g => g.page))].sort((a, b) => a - b);
+  const vps = await Promise.all(pages.map(p => sc.doc.getPage(p + 1).then(pg => pg.getViewport({ scale: 1 })).catch(() => null)));
+  if (stale()) return null;
+  const vpOf = p => vps[pages.indexOf(p)] || { width: 595, height: 842 }, seen = new Set(), strips = [];
+  for (const g of geo) {   // 단마다 그 악기 오선 하나(svLayoutPart의 인쇄 모양 띠와 같게)
+    if (!g) continue; const id = g.page + '.' + g.staff; if (seen.has(id)) continue; seen.add(id);
+    const L = sc.layouts[g.page], st = L && L.staves[g.staff]; if (!st) continue; const vp = vpOf(g.page);
+    const above = L.staves.filter(o => o !== st && o.bottom < st.top && o.x1 > st.x0 && o.x0 < st.x1).reduce((m, o) => Math.max(m, o.bottom), -Infinity);
+    const below = L.staves.filter(o => o !== st && o.top > st.bottom && o.x1 > st.x0 && o.x0 < st.x1).reduce((m, o) => Math.min(m, o.top), Infinity);
+    const y0 = Math.max(0, st.top - 30, above > -Infinity ? (above + st.top) / 2 : 0), y1 = Math.min(vp.height, st.bottom + 24, below < Infinity ? (below + st.bottom) / 2 : vp.height);
+    strips.push({ page: g.page, staff: g.staff, ox: 0, oy: y0, w: vp.width, h: y1 - y0, gut: 0, names: [], mid: ((st.top + st.bottom) / 2 - y0) / (y1 - y0), key: c.key, first: true });
+  }
+  if (!strips.length) return null;
+  const tx = new Map(); for (const pi of new Set(strips.map(sp => sp.page))) { tx.set(pi, await prnTexts(sc, pi)); if (stale()) return null; }
+  for (const sp of strips) prnTrim(G, sp, tx.get(sp.page) || []);
+  try { prnMarksApply(G, strips); } catch (e) { console.warn('연주모드 내 파트 표시', e); }
+  const V = { kind: 'prn', key: c.key, name: c.name, sc, geo, G, strips, tx, pg0: pages, vps0: vps, w0: strips.map(sp => sp.wouts), layN: 0 };
+  pfPrnLay(V, pfSlotAsp()); return V;
+}
+// 뽑은 쪽의 모양 = 화면 칸 모양(가로 화면 한 쪽이면 낮고 넓은 쪽 → 띠가 크게). 원본 총보 쪽 폭 그대로라 두 쪽으로 펼치면 오선이 작아 '자동'은 한 쪽
+function pfSlotAsp() { const st = $('pfStage'), W = st.clientWidth || 1024, H = st.clientHeight || 768, n = PF.two === true ? 2 : 1; return Math.max(0.4, Math.min(2.2, H / Math.max(200, (W - (n - 1) * 6) / n))); }
+function pfPrnLay(V, a) {
+  V.strips.forEach((sp, i) => { sp.wouts = V.w0[i]; });   // prnLayout이 첫 띠에 가림 칸을 더하므로 다시 배치할 때마다 처음 것으로
+  const lay = prnLayout(V.G, V.vps0.map(v => ({ width: v ? v.width : 595, height: (v ? v.width : 595) * a })), V.pg0, V.strips, V.tx), where = new Map();
+  lay.pages.forEach((items, pn) => items.forEach(it => { if (it.head || it.mark) return; const sp = V.strips[it.idx]; where.set(sp.page + '.' + sp.staff, { pn, it, sp }); }));
+  V.rects = V.geo.map(g => {
+    const w = g && where.get(g.page + '.' + g.staff); if (!w) return null;
+    const { pn, it, sp } = w, st = V.sc.layouts[g.page].staves[g.staff], kx = lay.W / sp.w, ky = it.hh / sp.h;
+    return { page: pn, sys: it.idx, x0: (g.x0 - sp.ox) * kx, x1: (g.x1 - sp.ox) * kx, y0: Math.max(it.T, it.T + (st.top - 10 - sp.oy) * ky), y1: Math.min(it.T + it.hh, it.T + (st.bottom + 10 - sp.oy) * ky) };
+  });
+  V.lay = lay; V.asp = a; V.layN++; V.pages = lay.pages.map((_, i) => i); V.vps = new Map(V.pages.map(i => [i, { w: lay.W, h: lay.H }]));
+}
+// 화면 모양이 바뀌면(돌리기·쪽 보기) 뽑은 쪽을 다시 배치
+function pfPrnFit() {
+  const V = PF.V; if (!V || V.kind !== 'prn') return false; const a = pfSlotAsp(); if (Math.abs(a - V.asp) < 0.04) return false;
+  pfPrnLay(V, a); for (const x of PF.cache.values()) if (x.getContext) freeCanvas(x); PF.cache.clear(); PF.sys.clear(); PF.vps.clear();
+  PF.pages = V.pages; for (const [p, v] of V.vps) PF.vps.set(p, v); PF.vkey = ''; return true;
+}
+// 원본 쪽의 한 부분(x0·y0부터 w×h 점)만 배율 s로 그림
+async function pfBand(sc, p, x0, y0, w, h, s) {
+  const pg = await sc.doc.getPage(p + 1), vp = pg.getViewport({ scale: s, offsetX: -x0 * s, offsetY: -y0 * s });
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w * s)); c.height = Math.max(1, Math.ceil(h * s));
+  const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height);
+  await pg.render(pdfRP(sc.doc, { canvasContext: cx, viewport: vp })).promise; return c;
+}
+async function pfPrnCanvas(V, pn, px) {
+  const lay = V.lay, s = Math.min(px, SV_LOWMEM ? 2400 : 3600) / lay.W, c = document.createElement('canvas'); c.width = Math.ceil(lay.W * s); c.height = Math.ceil(lay.H * s);
+  const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height);
+  for (const it of lay.pages[pn] || []) {
+    const hd = it.head || it.mark, sp = hd ? { page: it.page, ox: 0, oy: it.y0, w: lay.W / (it.hh / (it.y1 - it.y0)), h: it.y1 - it.y0, clips: it.clips } : V.strips[it.idx];
+    const ss = s * lay.W / sp.w, b = await pfBand(V.sc, it.page, sp.ox, sp.oy, sp.w, sp.h, ss);
+    if (PF.V !== V || V.lay !== lay) { freeCanvas(b); return c; }
+    cx.save(); cx.translate(0, Math.round(it.T * s));
+    if (sp.clips) for (const q of sp.clips) {   // 이름 자리·오선 자리를 따로(이웃 악기 이름은 빼고) — 띠 그림 밖으로 나가지 않게 자름
+      const sx = Math.max(0, (q.x0 - sp.ox) * ss), sy = Math.max(0, (q.y0 - sp.oy) * ss), ex = Math.min(b.width, (q.x1 - sp.ox) * ss), ey = Math.min(b.height, (q.y1 - sp.oy) * ss);
+      if (ex - sx >= 1 && ey - sy >= 1) cx.drawImage(b, sx, sy, ex - sx, ey - sy, sx, sy, ex - sx, ey - sy);
+    } else cx.drawImage(b, 0, 0);
+    if (!hd) prnPaintExtra(cx, sp, ss);   // 원본 마디 번호 가리기·새 마디 번호(인쇄 모양과 같게)
+    cx.restore(); freeCanvas(b);
+  }
+  return c;
+}
+// 설정 창 '보는 악보': 총보 · 내 파트보(함께 올린 파트보) · 내 파트만(총보에서 뽑기 — 악기 고르기)
+function pfFillLook() {
+  const L = pfLooks(), box = $('pfLook'); $('pfLookS').hidden = !L.length; box.textContent = ''; if (!L.length) return;
+  const add = (v, t, d, tag, sel) => {
+    const l = document.createElement('label'); l.className = 'pf-rad'; const inp = document.createElement('input'); inp.type = 'radio'; inp.name = 'pfLook'; inp.value = v;
+    const sp = document.createElement('span'); sp.appendChild(tipNode('b', '', t)); if (d) sp.appendChild(tipNode('small', '', d)); if (sel) sp.appendChild(sel);
+    l.append(inp, sp); if (tag) l.appendChild(tipNode('em', '', tag)); box.appendChild(l); return inp;
+  };
+  add('score', '총보', '총보 쪽 그대로 봐요', '');
+  for (const x of L.filter(x => x.kind === 'pdf')) add('pdf:' + x.name, `내 파트보 — ${x.name}`, x.file ? `함께 올린 ${x.file} 쪽 그대로` : '함께 올린 파트보 쪽 그대로', mineMatch(x.key) ? '내 악기' : '파트보');
+  const P = L.filter(x => x.kind === 'prn');
+  if (P.length) {
+    const sel = document.createElement('select'); sel.id = 'pfLookSel'; sel.setAttribute('aria-label', '총보에서 뽑을 악기');
+    for (const x of P) sel.appendChild(new Option(x.name + (mineMatch(x.key) ? ' (내 악기)' : ''), x.name));
+    const m = P.find(x => mineMatch(x.key)); if (m) sel.value = m.name;
+    const inp = add('prn', '내 파트만 — 총보에서 뽑기', '', '', sel);
+    sel.addEventListener('change', () => { inp.checked = true; pfSetLook('prn:' + sel.value); });
+    sel.addEventListener('click', ev => ev.stopPropagation());
+  }
+  $('pfLookNote').textContent = '어느 것을 봐도 소리는 총보로 맞춰요.' + (L.some(x => x.kind === 'pdf') ? '' : ' 내 파트보 PDF는 [악보 추가]로 함께 올리면 여기서 골라요.');
+  pfLookSync();
+}
+function pfLookSync() {
+  const v = PF.V ? pfLookVal(PF.V) : 'score', sel = $('pfLookSel'), prn = v.startsWith('prn:');
+  if (sel && prn) sel.value = v.slice(4);
+  for (const inp of document.querySelectorAll('#pfLook input')) { inp.checked = inp.value === 'prn' ? prn : inp.value === v; inp.closest('.pf-rad').classList.toggle('on', inp.checked); }
+}
+async function pfSetLook(v) {
+  if (v === 'prn') v = 'prn:' + ($('pfLookSel') ? $('pfLookSel').value : '');
+  if (PF.V && v === pfLookVal(PF.V)) { pfLookSync(); return; }
+  const id = pfScoreId(); delete PF.lookBy[id]; PF.lookBy[id] = v; const ks = Object.keys(PF.lookBy); if (ks.length > 30) delete PF.lookBy[ks[0]];
+  PF.lookDef = v === 'score' ? 'score' : 'part'; pfSave();
+  const pos = PF.pos; PF.view = null; PF.vkey = ''; PF.hold = null;
+  if (!await pfLookApply()) return;
+  pfLookSync();
+  if (pos) pfSetPos(pos.i, pos.f); else { const p = PF.pages; if (p.length) pfShow({ slots: pfTwoOn() && p.length > 1 ? [{ page: p[0] }, { page: p[1] }] : [{ page: p[0] }] }); pfMark(); }
 }
 function pfExit() {
   if (!PF.on) return;
@@ -5017,12 +5173,12 @@ function pfSetOpen(on) {
   if (on) { pfSyncSet(); pfHearSync(); clearTimeout(PF.hideT); $('pfWait').hidden = true; setTimeout(() => { const b = $('pfSet').querySelector('#pfSrc [aria-pressed="true"]'); if (b) b.focus({ preventScroll: true }); }, 30); }
   else { if (!PF.started) { PF.started = true; pfSrc(PF.src); } pfSave(); pfBars(true); pfRestMark(); }
 }
-function pfSetView(two) { PF.two = two; pfSyncSet(); PF.vkey = ''; if (PF.pos) pfSetPos(PF.pos.i, PF.pos.f); else pfTurn(0); pfSave(); }
+function pfSetView(two) { PF.two = two; pfSyncSet(); pfPrnFit(); PF.vkey = ''; if (PF.pos) pfSetPos(PF.pos.i, PF.pos.f); else pfTurn(0); pfSave(); }
 // 화면 누르기: 왼쪽 1/4 = 앞쪽, 오른쪽 1/4 = 다음 쪽, 가운데 = 막대 보이기. 마디를 길게 누르면 '여기부터 따라가기'
 function pfHitBar(ev) {
   const d = ev.target.closest && ev.target.closest('.pf-pg'); if (!d) return -1;
   const p = +d.dataset.page, vp = PF.vps.get(p), b = d.getBoundingClientRect(), x = (ev.clientX - b.left) / b.width * vp.w, y = (ev.clientY - b.top) / b.height * vp.h;
-  let best = -1, bd = Infinity; state.scoreGeo.geo.forEach((g, k) => { if (!g || g.page !== p) return; const r = pfRect(k); if (!r || x < r.x0 - 4 || x > r.x1 + 4) return; const dy = y < r.y0 ? r.y0 - y : y > r.y1 ? y - r.y1 : 0; if (dy < bd) { bd = dy; best = k; } });
+  let best = -1, bd = Infinity; PF.V.rects.forEach((r, k) => { if (!r || r.page !== p || x < r.x0 - 4 || x > r.x1 + 4) return; const dy = y < r.y0 ? r.y0 - y : y > r.y1 ? y - r.y1 : 0; if (dy < bd) { bd = dy; best = k; } });
   return bd < 30 ? best : -1;
 }
 function pfFrom(k) {
@@ -5046,6 +5202,7 @@ for (const b of document.querySelectorAll('#pfRate button')) b.addEventListener(
 for (const b of document.querySelectorAll('#pfView button')) b.addEventListener('click', () => pfSetView(b.dataset.two === 'null' ? null : b.dataset.two === 'true'));
 for (const b of document.querySelectorAll('#pfTurnAt button')) b.addEventListener('click', () => { PF.turnAt = +b.dataset.v; pfSyncSet(); pfSave(); });
 $('pfViewBtn').addEventListener('click', () => { pfSetView(PF.two == null ? false : PF.two === false ? true : null); pfToast(`쪽 보기: ${PF.two == null ? '자동' : PF.two ? '두 쪽' : '한 쪽'}`); pfBars(true); });
+$('pfLook').addEventListener('change', ev => { const t = ev.target; if (!t || t.name !== 'pfLook') return; pfSetLook(t.value); });
 $('pfHear').addEventListener('change', ev => { const t = ev.target; if (!t || t.name !== 'pfHear') return; pfSetHear(t.value === 'other' ? $('pfHearOther').value : t.value); });
 $('pfHalf').addEventListener('change', () => { PF.half = $('pfHalf').checked; PF.vkey = ''; if (PF.pos) pfSetPos(PF.pos.i, PF.pos.f); pfSave(); });
 $('pfCountDef').addEventListener('change', () => { PF.countDef = $('pfCountDef').checked; if (PF.mst === 'wait') PF.count = PF.countDef; pfSave(); pfRestMark(); });
@@ -5089,9 +5246,9 @@ document.addEventListener('keydown', ev => {
   else if (key === 'Escape') { pfExit(); ev.preventDefault(); }
   else if (ev.code === 'Space') { ev.preventDefault(); ev.stopPropagation(); if (PF.src === 'play' || PF.src === 'beat') $('pfPlay').click(); }
 }, true);
-window.addEventListener('resize', () => { if (PF.on && PF.view) { PF.vkey = ''; if (PF.pos) pfSetPos(PF.pos.i, PF.pos.f); else pfShow(PF.view); } });
+window.addEventListener('resize', () => { if (PF.on && PF.view) { pfPrnFit(); PF.vkey = ''; if (PF.pos) pfSetPos(PF.pos.i, PF.pos.f); else pfShow(PF.view.slots.every(x => PF.vps.has(x.page)) ? PF.view : { slots: [{ page: PF.pages[0] }] }); } });
 document.addEventListener('visibilitychange', async () => { if (PF.on && document.visibilityState === 'visible' && navigator.wakeLock) { try { PF.wake = await navigator.wakeLock.request('screen'); } catch (e) {} } });
-window.__pf = { PF, restAt: pfRestAt, myKeys: pfMyKeys, enter: pfEnter, exit: pfExit, ensureRef: pfEnsureRef, from: pfFrom, setPos: pfSetPos, turn: pfTurn, order: pfOrder, hear: pfSetHear, setOpen: pfSetOpen, status: pfStatus,   // 시험용(test/pwperform.cjs·test/pffollow.mjs)
+window.__pf = { PF, restAt: pfRestAt, myKeys: pfMyKeys, enter: pfEnter, exit: pfExit, ensureRef: pfEnsureRef, from: pfFrom, setPos: pfSetPos, turn: pfTurn, order: pfOrder, hear: pfSetHear, setOpen: pfSetOpen, status: pfStatus, look: pfSetLook, looks: pfLooks,   // 시험용(test/pwperform.cjs·test/pffollow.mjs)
   async build(over) { const o = { ...playOpts(), from: state.bars[0].number, to: lastBar(), countIn: false, metronome: false, restCount: 'off', speed: 100, ...(over || {}) }; const r = await buildAudio(null, o);
     const u = new Uint8Array(await r.blob.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
     return { b64: btoa(s), barTimes: r.plan.barTimes.map(b => ({ abs: b.abs, idx: b.idx, number: b.number })), total: r.plan.total }; } };
