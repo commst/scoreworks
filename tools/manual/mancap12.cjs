@@ -311,6 +311,38 @@ const stop = p => p.evaluate(() => { const s = window.__st; if (s && s.playing) 
     }
     await p.context().close();
   }
+  // ── 7-3. 연주모드(388~392번): 프론티어 총보 9203ad49 — 아이패드 가로. 설정 창·회색 지금 마디·총보에서 뽑은 대금·멈춤 카드·메모 쓰기·크게(단 이어 붙임) ──
+  if (want('56_pf_set', '57_pf_main', '58_pf_part', '59_pf_pause', '60_pf_memo', '61_pf_zoom')) {
+    p = await setup(b, 1180, 820);
+    await p.evaluate(() => { window.__pfNoFs = 1; for (const m of (window.__memo ? window.__memo.list() : [])) window.__memo.set(m.n, '', null, { id: m.id }); });
+    await p.setInputFiles('#pdfInput', pick('9203ad49', 'FRONTIER'));
+    await p.waitForFunction(() => /읽었습니다/.test(document.getElementById('fileInfo').textContent), null, { timeout: 200000 }); await p.waitForTimeout(1200); await msgOff(p);
+    const bars = () => p.evaluate(() => { document.getElementById('pf').classList.add('pf-bars'); clearTimeout(window.__pf.PF.hideT); });
+    const at = n => p.evaluate(n => { const o = window.__pf.order(), i = o.findIndex(k => window.__st.bars[k].number === n); window.__pf.setPos(i, 0.3); }, n);
+    const live = () => p.evaluate(() => { const P = window.__pf.PF; P.src = 'mic'; P.trk = P.trk || { pos: 0 }; P.hp = false; window.__pf.status('follow'); document.getElementById('pfRateTxt').textContent = '실제 빠르기 96%'; });
+    await p.evaluate(() => window.__pf.enter()); await p.waitForFunction(() => window.__pf.PF.on && !document.getElementById('pfSet').hidden && document.querySelector('#pfStage .pf-pg canvas'), null, { timeout: 90000 }); await p.waitForTimeout(1200);
+    await shot(p, '56_pf_set');
+    await p.evaluate(() => document.querySelector('#pfSrc button[data-src="hand"]').click()); await p.click('#pfGo'); await p.waitForTimeout(600);
+    await live(); await at(30); await p.waitForTimeout(1500); await live(); await bars(); await p.waitForTimeout(400);
+    await shot(p, '57_pf_main');
+    if (want('58_pf_part', '59_pf_pause', '60_pf_memo', '61_pf_zoom')) {
+      await p.evaluate(() => window.__pf.look('prn:대금')); await p.waitForFunction(() => window.__pf.PF.V && window.__pf.PF.V.kind === 'prn' && document.querySelector('#pfStage .pf-pg canvas'), null, { timeout: 120000 }); await p.waitForTimeout(800);
+      await live(); await at(30); await p.waitForTimeout(1500); await live(); await bars(); await p.waitForTimeout(400);
+      await shot(p, '58_pf_part');
+      await p.evaluate(() => { const P = window.__pf.PF; P.hp = true; window.__pf.status('pause'); }); await bars(); await p.waitForTimeout(500);
+      await shot(p, '59_pf_pause');
+      await p.evaluate(() => { const P = window.__pf.PF; P.hp = false; P.trk = null; window.__pf.status('follow'); window.__pf.memo(true); }); await p.waitForTimeout(400);
+      const pt = await p.evaluate(() => { const r = document.getElementById('pfHl').getBoundingClientRect(); return { x: r.left + r.width * 0.3, y: r.top + 6 }; });
+      await p.mouse.click(pt.x, pt.y); await p.waitForTimeout(300); await p.keyboard.type('숨 — 지휘 보기'); await p.keyboard.press('Enter'); await p.waitForTimeout(300);
+      await shot(p, '60_pf_memo');
+      await p.click('#pfMemoSave'); await p.waitForTimeout(400);
+      await p.evaluate(() => window.__pf.zoom('sys')); await p.waitForTimeout(600); await live(); await at(45); await p.waitForTimeout(1800);
+      await p.mouse.move(600, 420); await p.mouse.wheel(0, -70); await p.waitForTimeout(900); await live(); await bars(); await p.waitForTimeout(300);
+      await shot(p, '61_pf_zoom');
+      await p.evaluate(() => { window.__pf.zoom('page'); window.__pf.look('score'); });   // 설정 원래대로(다음 그림에 남지 않게)
+    }
+    await p.context().close();
+  }
   // ── 8. 휴대폰 ──
   if (want('22_phone_main', '23_phone_sheet', '33_phone_rec', '54_phone_focus')) {
     p = await setup(b, 390, 844, true); await load(p);
