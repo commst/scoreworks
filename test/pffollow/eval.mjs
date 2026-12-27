@@ -1,0 +1,60 @@
+// node eval.mjs <live.wav|rec48.f32> <live.json|-> [noise dB] [pause "t:d,t:d"] [startBar]
+import fs from 'fs';
+const F = await import(new URL('../../src/perform-follow.js', import.meta.url).href);
+const [livePath, liveJson, noiseDb = 'none', pauses = '', startBar = '1'] = process.argv.slice(2);
+function readWav(p) { const b = fs.readFileSync(p), dv = new DataView(b.buffer, b.byteOffset, b.byteLength), ch = dv.getUint16(22, true), sr = dv.getUint32(24, true), n = (b.length - 44) / 2 / ch | 0, y = new Float32Array(n);
+  for (let i = 0, o = 44; i < n; i++) { let v = 0; for (let c = 0; c < ch; c++, o += 2) v += dv.getInt16(o, true); y[i] = v / 32768 / ch; } return { y, sr }; }
+const T0 = Date.now();
+const REFP = process.env.REF || (process.env.PFEVAL || '/tmp/pfeval') + '/ref'; const ref = readWav(REFP + '.wav'), refJ = JSON.parse(fs.readFileSync(REFP + '.json'));
+const R = F.pfRefFeatures(F.pfResampler(ref.sr).push(ref.y));
+const tRef = Date.now() - T0;
+let live = livePath.endsWith('.f32') ? { y: new Float32Array(fs.readFileSync(livePath).buffer.slice(0)), sr: 48000 } : readWav(livePath);
+const liveBT = liveJson !== '-' ? JSON.parse(fs.readFileSync(liveJson)) : null;
+const SEG = process.env.SEG ? process.env.SEG.split(',').map(x => x.split('-').map(Number)) : null;   // 원래 소리의 조각들을 이어 붙임(앞으로 되돌아가 다시 연주)
+let segMap = null;
+if (SEG) { const sr = live.sr, parts = [], m = []; let o = 0; for (const [a, b] of SEG) { const A = Math.round(a * sr), Bn = Math.min(live.y.length, Math.round(b * sr)); parts.push(live.y.subarray(A, Bn)); m.push([o / sr, a, (Bn - A) / sr]); o += Bn - A; } const y = new Float32Array(o); let k = 0; for (const p of parts) { y.set(p, k); k += p.length; } live = { y, sr }; segMap = m; }
+const segT = t => { if (!segMap) return t; for (const [o, a, d] of segMap) if (t >= o && t < o + d) return a + (t - o); return t; };
+// 멈춤 넣기(악보에 없는 쉼): 그 시각 뒤 정답 시각을 밀어 줌
+const P = pauses ? pauses.split(',').map(s => s.split(':').map(Number)) : [];
+if (P.length) { let parts = [], last = 0, sr = live.sr; for (const [t, d] of P) { parts.push(live.y.subarray(last, Math.round(t * sr))); parts.push(new Float32Array(Math.round(d * sr))); last = Math.round(t * sr); } parts.push(live.y.subarray(last)); const n = parts.reduce((a, p) => a + p.length, 0), y = new Float32Array(n); let o = 0; for (const p of parts) { y.set(p, o); o += p.length; } live = { y, sr }; }
+const unpause = t => { let s = 0; for (const [pt, d] of P) { if (t >= pt + s + d) s += d; else if (t >= pt + s) return { t: pt, paused: true }; } return { t: t - s, paused: false }; };
+if (noiseDb !== 'none') { let rms = 0; for (let i = 0; i < live.y.length; i += 7) rms += live.y[i] * live.y[i]; rms = Math.sqrt(rms / (live.y.length / 7)); const a = rms * Math.pow(10, +noiseDb / 20) * 1.7; let s = 12345; for (let i = 0; i < live.y.length; i++) { s = (s * 1103515245 + 12345) & 0x7fffffff; live.y[i] += a * ((s / 0x7fffffff) * 2 - 1); } }
+// 흘려 넣기(마이크처럼 2048 표본씩)
+const rs = F.pfResampler(live.sr), L = F.pfLive(), tr = F.pfTracker(R);
+const refI = n => { const i = refJ.barTimes.findIndex(b => b.number === n); return Math.max(0, i); };
+const j0 = Math.max(0, Math.round((refJ.barTimes[refI(+startBar)].abs - F.PF_N / 2 / F.PF_FS) / F.PF_DT));
+tr.start(j0);
+let frame = 0, waiting = true; const out = [];
+const T1 = Date.now();
+for (let s = 0; s < live.y.length; s += 2048) {
+  for (const q of L.push(rs.push(live.y.subarray(s, s + 2048)))) {
+    frame++; const tl = frame * F.PF_DT + (F.PF_N / 2) / F.PF_FS;   // 칸 가운데 시각(마이크 시각)
+    if (waiting && q.sil) { out.push({ tl, j: null }); continue; } waiting = false;
+    const j = tr.step(q); out.push({ tl, j, cost: tr.cost, sil: q.sil });
+  }
+}
+const tRun = Date.now() - T1;
+const pos = (bt, total, t) => { const { i, f } = F.pfBarAt(bt, total, t); return i + f; };
+const J2T = j => j * F.PF_DT + F.PF_N / 2 / F.PF_FS;
+// 정답이 있으면 마디 오차
+const res = { frames: out.length, tRef, tRun, liveSec: live.y.length / live.sr };
+if (liveBT) {
+  const errs = [], rows = [];
+  for (const o of out) { if (o.j == null) continue; const u = unpause(o.tl); const tru = pos(liveBT.barTimes, liveBT.total, segT(u.t)); const est = pos(refJ.barTimes, refJ.total, J2T(o.j)); const e = est - tru; errs.push(Math.abs(e)); rows.push([o.tl.toFixed(2), tru.toFixed(2), est.toFixed(2), o.cost.toFixed(2), u.paused ? 1 : 0]); }
+  const sorted = [...errs].sort((a, b) => a - b), q = p => sorted[Math.floor(p * (sorted.length - 1))];
+  Object.assign(res, { within05: +(errs.filter(e => e < 0.5).length / errs.length * 100).toFixed(1), within1: +(errs.filter(e => e < 1).length / errs.length * 100).toFixed(1), within2: +(errs.filter(e => e < 2).length / errs.length * 100).toFixed(1), median: +q(0.5).toFixed(2), p90: +q(0.9).toFixed(2), max: +sorted[sorted.length - 1].toFixed(2) });
+  fs.writeFileSync((process.env.PFEVAL || '/tmp/pfeval') + '/last.rows.json', JSON.stringify(rows));
+  const info = JSON.parse(fs.readFileSync((process.env.PFEVAL || '/tmp/pfeval') + '/s100.info.json')), perc = new Set(['5', '6', '7', '8']), cat = {};
+  const percOnly = new Set(info.bars.filter(b => b.lines.length && b.lines.every(l => perc.has(l))).map(b => b.n)), dgRest = new Set(info.bars.filter(b => !b.lines.includes('1')).map(b => b.n));
+  for (const r of rows) { const bn = Math.floor(+r[1]) + 1, e = Math.abs(r[2] - r[1]); for (const [nm, set] of [['perc', percOnly], ['dgRest', dgRest]]) if (set.has(bn)) { (cat[nm] = cat[nm] || []).push(e); } }
+  res.cat = Object.fromEntries(Object.entries(cat).map(([k, v]) => [k, { n: v.length, within05: +(v.filter(e => e < 0.5).length / v.length * 100).toFixed(1), within1: +(v.filter(e => e < 1).length / v.length * 100).toFixed(1) }]));
+  res.jumps = tr.jumps;
+  // 10초마다 요약
+  const by = []; for (let k = 0; k < rows.length; k += 200) { const sl = rows.slice(k, k + 200); const m = sl.reduce((a, r) => a + Math.abs(r[2] - r[1]), 0) / sl.length; by.push(`${Math.round(sl[0][0])}s:${(+sl[0][1] + 1).toFixed(0)}→${(+sl[0][2] + 1).toFixed(0)}(${m.toFixed(1)})`); }
+  res.by10s = by.join(' ');
+} else {
+  fs.writeFileSync((process.env.PFEVAL || '/tmp/pfeval') + '/last.out.json', JSON.stringify(out.map(o => [o.tl, o.j, o.cost])));
+  const by = []; for (let k = 0; k < out.length; k += 200) { const o = out[k]; by.push(`${Math.round(o.tl)}s:${o.j == null ? '-' : (pos(refJ.barTimes, refJ.total, J2T(o.j)) + 1).toFixed(1)}(${o.cost ? o.cost.toFixed(2) : ''})`); }
+  res.by10s = by.join(' ');
+}
+res.jumps = tr.jumps; console.log(JSON.stringify(res));
