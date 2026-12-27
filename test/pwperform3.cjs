@@ -58,9 +58,10 @@ const waitV = (p, kind) => p.waitForFunction(k => { const V = window.__pf.PF.V; 
   const halfSeen = await p.evaluate(() => { const o = window.__pf.order(), P = window.__pf.PF; for (let i = 0; i < o.length; i++) { window.__pf.setPos(i, 0.5); if (P.view && P.view.slots[0].half) return window.__st.bars[o[i]].number; } return 0; });
   ok(halfSeen > 0, `한 쪽 보기: ${halfSeen}마디부터 위 반에 다음 쪽(반쪽 넘기기)`);
   ok(await p.evaluate(() => { const o = JSON.parse(localStorage.getItem('hapju-perform')); return o.lookDef === 'part' && Object.values(o.lookBy).includes('prn:대금'); }), '보는 악보 저장(이 악보 = 대금)');
-  // 다시 들어가면 바로 대금
+  // 397번: 들어갈 때는 '보기'에서 고른 악기로 — 보기가 총보 전체면 다시 들어가도 총보(설정 창에서 고른 '악기 하나만'은 이번 연주모드 동안만)
   await p.evaluate(() => window.__pf.exit()); await enter(p);
-  ok(await p.evaluate(() => window.__pf.PF.V.kind === 'prn' && window.__pf.PF.V.name === '대금'), '다시 들어가면 바로 대금');
+  ok(await p.evaluate(() => window.__pf.PF.V.kind === 'score'), "다시 들어가면 '보기'(총보 전체)대로 총보");
+  await p.evaluate(() => window.__pf.look('prn:대금')); await waitV(p, 'prn');
   await p.evaluate(() => window.__pf.look('score')); await waitV(p, 'score');
   ok(await p.evaluate(() => window.__pf.PF.pages.length > 20 && !/·/.test(document.getElementById('pfTitle').textContent)), '총보로 되돌리기');
   ok(p.errs.length === 0, `화면 오류 ${p.errs.length}`);

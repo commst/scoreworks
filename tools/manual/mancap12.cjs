@@ -367,6 +367,27 @@ const stop = p => p.evaluate(() => { const s = window.__st; if (s && s.playing) 
     }
     await p.evaluate(() => window.__pf.exit(true)); await p.context().close();
   }
+  // ── 7-3 이어서(397번): '보기'에서 대금·피리·해금을 고르고 연주모드 — 고른 악기만 인쇄 모양 · 설정 창 '내 악기' ──
+  if (want('64_pf_multi', '65_pf_my')) {
+    p = await setup(b, 1180, 820);
+    await p.evaluate(() => { window.__pfNoFs = 1; localStorage.removeItem('hapju-perform'); for (const m of (window.__memo ? window.__memo.list() : [])) window.__memo.set(m.n, '', null, { id: m.id }); });
+    await p.setInputFiles('#pdfInput', pick('9203ad49', 'FRONTIER'));
+    await p.waitForFunction(() => /읽었습니다/.test(document.getElementById('fileInfo').textContent), null, { timeout: 200000 }); await p.waitForTimeout(1200); await msgOff(p);
+    await p.click('#svPartBtn'); await p.waitForTimeout(300);
+    for (const n of ['대금', '피리', '해금']) { await p.evaluate(n => [...document.querySelectorAll('#svPartPop label')].find(x => x.textContent.trim() === n).querySelector('input').click(), n); await p.waitForTimeout(500); }
+    await p.keyboard.press('Escape'); await p.waitForTimeout(800); await msgOff(p);
+    await p.evaluate(() => window.__pf.enter()); await p.waitForFunction(() => window.__pf.PF.on && !document.getElementById('pfSet').hidden && window.__pf.PF.V && window.__pf.PF.V.keys && document.querySelector('#pfStage .pf-pg canvas'), null, { timeout: 120000 }); await p.waitForTimeout(1200);
+    const dk = await p.evaluate(() => [...document.getElementById('pfMy').options].find(o => o.text === '대금').value);
+    await p.selectOption('#pfMy', dk); await p.waitForTimeout(400);
+    await shot(p, '65_pf_my');
+    await p.evaluate(() => document.querySelector('#pfSrc button[data-src="hand"]').click()); await p.click('#pfGo'); await p.waitForTimeout(600);
+    const live = () => p.evaluate(() => { const P = window.__pf.PF; P.src = 'mic'; P.trk = P.trk || { pos: 0 }; P.hp = false; window.__pf.status('follow'); document.getElementById('pfRateTxt').textContent = '실제 빠르기 96%'; });
+    await p.evaluate(() => { window.__pf.PF.half = false; window.__pf.PF.vkey = ''; });   // 그림은 반쪽 넘기기 없이 한 쪽 그대로
+    await live(); await p.evaluate(() => { const o = window.__pf.order(), i = o.findIndex(k => window.__st.bars[k].number === 30); window.__pf.setPos(i, 0.3); }); await p.waitForTimeout(1500); await live();
+    await p.evaluate(() => { document.getElementById('pf').classList.add('pf-bars'); clearTimeout(window.__pf.PF.hideT); }); await p.waitForTimeout(400);
+    await shot(p, '64_pf_multi');
+    await p.evaluate(() => window.__pf.exit(true)); await p.context().close();
+  }
   // ── 8. 휴대폰 ──
   if (want('22_phone_main', '23_phone_sheet', '33_phone_rec', '54_phone_focus')) {
     p = await setup(b, 390, 844, true); await load(p);
