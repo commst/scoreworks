@@ -3141,7 +3141,10 @@ body.pf-on { overflow: hidden; }
         <li><details><summary>연주모드: 내 파트를 보며 총보 소리로 따라가기</summary><p>총보를 열고 연주모드 [설정]의 <b>보는 악보</b>에서 내 파트를 고르면, 화면에는 내 파트만 보이고 소리는 총보(합주)로 맞춰 따라갑니다. <b>내 파트만 — 총보에서 뽑기</b>는 총보에서 그 악기 오선만 뽑아 쪽으로 이어 붙이고(가로 화면이면 크게), 내 파트보 PDF가 있으면 [악보 추가]로 함께 올려 <b>내 파트보</b>를 고르면 그 쪽 그대로 보여 줍니다. 고른 것은 악보마다 기억합니다.</p></details></li>
         <li><details><summary>연주모드(시험판) — 무대·합주에서 종이 악보 대신</summary><p>원본 악보 칸의 <b>[연주모드]</b>를 누르면 악보를 화면 가득 쪽으로 보여 주고, 연주 소리를 듣고 지금 마디를 따라가며 쪽을 저절로 넘깁니다. 지금 마디는 선 없이 옅은 회색으로만 표시합니다. 처음에는 설정 창에서 쪽 넘기는 방법(소리 듣고·앱 연주·빠르기대로·직접), 무엇을 듣고 따라갈지(총보는 합주), 무대에서(어두운 무대 보기·손 잠금·자신 없으면 넘기지 않기), 블루투스 넘김 페달 키 맞추기를 고르고 [연주 시작]을 누릅니다. 위 막대는 잠시 뒤 숨고 구석에 지금 마디만 작게 보입니다. 내 악기가 늦게 들어오면 'n마디 남음' 카드가 뜹니다. 일부러 느리게 연습해도 실제 빠르기를 재어 따라갑니다. 마이크 소리는 기기 밖으로 보내지 않습니다. 메모 쓰기·확대·내 파트 화면은 같은 날 다음 판들에 더했습니다(위 항목).</p></details></li>
       </ul>
-      <details class="hbug"><summary>버그 수정 <small>2건</small></summary><ul class="hlist">
+      <details class="hbug"><summary>버그 수정 <small>5건</small></summary><ul class="hlist">
+        <li><details><summary>연주모드 '직접 넘기기'로 바꿔도 회색 마디·'쉼' 글자가 남던 것</summary><p>'소리 듣고'나 '빠르기대로'로 쓰다가 [설정]에서 <b>직접</b>으로 바꾸면, 앞에서 따라가던 회색 마디와 '쉼 · 13마디부터' 글자가 그대로 남아 있었어요. 이제 처음부터 직접으로 들어갔을 때처럼 지워지고, 다시 '소리 듣고'로 바꾸면 보고 있던 쪽부터 들어요.</p></details></li>
+        <li><details><summary>연주모드 직접 넘기기에서 쪽 보기(한 쪽·두 쪽)·화면 돌리기가 안 먹던 것</summary><p>직접 넘기기로 쓸 때 [설정] → 쪽 보기를 바꾸거나 태블릿을 돌려도 보던 모양 그대로였어요. 이제 보던 쪽에서 바로 바뀌어요.</p></details></li>
+        <li><details><summary>연주모드 메모를 쓰는 중 화면 자판이 올라오면 악보가 다시 그려지던 것</summary><p>안드로이드 태블릿처럼 화면 자판이 올라올 때 창 크기가 바뀌는 기기에서, 메모를 쓰는 동안 악보를 다시 그려 쓰던 자리가 흔들릴 수 있었어요. 이제 쓰는 동안은 그대로 두고, [저장]하거나 다 쓴 뒤에 화면에 맞춰요.</p></details></li>
         <li><details><summary>연주모드 위 막대 단추에 마우스를 올리면 글자가 안 보이던 것</summary><p>컴퓨터에서 연주모드 위 막대 단추에 마우스를 올리면 앱의 다른 단추처럼 옅은 하늘색이 되어 흰 글자가 보이지 않았습니다. 이제 어두운 막대에 맞게 조금만 밝아집니다.</p></details></li>
         <li><details><summary>휴대폰 연주모드 위 막대에서 상태 칩이 눌리던 것</summary><p>휴대폰 세로 화면에서 위 막대 단추가 많아 '듣는 중·마디' 칩이 좁아지고 글자가 단추에 겹쳤습니다. 휴대폰에서는 쪽 보기·처음부터 단추를 빼고(처음부터는 멈춤 카드의 '처음') 단추 폭을 줄였습니다.</p></details></li>
       </ul></details>
@@ -4848,7 +4851,7 @@ function pfSetPos(i, f) {
 function pfTurn(d) {
   if (pfZOn()) { pfZTurn(d); return; }   // 392번: 확대 중에는 한 화면씩 굴림
   const cur = PF.view ? PF.view.slots[0].page : PF.pages[0], pi = PF.pages.indexOf(cur), n = pfTwoOn() ? 1 : 1;
-  const np = PF.pages[Math.max(0, Math.min(PF.pages.length - 1, pi + d * n))]; if (np == null || np === cur && !(PF.view && PF.view.slots[0].half)) return;
+  const np = PF.pages[Math.max(0, Math.min(PF.pages.length - 1, pi + d * n))]; if (np == null || d && np === cur && !(PF.view && PF.view.slots[0].half)) return;   // d = 0: 지금 쪽을 다시(394번 — 지금 마디가 없을 때 두 쪽 보기·화면 돌림)
   const v = pfTwoOn() ? { slots: [{ page: np }].concat(PF.pages.indexOf(np) + 1 < PF.pages.length ? [{ page: PF.pages[PF.pages.indexOf(np) + 1] }] : []) } : { slots: [{ page: np }] };
   PF.hold = PF.pos ? pfVKey(pfWant(PF.pos.i, PF.pos.f)) : null; pfShow(v); pfMark();
 }
@@ -5032,7 +5035,8 @@ function pfLoop() {
 }
 function pfSrc(s) {
   if ((PF.src === 'play' || PF.src === 'beat') && s !== PF.src && state.playing) pause();
-  PF.src = s; PF.hp = false; for (const b of document.querySelectorAll('#pfSrc button')) b.setAttribute('aria-pressed', String(b.dataset.src === s));
+  PF.src = s; PF.hp = false; if (s === 'hand') { PF.pos = null; PF.rest = null; }   // 394번: 직접 넘기기로 바꾸면 회색 지금 마디·'쉼 · n마디부터'도 끔(처음부터 직접일 때와 같게)
+  for (const b of document.querySelectorAll('#pfSrc button')) b.setAttribute('aria-pressed', String(b.dataset.src === s));
   PF.pk = null; $('pfLvl').hidden = s !== 'mic';   // [재생]·[멈춤] 단추는 pfLoop가 맞춤(391번: 소리 듣고도)
   for (const id of ['pfHearS', 'pfRateS', 'pfCountS']) $(id).hidden = s !== 'mic';
   if (s === 'beat') { if (PF.muted == null) PF.muted = audio.muted; audio.muted = true; } else if (PF.muted != null) { audio.muted = PF.muted; PF.muted = null; }   // 빠르기대로: 앱 재생을 소리 없이
@@ -5636,7 +5640,6 @@ $('pfCount').addEventListener('click', () => { PF.count = true; pfToast('쉬는 
 $('pfJump').addEventListener('click', () => { const rs = PF.rest; if (!rs || rs.i < 0) return; const k = pfOrder()[rs.i]; if (PF.src === 'mic' && PF.trk) pfTrkStart(rs.i); else pfSetPos(rs.i, 0); if (k != null) pfToast(`${state.bars[k].number}마디부터 따라갑니다`); });
 $('pfStage').addEventListener('pointerdown', ev => {
   PF.down = { x: ev.clientX, y: ev.clientY }; pfZPop(false);
-  if (ev.pointerType === 'mouse' && PF.Z) PF.zTouch = true;
   if (PF.memo) { clearTimeout(PF.longT); PF.longAt = 0; return; }   // 390번: 메모 쓰기 중 — 누른 곳에 메모(pointerup)
   if (ev.button > 0 || PF.lock) return; PF.longAt = 0; const x = ev.clientX, y = ev.clientY;
   clearTimeout(PF.longT); PF.longT = setTimeout(() => { const k = pfHitBar({ target: document.elementFromPoint(x, y), clientX: x, clientY: y }); if (k >= 0) { PF.longAt = Date.now(); pfFrom(k); } }, 550);
@@ -5644,8 +5647,7 @@ $('pfStage').addEventListener('pointerdown', ev => {
 $('pfStage').addEventListener('pointermove', ev => { if (PF.longT && ev.pressure !== 0 && Math.abs(ev.movementX) + Math.abs(ev.movementY) > 6) clearTimeout(PF.longT); });
 $('pfStage').addEventListener('pointercancel', () => { clearTimeout(PF.longT); if (PF.zTouch && !PF.tch) { PF.zTouch = false; } });
 $('pfStage').addEventListener('pointerup', ev => {
-  clearTimeout(PF.longT); if (ev.pointerType === 'mouse' && PF.zTouch) { PF.zTouch = false; if (PF.zPanned) PF.zp = Date.now() + 5000; }
-  if (Date.now() - PF.longAt < 600) return;
+  clearTimeout(PF.longT); if (Date.now() - PF.longAt < 600) return;
   const dn = PF.down; PF.down = null; if ((dn && Math.hypot(ev.clientX - dn.x, ev.clientY - dn.y) > 10) || (PF.pinchEnd && Date.now() - PF.pinchEnd < 450)) return;   // 392번: 끌어 옮기기·두 손가락 확대는 누르기가 아님
   if (PF.memo) { if (ev.button > 0 || (ev.target.closest && ev.target.closest('.sv-memo')) || (MEMO.justEnded && Date.now() - MEMO.justEnded < 500)) return; const host = ev.target.closest && ev.target.closest('.pf-pg'); if (host) memoNewAt('pf', host, ev.clientX, ev.clientY); return; }
   const W = $('pfStage').clientWidth, x = ev.clientX - $('pfStage').getBoundingClientRect().left;
@@ -5676,7 +5678,12 @@ document.addEventListener('keydown', ev => {
   else if (key === '+' || key === '=' || key === '-' || key === '0') { ev.preventDefault(); if (key === '0') pfZSet('page'); else pfZStep(key === '-' ? -1 : 1); }   // 392번
   else if (ev.code === 'Space') { ev.preventDefault(); ev.stopPropagation(); if (!$('pfPlay').hidden) $('pfPlay').click(); }
 }, true);
-window.addEventListener('resize', () => { if (PF.on && PF.view && pfZOn()) { pfPrnFit(); pfRedraw(); return; } if (PF.on && PF.view) { pfPrnFit(); PF.vkey = ''; if (PF.pos) pfSetPos(PF.pos.i, PF.pos.f); else pfShow(PF.view.slots.every(x => PF.vps.has(x.page)) ? PF.view : { slots: [{ page: PF.pages[0] }] }); } });
+window.addEventListener('resize', pfFit);
+function pfFit() {
+  if (PF.on && MEMO.ed && MEMO.ed.where === 'pf') { PF.fitLater = true; return; }   // 394번: 메모를 쓰는 중(안드로이드는 화면 자판이 창 크기를 바꿈)에는 다시 그리지 않고 끝난 뒤에
+  PF.fitLater = false;
+  if (PF.on && PF.view && pfZOn()) { pfPrnFit(); pfRedraw(); return; } if (PF.on && PF.view) { pfPrnFit(); PF.vkey = ''; if (PF.pos) pfSetPos(PF.pos.i, PF.pos.f); else pfTurn(0); }
+}
 document.addEventListener('visibilitychange', () => { if (PF.on && document.visibilityState === 'visible') pfNoSleep(true); });   // 다른 앱에 갔다 오면(Wake Lock은 wakeSync가 다시 잡음)
 $('pf').addEventListener('pointerdown', () => { if (PF.on && PF.ns && PF.ns.paused) pfNoSleep(true); }, true);   // 예비 동영상이 멈춰 있으면 다음 누르기에 다시
 // 391번: 화면 꺼짐 막기 예비 — Wake Lock이 없거나(옛 브라우저·앱 안 브라우저) 거절되거나, 아이폰·아이패드 홈 화면 앱(iOS 18.4 전은 요청은 되지만 화면이 꺼짐)
@@ -9317,6 +9324,7 @@ function memoEndEdit(save) {
   if (save) { const runs = memoParse(E.body, E.base), pos = E.reset ? null : E.pos, M = runs.length ? memoFromRuns(runs, pos && pos.x, pos && pos.y) : null; if (M && E.base.f) M.f = E.base.f; memoPut(E.id, M ? { ...M, n: E.n } : null); }
   else memoRefresh();
   if (E.tag.isConnected && !memoOf(E.id)) E.tag.remove();
+  if (E.where === 'pf' && PF.fitLater) setTimeout(pfFit, 60);   // 394번: 쓰는 동안 미룬 화면 맞추기
 }
 // 화면 점(cx·cy)에서 가장 가까운 마디(쪽·조각 host 안) 순번, 없으면 -1
 function memoBarAt(where, host, cx, cy) {
