@@ -2240,6 +2240,31 @@ body.pf-on { overflow: hidden; }
 .pf-wait-h { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; } .pf-wait-h b { font: 700 26px/1.15 var(--font-body); color: #F2C14E; } .pf-wait-h span { font: 500 16px/1.35 var(--font-body); }
 .pf-wait p { margin: 0; font: 400 14px/1.6 var(--font-body); color: #C9CED8; }
 .pf-wait-b { display: flex; gap: 10px; flex-wrap: wrap; } .pf-wait-b .btn { min-height: 48px; font-size: 15px; }
+/* 390번: 멈춤 카드(바로 가기)·메모 쓰기 줄·끝낼 때 메모 저장 */
+.pf-jumps { display: flex; gap: 8px; flex-wrap: wrap; }
+.pf-jumps button { min-width: 64px; min-height: 48px; padding: 4px 12px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, .1); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; cursor: pointer; font: 700 17px/1.1 var(--font-body); }
+.pf-jumps button small { font: 500 11px/1.2 var(--font-body); color: #AEB4C0; } .pf-jumps button:hover { background: rgba(255, 255, 255, .18); }
+.pf-barno { display: inline-flex; align-items: center; gap: 6px; font: 500 14px/1 var(--font-body); color: #C9CED8; } .pf-barno input { width: 72px; min-height: 44px; box-sizing: border-box; border: 0; border-radius: 10px; padding: 0 10px; font: 600 16px/1 var(--font-body); }
+.pf-sp { flex: 1; }
+.pf-memobar { position: absolute; z-index: 7; left: 50%; bottom: max(12px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: min(920px, calc(100% - 24px)); box-sizing: border-box; padding: 12px 16px; border-radius: 16px; background: rgba(27, 31, 42, .97); color: #fff; box-shadow: 0 12px 36px rgba(0, 0, 0, .45); display: flex; flex-direction: column; gap: 10px; }
+.pf-memobar[hidden] { display: none; }
+.pf-mb-h { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; } .pf-mb-h b { font: 700 16px/1.3 var(--font-body); color: #E7D3FF; } .pf-mb-h span { font: 400 13px/1.4 var(--font-body); color: #AEB4C0; }
+.pf-mb-chips { display: flex; gap: 6px; flex-wrap: wrap; } .pf-mb-chips button { min-height: 40px; padding: 0 14px; border: 1px solid rgba(255, 255, 255, .22); border-radius: 999px; background: transparent; color: #fff; font: 600 14px/1 var(--font-body); cursor: pointer; } .pf-mb-chips button:hover { background: rgba(255, 255, 255, .1); }
+.pf-mb-b { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.pf.pf-memo .pf-bot, .pf.pf-memo .pf-dot, .pf.pf-memo .pf-rest { display: none; }
+.pf.pf-memo .pf-pg { cursor: text; }
+.pf-chip[data-st="memo"] { background: rgba(116, 70, 200, .22); box-shadow: inset 0 0 0 1px rgba(170, 130, 240, .55); } .pf-chip[data-st="memo"] b { color: #E7D3FF; }
+.pf[data-st="memo"] .pf-dot i { background: #7446C8; } .pf[data-st="pause"] .pf-dot i { background: #9AA0AC; }
+.pf .sv-memo { z-index: 3; } .pf:not(.pf-memo) .sv-memo { pointer-events: none; } .pf:not(.pf-memo) .sv-memo .memo-h { display: none; }   /* 연주 중에는 메모를 눌러도 쪽 넘기기(메모 쓰기 중에만 고침) */
+.pf.dark .sv-memo:not(.editing) { filter: brightness(.82) sepia(.2); }
+.pf .memo-fmt { z-index: 9; }
+.pf #pfMemoBtn[aria-pressed="true"] { background: #7446C8; color: #fff; }
+.pf-end { position: absolute; inset: 0; z-index: 9; background: rgba(10, 11, 14, .62); display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; }
+.pf-end[hidden] { display: none; }
+.pf-end-in { width: min(520px, 100%); box-sizing: border-box; padding: 22px 24px 18px; border-radius: 18px; background: #FBFAF7; color: #1B1F2A; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
+.pf-end h2 { margin: 0 0 6px; font: 700 20px/1.3 var(--font-body); } .pf-end p { margin: 0 0 12px; font: 400 14px/1.55 var(--font-body); color: #5A6070; }
+.pf-end ul { margin: 0 0 16px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; max-height: 40vh; overflow-y: auto; } .pf-end li { padding: 8px 12px; border-radius: 10px; background: #F1EEE6; font: 500 14px/1.4 var(--font-body); } .pf-end li b { margin-right: 6px; }
+.pf-end-b { display: flex; justify-content: flex-end; gap: 10px; } .pf-end .btn { background: #ECE9E2; color: #1B1F2A; min-height: 44px; padding: 0 18px; } .pf-end .btn.pf-pri { background: #3446A8; color: #fff; }
 /* 설정 창 */
 .pf-set { position: absolute; inset: 0; z-index: 8; background: rgba(10, 11, 14, .62); display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: max(16px, env(safe-area-inset-top, 0px)) 12px 16px; box-sizing: border-box; }
 .pf-set[hidden] { display: none; }
@@ -2489,6 +2514,7 @@ body.pf-on { overflow: hidden; }
       <dt>연주모드 (시험판) — 무대·합주에서</dt>
       <dd>원본 악보 칸 위 <b>[연주모드]</b>를 누르면 보면대 위 태블릿에 종이 악보처럼 쪽을 화면 가득 보여 줍니다(가로 두 쪽·세로 한 쪽). 처음에는 설정 창에서 <b>쪽 넘기는 방법</b>(소리 듣고 — 마이크로 연주를 듣고 따라감 / 앱 연주 / 빠르기대로 / 직접)과 <b>무엇을 듣고 따라갈지</b>(총보는 합주, 혼자 연습이면 그 악기)를 고르고 <b>[연주 시작]</b>을 누르세요. 지금 마디는 옅은 회색, 내 악기가 들어갈 마디는 옅은 쪽빛으로 보이고, 위 막대는 3.5초 뒤 숨어 구석에 지금 마디 번호만 남습니다(화면을 누르면 다시 보임). 양옆을 누르면 앞·다음 쪽, 마디를 길게 누르면 거기부터 따라갑니다. 무대에서는 <b>어두운 무대 보기</b>·<b>손 잠금</b>(양옆·페달만 받음)·<b>자신 없으면 넘기지 않기</b>를 켜 두세요. 블루투스 넘김 페달은 [키 맞추기]를 누르고 페달을 밟으면 됩니다(아이패드는 페달을 연결하면 화면 자판이 숨을 수 있음). 마이크 소리는 기기 밖으로 보내지 않습니다.
         <b>합주에서 내 파트만 보려면</b> 총보를 열고 [설정]의 <b>보는 악보</b>에서 '내 파트만 — 총보에서 뽑기'(악기 고르기)를 고르세요. 소리는 총보로 맞춰 잘 따라갑니다. 내 파트보 PDF가 있으면 [악보 추가]로 함께 올린 뒤 '내 파트보'를 고르면 그 쪽 그대로 보입니다(파트보만 열면 합주 소리와 맞추기 어려움).
+        <b>합주 중 멈추면</b> '멈춤' 카드에서 연습 번호·마디 번호를 눌러 거기부터 다시 따라가고, <b>[메모]</b>를 누르면 소리 듣기를 쉬고 악보를 누르는 곳에 메모를 씁니다(자주 쓰는 말은 한 번에). <b>[저장]</b>을 누르면 이 기기에 저장하고 다시 듣습니다. [PDF에도 저장]은 [📝 메모 ▾]의 PDF 저장과 같습니다.
         <span class="eg">합주 연습 → 총보 열기 → [연주모드] → 소리 듣고 · 합주 · 보는 악보: 내 파트만(대금) → [연주 시작] → 대금 파트가 저절로 넘어감 / 대금 혼자 연습 → 무엇을 듣고: 내 악기(대금)</span></dd>
       <dt>화면 켜 두기 · 잠금 화면 단추</dt>
       <dd>[보기 설정 ▾] 맨 아래 <b>화면 켜 두기</b>로 휴대폰·태블릿 화면이 저절로 꺼지지 않게 합니다(악보 보는 동안 — 휴대폰·태블릿 처음 값 / 재생 중만 — 컴퓨터 처음 값 / 끔). 재생 중에는 잠금 화면·이어폰·블루투스 단추로 재생·일시정지하고, 앞·뒤 단추로 마디를 옮깁니다.</dd>
@@ -3086,7 +3112,8 @@ body.pf-on { overflow: hidden; }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 27일</h3>
-      <h4>기능 업데이트 <small>2</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>3</small></h4><ul class="hlist">
+        <li><details><summary>연주모드: 합주 중 멈춤 · 바로 가기 · 메모 쓰기</summary><p>합주하다 멈추면 '37마디에서 멈췄어요' 카드가 뜨고, 연습 번호(A·B…)나 마디 번호를 눌러 거기부터 다시 따라갈 수 있습니다. 위 막대 <b>[메모]</b>(또는 카드의 [메모 쓰기])를 누르면 소리 듣기를 쉬고, 악보를 누르는 곳에 메모를 씁니다. 숨·여리게·지휘 보기 같은 자주 쓰는 말은 한 번 누르면 들어갑니다. <b>[저장]</b>을 누르면 이 기기에 저장하고 다시 소리를 듣습니다. [PDF에도 저장]으로 연 PDF에도 넣을 수 있고, 연주모드를 끝낼 때 새로 쓴 메모가 있으면 PDF에 저장할지 묻습니다.</p></details></li>
         <li><details><summary>연주모드: 내 파트를 보며 총보 소리로 따라가기</summary><p>총보를 열고 연주모드 [설정]의 <b>보는 악보</b>에서 내 파트를 고르면, 화면에는 내 파트만 보이고 소리는 총보(합주)로 맞춰 따라갑니다. <b>내 파트만 — 총보에서 뽑기</b>는 총보에서 그 악기 오선만 뽑아 쪽으로 이어 붙이고(가로 화면이면 크게), 내 파트보 PDF가 있으면 [악보 추가]로 함께 올려 <b>내 파트보</b>를 고르면 그 쪽 그대로 보여 줍니다. 고른 것은 악보마다 기억합니다.</p></details></li>
         <li><details><summary>연주모드(시험판) — 무대·합주에서 종이 악보 대신</summary><p>원본 악보 칸의 <b>[연주모드]</b>를 누르면 악보를 화면 가득 쪽으로 보여 주고, 연주 소리를 듣고 지금 마디를 따라가며 쪽을 저절로 넘깁니다. 지금 마디는 선 없이 옅은 회색으로만 표시합니다. 처음에는 설정 창에서 쪽 넘기는 방법(소리 듣고·앱 연주·빠르기대로·직접), 무엇을 듣고 따라갈지(총보는 합주), 무대에서(어두운 무대 보기·손 잠금·자신 없으면 넘기지 않기), 블루투스 넘김 페달 키 맞추기를 고르고 [연주 시작]을 누릅니다. 위 막대는 잠시 뒤 숨고 구석에 지금 마디만 작게 보입니다. 내 악기가 늦게 들어오면 'n마디 남음' 카드가 뜹니다. 일부러 느리게 연습해도 실제 빠르기를 재어 따라갑니다. 마이크 소리는 기기 밖으로 보내지 않습니다. 시험판이라 메모 쓰기·확대·내 파트 화면은 다음 판에 더합니다.</p></details></li>
       </ul>
@@ -3815,6 +3842,7 @@ body.pf-on { overflow: hidden; }
     <button type="button" class="btn pf-play" id="pfPlay" hidden><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span> 재생</span></button>
     <span class="pf-sp"></span>
     <button type="button" class="btn" id="pfViewBtn" title="쪽 보기 바꾸기(자동 → 한 쪽 → 두 쪽)"><svg class="ic" aria-hidden="true"><use href="#i-book-open"/></svg><span id="pfViewTxt"> 자동</span></button>
+    <button type="button" class="btn" id="pfMemoBtn" aria-pressed="false" title="메모 쓰기 — 악보를 누르면 그 자리에 써요(쓰는 동안은 소리를 듣지 않아요)"><svg class="ic" aria-hidden="true"><use href="#i-sticky-note"/></svg><span> 메모</span></button>
     <button type="button" class="btn" id="pfRestart" title="곡 처음부터 다시 따라갑니다" aria-label="처음부터 다시"><svg class="ic" aria-hidden="true"><use href="#i-rotate-ccw"/></svg></button>
     <button type="button" class="btn pf-pri" id="pfSetBtn" aria-haspopup="dialog" title="쪽 넘기는 방법·듣기·쪽 보기·무대 설정·넘김 페달"><svg class="ic" aria-hidden="true"><use href="#i-sliders-horizontal"/></svg><span> 설정</span></button>
   </div>
@@ -3826,6 +3854,22 @@ body.pf-on { overflow: hidden; }
     <p id="pfWaitP"></p>
     <div class="pf-wait-b"><button type="button" class="btn" id="pfCount" title="내 악기가 쉬는 마디를 빠르기대로 세며 지금 마디를 옮깁니다"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span> 쉬는 마디 세기</span></button><button type="button" class="btn pf-pri" id="pfJump"></button></div>
   </div>
+  <div class="pf-wait pf-pause" id="pfPause" hidden role="status">   <!-- 390번: 합주 중 멈췄을 때 -->
+    <div class="pf-wait-h"><b>멈춤</b><span id="pfPauseT"></span></div>
+    <p>어디서든 다시 연주하면 그 자리를 찾아요. 바로 가기를 누르면 거기부터 따라가요.</p>
+    <div class="pf-jumps" id="pfJumps" role="group" aria-label="바로 가기"></div>
+    <div class="pf-wait-b"><button type="button" class="btn pf-pri" id="pfMemoGo"><svg class="ic" aria-hidden="true"><use href="#i-sticky-note"/></svg><span> 메모 쓰기</span></button><span class="pf-sp"></span><label class="pf-barno">마디 <input type="number" id="pfBarNo" inputmode="numeric" min="1" aria-label="가고 싶은 마디 번호"></label><button type="button" class="btn" id="pfBarGo">가기</button></div>
+  </div>
+  <div class="pf-memobar" id="pfMemoBar" hidden data-memo-keep>
+    <div class="pf-mb-h"><b id="pfMemoT">메모 쓰는 중</b><span>악보를 누르면 그 자리에 써요. 쓰는 동안은 소리를 듣지 않아요.</span></div>
+    <div class="pf-mb-chips" id="pfMemoChips" role="group" aria-label="자주 쓰는 말"></div>
+    <div class="pf-mb-b"><button type="button" class="btn" id="pfMemoPrev" aria-label="앞 쪽"><svg class="ic" aria-hidden="true"><use href="#i-chevron-left"/></svg><span> 앞 쪽</span></button><button type="button" class="btn" id="pfMemoNext" aria-label="다음 쪽"><span>다음 쪽 </span><svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg></button><span class="pf-sp"></span><button type="button" class="btn" id="pfMemoPdf" title="연 PDF 파일에도 메모를 넣어요(다른 기기에서 열어도 보여요). 크롬·엣지는 연 파일에 바로, 다른 브라우저는 새 파일">PDF에도 저장</button><button type="button" class="btn pf-pri" id="pfMemoSave" title="이 기기에 저장하고 다시 소리를 들어요">저장</button></div>
+  </div>
+  <div class="pf-end" id="pfEnd" hidden role="dialog" aria-modal="true" aria-labelledby="pfEndT"><div class="pf-end-in">
+    <h2 id="pfEndT"></h2><p>이 기기에는 이미 저장돼 있어요. 연 PDF 파일에도 넣어 두면 다른 기기에서 열어도 보여요.</p>
+    <ul id="pfEndL"></ul>
+    <div class="pf-end-b"><button type="button" class="btn" id="pfEndLater">나중에</button><button type="button" class="btn pf-pri" id="pfEndPdf">PDF에 저장</button></div>
+  </div></div>
   <div class="pf-set" id="pfSet" hidden role="dialog" aria-label="연주모드 설정" aria-modal="true"><div class="pf-set-in">
     <div class="pf-set-h"><div><h2>연주모드 설정</h2><p>한 번 고르면 다음에도 그대로예요. 연주 중에는 위 막대 [설정]으로 바꿔요.</p></div><button type="button" class="btn" id="pfSetX" aria-label="설정 닫기"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <div class="pf-set-g">
@@ -11851,7 +11895,8 @@ $('svFull').addEventListener('click', () => setFull(!$('scoreView').classList.co
 const PF = { on: false, src: 'mic', two: null, half: true, turnAt: 0.5, view: null, vkey: '', pos: null, hold: null, pages: [], vps: new Map(), cache: new Map(),
   ref: null, refKey: '', refBusy: null, mic: null, trk: null, mst: 'off', lvl: 0, lostT: 0, raf: 0, hideT: 0, wake: null, man: null, longT: 0, longAt: 0, sys: new Map(), prog: 0,
   hear: 'all', rate0: 1, count: false, countDef: false, rest: null, muted: null, started: false, dark: false, lock: false, safe: true, keys: { next: [], prev: [] }, learn: null,
-  lookBy: {}, lookDef: 'score', V: null, lookTok: 0 };   // 389번: 보는 악보(PF.V = 지금 보는 쪽들과 마디 자리)
+  lookBy: {}, lookDef: 'score', V: null, lookTok: 0,
+  memo: false, silF: 0, memoNew: new Set() };   // 390번: 메모 쓰는 중(듣기 쉼)·조용한 칸 수(멈춤)·이번에 쓴 메모   // 389번: 보는 악보(PF.V = 지금 보는 쪽들과 마디 자리)
 const pfT = (el, t) => { el = typeof el === 'string' ? $(el) : el; if (el && el.textContent !== t) el.textContent = t; };
 function pfSave() { try { localStorage.setItem('hapju-perform', JSON.stringify({ v: 2, src: PF.src, two: PF.two, half: PF.half, turnAt: PF.turnAt, rate0: PF.rate0, countDef: PF.countDef, dark: PF.dark, lock: PF.lock, safe: PF.safe, keys: PF.keys, lookDef: PF.lookDef, lookBy: PF.lookBy })); } catch (e) {} }
 function pfLoad() {   // 저장해 둔 설정이 있으면 true(처음 쓰는 기기는 설정 창부터)
@@ -11981,7 +12026,7 @@ function pfShow(v) {
   // 다음에 볼 쪽을 미리 그려 둠(넘길 때 바로)
   const last = v.slots[v.slots.length - 1], pi = PF.pages.indexOf(last.half ? last.half.next : last.page), dprW = (W / n) * dpr;
   for (const q of [PF.pages[pi + 1], PF.pages[pi + 2]]) if (q != null && !PF.cache.has(q)) setTimeout(() => { if (PF.on) pfCanvas(q, Math.min(dprW, (PF.vps.get(q) || { w: 595 }).w * H / ((PF.vps.get(q) || { h: 842 }).h) * dpr)).catch(() => {}); }, 120);
-  pfInfo();
+  pfInfo(); pfMemoMarks();
 }
 // 지금 마디 표시: 그 마디(단 전체 높이)를 종이보다 조금 짙은 회색으로만 칠함 — 선·꼬리표 없음(사용자 12-27)
 function pfMark() {
@@ -12008,7 +12053,7 @@ function pfRestMark() {
 }
 // 내 악기가 늦게 들어올 때(소리를 기다리는 동안): '12마디 남음 · 내 악기(대금)는 13마디부터예요' + [쉬는 마디 세기] [13마디부터 바로 시작]
 function pfWaitCard(rs, n, left) {
-  const c = $('pfWait'), on = !!(rs && rs.i >= 0 && n && PF.src === 'mic' && PF.mst === 'wait' && !PF.count && $('pfSet').hidden);
+  const c = $('pfWait'), on = !!(rs && rs.i >= 0 && n && PF.src === 'mic' && PF.mst === 'wait' && !PF.count && !PF.memo && $('pfSet').hidden);
   c.hidden = !on; if (!on) return false;
   const my = pfMyKeys(), nm = my && my.length === 1 ? pfLineName(my[0]) : '';
   pfT('pfWaitN', left < 1 ? '곧 들어가요' : `${Math.ceil(left)}마디 남음`); pfT('pfWaitT', `내 악기${nm ? `(${nm})` : ''}는 ${n}마디부터예요`);
@@ -12029,11 +12074,11 @@ function pfInfo() {
 // 상태 칩(색 = 상태)과 구석 점: 꺼짐·준비·기다림·듣는 중·자신 없음·놓침·오류
 function pfStatus(s, x) {
   PF.mst = s; const box = $('pfMic');
-  const T = { off: { mic: '마이크 꺼짐', play: '앱 연주', beat: '빠르기대로', hand: '직접 넘기기' }[PF.src] || '꺼짐', ask: '마이크 허락 기다리는 중', prep: `준비 중 ${Math.round((x || 0) * 100)}%`, wait: '기다리는 중', follow: '듣는 중', unsure: '자신 없음', lost: '놓침 — 마디를 길게 누르세요', err: x || '마이크를 쓸 수 없어요' };
+  const T = { off: { mic: '마이크 꺼짐', play: '앱 연주', beat: '빠르기대로', hand: '직접 넘기기' }[PF.src] || '꺼짐', ask: '마이크 허락 기다리는 중', prep: `준비 중 ${Math.round((x || 0) * 100)}%`, wait: '기다리는 중', follow: '듣는 중', unsure: '자신 없음', lost: '놓침 — 마디를 길게 누르세요', err: x || '마이크를 쓸 수 없어요', pause: '멈춤', memo: '메모 쓰는 중' };
   const t = T[s] || s; pfT('pfMicTxt', t); box.title = t; box.dataset.st = s; $('pf').dataset.st = s;
   if (s !== 'follow') pfT('pfRateTxt', '');
   if (s === 'err') pfToast(t);
-  pfRestMark();
+  pfRestMark(); pfPauseCard();
 }
 function pfRefKey() { return [state.bars.length, PF.hear, JSON.stringify(currentMelodic()), JSON.stringify(state.tempoRows), $('optRepeat').checked, state.manualOrder ? state.manualOrder.join(',') : ''].join('|'); }
 // 기준 소리: 켠 악기를 악보 빠르기(100%)로, 카운트인·메트로놈 없이 곡 처음부터 끝까지 만들어 특징으로
@@ -12079,7 +12124,7 @@ async function pfMicStart() {
 function pfFirstI() { const ord = pfOrder(), p0 = PF.view ? PF.view.slots[0].page : null; const i = ord.findIndex(k => { const r = pfRect(k); return r && r.page === p0; }); return Math.max(0, i); }
 function pfTrkStart(i) {
   if (!PF.ref) return;
-  PF.trk = pfTracker(PF.ref.R, { rate: PF.rate0 }); PF.trk.start(pfI2J(i)); PF.lostT = 0; PF.posI0 = i; PF.count = PF.countDef;
+  PF.trk = pfTracker(PF.ref.R, { rate: PF.rate0 }); PF.trk.start(pfI2J(i)); PF.lostT = 0; PF.silF = 0; PF.posI0 = i; PF.count = PF.countDef;
   pfSetPos(i, 0); pfStatus('wait');
 }
 function pfMicStop() {
@@ -12090,8 +12135,12 @@ function pfMicStop() {
 function pfOnFrame(q, live) {
   PF.lvl = Math.max(0, Math.min(1, (q.e - live.floor) / 45)); PF.mic.n++;
   if (window.__pfLog) window.__pfLog.push(q.e);
-  if (!PF.trk || !PF.ref) return;
-  if (PF.mst === 'wait') { if (q.sil && !PF.count) return; if (!q.sil) pfStatus('follow'); }   // [▶ 쉬는 마디 세기]를 누르면 소리 없이도 빠르기대로 셈
+  if (!PF.trk || !PF.ref || PF.memo) return;   // 390번: 메모 쓰는 동안은 듣지 않음(말소리·연습 소리에 자리가 움직이지 않게)
+  if (PF.mst === 'wait') { if (q.sil && !PF.count) return; if (!q.sil) pfStatus('follow'); }
+  // 390번 멈춤: 따라가던 중 2.5초 넘게 조용하고 악보(기준 소리)는 쉬는 곳이 아니면 — 지휘자가 멈춤. 다시 소리가 나면 그대로 따라가고(1초마다 다시 찾기로 다른 곳도 찾음)
+  PF.silF = q.sil ? PF.silF + 1 : 0;
+  if (PF.mst === 'pause') { if (q.sil) return; pfStatus('follow'); }
+  else if (PF.silF > 50 && PF.mst !== 'wait' && !PF.ref.R.sil[Math.min(PF.ref.R.n - 1, PF.trk.pos)]) { pfStatus('pause'); return; }   // [▶ 쉬는 마디 세기]를 누르면 소리 없이도 빠르기대로 셈
   const j = PF.trk.step(q), { i, f } = pfBarAt(PF.ref.plan.barTimes, PF.ref.plan.total, pfJ2T(j));
   if (window.__pfTrace) window.__pfTrace.push([PF.mic.n, j, i, +f.toFixed(3), +PF.trk.cost.toFixed(3)]);
   const c = PF.trk.cost, bad = c > 0.62, so = c > 0.5;
@@ -12214,7 +12263,7 @@ function pfPrnLay(V, a) {
   V.rects = V.geo.map(g => {
     const w = g && where.get(g.page + '.' + g.staff); if (!w) return null;
     const { pn, it, sp } = w, st = V.sc.layouts[g.page].staves[g.staff], kx = lay.W / sp.w, ky = it.hh / sp.h;
-    return { page: pn, sys: it.idx, x0: (g.x0 - sp.ox) * kx, x1: (g.x1 - sp.ox) * kx, y0: Math.max(it.T, it.T + (st.top - 10 - sp.oy) * ky), y1: Math.min(it.T + it.hh, it.T + (st.bottom + 10 - sp.oy) * ky) };
+    return { page: pn, sys: it.idx, x0: (g.x0 - sp.ox) * kx, x1: (g.x1 - sp.ox) * kx, y0: Math.max(it.T, it.T + (st.top - 10 - sp.oy) * ky), y1: Math.min(it.T + it.hh, it.T + (st.bottom + 10 - sp.oy) * ky), my: it.T + (st.top - sp.oy) * ky, sh: (st.bottom - st.top) * ky };
   });
   V.lay = lay; V.asp = a; V.layN++; V.pages = lay.pages.map((_, i) => i); V.vps = new Map(V.pages.map(i => [i, { w: lay.W, h: lay.H }]));
 }
@@ -12285,8 +12334,11 @@ async function pfSetLook(v) {
   pfLookSync();
   if (pos) pfSetPos(pos.i, pos.f); else { const p = PF.pages; if (p.length) pfShow({ slots: pfTwoOn() && p.length > 1 ? [{ page: p[0] }, { page: p[1] }] : [{ page: p[0] }] }); pfMark(); }
 }
-function pfExit() {
+function pfExit(force) {
   if (!PF.on) return;
+  memoEndEdit(true);
+  if (force !== true && [...PF.memoNew].some(id => memoOf(id))) { pfEndAsk(); return; }   // 390번: 이번에 쓴 메모 — PDF에도 넣을지 물음
+  $('pfEnd').hidden = true; PF.memoNew.clear(); PF.memo = false; $('pf').classList.remove('pf-memo'); $('pfMemoBar').hidden = true; $('pfPause').hidden = true;
   PF.on = false; PF.learn = null; pfMicStop(); if (state.playing && (PF.src === 'play' || PF.src === 'beat')) pause(); cancelAnimationFrame(PF.raf);
   if (PF.muted != null) { audio.muted = PF.muted; PF.muted = null; }
   document.body.classList.remove('pf-on'); $('pf').hidden = true; $('pfSet').hidden = true; $('pfWait').hidden = true; $('pfStage').textContent = '';
@@ -12373,9 +12425,96 @@ function pfFrom(k) {
   else pfSetPos(i, 0);
   pfToast(`${state.bars[k].number}마디부터 따라갑니다`);
 }
-function pfToast(t) { const e = $('pfToast'); e.textContent = t; e.hidden = false; clearTimeout(pfToast.t); pfToast.t = setTimeout(() => { e.hidden = true; }, 1800); }
+// ---------- 390번: 합주 중 멈춤 · 바로 가기 · 메모 쓰기([저장] = 이 기기, [PDF에도 저장] = 332번) ----------
+function pfPauseCard() {
+  const c = $('pfPause'), on = PF.on && PF.mst === 'pause' && !PF.memo && $('pfSet').hidden && $('pfEnd').hidden;
+  if (c.hidden === !on) return; c.hidden = !on; if (!on) return;
+  const k = PF.pos ? pfOrder()[PF.pos.i] : null; pfT('pfPauseT', k != null && state.bars[k] ? `${state.bars[k].number}마디에서 멈췄어요` : '멈췄어요');
+  const box = $('pfJumps'); box.textContent = '';
+  const add = (t, n) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.n = n; b.append(tipNode('b', '', t), tipNode('small', '', `${n}마디`)); box.appendChild(b); };
+  add('처음', state.bars[0] ? state.bars[0].number : 1);
+  for (const h of state.rehearsal || []) if (h.text && state.bars.some(b => b.number === h.number)) add(h.text, h.number);
+}
+function pfJumpTo(n) {
+  const k = state.bars.findIndex(b => b.number === n); if (k < 0) { pfToast(`${n}마디가 없어요`); return; }
+  pfFrom(k);
+}
+function pfMemoK() { const o = pfOrder(); if (PF.pos && o[PF.pos.i] != null) return o[PF.pos.i]; const p = PF.view ? PF.view.slots[0].page : null; const k = (PF.V ? PF.V.rects : []).findIndex(r => r && r.page === p); return k >= 0 ? k : 0; }
+function pfMemoSet(on) {
+  on = !!on; if (on === PF.memo) return;
+  if (!on) memoEndEdit(true);
+  PF.memo = on; $('pf').classList.toggle('pf-memo', on); $('pfMemoBar').hidden = !on; $('pfMemoBtn').setAttribute('aria-pressed', String(on));
+  if (on) {
+    const k = pfMemoK(); pfT('pfMemoT', `메모 쓰는 중${state.bars[k] ? ' · ' + state.bars[k].number + '마디' : ''}`);
+    const box = $('pfMemoChips'); box.textContent = '';
+    for (const t of PF_MEMO_WORDS) { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.addEventListener('pointerdown', e => e.preventDefault()); b.addEventListener('click', () => pfMemoWord(t)); box.appendChild(b); }
+    pfStatus('memo'); clearTimeout(PF.hideT); $('pf').classList.add('pf-bars');
+  } else if (PF.src === 'mic' && PF.trk) pfTrkStart(PF.pos ? PF.pos.i : pfFirstI());   // 다시 듣기: 지금 마디에서 소리를 기다림(다른 곳부터 해도 찾음)
+  else pfStatus(PF.src === 'mic' && PF.mic ? 'wait' : 'off');
+  pfPauseCard(); pfMemoMarks(); if (!on) pfBars(true);
+}
+const PF_MEMO_WORDS = ['숨', '여리게', '세게', '천천히', '지휘 보기', '반복 주의'];
+// 자주 쓰는 말: 쓰는 중이면 글 칸에 넣고, 아니면 지금 마디에 새 메모로
+function pfMemoWord(t) {
+  const E = MEMO.ed;
+  if (E && E.where === 'pf' && E.tag.isConnected) { E.body.focus(); const S = getSelection(); if (!S.rangeCount || !E.body.contains(S.getRangeAt(0).startContainer)) memoSetSel(E.body, 1e9, 1e9); const cur = memoParse(E.body, E.base).map(q => q.t).join(''); memoInsert((cur && !/\s$/.test(cur) ? ' ' : '') + t); memoFit(E.tag); memoFmtPos(); return; }
+  const k = pfMemoK(), b = state.bars[k]; if (!b) return;
+  memoSet(b.number, t, memoDefC(), { add: true }); pfToast(`${b.number}마디에 '${t}' 메모를 넣었어요`);
+}
+// 메모 자리(320번과 같은 비율): 마디 왼쪽 끝·폭, 단 맨 위 오선 윗줄(내 파트는 그 오선)·오선 높이 — 보는 악보(PF.V)의 쪽 좌표
+function pfMemoGeo(k) {
+  const V = PF.V, r = V && V.rects[k], g = V && V.geo[k]; if (!r || !g) return null;
+  if (V.kind === 'prn') return { page: r.page, x0: r.x0, w: Math.max(1, r.x1 - r.x0), y: r.my, sh: Math.max(2, r.sh) };
+  const L = V.sc.layouts[g.page]; if (!L || !L.staves[g.staff]) return null;
+  const st = svSystem(V.sc, g.page, g.staff).map(i => L.staves[i]).filter(Boolean).sort((a, b) => a.top - b.top)[0] || L.staves[g.staff];
+  return { page: r.page, x0: r.x0, w: Math.max(1, r.x1 - r.x0), y: st.top, sh: Math.max(4, st.bottom - st.top) };
+}
+function pfHostOf(p) { return [...$('pfStage').querySelectorAll('.pf-pg')].find(d => +d.dataset.page === p) || null; }
+function pfMemoPlace(k, M) {
+  const g = pfMemoGeo(k), r = pfRect(k), host = g && pfHostOf(g.page), vp = g && PF.vps.get(g.page); if (!host || !vp) return null;
+  const pct = (v, len) => (v / len * 100) + '%';
+  const toRel = (cx, cy) => { const bb = host.getBoundingClientRect(); if (!bb.width) return null; const px = (cx - bb.left) / bb.width * vp.w, py = (cy - bb.top) / bb.height * vp.h; return { x: (px - g.x0) / g.w, y: (py - g.y) / g.sh }; };
+  return M && M.x != null ? { host, left: pct(g.x0 + M.x * g.w, vp.w), top: pct(g.y + M.y * g.sh, vp.h), moved: true, toRel } : { host, left: pct(r.x0, vp.w), top: pct(r.y0, vp.h), moved: false, toRel };
+}
+function pfMemoBarAt(host, cx, cy) {
+  const p = +host.dataset.page, vp = PF.vps.get(p), bb = host.getBoundingClientRect(); if (!vp || !bb.width || !PF.V) return -1;
+  const px = (cx - bb.left) / bb.width * vp.w, py = (cy - bb.top) / bb.height * vp.h; let k = -1, best = 1e18;
+  PF.V.rects.forEach((r, i) => { if (!r || r.page !== p) return; const dx = px < r.x0 ? r.x0 - px : px > r.x1 ? px - r.x1 : 0, dy = py < r.y0 ? r.y0 - py : py > r.y1 ? py - r.y1 : 0, d = dx * dx + dy * dy * 4; if (d < best) { best = d; k = i; } });
+  return k;
+}
+function pfMemoMarks() {
+  const st = $('pfStage'); for (const m of st.querySelectorAll('.sv-memo:not(.editing)')) m.remove();
+  if (!PF.on || !PF.V) return;
+  const ed = MEMO.ed && MEMO.ed.where === 'pf' && MEMO.ed.tag.isConnected ? MEMO.ed.id : null, vis = new Set([...st.querySelectorAll('.pf-pg')].map(d => +d.dataset.page));
+  memoEach(k => { const r = pfRect(k); return !!r && vis.has(r.page); }, ed, (f, k) => memoPlace(k, 'pf', f), 'pf');
+}
+async function pfMemoPdf(btn) {
+  memoEndEdit(true); await memoPdfSave(btn, true);
+  const ok = btn.classList.contains('done'); if (ok) PF.memoNew.clear();
+  pfToast(ok ? '✓ PDF에도 저장했어요' : 'PDF에 저장하지 못했어요 — 이 기기에는 저장돼 있어요', 3000); return ok;
+}
+function pfEndAsk() {
+  const L = [...PF.memoNew].map(id => ({ id, ...memoOf(id) })).filter(m => m.t).sort((a, b) => a.n - b.n);
+  pfT('pfEndT', `새 메모 ${L.length}개가 있어요`); const ul = $('pfEndL'); ul.textContent = '';
+  for (const m of L.slice(0, 8)) { const li = document.createElement('li'); li.append(tipNode('b', '', `${m.n}마디`), document.createTextNode(memoShort(m.t, 40))); ul.appendChild(li); }
+  if (L.length > 8) ul.appendChild(tipNode('li', '', `… 그 밖에 ${L.length - 8}개`));
+  $('pfSet').hidden = true; $('pfPause').hidden = true; $('pfToast').hidden = true; $('pfEnd').hidden = false; setTimeout(() => $('pfEndPdf').focus({ preventScroll: true }), 30);
+}
+$('pfMemoBtn').addEventListener('click', () => pfMemoSet(!PF.memo));
+$('pfMemoGo').addEventListener('click', () => pfMemoSet(true));
+$('pfMemoSave').addEventListener('click', () => { const n = PF.memoNew.size; pfMemoSet(false); pfToast(n ? '메모를 이 기기에 저장했어요 · 다시 소리를 들어요' : '다시 소리를 들어요', 2400); });
+$('pfMemoPdf').addEventListener('click', () => pfMemoPdf($('pfMemoPdf')));
+$('pfMemoPrev').addEventListener('click', () => { memoEndEdit(true); pfTurn(-1); });
+$('pfMemoNext').addEventListener('click', () => { memoEndEdit(true); pfTurn(1); });
+$('pfJumps').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) pfJumpTo(+b.dataset.n); });
+$('pfBarGo').addEventListener('click', () => { const n = Math.round(+$('pfBarNo').value); if (n > 0) pfJumpTo(n); else pfToast('마디 번호를 넣어 주세요'); });
+$('pfBarNo').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); $('pfBarGo').click(); } });
+$('pfEndLater').addEventListener('click', () => pfExit(true));
+$('pfEndPdf').addEventListener('click', async () => { if (await pfMemoPdf($('pfEndPdf'))) pfExit(true); });
+$('pfEnd').addEventListener('pointerdown', ev => { if (ev.target === $('pfEnd')) pfExit(true); });
+function pfToast(t, ms) { const e = $('pfToast'); e.textContent = t; e.hidden = false; clearTimeout(pfToast.t); pfToast.t = setTimeout(() => { e.hidden = true; }, ms || 1800); }
 $('svPerform').addEventListener('click', pfEnter);
-$('pfExit').addEventListener('click', pfExit);
+$('pfExit').addEventListener('click', () => pfExit());
 $('pfPlay').addEventListener('click', () => { if (!state.playing && PF.pos) { const k = pfOrder()[PF.pos.i]; if (k != null && (!state.rendered || !fresh())) { playFromBar(state.bars[k].number); return; } } togglePlay(); });
 $('pfSetBtn').addEventListener('click', () => pfSetOpen(true));
 $('pfSetX').addEventListener('click', () => pfSetOpen(false));
@@ -12399,12 +12538,14 @@ $('pfRestart').addEventListener('click', () => { const k = pfOrder()[0]; if (k !
 $('pfCount').addEventListener('click', () => { PF.count = true; pfToast('쉬는 마디를 빠르기대로 셉니다'); pfRestMark(); });
 $('pfJump').addEventListener('click', () => { const rs = PF.rest; if (!rs || rs.i < 0) return; const k = pfOrder()[rs.i]; if (PF.src === 'mic' && PF.trk) pfTrkStart(rs.i); else pfSetPos(rs.i, 0); if (k != null) pfToast(`${state.bars[k].number}마디부터 따라갑니다`); });
 $('pfStage').addEventListener('pointerdown', ev => {
+  if (PF.memo) { clearTimeout(PF.longT); PF.longAt = 0; return; }   // 390번: 메모 쓰기 중 — 누른 곳에 메모(pointerup)
   if (ev.button > 0 || PF.lock) return; PF.longAt = 0; const x = ev.clientX, y = ev.clientY;
   clearTimeout(PF.longT); PF.longT = setTimeout(() => { const k = pfHitBar({ target: document.elementFromPoint(x, y), clientX: x, clientY: y }); if (k >= 0) { PF.longAt = Date.now(); pfFrom(k); } }, 550);
 });
 $('pfStage').addEventListener('pointermove', ev => { if (PF.longT && ev.pressure !== 0 && Math.abs(ev.movementX) + Math.abs(ev.movementY) > 6) clearTimeout(PF.longT); });
 $('pfStage').addEventListener('pointerup', ev => {
   clearTimeout(PF.longT); if (Date.now() - PF.longAt < 600) return;
+  if (PF.memo) { if (ev.button > 0 || (ev.target.closest && ev.target.closest('.sv-memo')) || (MEMO.justEnded && Date.now() - MEMO.justEnded < 500)) return; const host = ev.target.closest && ev.target.closest('.pf-pg'); if (host) memoNewAt('pf', host, ev.clientX, ev.clientY); return; }
   const W = $('pfStage').clientWidth, x = ev.clientX - $('pfStage').getBoundingClientRect().left;
   if (x < W * 0.25) pfTurn(-1); else if (x > W * 0.75) pfTurn(1); else if (!PF.lock) pfBars(!$('pf').classList.contains('pf-bars'));   // 손 잠금: 가운데 누르기는 받지 않음(양옆과 페달만)
 });
@@ -12420,6 +12561,8 @@ document.addEventListener('keydown', ev => {
     pfKeyText(); return;
   }
   const d = PF.keys.next.includes(key) || (PF_NX.includes(key) && !PF.keys.prev.includes(key)) ? 1 : PF.keys.prev.includes(key) || PF_PV.includes(key) ? -1 : 0;
+  if (!$('pfEnd').hidden) { if (key === 'Escape') { ev.preventDefault(); pfExit(true); } return; }   // 390번: 끝낼 때 메모 저장 묻는 창
+  if (PF.memo && key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); pfMemoSet(false); return; }
   if (!$('pfSet').hidden) {   // 설정 창: 페달을 누르면 어떤 키가 왔는지 보여 줌(쪽은 넘기지 않음)
     if (key === 'Escape') { pfSetOpen(false); ev.preventDefault(); return; }
     if (!/^(Tab|Shift|Control|Alt|Meta|Escape)$/.test(key)) pfKeyText({ key, d });
@@ -12432,7 +12575,7 @@ document.addEventListener('keydown', ev => {
 }, true);
 window.addEventListener('resize', () => { if (PF.on && PF.view) { pfPrnFit(); PF.vkey = ''; if (PF.pos) pfSetPos(PF.pos.i, PF.pos.f); else pfShow(PF.view.slots.every(x => PF.vps.has(x.page)) ? PF.view : { slots: [{ page: PF.pages[0] }] }); } });
 document.addEventListener('visibilitychange', async () => { if (PF.on && document.visibilityState === 'visible' && navigator.wakeLock) { try { PF.wake = await navigator.wakeLock.request('screen'); } catch (e) {} } });
-window.__pf = { PF, restAt: pfRestAt, myKeys: pfMyKeys, enter: pfEnter, exit: pfExit, ensureRef: pfEnsureRef, from: pfFrom, setPos: pfSetPos, turn: pfTurn, order: pfOrder, hear: pfSetHear, setOpen: pfSetOpen, status: pfStatus, look: pfSetLook, looks: pfLooks,   // 시험용(test/pwperform.cjs·test/pffollow.mjs)
+window.__pf = { PF, restAt: pfRestAt, myKeys: pfMyKeys, enter: pfEnter, exit: pfExit, ensureRef: pfEnsureRef, from: pfFrom, setPos: pfSetPos, turn: pfTurn, order: pfOrder, hear: pfSetHear, setOpen: pfSetOpen, status: pfStatus, look: pfSetLook, looks: pfLooks, memo: pfMemoSet, jump: pfJumpTo,   // 시험용(test/pwperform.cjs·test/pffollow.mjs)
   async build(over) { const o = { ...playOpts(), from: state.bars[0].number, to: lastBar(), countIn: false, metronome: false, restCount: 'off', speed: 100, ...(over || {}) }; const r = await buildAudio(null, o);
     const u = new Uint8Array(await r.blob.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
     return { b64: btoa(s), barTimes: r.plan.barTimes.map(b => ({ abs: b.abs, idx: b.idx, number: b.number })), total: r.plan.total }; } };
@@ -15813,6 +15956,7 @@ function memoPut(id, M) {
   const old = memoOf(id), a = old ? JSON.stringify(memoClean({ x: old }).x) : '', b = M ? JSON.stringify(memoClean({ x: M }).x || '') : '';
   if (a === b) { memoRefresh(); return; }
   const C = M && memoClean({ x: M }).x; if (C) state.memos[id] = C; else delete state.memos[id];
+  if (document.body.classList.contains('pf-on')) { if (C) PF.memoNew.add(id); else PF.memoNew.delete(id); }   // 390번: 연주모드에서 쓴 메모(끝낼 때 PDF 저장 물음)
   memoChanged();
 }
 // 글 하나를 한 모양으로(시험·예전 방식): 그 마디의 첫 메모(o.id면 그 메모, o.add면 새 메모). o: { s: 크기, pos: 'reset'이면 처음 자리로 }
@@ -15824,7 +15968,7 @@ function memoSet(n, t, c, o = {}) {
 }
 function memoMove(id, n, x, y) { const m = memoOf(id); if (!m) return; memoPut(id, { ...m, n, x, y }); }
 function memoRefresh() {
-  svMemoMarks(); recMemoMarks();
+  svMemoMarks(); recMemoMarks(); if (document.body.classList.contains('pf-on')) pfMemoMarks();
   const n = memoList().length, b = $('svMemo'); if (b) { b.innerHTML = IC('sticky-note') + '<span class="sv-tl"> 메모</span>' + (n ? ` ${n}` : '') + ' ▾'; b.classList.toggle('on', n > 0); }
   if (svInfoK >= 0 && $('svInfo') && !$('svInfo').hidden && state.bars[svInfoK]) svInfoShow(svInfoK);
 }
@@ -15847,6 +15991,7 @@ function recMemoGeo(k) {
 }
 // 마디 k의 메모 자리: 붙일 곳(host)·왼쪽 위(left·top)·옮긴 자리인지·화면 점 → 마디 기준 비율(toRel)
 function memoPlace(k, where, M) {
+  if (where === 'pf') return pfMemoPlace(k, M);   // 390번: 연주모드 쪽
   if (where === 'rec') {
     const g = recMemoGeo(k); if (!g) return null;
     const toRel = (cx, cy) => { const bb = g.c.el.getBoundingClientRect(); return { x: (cx - bb.left - g.x0) / g.w, y: (cy - bb.top - g.y) / g.sh }; };
@@ -15999,7 +16144,7 @@ function memoStartEdit(tag, id, isNew, pos) {
   const rs = tipNode('button', 'memo-fb', '↺ 자리'); rs.type = 'button'; rs.title = '끌어 옮긴 메모를 처음 자리(마디 왼쪽 위)로 되돌립니다'; rs.hidden = !(M && M.x != null); rs.addEventListener('click', () => { E.reset = true; memoEndEdit(true); });
   const del = tipNode('button', 'memo-fb'); del.innerHTML = IC('trash-2'); del.type = 'button'; del.title = '이 메모 지우기'; del.setAttribute('aria-label', '메모 지우기'); del.addEventListener('click', () => { E.body.textContent = ''; memoEndEdit(true); });
   const ok = tipNode('button', 'memo-fb pri', '완료'); ok.type = 'button'; ok.title = '저장(Enter)'; ok.addEventListener('click', () => memoEndEdit(true));
-  fmt.append(rs, del, ok); document.body.appendChild(fmt);
+  fmt.append(rs, del, ok); (document.body.classList.contains('pf-on') ? $('pf') : document.body).appendChild(fmt);   // 390번: 연주모드(전체화면)에서는 그 안에
   body.addEventListener('keydown', E.kd = ev => {
     ev.stopPropagation();
     if (ev.key === 'Enter' && !ev.isComposing && ev.keyCode !== 229) { ev.preventDefault(); if (ev.shiftKey) memoInsert('\n'); else memoEndEdit(true); }
@@ -16007,7 +16152,7 @@ function memoStartEdit(tag, id, isNew, pos) {
   });
   body.addEventListener('paste', E.ps = ev => { ev.preventDefault(); const t = (ev.clipboardData && ev.clipboardData.getData('text/plain')) || ''; if (t) memoInsert(t.replace(/\r\n?/g, '\n')); });
   body.addEventListener('input', E.in = () => { memoFit(tag); memoFmtPos(); });
-  E.out = ev => { if (!MEMO.ed) return; if (tag.contains(ev.target) || fmt.contains(ev.target)) return; MEMO.justEnded = Date.now(); memoEndEdit(true); };
+  E.out = ev => { if (!MEMO.ed) return; if (tag.contains(ev.target) || fmt.contains(ev.target) || (ev.target.closest && ev.target.closest('[data-memo-keep]'))) return; MEMO.justEnded = Date.now(); memoEndEdit(true); };
   document.addEventListener('pointerdown', E.out, true);
   E.sc = () => memoFmtPos(); for (const id of ['svWrap', 'recWrap']) $(id).addEventListener('scroll', E.sc, { passive: true }); window.addEventListener('resize', E.sc);
   memoFmtSync(); memoFmtPos();
@@ -16056,6 +16201,7 @@ function memoEndEdit(save) {
 // 화면 점(cx·cy)에서 가장 가까운 마디(쪽·조각 host 안) 순번, 없으면 -1
 function memoBarAt(where, host, cx, cy) {
   let k = -1;
+  if (where === 'pf') return pfMemoBarAt(host, cx, cy);
   if (where === 'rec') {
     const c = REC.chunks.find(c => c.el === host); if (!c) return -1;
     const bb = c.el.getBoundingClientRect(), x = cx - bb.left, y = cy - bb.top; let best = 1e9;
@@ -18582,6 +18728,7 @@ window.__concert = () => ({ S: CC.S, shown: !$('lvConcert').hidden, items: [...d
 // 362번: 알림은 악보 위에 겹쳐 뜨고(화면을 밀지 않음) 몇 초 뒤 저절로 사라짐 — 마우스를 올리면 기다림, 누르면 바로 닫힘.
 // 고르는 중 안내(구간·마디 고르기)는 o.stay로 고르기가 끝날 때까지. 사라져도 글은 남겨 둠(읽기 실패 안내가 그 글을 씀)
 function showMsg(t, o) {
+  if (t && document.body.classList.contains('pf-on')) pfToast(t.length > 120 ? t.slice(0, 118) + '…' : t, 4500);   // 390번: 연주모드(전체화면)에서는 알림 줄이 안 보이므로
   const m = $('msg'); clearTimeout(m._t); m.classList.remove('msg-out');
   m.hidden = !t; m.textContent = t || ''; m._stay = !!(o && o.stay);
   if (t && !m._stay) msgLater(m, Math.min(20000, (/못했|오류|실패|없습니다|확인해/.test(t) ? 7000 : 4500) + t.length * 55));
@@ -21772,7 +21919,7 @@ document.querySelectorAll('#fullHelp .hp-go').forEach(b => b.addEventListener('c
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-27 12:50';
+const APP_VERSION = '2026-12-27 13:16';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();
