@@ -2189,6 +2189,28 @@ body.pf-on { overflow: hidden; }
 .pf-hl { position: absolute; z-index: 2; border-radius: 3px; background: rgba(0, 0, 0, .08); pointer-events: none; }
 .pf.dark .pf-hl { background: rgba(0, 0, 0, .12); }
 .pf-in { position: absolute; z-index: 2; border-radius: 3px; background: rgba(52, 70, 168, .10); pointer-events: none; }   /* 내 악기가 들어갈 마디: 아주 옅은 쪽빛 */
+/* 392번: 확대한 채로 — 쪽(크게는 단)을 세로로 이어 붙여 굴림. 손가락 하나는 화면 옮기기, 두 손가락은 앱이 확대(브라우저 확대 막음) */
+.pf-stage { touch-action: pan-x pan-y; }
+.pf-stage.pf-z { display: block; overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 0; }
+.pf-zcol { position: relative; }
+.pf .pf-top #pfZoomBtn.on { color: #F2C14E; }
+.pf-zi { position: absolute; overflow: hidden; background: #fff; box-shadow: 0 2px 14px rgba(0, 0, 0, .35); }
+.pf.dark .pf-zi { background: #D4CCBB; box-shadow: none; }
+.pf-zi > .pf-pg { position: absolute; background: transparent; box-shadow: none; }
+.pf-cv.pf-zc { right: auto; bottom: auto; }
+.pf-zsep { position: absolute; left: 0; right: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.pf-zsep span { padding: 3px 12px; border-radius: 999px; background: #2A2F3D; color: #D5D9E2; font: 600 12px/18px var(--font-body); white-space: nowrap; }
+.pf-zpop { position: absolute; z-index: 7; top: calc(max(10px, env(safe-area-inset-top, 0px)) + 70px); right: 12px; width: 300px; box-sizing: border-box; padding: 12px; border-radius: 14px; background: rgba(27, 31, 42, .97); box-shadow: 0 10px 30px rgba(0, 0, 0, .4); display: flex; flex-direction: column; gap: 10px; }
+.pf-zpop[hidden] { display: none; }
+.pf-zpop .pf-seg2 { background: rgba(255, 255, 255, .08); } .pf-zpop .pf-seg2 button { color: #D5D9E2; } .pf-zpop .pf-seg2 [aria-pressed="true"] { background: #F3F1EC; color: #1B1F2A; }
+.pf-zrow { display: flex; align-items: center; gap: 8px; } .pf-zrow b { flex: 1; text-align: center; font: 700 16px/1 var(--font-body); }
+.pf-zpop p { margin: 0; font-size: 12.5px; line-height: 1.5; color: #A9AFBD; }
+.pf-zback { position: absolute; left: 0; right: 0; bottom: max(64px, calc(env(safe-area-inset-bottom, 0px) + 52px)); z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
+.pf-zback[hidden] { display: none; } .pf-zback > * { pointer-events: auto; }
+.pf .pf-zback .btn { min-height: 52px; padding: 0 22px; border-radius: 999px; background: #F2C14E; color: #1B1F2A; font-size: 16px; font-weight: 700; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); }
+.pf-zback small { font-size: 13px; font-weight: 500; color: #1B1F2A; background: rgba(253, 252, 248, .92); padding: 4px 10px; border-radius: 999px; }
+@media (max-width: 480px) { .pf-top #pfViewBtn, .pf-top #pfRestart { display: none; } .pf-top .btn { min-width: 40px; padding: 0 8px; } }   /* 392번: 휴대폰 위 막대 — 한 쪽 보기·처음부터(멈춤 카드 '처음')는 빼서 칩이 눌리지 않게 */
+@media (max-width: 700px) { .pf-zpop { left: 6px; right: 6px; width: auto; top: calc(max(10px, env(safe-area-inset-top, 0px)) + 60px); } }
 /* 위 막대(한 줄, 떠 있는 어두운 판)·아래 줄 — 3.5초 뒤 숨고 가운데를 누르면 다시 */
 .pf-top, .pf-bot { position: absolute; z-index: 5; display: flex; align-items: center; gap: 8px; transition: transform .2s, opacity .2s; }
 .pf-top { top: max(10px, env(safe-area-inset-top, 0px)); left: 12px; right: 12px; min-height: 60px; box-sizing: border-box; padding: 6px 8px; border-radius: 14px; background: rgba(27, 31, 42, .96); box-shadow: 0 6px 20px rgba(0, 0, 0, .35); }
@@ -2198,6 +2220,11 @@ body.pf-on { overflow: hidden; }
 .pf .btn { background: rgba(255, 255, 255, .08); color: #F3F1EC; border: 0; min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font: 600 14px/1 var(--font-body); white-space: nowrap; box-shadow: none; }
 .pf .btn.pf-pri { background: #3446A8; color: #fff; }
 .pf .btn.pf-play.pf-go { background: #F2C14E; color: #1B1F2A; }   /* 391번: [이어서] */
+/* 392번: 마우스를 올렸을 때 앱 공통 단추 색(옅은 하늘색)이 어두운 막대에 비쳐 글자가 안 보이던 것 */
+.pf .btn:hover:not(:disabled) { background: rgba(255, 255, 255, .16); border-color: transparent; }
+.pf .btn.pf-pri:hover:not(:disabled) { background: #2D3C93; }
+.pf .btn.pf-play.pf-go:hover:not(:disabled), .pf .pf-zback .btn:hover:not(:disabled) { background: #E8B53C; }
+.pf-set .btn:hover:not(:disabled), .pf-end .btn:hover:not(:disabled) { background: #E2DED5; } .pf-set .btn.pf-pri:hover:not(:disabled), .pf-end .btn.pf-pri:hover:not(:disabled) { background: #2D3C93; }
 .pf-ttl { display: flex; flex-direction: column; gap: 3px; padding-left: 12px; border-left: 1px solid rgba(255, 255, 255, .14); min-width: 0; }
 .pf-ttl b { font: 700 15px/1.2 var(--font-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 30vw; }
 .pf-ttl small { font: 500 12px/1.2 var(--font-body); color: #A9AFBD; white-space: nowrap; }
@@ -2313,7 +2340,7 @@ body.pf-on { overflow: hidden; }
 </style>
 
 <!-- 374번: 선 아이콘 한 벌(Lucide, ISC 허가 https://lucide.dev — 무료, 저작권 표시 뒤 자유롭게 씀). 쓰는 법: <svg class="ic"><use href="#i-이름"/></svg>, 코드에서는 IC('이름') -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><symbol id="i-sticky-note" viewBox="0 0 24 24"><path d="M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z"/> <path d="M15 3v5a1 1 0 0 0 1 1h5"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/> <path d="m15 5 4 4"/></symbol><symbol id="i-maximize" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"/> <path d="M21 8V5a2 2 0 0 0-2-2h-3"/> <path d="M3 16v3a2 2 0 0 0 2 2h3"/> <path d="M16 21h3a2 2 0 0 0 2-2v-3"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/> <path d="m6 6 12 12"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/> <path d="M12 16v-4"/> <path d="M12 8h.01"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/> <path d="M3 11v-1a4 4 0 0 1 4-4h14"/> <path d="m7 22-4-4 4-4"/> <path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol><symbol id="i-headphones" viewBox="0 0 24 24"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></symbol><symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/> <path d="M12 9v4"/> <path d="M12 17h.01"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/> <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/> <path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol><symbol id="i-keyboard" viewBox="0 0 24 24"><path d="M10 8h.01"/> <path d="M12 12h.01"/> <path d="M14 8h.01"/> <path d="M16 12h.01"/> <path d="M18 8h.01"/> <path d="M6 8h.01"/> <path d="M7 16h10"/> <path d="M8 12h.01"/> <rect width="20" height="16" x="2" y="4" rx="2"/></symbol><symbol id="i-undo-2" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6"/> <path d="M14 11v6"/> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/> <path d="M3 6h18"/> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M3 5h.01"/> <path d="M3 12h.01"/> <path d="M3 19h.01"/> <path d="M8 5h13"/> <path d="M8 12h13"/> <path d="M8 19h13"/></symbol><symbol id="i-circle-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/> <path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/> <path d="M12 17h.01"/></symbol><symbol id="i-folder-open" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-mouse-pointer-2" viewBox="0 0 24 24"><path d="M13.97 15.76a3 3 0 0 1 1.8-1.8l5.71-2.08a1 1 0 0 0-.1-1.8l-17-7a1 1 0 0 0-1.3 1.3l7 17a1 1 0 0 0 1.86-.04z" /></symbol><symbol id="i-volume-2" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <path d="M16 9a5 5 0 0 1 0 6" /> <path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></symbol><symbol id="i-volume-x" viewBox="0 0 24 24"><path d="M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z" /> <path d="m16.5 14.5 5-5" /> <path d="m16.5 9.5 5 5" /></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-audio-lines" viewBox="0 0 24 24"><path d="M2 10v3" /> <path d="M6 6v11" /> <path d="M10 3v18" /> <path d="M14 8v7" /> <path d="M18 5v13" /> <path d="M22 10v3" /></symbol><symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4" /> <path d="M3.34 19a10 10 0 1 1 17.32 0" /></symbol><symbol id="i-sliders-horizontal" viewBox="0 0 24 24"><path d="M10 5H3" /> <path d="M12 19H3" /> <path d="M14 3v4" /> <path d="M16 17v4" /> <path d="M21 12h-9" /> <path d="M21 19h-5" /> <path d="M21 5h-7" /> <path d="M8 10v4" /> <path d="M8 12H3" /></symbol><symbol id="i-square-plus" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M8 12h8" /> <path d="M12 8v8" /></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 2v13" /> <path d="m16 6-4-4-4 4" /> <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" /></symbol><symbol id="i-ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" /> <circle cx="19" cy="12" r="1" /> <circle cx="5" cy="12" r="1" /></symbol><symbol id="i-ellipsis-vertical" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" /> <circle cx="12" cy="5" r="1" /> <circle cx="12" cy="19" r="1" /></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 12h16" /> <path d="M4 18h16" /> <path d="M4 6h16" /></symbol><symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 19v3"/> <path d="M19 10v2a7 7 0 0 1-14 0v-2"/> <rect x="9" y="2" width="6" height="13" rx="3"/></symbol><symbol id="i-mic-off" viewBox="0 0 24 24"><path d="M12 19v3"/> <path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/> <path d="M16.95 16.95A7 7 0 0 1 5 12v-2"/> <path d="M18.89 13.23A7 7 0 0 0 19 12v-2"/> <path d="m2 2 20 20"/> <path d="M9 9v3a3 3 0 0 0 5.12 2.12"/></symbol><symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 5v16"/> <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/> <path d="M14 2v5a1 1 0 0 0 1 1h5"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="3" width="5" height="18" rx="1"/> <rect x="5" y="3" width="5" height="18" rx="1"/></symbol><symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/> <path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/> <path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/> <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></symbol><symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/> <path d="M3 3v5h5"/></symbol><symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol><symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19"/> <circle cx="18" cy="16" r="3"/> <circle cx="6" cy="19" r="3"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/> <path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-ear" viewBox="0 0 24 24"><path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0"/> <path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><symbol id="i-sticky-note" viewBox="0 0 24 24"><path d="M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z"/> <path d="M15 3v5a1 1 0 0 0 1 1h5"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/> <path d="m15 5 4 4"/></symbol><symbol id="i-maximize" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"/> <path d="M21 8V5a2 2 0 0 0-2-2h-3"/> <path d="M3 16v3a2 2 0 0 0 2 2h3"/> <path d="M16 21h3a2 2 0 0 0 2-2v-3"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/> <path d="m6 6 12 12"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/> <path d="M12 16v-4"/> <path d="M12 8h.01"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/> <path d="M3 11v-1a4 4 0 0 1 4-4h14"/> <path d="m7 22-4-4 4-4"/> <path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol><symbol id="i-headphones" viewBox="0 0 24 24"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></symbol><symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/> <path d="M12 9v4"/> <path d="M12 17h.01"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/> <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/> <path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol><symbol id="i-keyboard" viewBox="0 0 24 24"><path d="M10 8h.01"/> <path d="M12 12h.01"/> <path d="M14 8h.01"/> <path d="M16 12h.01"/> <path d="M18 8h.01"/> <path d="M6 8h.01"/> <path d="M7 16h10"/> <path d="M8 12h.01"/> <rect width="20" height="16" x="2" y="4" rx="2"/></symbol><symbol id="i-undo-2" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6"/> <path d="M14 11v6"/> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/> <path d="M3 6h18"/> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M3 5h.01"/> <path d="M3 12h.01"/> <path d="M3 19h.01"/> <path d="M8 5h13"/> <path d="M8 12h13"/> <path d="M8 19h13"/></symbol><symbol id="i-circle-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/> <path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/> <path d="M12 17h.01"/></symbol><symbol id="i-folder-open" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-mouse-pointer-2" viewBox="0 0 24 24"><path d="M13.97 15.76a3 3 0 0 1 1.8-1.8l5.71-2.08a1 1 0 0 0-.1-1.8l-17-7a1 1 0 0 0-1.3 1.3l7 17a1 1 0 0 0 1.86-.04z" /></symbol><symbol id="i-volume-2" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <path d="M16 9a5 5 0 0 1 0 6" /> <path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></symbol><symbol id="i-volume-x" viewBox="0 0 24 24"><path d="M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z" /> <path d="m16.5 14.5 5-5" /> <path d="m16.5 9.5 5 5" /></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-audio-lines" viewBox="0 0 24 24"><path d="M2 10v3" /> <path d="M6 6v11" /> <path d="M10 3v18" /> <path d="M14 8v7" /> <path d="M18 5v13" /> <path d="M22 10v3" /></symbol><symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4" /> <path d="M3.34 19a10 10 0 1 1 17.32 0" /></symbol><symbol id="i-sliders-horizontal" viewBox="0 0 24 24"><path d="M10 5H3" /> <path d="M12 19H3" /> <path d="M14 3v4" /> <path d="M16 17v4" /> <path d="M21 12h-9" /> <path d="M21 19h-5" /> <path d="M21 5h-7" /> <path d="M8 10v4" /> <path d="M8 12H3" /></symbol><symbol id="i-square-plus" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M8 12h8" /> <path d="M12 8v8" /></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 2v13" /> <path d="m16 6-4-4-4 4" /> <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" /></symbol><symbol id="i-ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" /> <circle cx="19" cy="12" r="1" /> <circle cx="5" cy="12" r="1" /></symbol><symbol id="i-ellipsis-vertical" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" /> <circle cx="12" cy="5" r="1" /> <circle cx="12" cy="19" r="1" /></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 12h16" /> <path d="M4 18h16" /> <path d="M4 6h16" /></symbol><symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 19v3"/> <path d="M19 10v2a7 7 0 0 1-14 0v-2"/> <rect x="9" y="2" width="6" height="13" rx="3"/></symbol><symbol id="i-mic-off" viewBox="0 0 24 24"><path d="M12 19v3"/> <path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/> <path d="M16.95 16.95A7 7 0 0 1 5 12v-2"/> <path d="M18.89 13.23A7 7 0 0 0 19 12v-2"/> <path d="m2 2 20 20"/> <path d="M9 9v3a3 3 0 0 0 5.12 2.12"/></symbol><symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 5v16"/> <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/> <path d="M14 2v5a1 1 0 0 0 1 1h5"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="3" width="5" height="18" rx="1"/> <rect x="5" y="3" width="5" height="18" rx="1"/></symbol><symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/> <path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/> <path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/> <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></symbol><symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/> <path d="M3 3v5h5"/></symbol><symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol><symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19"/> <circle cx="18" cy="16" r="3"/> <circle cx="6" cy="19" r="3"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/> <path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-zoom-in" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/><line x1="11" x2="11" y1="8" y2="14"/><line x1="8" x2="14" y1="11" y2="11"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol><symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></symbol><symbol id="i-ear" viewBox="0 0 24 24"><path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0"/> <path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4"/></symbol></svg>
 <div class="app2" id="app2">
   <div class="msg openext" id="bootMsg" role="alert"><span id="bootText">이 화면에서는 프로그램이 실행되지 않습니다. 카카오톡·파일 앱·메일에서 html 파일을 누르면 미리보기로 열려 버튼이 동작하지 않습니다. 컴퓨터에서는 파일을 내려받아 두 번 누르면 브라우저에서 열리고, 안드로이드는 파일을 저장한 뒤 [다른 앱으로 열기] → Chrome을 고르세요. 아이폰·아이패드는 파일로는 열 수 없어 웹 주소(링크)로 열어야 합니다.</span>
     <a class="btn primary" id="bootOpen" href="https://commst.github.io/scoreworks/" target="_blank" rel="noopener">브라우저에서 실행</a></div>
@@ -2508,6 +2535,7 @@ body.pf-on { overflow: hidden; }
       <dd>원본 악보 칸 위 <b>[연주모드]</b>를 누르면 보면대 위 태블릿에 종이 악보처럼 쪽을 화면 가득 보여 줍니다(가로 두 쪽·세로 한 쪽). 처음에는 설정 창에서 <b>쪽 넘기는 방법</b>(소리 듣고 — 마이크로 연주를 듣고 따라감 / 앱 연주 / 빠르기대로 / 직접)과 <b>무엇을 듣고 따라갈지</b>(총보는 합주, 혼자 연습이면 그 악기)를 고르고 <b>[연주 시작]</b>을 누르세요. 지금 마디는 옅은 회색, 내 악기가 들어갈 마디는 옅은 쪽빛으로 보이고, 위 막대는 3.5초 뒤 숨어 구석에 지금 마디 번호만 남습니다(화면을 누르면 다시 보임). 양옆을 누르면 앞·다음 쪽, 마디를 길게 누르면 거기부터 따라갑니다. 무대에서는 <b>어두운 무대 보기</b>·<b>손 잠금</b>(양옆·페달만 받음)·<b>자신 없으면 넘기지 않기</b>를 켜 두세요. 블루투스 넘김 페달은 [키 맞추기]를 누르고 페달을 밟으면 됩니다(아이패드는 페달을 연결하면 화면 자판이 숨을 수 있음). 마이크 소리는 기기 밖으로 보내지 않습니다. 연주모드 동안은 '화면 켜 두기' 설정과 상관없이 화면이 꺼지거나 잠기지 않게 합니다(전원 단추로 직접 잠그거나 다른 앱으로 가면 풀림 — 돌아오면 다시).
         <b>합주에서 내 파트만 보려면</b> 총보를 열고 [설정]의 <b>보는 악보</b>에서 '내 파트만 — 총보에서 뽑기'(악기 고르기)를 고르세요. 소리는 총보로 맞춰 잘 따라갑니다. 내 파트보 PDF가 있으면 [악보 추가]로 함께 올린 뒤 '내 파트보'를 고르면 그 쪽 그대로 보입니다(파트보만 열면 합주 소리와 맞추기 어려움).
         <b>합주 중 멈추면</b>(소리가 2.5초 넘게 그치거나 위 막대 <b>[멈춤]</b>·스페이스) '멈춤' 카드에서 연습 번호·마디 번호를 눌러 거기부터, <b>[이어서]</b>로 그 마디부터 다시 따라가고, <b>[메모]</b>를 누르면 소리 듣기를 쉬고 악보를 누르는 곳에 메모를 씁니다(자주 쓰는 말은 한 번에). <b>[저장]</b>을 누르면 이 기기에 저장하고 다시 듣습니다. [PDF에도 저장]은 [📝 메모 ▾]의 PDF 저장과 같습니다.
+        <b>악보를 크게 보려면</b> 위 막대 <b>[확대]</b>에서 폭 맞춤(쪽 폭을 화면 폭에)·크게(단을 나눠 화면 폭에 맞춰 이어 붙임)·− +를 고르거나 두 손가락으로 벌리세요(컴퓨터는 + − 키·Ctrl+휠, 0 = 쪽 맞춤). 확대하면 쪽을 넘기지 않고 악보를 굴려서 지금 마디를 화면 위쪽에 둡니다. 손으로 옮기면 화면만 잠깐 멈추고 [지금 n마디로 돌아가기]가 뜹니다(손을 떼고 5초 뒤 저절로). 확대는 악보마다 기억합니다.
         <span class="eg">합주 연습 → 총보 열기 → [연주모드] → 소리 듣고 · 합주 · 보는 악보: 내 파트만(대금) → [연주 시작] → 대금 파트가 저절로 넘어감 / 대금 혼자 연습 → 무엇을 듣고: 내 악기(대금)</span></dd>
       <dt>화면 켜 두기 · 잠금 화면 단추</dt>
       <dd>[보기 설정 ▾] 맨 아래 <b>화면 켜 두기</b>로 휴대폰·태블릿 화면이 저절로 꺼지지 않게 합니다(악보 보는 동안 — 휴대폰·태블릿 처음 값 / 재생 중만 — 컴퓨터 처음 값 / 끔). 재생 중에는 잠금 화면·이어폰·블루투스 단추로 재생·일시정지하고, 앞·뒤 단추로 마디를 옮깁니다.</dd>
@@ -3105,12 +3133,17 @@ body.pf-on { overflow: hidden; }
 
 <template id="histTpl">
   <section class="hday"><h3>12월 27일</h3>
-      <h4>기능 업데이트 <small>4</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>5</small></h4><ul class="hlist">
+        <li><details><summary>연주모드: 확대한 채로 따라가기</summary><p>위 막대 <b>[확대]</b>에서 <b>폭 맞춤</b>(쪽 폭을 화면 폭에)·<b>크게</b>(단을 나눠 화면 폭에 맞춰 이어 붙임)·<b>− +</b>를 고르거나 두 손가락으로 벌리면, 쪽을 넘기지 않고 악보를 굴려서 지금 마디를 따라가요. 손으로 옮기면 화면만 잠깐 멈추고 <b>[지금 n마디로 돌아가기]</b>가 떠요(손을 떼고 5초 뒤 저절로). 확대는 악보마다 기억해요.</p></details></li>
         <li><details><summary>연주모드: 원할 때 [멈춤] · 화면이 꺼지지 않게</summary><p>'소리 듣고'에서도 위 막대 <b>[멈춤]</b>(스페이스)을 누르면 바로 듣기를 쉬고 멈춤 카드가 떠요. 카드에서 연습 번호·마디 번호를 고르거나 <b>[이어서]</b>를 누르면 다시 따라가요. 멈춘 동안의 말소리·조율 소리에는 자리가 움직이지 않아요. 연주모드 동안은 '화면 켜 두기' 설정과 상관없이 화면이 꺼지거나 잠기지 않게 하고, 아이폰·아이패드 홈 화면 앱(iOS 18.4 전)도 막아요.</p></details></li>
         <li><details><summary>연주모드: 합주 중 멈춤 · 바로 가기 · 메모 쓰기</summary><p>합주하다 멈추면 '37마디에서 멈췄어요' 카드가 뜨고, 연습 번호(A·B…)나 마디 번호를 눌러 거기부터 다시 따라갈 수 있습니다. 위 막대 <b>[메모]</b>(또는 카드의 [메모 쓰기])를 누르면 소리 듣기를 쉬고, 악보를 누르는 곳에 메모를 씁니다. 숨·여리게·지휘 보기 같은 자주 쓰는 말은 한 번 누르면 들어갑니다. <b>[저장]</b>을 누르면 이 기기에 저장하고 다시 소리를 듣습니다. [PDF에도 저장]으로 연 PDF에도 넣을 수 있고, 연주모드를 끝낼 때 새로 쓴 메모가 있으면 PDF에 저장할지 묻습니다.</p></details></li>
         <li><details><summary>연주모드: 내 파트를 보며 총보 소리로 따라가기</summary><p>총보를 열고 연주모드 [설정]의 <b>보는 악보</b>에서 내 파트를 고르면, 화면에는 내 파트만 보이고 소리는 총보(합주)로 맞춰 따라갑니다. <b>내 파트만 — 총보에서 뽑기</b>는 총보에서 그 악기 오선만 뽑아 쪽으로 이어 붙이고(가로 화면이면 크게), 내 파트보 PDF가 있으면 [악보 추가]로 함께 올려 <b>내 파트보</b>를 고르면 그 쪽 그대로 보여 줍니다. 고른 것은 악보마다 기억합니다.</p></details></li>
-        <li><details><summary>연주모드(시험판) — 무대·합주에서 종이 악보 대신</summary><p>원본 악보 칸의 <b>[연주모드]</b>를 누르면 악보를 화면 가득 쪽으로 보여 주고, 연주 소리를 듣고 지금 마디를 따라가며 쪽을 저절로 넘깁니다. 지금 마디는 선 없이 옅은 회색으로만 표시합니다. 처음에는 설정 창에서 쪽 넘기는 방법(소리 듣고·앱 연주·빠르기대로·직접), 무엇을 듣고 따라갈지(총보는 합주), 무대에서(어두운 무대 보기·손 잠금·자신 없으면 넘기지 않기), 블루투스 넘김 페달 키 맞추기를 고르고 [연주 시작]을 누릅니다. 위 막대는 잠시 뒤 숨고 구석에 지금 마디만 작게 보입니다. 내 악기가 늦게 들어오면 'n마디 남음' 카드가 뜹니다. 일부러 느리게 연습해도 실제 빠르기를 재어 따라갑니다. 마이크 소리는 기기 밖으로 보내지 않습니다. 시험판이라 메모 쓰기·확대·내 파트 화면은 다음 판에 더합니다.</p></details></li>
+        <li><details><summary>연주모드(시험판) — 무대·합주에서 종이 악보 대신</summary><p>원본 악보 칸의 <b>[연주모드]</b>를 누르면 악보를 화면 가득 쪽으로 보여 주고, 연주 소리를 듣고 지금 마디를 따라가며 쪽을 저절로 넘깁니다. 지금 마디는 선 없이 옅은 회색으로만 표시합니다. 처음에는 설정 창에서 쪽 넘기는 방법(소리 듣고·앱 연주·빠르기대로·직접), 무엇을 듣고 따라갈지(총보는 합주), 무대에서(어두운 무대 보기·손 잠금·자신 없으면 넘기지 않기), 블루투스 넘김 페달 키 맞추기를 고르고 [연주 시작]을 누릅니다. 위 막대는 잠시 뒤 숨고 구석에 지금 마디만 작게 보입니다. 내 악기가 늦게 들어오면 'n마디 남음' 카드가 뜹니다. 일부러 느리게 연습해도 실제 빠르기를 재어 따라갑니다. 마이크 소리는 기기 밖으로 보내지 않습니다. 메모 쓰기·확대·내 파트 화면은 같은 날 다음 판들에 더했습니다(위 항목).</p></details></li>
       </ul>
+      <details class="hbug"><summary>버그 수정 <small>2건</small></summary><ul class="hlist">
+        <li><details><summary>연주모드 위 막대 단추에 마우스를 올리면 글자가 안 보이던 것</summary><p>컴퓨터에서 연주모드 위 막대 단추에 마우스를 올리면 앱의 다른 단추처럼 옅은 하늘색이 되어 흰 글자가 보이지 않았습니다. 이제 어두운 막대에 맞게 조금만 밝아집니다.</p></details></li>
+        <li><details><summary>휴대폰 연주모드 위 막대에서 상태 칩이 눌리던 것</summary><p>휴대폰 세로 화면에서 위 막대 단추가 많아 '듣는 중·마디' 칩이 좁아지고 글자가 단추에 겹쳤습니다. 휴대폰에서는 쪽 보기·처음부터 단추를 빼고(처음부터는 멈춤 카드의 '처음') 단추 폭을 줄였습니다.</p></details></li>
+      </ul></details>
   </section>
   <section class="hday"><h3>12월 26일</h3>
       <h4>기능 업데이트 <small>15</small></h4><ul class="hlist">
@@ -3836,11 +3869,18 @@ body.pf-on { overflow: hidden; }
     <button type="button" class="btn pf-play" id="pfPlay" hidden><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span> 재생</span></button>
     <span class="pf-sp"></span>
     <button type="button" class="btn" id="pfViewBtn" title="쪽 보기 바꾸기(자동 → 한 쪽 → 두 쪽)"><svg class="ic" aria-hidden="true"><use href="#i-book-open"/></svg><span id="pfViewTxt"> 자동</span></button>
+    <button type="button" class="btn" id="pfZoomBtn" aria-haspopup="true" aria-expanded="false" aria-controls="pfZoom" title="확대 — 쪽 맞춤·폭 맞춤·크게·직접(두 손가락 벌리기, Ctrl+휠, + −)"><svg class="ic" aria-hidden="true"><use href="#i-zoom-in"/></svg><span id="pfZoomTxt"> 쪽 맞춤</span></button>
     <button type="button" class="btn" id="pfMemoBtn" aria-pressed="false" title="메모 쓰기 — 악보를 누르면 그 자리에 써요(쓰는 동안은 소리를 듣지 않아요)"><svg class="ic" aria-hidden="true"><use href="#i-sticky-note"/></svg><span> 메모</span></button>
     <button type="button" class="btn" id="pfRestart" title="곡 처음부터 다시 따라갑니다" aria-label="처음부터 다시"><svg class="ic" aria-hidden="true"><use href="#i-rotate-ccw"/></svg></button>
     <button type="button" class="btn pf-pri" id="pfSetBtn" aria-haspopup="dialog" title="쪽 넘기는 방법·듣기·쪽 보기·무대 설정·넘김 페달"><svg class="ic" aria-hidden="true"><use href="#i-sliders-horizontal"/></svg><span> 설정</span></button>
   </div>
-  <div class="pf-bot" id="pfBot"><span class="pf-pos" id="pfPos"></span><span class="pf-prog" id="pfProg"><i></i></span><span class="pf-hint">양옆 누르기 = 쪽 넘김 · 마디 길게 누르기 = 거기부터</span></div>
+  <div class="pf-zpop" id="pfZoom" hidden role="group" aria-label="확대">   <!-- 392번: 확대한 채로 따라가기 -->
+    <div class="pf-seg2" id="pfZm" role="group" aria-label="확대 방법"><button type="button" data-z="page">쪽 맞춤</button><button type="button" data-z="width">폭 맞춤</button><button type="button" data-z="sys">크게</button></div>
+    <div class="pf-zrow"><button type="button" class="btn" id="pfZOut" aria-label="작게"><svg class="ic" aria-hidden="true"><use href="#i-minus"/></svg></button><b id="pfZPct" role="status">100%</b><button type="button" class="btn" id="pfZIn" aria-label="크게"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+    <p>크게 = 단을 나눠 화면 폭에 맞춰 이어 붙여요. 확대하면 쪽을 넘기지 않고 굴려서 따라가요. 두 손가락으로 벌려도 돼요.</p>
+  </div>
+  <div class="pf-zback" id="pfZBack" hidden><button type="button" class="btn" id="pfZBackBtn"><svg class="ic" aria-hidden="true"><use href="#i-arrow-down"/></svg><span id="pfZBackT">지금 자리로 돌아가기</span></button><small>손을 떼고 5초 뒤 저절로 돌아가요</small></div>
+  <div class="pf-bot" id="pfBot"><span class="pf-pos" id="pfPos"></span><span class="pf-prog" id="pfProg"><i></i></span><span class="pf-hint" id="pfHint">양옆 누르기 = 쪽 넘김 · 마디 길게 누르기 = 거기부터</span></div>
   <div class="pf-dot" id="pfDot" hidden aria-hidden="true"><i></i><span></span></div>
   <button type="button" class="pf-lock" id="pfLock" hidden title="손 잠금 중 — 누르면 막대가 보여요(설정에서 끔)"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><span> 손 잠금</span></button>
   <div class="pf-wait" id="pfWait" hidden role="status">
@@ -3884,6 +3924,7 @@ body.pf-on { overflow: hidden; }
         <section id="pfLookS" hidden><h3>보는 악보</h3><div class="pf-radios" id="pfLook" role="radiogroup" aria-label="보는 악보"></div><p class="pf-note" id="pfLookNote"></p></section>
         <section><h3>쪽 보기</h3><div class="pf-seg2" id="pfView" role="group" aria-label="쪽 보기"><button type="button" data-two="null">자동</button><button type="button" data-two="false">한 쪽</button><button type="button" data-two="true">두 쪽</button></div>
           <label class="pf-sw"><span><b>반쪽 먼저 넘기기</b><small>아래 단을 연주하면 위 반에 다음 쪽을 먼저 보여 줘요</small></span><input type="checkbox" id="pfHalf" role="switch" checked></label>
+          <span class="pf-lab">확대 (악보마다 기억)</span><div class="pf-seg2" id="pfZmS" role="group" aria-label="확대"><button type="button" data-z="page">쪽 맞춤</button><button type="button" data-z="width">폭 맞춤</button><button type="button" data-z="sys">크게</button></div>
           <span class="pf-lab">넘기는 때 (단이 하나뿐인 쪽)</span><div class="pf-seg2" id="pfTurnAt" role="group" aria-label="넘기는 때"><button type="button" data-v="0">끝 마디 시작</button><button type="button" data-v="0.5">끝 마디 가운데</button><button type="button" data-v="0.85">끝</button></div></section>
       </div>
     </div>
@@ -4715,9 +4756,10 @@ const PF = { on: false, src: 'mic', two: null, half: true, turnAt: 0.5, view: nu
   ref: null, refKey: '', refBusy: null, mic: null, trk: null, mst: 'off', lvl: 0, lostT: 0, raf: 0, hideT: 0, man: null, longT: 0, longAt: 0, sys: new Map(), prog: 0,
   hear: 'all', rate0: 1, count: false, countDef: false, rest: null, muted: null, started: false, dark: false, lock: false, safe: true, keys: { next: [], prev: [] }, learn: null,
   lookBy: {}, lookDef: 'score', V: null, lookTok: 0,
-  memo: false, silF: 0, memoNew: new Set(), hp: false, ns: null };   // 391번: [멈춤]으로 듣기를 쉼·화면 꺼짐 막기 예비 동영상   // 390번: 메모 쓰는 중(듣기 쉼)·조용한 칸 수(멈춤)·이번에 쓴 메모   // 389번: 보는 악보(PF.V = 지금 보는 쪽들과 마디 자리)
+  memo: false, silF: 0, memoNew: new Set(), hp: false, ns: null,
+  zm: 'page', zs: 1.5, zoomBy: {}, Z: null, zp: 0, zPanned: false, zTouch: false, zAutoT: 0, zoffF: 0, zNear: null, pinch: null, down: null };   // 392번: 확대(쪽 맞춤·폭 맞춤·크게·직접)와 굴려 따라가기   // 391번: [멈춤]으로 듣기를 쉼·화면 꺼짐 막기 예비 동영상   // 390번: 메모 쓰는 중(듣기 쉼)·조용한 칸 수(멈춤)·이번에 쓴 메모   // 389번: 보는 악보(PF.V = 지금 보는 쪽들과 마디 자리)
 const pfT = (el, t) => { el = typeof el === 'string' ? $(el) : el; if (el && el.textContent !== t) el.textContent = t; };
-function pfSave() { try { localStorage.setItem('hapju-perform', JSON.stringify({ v: 2, src: PF.src, two: PF.two, half: PF.half, turnAt: PF.turnAt, rate0: PF.rate0, countDef: PF.countDef, dark: PF.dark, lock: PF.lock, safe: PF.safe, keys: PF.keys, lookDef: PF.lookDef, lookBy: PF.lookBy })); } catch (e) {} }
+function pfSave() { try { localStorage.setItem('hapju-perform', JSON.stringify({ v: 2, src: PF.src, two: PF.two, half: PF.half, turnAt: PF.turnAt, rate0: PF.rate0, countDef: PF.countDef, dark: PF.dark, lock: PF.lock, safe: PF.safe, keys: PF.keys, lookDef: PF.lookDef, lookBy: PF.lookBy, zoomBy: PF.zoomBy })); } catch (e) {} }
 function pfLoad() {   // 저장해 둔 설정이 있으면 true(처음 쓰는 기기는 설정 창부터)
   let o = null; try { o = JSON.parse(localStorage.getItem('hapju-perform') || 'null'); } catch (e) {} if (!o || typeof o !== 'object') return false;
   if (['mic', 'play', 'beat', 'hand'].includes(o.src)) PF.src = o.src; if (o.rate0 >= 0.3 && o.rate0 <= 1.5) PF.rate0 = o.rate0;
@@ -4727,6 +4769,7 @@ function pfLoad() {   // 저장해 둔 설정이 있으면 true(처음 쓰는 �
   if (o.keys) PF.keys = { next: ks(o.keys.next), prev: ks(o.keys.prev) };
   PF.lookDef = o.lookDef === 'part' ? 'part' : 'score';
   if (o.lookBy && typeof o.lookBy === 'object') { PF.lookBy = {}; for (const [k, v] of Object.entries(o.lookBy).slice(-30)) if (typeof v === 'string' && v.length < 120) PF.lookBy[k] = v; }
+  if (o.zoomBy && typeof o.zoomBy === 'object') { PF.zoomBy = {}; for (const [k, v] of Object.entries(o.zoomBy).slice(-30)) if (v && PF_ZN[v.m] && v.m !== 'page') PF.zoomBy[k] = { m: v.m, s: Math.max(1, Math.min(5, +v.s || 1.5)) }; }
   return true;
 }
 const PF_NX = ['ArrowRight', 'PageDown', 'ArrowDown'], PF_PV = ['ArrowLeft', 'PageUp', 'ArrowUp'];   // 블루투스 넘김 페달은 보통 화살표·PageDown/PageUp을 보냄
@@ -4793,6 +4836,7 @@ function pfWant(i, f) {
 const pfVKey = v => v ? v.slots.map(s => s.page + (s.half ? '^' + s.half.next : '')).join(',') : '';
 function pfSetPos(i, f) {
   PF.pos = { i, f }; PF.rest = PF.src === 'hand' ? null : pfRestAt(i);
+  if (pfZOn()) { pfZPos(); pfMark(); return; }   // 392번: 확대한 채로 — 쪽을 넘기지 않고 굴림
   const w = pfWant(i, f), wk = pfVKey(w);
   const shy = PF.safe && PF.src === 'mic' && (PF.mst === 'unsure' || PF.mst === 'lost');   // 자신 없으면 넘기지 않기: 자리를 확신할 때까지 지금 쪽 그대로
   if (w && wk !== PF.vkey && (!PF.hold || PF.hold !== wk) && !shy) { PF.hold = null; pfShow(w); }
@@ -4801,6 +4845,7 @@ function pfSetPos(i, f) {
 }
 // 직접 넘기기(누르기·발판·화살표): 연주 순서와 상관없이 쪽 차례로
 function pfTurn(d) {
+  if (pfZOn()) { pfZTurn(d); return; }   // 392번: 확대 중에는 한 화면씩 굴림
   const cur = PF.view ? PF.view.slots[0].page : PF.pages[0], pi = PF.pages.indexOf(cur), n = pfTwoOn() ? 1 : 1;
   const np = PF.pages[Math.max(0, Math.min(PF.pages.length - 1, pi + d * n))]; if (np == null || np === cur && !(PF.view && PF.view.slots[0].half)) return;
   const v = pfTwoOn() ? { slots: [{ page: np }].concat(PF.pages.indexOf(np) + 1 < PF.pages.length ? [{ page: PF.pages[PF.pages.indexOf(np) + 1] }] : []) } : { slots: [{ page: np }] };
@@ -4823,10 +4868,10 @@ async function pfCanvas(p, px) {   // 쪽 그림(폭 px 화소). 가까운 크�
   try { const c = await job; if (PF.V !== V || V.layN !== ln) { freeCanvas(c); return null; } if (PF.cache.get(p) === ph) PF.cache.set(p, c); if (c0 && c0 !== c && c0.getContext) freeCanvas(c0); pfTrim(); return c; }
   catch (e) { PF.cache.delete(p); throw e; }
 }
-function pfTrim() { const keep = SV_LOWMEM ? 6 : 10; if (PF.cache.size <= keep) return; const vis = new Set(PF.view ? PF.view.slots.flatMap(s => [s.page, s.half && s.half.next]) : []); for (const [p, c] of PF.cache) { if (PF.cache.size <= keep) break; if (!vis.has(p) && c.getContext) { freeCanvas(c); PF.cache.delete(p); } } }
+function pfTrim() { const keep = PF.Z ? (SV_LOWMEM ? 3 : 4) : SV_LOWMEM ? 6 : 10; if (PF.cache.size <= keep) return; const vis = new Set(PF.Z ? [...(PF.zNear || [])] : PF.view ? PF.view.slots.flatMap(s => [s.page, s.half && s.half.next]) : []); for (const [p, c] of PF.cache) { if (PF.cache.size <= keep) break; if (!vis.has(p) && c.getContext) { freeCanvas(c); PF.cache.delete(p); } } }
 // 보기 그리기: 칸마다 쪽 한 장(반쪽 넘기기면 다음 쪽 위 반 + 지금 쪽 아래 반)
 function pfShow(v) {
-  PF.view = v; PF.vkey = pfVKey(v);
+  PF.view = v; PF.vkey = pfVKey(v); pfZDrop();
   const st = $('pfStage'), W = st.clientWidth, H = st.clientHeight, n = v.slots.length, dpr = Math.min(2.5, window.devicePixelRatio || 1);
   st.textContent = ''; st.classList.toggle('two', n > 1);
   for (const s of v.slots) {
@@ -4851,7 +4896,7 @@ function pfShow(v) {
 function pfMark() {
   const hl = PF_HL; if (!PF.pos || !PF.view) { hl.hidden = true; pfInfo(); return; }
   const ord = pfOrder(), k = ord[PF.pos.i], r = k != null ? pfRect(k) : null;
-  const host = r && [...$('pfStage').querySelectorAll('.pf-pg')].find(d => +d.dataset.page === r.page && !d.classList.contains('pf-up'));
+  const host = r && pfHostFor(r);
   if (!host) { hl.hidden = true; pfInfo(); return; }
   const vp = PF.vps.get(r.page); if (hl.parentNode !== host) host.appendChild(hl);
   hl.hidden = false; hl.style.left = (r.x0 / vp.w * 100) + '%'; hl.style.width = ((r.x1 - r.x0) / vp.w * 100) + '%'; hl.style.top = (r.y0 / vp.h * 100) + '%'; hl.style.height = ((r.y1 - r.y0) / vp.h * 100) + '%';
@@ -4861,7 +4906,7 @@ function pfMark() {
 function pfRestMark() {
   const box = PF_IN, tag = $('pfRest'), rs = PF.rest, ord = pfOrder();
   const k = rs && rs.i >= 0 ? ord[rs.i] : null, r = k != null ? pfRect(k) : null;
-  const host = r && [...$('pfStage').querySelectorAll('.pf-pg')].find(d => +d.dataset.page === r.page && !d.classList.contains('pf-up'));
+  const host = r && pfHostFor(r);
   const n = k != null && state.bars[k] ? state.bars[k].number : null, left = rs ? Math.max(0, rs.n - (PF.pos ? PF.pos.f : 0)) : 0;
   const card = pfWaitCard(rs, n, left);
   if (!rs) { box.hidden = true; tag.hidden = true; return; }
@@ -4977,6 +5022,7 @@ function pfLoop() {
   const lv = PF.mic ? PF.lvl : 0, q = Math.round(lv * 20);
   if (q !== PF.lvlQ) { PF.lvlQ = q; const K = [0.55, 0.8, 1, 0.85, 0.6]; [...$('pfLvl').children].forEach((e, j) => { e.style.height = (4 + Math.round(14 * Math.min(1, lv * 1.3 * K[j]))) + 'px'; });
     $('pfLvl2').firstChild.style.width = (lv * 100).toFixed(0) + '%'; pfT('pfLvlTxt', !PF.mic ? (PF.src === 'mic' ? '연주 시작을 누르면 켜져요' : '쓰지 않음') : lv > 0.12 ? '소리가 잘 들려요' : '소리가 작아요'); }
+  if (PF.Z && PF.zPanned && !PF.zTouch && !PF.pinch && Date.now() > PF.zp) { PF.zPanned = false; pfZBackSync(); if (PF.pos) pfZFollow(false); }   // 392번: 손을 떼고 5초 뒤 지금 자리로
   const mic = PF.src === 'mic', pk = mic ? (PF.trk && !PF.memo ? (PF.hp ? 'go' : 'hold') : '') : PF.src === 'play' || PF.src === 'beat' ? (state.playing ? 'pause' : 'play') : '';   // 391번: 소리 듣고 — [멈춤] = 듣기 쉼, [이어서] = 다시 들음
   if (pk !== PF.pk) { PF.pk = pk; const b = $('pfPlay'); b.hidden = !pk; b.classList.toggle('pf-go', pk === 'go');
     b.innerHTML = pk === 'pause' || pk === 'hold' ? IC('pause') + '<span> 멈춤</span>' : IC('play') + `<span> ${pk === 'go' ? '이어서' : '재생'}</span>`;
@@ -4995,7 +5041,8 @@ function pfSrc(s) {
 // 위 막대·아래 줄은 잠깐 보였다가 숨음(가운데를 누르면 다시). 숨으면 구석에 작은 점(상태 색 + 마디)
 function pfBars(on) {
   const el = $('pf'); el.classList.toggle('pf-bars', on); $('pfDot').hidden = on; clearTimeout(PF.hideT);
-  if (on) PF.hideT = setTimeout(() => { if (!$('pfSet').hidden) return; const a = document.activeElement; if (a && $('pfTop').contains(a) && a.matches(':focus-visible')) return; pfBars(false); }, 3500);
+  if (!on) pfZPop(false);
+  if (on) PF.hideT = setTimeout(() => { if (!$('pfSet').hidden || !$('pfZoom').hidden) return; const a = document.activeElement; if (a && $('pfTop').contains(a) && a.matches(':focus-visible')) return; pfBars(false); }, 3500);
 }
 async function pfEnter() {
   if (!pfOk()) { const t = '연주모드는 원본 악보(PDF)를 올렸을 때 쓸 수 있어요'; if (!nearTip($('svPerform'), t, true)) showMsg(t + '.'); return; }
@@ -5038,7 +5085,7 @@ function pfLookPick() {
 // 보는 악보를 정해 쪽 목록·쪽 크기·마디 자리(PF.V)를 만듦. 다른 것으로 바꾸는 중이면 false
 async function pfLookApply() {
   const tok = ++PF.lookTok, c = pfLookPick(), G = state.scoreGeo, st = $('pfStage');
-  for (const x of PF.cache.values()) if (x.getContext) freeCanvas(x); PF.cache.clear(); PF.sys.clear(); PF.vps.clear(); PF.V = null;
+  for (const x of PF.cache.values()) if (x.getContext) freeCanvas(x); PF.cache.clear(); PF.sys.clear(); PF.vps.clear(); PF.V = null; pfZDrop();
   st.textContent = ''; st.appendChild(tipNode('div', 'pf-busy', c && c.kind === 'prn' ? `총보에서 ${c.name} 파트를 뽑는 중…` : '악보를 펼치는 중…'));
   let V = null;
   try {
@@ -5051,7 +5098,7 @@ async function pfLookApply() {
   } catch (e) { console.error('연주모드 보는 악보', e); V = null; }
   if (tok !== PF.lookTok || !PF.on) return false;
   if (!V && c) { pfToast('내 파트 모양을 만들지 못해 총보로 보여요'); PF.lookBy[pfScoreId()] = 'score'; return pfLookApply(); }
-  PF.V = V; PF.pages = V.pages; for (const [p, v] of V.vps) PF.vps.set(p, v);
+  PF.V = V; PF.pages = V.pages; for (const [p, v] of V.vps) PF.vps.set(p, v); pfZLoad();   // 392번: 이 악보(보는 악보)의 확대
   pfT('pfTitle', ((state.score && state.score.title) || '악보') + (V.name ? ' · ' + V.name : ''));
   return true;
 }
@@ -5153,8 +5200,7 @@ async function pfSetLook(v) {
   PF.lookDef = v === 'score' ? 'score' : 'part'; pfSave();
   const pos = PF.pos; PF.view = null; PF.vkey = ''; PF.hold = null;
   if (!await pfLookApply()) return;
-  pfLookSync();
-  if (pos) pfSetPos(pos.i, pos.f); else { const p = PF.pages; if (p.length) pfShow({ slots: pfTwoOn() && p.length > 1 ? [{ page: p[0] }, { page: p[1] }] : [{ page: p[0] }] }); pfMark(); }
+  pfLookSync(); PF.pos = pos; pfRedraw();
 }
 function pfExit(force) {
   if (!PF.on) return;
@@ -5163,6 +5209,7 @@ function pfExit(force) {
   $('pfEnd').hidden = true; PF.memoNew.clear(); PF.memo = false; $('pf').classList.remove('pf-memo'); $('pfMemoBar').hidden = true; $('pfPause').hidden = true;
   PF.on = false; PF.learn = null; pfMicStop(); if (state.playing && (PF.src === 'play' || PF.src === 'beat')) pause(); cancelAnimationFrame(PF.raf);
   if (PF.muted != null) { audio.muted = PF.muted; PF.muted = null; }
+  pfZDrop(); $('pfZoom').hidden = true; $('pfZBack').hidden = true; PF.zPanned = false; PF.pinch = null;
   document.body.classList.remove('pf-on'); $('pf').hidden = true; $('pfSet').hidden = true; $('pfWait').hidden = true; $('pfStage').textContent = '';
   for (const c of PF.cache.values()) if (c.getContext) freeCanvas(c); PF.cache.clear();
   const fe = document.fullscreenElement || document.webkitFullscreenElement; if (fe) { const x = document.exitFullscreen || document.webkitExitFullscreen; try { const r = x.call(document); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
@@ -5216,7 +5263,7 @@ function pfSyncSet() {
   $('pf').classList.toggle('dark', PF.dark); $('pfLock').hidden = !PF.lock;
   const vt = PF.two == null ? '자동' : PF.two ? '두 쪽' : '한 쪽'; pfT('pfViewTxt', ' ' + vt); $('pfViewBtn').title = `쪽 보기: ${vt} (누르면 자동 → 한 쪽 → 두 쪽)`;
   $('pfViewBtn').querySelector('use').setAttribute('href', PF.two === false ? '#i-file' : '#i-book-open');
-  pfKeyText();
+  pfZSync(); pfKeyText();
 }
 function pfKeyText(last) {
   const el = $('pfKeyTxt'); el.classList.toggle('learn', !!PF.learn);
@@ -5240,6 +5287,7 @@ function pfHitBar(ev) {
   return bd < 30 ? best : -1;
 }
 function pfFrom(k) {
+  PF.zPanned = false; PF.zp = 0; pfZBackSync();   // 392번: 직접 고른 자리는 바로 따라감(손으로 옮겨 쉬던 중이어도)
   const ord = pfOrder(); let i = -1, bi = Infinity; const cur = PF.pos ? PF.pos.i : 0;
   ord.forEach((x, j) => { if (x === k && Math.abs(j - cur) < bi) { bi = Math.abs(j - cur); i = j; } }); if (i < 0) return;
   if (PF.src === 'mic' && PF.trk) pfTrkStart(i);
@@ -5300,7 +5348,7 @@ function pfMemoGeo(k) {
 }
 function pfHostOf(p) { return [...$('pfStage').querySelectorAll('.pf-pg')].find(d => +d.dataset.page === p) || null; }
 function pfMemoPlace(k, M) {
-  const g = pfMemoGeo(k), r = pfRect(k), host = g && pfHostOf(g.page), vp = g && PF.vps.get(g.page); if (!host || !vp) return null;
+  const g = pfMemoGeo(k), r = pfRect(k), host = g && pfHostFor({ page: g.page, y0: g.y, y1: g.y + g.sh }), vp = g && PF.vps.get(g.page); if (!host || !vp) return null;
   const pct = (v, len) => (v / len * 100) + '%';
   const toRel = (cx, cy) => { const bb = host.getBoundingClientRect(); if (!bb.width) return null; const px = (cx - bb.left) / bb.width * vp.w, py = (cy - bb.top) / bb.height * vp.h; return { x: (px - g.x0) / g.w, y: (py - g.y) / g.sh }; };
   return M && M.x != null ? { host, left: pct(g.x0 + M.x * g.w, vp.w), top: pct(g.y + M.y * g.sh, vp.h), moved: true, toRel } : { host, left: pct(r.x0, vp.w), top: pct(r.y0, vp.h), moved: false, toRel };
@@ -5342,6 +5390,223 @@ $('pfBarNo').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.pr
 $('pfEndLater').addEventListener('click', () => pfExit(true));
 $('pfEndPdf').addEventListener('click', async () => { if (await pfMemoPdf($('pfEndPdf'))) pfExit(true); });
 $('pfEnd').addEventListener('pointerdown', ev => { if (ev.target === $('pfEnd')) pfExit(true); });
+// ---------- 392번: 확대한 채로 따라가기(설계안 4단계) ----------
+// 쪽 맞춤(기본 — 쪽 넘김) · 폭 맞춤(쪽 폭 = 화면 폭) · 크게(단을 나눠 화면에 맞춰 이어 붙임 — 단이 화면보다 높으면 화면 높이까지) · 직접(쪽 맞춤의 n% — 두 손가락·Ctrl+휠·− +·+ − 키).
+// 확대하면 쪽을 넘기지 않고 쪽(크게는 단)을 세로로 이어 붙여 굴림: 지금 마디가 있는 단을 화면 위쪽(1/3 안)에, 옆으로 넘치면 마디를 따라 옆으로도.
+// 손으로 옮기면 화면 옮기기만 쉬고(소리 따라가기는 계속) 손을 뗀 뒤 5초 또는 [지금 n마디로 돌아가기]로 다시. 단이 화면보다 높으면(총보) 손으로 옮긴 높이를 기억. 확대는 악보(보는 악보)마다 기억
+const PF_ZN = { page: '쪽 맞춤', width: '폭 맞춤', sys: '크게', free: '직접' };
+function pfZOn() { return PF.zm !== 'page'; }
+function pfZKey() { return pfScoreId() + '|' + pfLookVal(PF.V); }
+function pfZLoad() { const z = PF.zoomBy[pfZKey()]; PF.zm = z && PF_ZN[z.m] ? z.m : 'page'; if (z && z.s) PF.zs = z.s; PF.zoffF = 0; PF.zPanned = false; pfZSync(); }
+function pfZDrop() {   // 확대 배치 버리기(쪽 넘김 보기·보는 악보 바꾸기·끝내기)
+  const Z = PF.Z; if (!Z) return; PF.Z = null; PF.zNear = null;
+  for (const it of Z.items) if (it.cv && it.crop) freeCanvas(it.cv);
+  const st = $('pfStage'); st.classList.remove('pf-z'); st.style.transform = ''; st.textContent = '';
+}
+function pfZFit(p) { const st = $('pfStage'), vp = PF.vps.get(p) || { w: 595, h: 842 }; return Math.min(st.clientWidth / vp.w, st.clientHeight / vp.h); }
+// 크게: 쪽마다 단(같은 sys 마디들) 띠 — 단 사이는 가운데에서 자르고, 첫 단 위(빠르기·연습 번호)·끝 단 아래 조금. 첫 쪽은 제목까지
+function pfZCrops(p, vp) {
+  const m = new Map(); for (const r of PF.V.rects) { if (!r || r.page !== p) continue; const o = m.get(r.sys); if (!o) m.set(r.sys, { y0: r.y0, y1: r.y1, x0: r.x0, x1: r.x1 }); else { o.y0 = Math.min(o.y0, r.y0); o.y1 = Math.max(o.y1, r.y1); o.x0 = Math.min(o.x0, r.x0); o.x1 = Math.max(o.x1, r.x1); } }
+  const S = [...m.values()].sort((a, b) => a.y0 - b.y0); if (!S.length) return [{ x0: 0, y0: 0, x1: vp.w, y1: vp.h }];
+  const gaps = S.slice(1).map((s, j) => Math.max(0, s.y0 - S[j].y1)).sort((a, b) => a - b), g = gaps.length ? gaps[gaps.length >> 1] : vp.h * 0.06;
+  const xa = Math.max(0, Math.min(...S.map(s => s.x0)) - vp.w * 0.035), xb = Math.min(vp.w, Math.max(...S.map(s => s.x1)) + vp.w * 0.02);
+  return S.map((s, j) => ({ x0: xa, x1: xb, y0: j ? (S[j - 1].y1 + s.y0) / 2 : p === PF.pages[0] ? 0 : Math.max(0, s.y0 - Math.max(g * 0.6, vp.h * 0.03)), y1: j < S.length - 1 ? (s.y1 + S[j + 1].y0) / 2 : Math.min(vp.h, s.y1 + Math.max(g * 0.4, vp.h * 0.02)) }));
+}
+function pfZLay() {
+  const st = $('pfStage'), W = st.clientWidth, H = st.clientHeight, pad = 10, gap = 26, items = [], seps = [];
+  let y = pad, maxW = 0;
+  PF.pages.forEach((p, pi) => {
+    const vp = PF.vps.get(p); if (!vp) return;
+    if (pi) { seps.push({ y, h: gap, page: p }); y += gap; }
+    if (PF.zm === 'sys') for (const c of pfZCrops(p, vp)) { const cw = c.x1 - c.x0, ch = c.y1 - c.y0, k = Math.min((W - 2 * pad) / cw, (H - 2 * pad) / ch); items.push({ page: p, cx0: c.x0, cy0: c.y0, cx1: c.x1, cy1: c.y1, k, y, w: cw * k, h: ch * k, crop: true }); y += ch * k + 6; maxW = Math.max(maxW, cw * k); }
+    else { const k = PF.zm === 'width' ? (W - 2 * pad) / vp.w : pfZFit(p) * PF.zs; items.push({ page: p, cx0: 0, cy0: 0, cx1: vp.w, cy1: vp.h, k, y, w: vp.w * k, h: vp.h * k, crop: false }); y += vp.h * k; maxW = Math.max(maxW, vp.w * k); }
+  });
+  const ZW = Math.max(W, maxW + 2 * pad); for (const it of items) it.x = Math.round((ZW - it.w) / 2);
+  return { items, seps, W: ZW, H: y + pad };
+}
+function pfZItem(r) {
+  const Z = PF.Z; if (!Z || !r) return null; const cy = ((r.y0 != null ? r.y0 : 0) + (r.y1 != null ? r.y1 : r.y0 || 0)) / 2; let best = null, bd = Infinity;
+  for (const it of Z.items) { if (it.page !== r.page) continue; const d = cy < it.cy0 ? it.cy0 - cy : cy > it.cy1 ? cy - it.cy1 : 0; if (d < bd) { bd = d; best = it; } }
+  return best;
+}
+function pfHostFor(r) {   // 그 마디(쪽·높이)가 들어 있는 쪽 칸 — 크게는 같은 쪽이 단마다 여러 칸
+  if (PF.Z) { const it = pfZItem(r); return it ? it.pg : null; }
+  return [...$('pfStage').querySelectorAll('.pf-pg')].find(d => +d.dataset.page === r.page && !d.classList.contains('pf-up')) || null;
+}
+// 보이는 자리(화면 1/3 높이의 쪽·점) — 다시 배치한 뒤 같은 곳을 보여 주려고
+function pfZAnchor() {
+  const st = $('pfStage'), H = st.clientHeight, W = st.clientWidth, Z = PF.Z;
+  if (Z) { const y = st.scrollTop + H / 3, x = st.scrollLeft + W / 2; let it = Z.items.find(q => y >= q.y && y <= q.y + q.h); if (!it) it = Z.items.reduce((a, q) => !a || Math.abs(q.y - y) < Math.abs(a.y - y) ? q : a, null); return it ? { page: it.page, py: it.cy0 + (y - it.y) / it.k, px: it.cx0 + (x - it.x) / it.k } : null; }
+  const p = PF.view && PF.view.slots[0] ? PF.view.slots[0].page : PF.pages[0], vp = PF.vps.get(p); return vp ? { page: p, py: vp.h / 3, px: vp.w / 2 } : null;
+}
+function pfZShow(an) {
+  const st = $('pfStage'), old = PF.Z; if (old) for (const it of old.items) if (it.cv && it.crop) freeCanvas(it.cv);
+  const Z = pfZLay(); PF.Z = Z; PF.zAutoT = Date.now();
+  st.textContent = ''; st.classList.remove('two'); st.classList.add('pf-z'); st.style.transform = '';
+  const col = document.createElement('div'); col.className = 'pf-zcol'; col.style.width = Z.W + 'px'; col.style.height = Z.H + 'px'; st.appendChild(col);
+  for (const it of Z.items) {
+    const vp = PF.vps.get(it.page), d = document.createElement('div'); d.className = 'pf-zi'; d.style.cssText = `left:${it.x}px;top:${it.y}px;width:${Math.ceil(it.w)}px;height:${Math.ceil(it.h)}px`;
+    const pg = document.createElement('div'); pg.className = 'pf-pg'; pg.dataset.page = it.page; pg.style.cssText = `left:${-it.cx0 * it.k}px;top:${-it.cy0 * it.k}px;width:${vp.w * it.k}px;height:${vp.h * it.k}px`;
+    d.appendChild(pg); col.appendChild(d); it.el = d; it.pg = pg; it.cv = null; it.busy = false;
+  }
+  for (const s of Z.seps) { const d = document.createElement('div'); d.className = 'pf-zsep'; d.style.top = s.y + 'px'; d.style.height = s.h + 'px'; d.appendChild(tipNode('span', '', `${s.page + 1}쪽`)); col.appendChild(d); }
+  const H = st.clientHeight, W = st.clientWidth, it = an && pfZItem({ page: an.page, y0: an.py, y1: an.py });
+  if (it) { st.scrollTop = it.y + (an.py - it.cy0) * it.k - H / 3; st.scrollLeft = it.x + (an.px - it.cx0) * it.k - W / 2; } else { st.scrollTop = 0; st.scrollLeft = 0; }
+  PF.view = { slots: [{ page: Z.items.length ? Z.items[0].page : PF.pages[0] }], z: true }; PF.vkey = 'z';
+  pfZVis(); pfMemoMarks(); pfMark();
+}
+// 보이는 칸 근처만 그림(멀어진 칸은 지움 — 태블릿 메모리)
+function pfZVis() {
+  const Z = PF.Z, st = $('pfStage'); if (!Z) return;
+  const t = st.scrollTop, H = st.clientHeight, dpr = Math.min(2, window.devicePixelRatio || 1), near = new Set(); let top = null;
+  for (const it of Z.items) {
+    const vis = it.y + it.h > t - H * 0.8 && it.y < t + H * 1.8, far = it.y + it.h < t - H * 2.5 || it.y > t + H * 3.5;
+    if (top == null && it.y + it.h > t + H * 0.25) top = it.page;
+    if (!far) near.add(it.page);
+    if (vis && (!it.cv || !it.cv.isConnected || !it.cv.width) && !it.busy) pfZDraw(it, dpr);
+    else if (far && it.cv) { if (it.crop) freeCanvas(it.cv); else it.cv.remove(); it.cv = null; }
+  }
+  PF.zNear = near;
+  if (top != null && (!PF.view || PF.view.slots[0].page !== top)) { PF.view = { slots: [{ page: top }], z: true }; pfInfo(); }
+}
+function pfZDraw(it, dpr) {
+  const Z = PF.Z, vp = PF.vps.get(it.page), px = Math.min(vp.w * it.k * dpr, SV_LOWMEM ? 2000 : 2800); it.busy = true;
+  pfCanvas(it.page, px).then(c => {
+    it.busy = false; if (!c || PF.Z !== Z || !it.el.isConnected) return;
+    if (!it.crop) { it.pg.insertBefore(c, it.pg.firstChild); it.cv = c; return; }
+    const s = c.width / vp.w, cc = document.createElement('canvas'); cc.width = Math.max(1, Math.round((it.cx1 - it.cx0) * s)); cc.height = Math.max(1, Math.round((it.cy1 - it.cy0) * s));
+    cc.getContext('2d').drawImage(c, Math.round(it.cx0 * s), Math.round(it.cy0 * s), cc.width, cc.height, 0, 0, cc.width, cc.height);
+    cc.className = 'pf-cv pf-zc'; cc.style.cssText = `left:${it.cx0 * it.k}px;top:${it.cy0 * it.k}px;width:${(it.cx1 - it.cx0) * it.k}px;height:${(it.cy1 - it.cy0) * it.k}px`;
+    if (it.cv && it.cv !== cc) freeCanvas(it.cv); it.pg.insertBefore(cc, it.pg.firstChild); it.cv = cc;
+  }).catch(e => { it.busy = false; console.warn('연주모드 확대 그림', e); });
+}
+// 지금 마디(쉬는 중이고 곧 들어가면 들어갈 마디)의 단 → 굴릴 자리
+function pfZTarget() {
+  const Z = PF.Z, ord = pfOrder(); if (!Z || !PF.pos) return null; let i = PF.pos.i;
+  const rs = PF.rest; if (rs && rs.i >= 0 && rs.n <= 2) i = rs.i;
+  const r = ord[i] != null ? pfRect(ord[i]) : null, it = r && pfZItem(r); if (!it) return null;
+  const st = $('pfStage'), W = st.clientWidth, H = st.clientHeight, k = it.k;
+  const sTop = it.y + (Math.max(r.y0, it.cy0) - it.cy0) * k, sH = (Math.min(r.y1, it.cy1) - Math.max(r.y0, it.cy0)) * k;
+  const top = sH <= H * 0.7 ? sTop - H * 0.15 : sH <= H ? sTop - (H - sH) / 2 : sTop + PF.zoffF * (sH - H);
+  const bx0 = it.x + (r.x0 - it.cx0) * k, bx1 = it.x + (r.x1 - it.cx0) * k; let left = st.scrollLeft;
+  if (Z.W > W + 2 && (bx0 < left + W * 0.05 || bx1 > left + W * 0.95)) left = bx0 - W * 0.2;
+  const cl = (v, a) => Math.max(0, Math.min(a, v));
+  return { top: cl(top, Z.H - H), left: cl(left, Z.W - W), sTop, sH, H };
+}
+function pfZFollow(instant) {
+  const t = pfZTarget(); if (!t) return; const st = $('pfStage');
+  if (Math.abs(t.top - st.scrollTop) < 6 && Math.abs(t.left - st.scrollLeft) < 6) return;
+  const far = Math.abs(t.top - st.scrollTop) > st.clientHeight * 1.5;   // 멀리(쪽을 건너뜀·바로 가기)는 바로, 단에서 단은 부드럽게
+  PF.zAutoT = Date.now(); PF.zGoal = { top: t.top, left: t.left, t: Date.now() }; st.scrollTo({ top: t.top, left: t.left, behavior: instant || far ? 'auto' : 'smooth' });
+}
+function pfZPaused() { return PF.zTouch || !!PF.pinch || PF.zPanned; }
+function pfZPos() {
+  if (!PF.Z) { pfZShow(pfZAnchor()); pfZFollow(true); return; }
+  const shy = PF.safe && PF.src === 'mic' && (PF.mst === 'unsure' || PF.mst === 'lost');   // 자신 없으면 옮기지 않기
+  if (!shy && !pfZPaused()) pfZFollow(false);
+  pfZBackSync();
+}
+// 손으로 옮김: 화면 옮기기만 쉼(소리 따라가기는 계속) — 손을 떼고 5초 뒤 또는 [지금 n마디로 돌아가기]
+function pfZPan() { if (!PF.Z) return; PF.zGoal = null; PF.zp = Date.now() + 5000; if (!PF.zPanned) { PF.zPanned = true; pfZBackSync(); } }
+function pfZPanEnd() {
+  if (!PF.Z) return; if (PF.zPanned) PF.zp = Date.now() + 5000;
+  const t = pfZTarget(), st = $('pfStage'); if (t && t.sH > t.H && st.scrollTop > t.sTop - t.H / 2 && st.scrollTop < t.sTop + t.sH) PF.zoffF = Math.max(0, Math.min(1, (st.scrollTop - t.sTop) / (t.sH - t.H)));   // 화면보다 높은 단(총보): 손으로 옮긴 높이(내 오선)를 기억
+}
+function pfZBackSync() {
+  const on = !!(PF.Z && PF.zPanned && PF.pos && PF.src !== 'hand' && !PF.memo), el = $('pfZBack'); if (el.hidden === !on && !on) return; el.hidden = !on; if (!on) return;
+  const k = pfOrder()[PF.pos.i], bn = k != null && state.bars[k] ? state.bars[k].number : null; pfT('pfZBackT', bn != null ? `지금 ${bn}마디로 돌아가기` : '지금 자리로 돌아가기');
+}
+function pfZTurn(d) {   // 직접 넘기기(양옆 누르기·페달·화살표): 한 화면씩
+  const st = $('pfStage'); if (PF.pos && PF.src !== 'hand') pfZPan();
+  st.scrollBy({ top: d * st.clientHeight * 0.85, behavior: 'smooth' });
+}
+function pfZEff() { const st = $('pfStage'); if (!PF.Z) return 1; const y = st.scrollTop + st.clientHeight / 3, it = PF.Z.items.find(q => y >= q.y && y <= q.y + q.h) || PF.Z.items[0]; return it ? it.k / pfZFit(it.page) : 1; }
+function pfZSet(m, s, an) {
+  if (!PF_ZN[m]) return; const was = PF.zm, a = an || pfZAnchor();
+  PF.zm = m; if (s != null) PF.zs = Math.max(1, Math.min(5, s));
+  const key = pfZKey(); delete PF.zoomBy[key]; if (m !== 'page') PF.zoomBy[key] = { m, s: +PF.zs.toFixed(2) }; const ks = Object.keys(PF.zoomBy); if (ks.length > 30) delete PF.zoomBy[ks[0]]; pfSave();
+  pfZSync(); if (!PF.on || !PF.V) return;
+  if (m === 'page') { if (was !== 'page' || PF.Z) { pfZDrop(); PF.vkey = ''; PF.zPanned = false; pfZBackSync(); pfRedraw(); } return; }
+  pfZShow(a); if (PF.pos && !pfZPaused()) pfZFollow(true); pfZBackSync();
+}
+function pfZStep(d) {   // − + : 지금 보이는 크기에서 1.25배씩(쪽 맞춤 밑으로는 쪽 맞춤)
+  const s = PF.zm === 'page' ? 1 : PF.zm === 'free' ? PF.zs : pfZEff(), n = d > 0 ? s * 1.25 : s / 1.25;
+  if (n < 1.04) pfZSet('page'); else pfZSet('free', n);
+  pfToast(`확대 ${PF.zm === 'page' ? '쪽 맞춤' : Math.round(PF.zs * 100) + '%'}`, 900);
+}
+function pfZSync() {
+  const m = PF.zm, pct = m === 'page' ? 100 : m === 'free' ? Math.round(PF.zs * 100) : Math.round(pfZEff() * 100);
+  pfT('pfZoomTxt', ' ' + (m === 'free' ? pct + '%' : PF_ZN[m])); pfT('pfZPct', m === 'page' ? '쪽 맞춤' : `${PF_ZN[m]} · ${pct}%`);
+  for (const b of document.querySelectorAll('#pfZm button, #pfZmS button')) b.setAttribute('aria-pressed', String(b.dataset.z === m));
+  $('pfViewBtn').hidden = m !== 'page'; $('pfZoomBtn').classList.toggle('on', m !== 'page');
+  pfT('pfHint', m === 'page' ? '양옆 누르기 = 쪽 넘김 · 마디 길게 누르기 = 거기부터' : '끌어서 옮기기 · 양옆 누르기 = 한 화면씩 · 마디 길게 누르기 = 거기부터');
+}
+function pfZPop(on) { const e = $('pfZoom'); if (on == null) on = e.hidden; if (e.hidden === !on) return; e.hidden = !on; $('pfZoomBtn').setAttribute('aria-expanded', String(on)); if (on) { pfZSync(); pfBars(true); } }
+// 보기 다시 그리기(보는 악보·화면 크기·확대가 바뀐 뒤) — 따라가는 자리가 있으면 그 자리로
+function pfRedraw() {
+  PF.vkey = ''; PF.hold = null;
+  if (pfZOn()) { pfZShow(pfZAnchor()); if (PF.pos && !pfZPaused()) pfZFollow(true); pfMark(); pfZBackSync(); return; }
+  pfZDrop();
+  if (PF.pos) { pfSetPos(PF.pos.i, PF.pos.f); return; }
+  const p = PF.view && !PF.view.z && PF.view.slots.every(x => PF.vps.has(x.page)) ? PF.view.slots[0].page : PF.view && PF.vps.has(PF.view.slots[0].page) ? PF.view.slots[0].page : PF.pages[0], pi = PF.pages.indexOf(p);
+  if (p == null) return; pfShow({ slots: pfTwoOn() && PF.pages[pi + 1] != null ? [{ page: p }, { page: PF.pages[pi + 1] }] : [{ page: p }] }); pfMark();
+}
+// 두 손가락 벌리기(손가락 기기) · Ctrl+휠(노트북 터치패드 벌리기) → 직접. 움직이는 동안은 화면만 늘리고(빠르게), 손을 떼면 다시 배치
+function pfPinchView(r, cx, cy) { const st = $('pfStage'); st.style.transformOrigin = `${cx}px ${cy}px`; st.style.transform = `scale(${r.toFixed(3)})`; }
+function pfPinchDone(r, cx, cy) {
+  const st = $('pfStage'), b = st.getBoundingClientRect(); st.style.transform = '';
+  const s0 = PF.zm === 'page' ? 1 : PF.zm === 'free' ? PF.zs : pfZEff(), n = Math.max(1, Math.min(5, s0 * r)); PF.pinchEnd = Date.now();
+  if (Math.abs(n - s0) < 0.03) return;
+  // 손가락 가운데 있던 악보 점이 그대로 손가락 밑에 오게
+  let an = null; const x = cx - b.left, y = cy - b.top;
+  if (PF.Z) { const yy = st.scrollTop + y, xx = st.scrollLeft + x, it = PF.Z.items.find(q => yy >= q.y && yy <= q.y + q.h); if (it) an = { page: it.page, py: it.cy0 + (yy - it.y) / it.k, px: it.cx0 + (xx - it.x) / it.k }; }
+  else { const el = document.elementFromPoint(cx, cy), host = el && el.closest && el.closest('.pf-pg'); if (host) { const p = +host.dataset.page, vp = PF.vps.get(p), hb = host.getBoundingClientRect(); an = { page: p, py: (cy - hb.top) / hb.height * vp.h, px: (cx - hb.left) / hb.width * vp.w }; } }
+  if (n < 1.04) { pfZSet('page'); return; }
+  if (PF.pos && PF.src !== 'hand') { PF.zPanned = true; PF.zp = Date.now() + 5000; }   // 벌린 곳을 잠깐 보여 줌(5초 뒤 지금 자리로)
+  pfZSet('free', n, an);
+  if (an) { const it = pfZItem({ page: an.page, y0: an.py, y1: an.py }); if (it) { PF.zAutoT = Date.now(); st.scrollTop = it.y + (an.py - it.cy0) * it.k - y; st.scrollLeft = it.x + (an.px - it.cx0) * it.k - x; pfZVis(); } }
+  pfZBackSync();
+}
+{ const st = $('pfStage'), dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY), mid = t => ({ x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 });
+  st.addEventListener('touchstart', e => {
+    if (!PF.on) return; PF.tch = true; if (PF.Z) PF.zTouch = true;
+    if (e.touches.length === 2 && !PF.memo) { e.preventDefault(); clearTimeout(PF.longT); const c = mid(e.touches), b = st.getBoundingClientRect(); PF.pinch = { d0: dist(e.touches), r: 1, cx: c.x, cy: c.y, ox: c.x - b.left, oy: c.y - b.top }; }
+  }, { passive: false });
+  st.addEventListener('touchmove', e => {
+    if (PF.pinch && e.touches.length === 2) { e.preventDefault(); const P = PF.pinch, c = mid(e.touches); P.r = Math.max(0.3, Math.min(6, dist(e.touches) / P.d0)); P.cx = c.x; P.cy = c.y; pfPinchView(P.r, P.ox, P.oy); return; }
+    if (PF.Z && PF.zTouch && PF.down && Math.hypot(e.touches[0].clientX - PF.down.x, e.touches[0].clientY - PF.down.y) > 10) pfZPan();
+  }, { passive: false });
+  const end = e => {
+    if (e.touches.length >= 2) return;
+    if (PF.pinch) { const P = PF.pinch; PF.pinch = null; pfPinchDone(P.r, P.cx, P.cy); }
+    if (!e.touches.length) { PF.tch = false; if (PF.zTouch) { PF.zTouch = false; pfZPanEnd(); } }
+  };
+  st.addEventListener('touchend', end); st.addEventListener('touchcancel', end);
+  document.addEventListener('gesturestart', e => { if (PF.on) e.preventDefault(); });   // 아이폰·아이패드: 브라우저 확대 대신 앱 확대
+  let wr = 1, wt = 0, wc = null;
+  st.addEventListener('wheel', e => {
+    if (!PF.on) return;
+    if (e.ctrlKey) { e.preventDefault(); wr = Math.max(0.3, Math.min(6, wr * Math.exp(-e.deltaY * 0.01))); const b = st.getBoundingClientRect(); if (!wc) wc = { x: e.clientX, y: e.clientY, ox: e.clientX - b.left, oy: e.clientY - b.top }; pfPinchView(wr, wc.ox, wc.oy);
+      clearTimeout(wt); wt = setTimeout(() => { const r = wr, c = wc; wr = 1; wc = null; pfPinchDone(r, c.x, c.y); }, 220); return; }
+    if (PF.Z) pfZPan();
+  }, { passive: false });
+  st.addEventListener('scroll', () => {
+    if (!PF.Z) return;
+    if (!PF.zRaf) PF.zRaf = requestAnimationFrame(() => { PF.zRaf = 0; pfZVis(); pfTrim(); });
+    const g = PF.zGoal;
+    if (g) {   // 앱이 굴리는 중(닿은 뒤 잠깐도 — 끝에 오는 scroll을 손으로 옮긴 것으로 보지 않게)
+      if (!g.done && Math.abs(st.scrollTop - g.top) < 3 && Math.abs(st.scrollLeft - g.left) < 3) g.done = Date.now();
+      if (g.done ? Date.now() - g.done < 400 : Date.now() - g.t < 3000) return;
+      PF.zGoal = null;
+    }
+    if (Date.now() - PF.zAutoT > 300 && !PF.tch) pfZPan();   // 앱이 굴린 것이 아니면(스크롤 막대 끌기 등) 손으로 옮긴 것
+  }, { passive: true });
+}
+$('pfZoomBtn').addEventListener('click', () => pfZPop());
+for (const b of document.querySelectorAll('#pfZm button, #pfZmS button')) b.addEventListener('click', () => { pfZSet(b.dataset.z); if (b.closest('#pfZoom')) pfZPop(false); });
+$('pfZIn').addEventListener('click', () => { pfZStep(1); pfZSync(); });
+$('pfZOut').addEventListener('click', () => { pfZStep(-1); pfZSync(); });
+$('pfZBackBtn').addEventListener('click', () => { PF.zPanned = false; PF.zp = 0; pfZBackSync(); pfZFollow(false); });
 function pfToast(t, ms) { const e = $('pfToast'); e.textContent = t; e.hidden = false; clearTimeout(pfToast.t); pfToast.t = setTimeout(() => { e.hidden = true; }, ms || 1800); }
 $('svPerform').addEventListener('click', pfEnter);
 $('pfExit').addEventListener('click', () => pfExit());
@@ -5369,13 +5634,18 @@ $('pfRestart').addEventListener('click', () => { const k = pfOrder()[0]; if (k !
 $('pfCount').addEventListener('click', () => { PF.count = true; pfToast('쉬는 마디를 빠르기대로 셉니다'); pfRestMark(); });
 $('pfJump').addEventListener('click', () => { const rs = PF.rest; if (!rs || rs.i < 0) return; const k = pfOrder()[rs.i]; if (PF.src === 'mic' && PF.trk) pfTrkStart(rs.i); else pfSetPos(rs.i, 0); if (k != null) pfToast(`${state.bars[k].number}마디부터 따라갑니다`); });
 $('pfStage').addEventListener('pointerdown', ev => {
+  PF.down = { x: ev.clientX, y: ev.clientY }; pfZPop(false);
+  if (ev.pointerType === 'mouse' && PF.Z) PF.zTouch = true;
   if (PF.memo) { clearTimeout(PF.longT); PF.longAt = 0; return; }   // 390번: 메모 쓰기 중 — 누른 곳에 메모(pointerup)
   if (ev.button > 0 || PF.lock) return; PF.longAt = 0; const x = ev.clientX, y = ev.clientY;
   clearTimeout(PF.longT); PF.longT = setTimeout(() => { const k = pfHitBar({ target: document.elementFromPoint(x, y), clientX: x, clientY: y }); if (k >= 0) { PF.longAt = Date.now(); pfFrom(k); } }, 550);
 });
 $('pfStage').addEventListener('pointermove', ev => { if (PF.longT && ev.pressure !== 0 && Math.abs(ev.movementX) + Math.abs(ev.movementY) > 6) clearTimeout(PF.longT); });
+$('pfStage').addEventListener('pointercancel', () => { clearTimeout(PF.longT); if (PF.zTouch && !PF.tch) { PF.zTouch = false; } });
 $('pfStage').addEventListener('pointerup', ev => {
-  clearTimeout(PF.longT); if (Date.now() - PF.longAt < 600) return;
+  clearTimeout(PF.longT); if (ev.pointerType === 'mouse' && PF.zTouch) { PF.zTouch = false; if (PF.zPanned) PF.zp = Date.now() + 5000; }
+  if (Date.now() - PF.longAt < 600) return;
+  const dn = PF.down; PF.down = null; if ((dn && Math.hypot(ev.clientX - dn.x, ev.clientY - dn.y) > 10) || (PF.pinchEnd && Date.now() - PF.pinchEnd < 450)) return;   // 392번: 끌어 옮기기·두 손가락 확대는 누르기가 아님
   if (PF.memo) { if (ev.button > 0 || (ev.target.closest && ev.target.closest('.sv-memo')) || (MEMO.justEnded && Date.now() - MEMO.justEnded < 500)) return; const host = ev.target.closest && ev.target.closest('.pf-pg'); if (host) memoNewAt('pf', host, ev.clientX, ev.clientY); return; }
   const W = $('pfStage').clientWidth, x = ev.clientX - $('pfStage').getBoundingClientRect().left;
   if (x < W * 0.25) pfTurn(-1); else if (x > W * 0.75) pfTurn(1); else if (!PF.lock) pfBars(!$('pf').classList.contains('pf-bars'));   // 손 잠금: 가운데 누르기는 받지 않음(양옆과 페달만)
@@ -5401,10 +5671,11 @@ document.addEventListener('keydown', ev => {
     return;
   }
   if (d) { pfTurn(d); ev.preventDefault(); ev.stopPropagation(); }
-  else if (key === 'Escape') { pfExit(); ev.preventDefault(); }
+  else if (key === 'Escape') { if (!$('pfZoom').hidden) pfZPop(false); else pfExit(); ev.preventDefault(); }
+  else if (key === '+' || key === '=' || key === '-' || key === '0') { ev.preventDefault(); if (key === '0') pfZSet('page'); else pfZStep(key === '-' ? -1 : 1); }   // 392번
   else if (ev.code === 'Space') { ev.preventDefault(); ev.stopPropagation(); if (!$('pfPlay').hidden) $('pfPlay').click(); }
 }, true);
-window.addEventListener('resize', () => { if (PF.on && PF.view) { pfPrnFit(); PF.vkey = ''; if (PF.pos) pfSetPos(PF.pos.i, PF.pos.f); else pfShow(PF.view.slots.every(x => PF.vps.has(x.page)) ? PF.view : { slots: [{ page: PF.pages[0] }] }); } });
+window.addEventListener('resize', () => { if (PF.on && PF.view && pfZOn()) { pfPrnFit(); pfRedraw(); return; } if (PF.on && PF.view) { pfPrnFit(); PF.vkey = ''; if (PF.pos) pfSetPos(PF.pos.i, PF.pos.f); else pfShow(PF.view.slots.every(x => PF.vps.has(x.page)) ? PF.view : { slots: [{ page: PF.pages[0] }] }); } });
 document.addEventListener('visibilitychange', () => { if (PF.on && document.visibilityState === 'visible') pfNoSleep(true); });   // 다른 앱에 갔다 오면(Wake Lock은 wakeSync가 다시 잡음)
 $('pf').addEventListener('pointerdown', () => { if (PF.on && PF.ns && PF.ns.paused) pfNoSleep(true); }, true);   // 예비 동영상이 멈춰 있으면 다음 누르기에 다시
 // 391번: 화면 꺼짐 막기 예비 — Wake Lock이 없거나(옛 브라우저·앱 안 브라우저) 거절되거나, 아이폰·아이패드 홈 화면 앱(iOS 18.4 전은 요청은 되지만 화면이 꺼짐)
@@ -5423,7 +5694,7 @@ function pfNoSleep(on) {
     v.addEventListener('timeupdate', () => { if (v.currentTime > 0.5) v.currentTime = Math.random(); }); }   // 끝나지 않게 앞부분만 되풀이
   try { const r = v.play(); if (r && r.catch) r.catch(() => {}); } catch (e) {}
 }
-window.__pf = { PF, restAt: pfRestAt, myKeys: pfMyKeys, enter: pfEnter, exit: pfExit, ensureRef: pfEnsureRef, from: pfFrom, setPos: pfSetPos, turn: pfTurn, order: pfOrder, hear: pfSetHear, setOpen: pfSetOpen, status: pfStatus, look: pfSetLook, looks: pfLooks, memo: pfMemoSet, jump: pfJumpTo, hold: pfHold, wake: () => ({ s: !!WAKE.s, fail: WAKE.fail, ns: !!PF.ns, nsOn: !!PF.ns && !PF.ns.paused, need: pfNoSleepNeed() }),   // 시험용(test/pwperform.cjs·test/pffollow.mjs)
+window.__pf = { PF, restAt: pfRestAt, myKeys: pfMyKeys, enter: pfEnter, exit: pfExit, ensureRef: pfEnsureRef, from: pfFrom, setPos: pfSetPos, turn: pfTurn, order: pfOrder, hear: pfSetHear, setOpen: pfSetOpen, status: pfStatus, look: pfSetLook, looks: pfLooks, memo: pfMemoSet, jump: pfJumpTo, hold: pfHold, zoom: (m, s) => pfZSet(m, s), zstep: pfZStep, zfollow: () => pfZFollow(true), ztarget: () => pfZTarget(), wake: () => ({ s: !!WAKE.s, fail: WAKE.fail, ns: !!PF.ns, nsOn: !!PF.ns && !PF.ns.paused, need: pfNoSleepNeed() }),   // 시험용(test/pwperform.cjs·test/pffollow.mjs)
   async build(over) { const o = { ...playOpts(), from: state.bars[0].number, to: lastBar(), countIn: false, metronome: false, restCount: 'off', speed: 100, ...(over || {}) }; const r = await buildAudio(null, o);
     const u = new Uint8Array(await r.blob.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
     return { b64: btoa(s), barTimes: r.plan.barTimes.map(b => ({ abs: b.abs, idx: b.idx, number: b.number })), total: r.plan.total }; } };
