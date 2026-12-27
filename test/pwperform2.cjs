@@ -1,0 +1,87 @@
+const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리(샘플·pdf.js·Verovio·저장소) — 맥 등은 SW_ROOT로 바꿈
+// 388번: 연주모드 화면 시험(마이크 없이) — 처음 쓰는 기기는 설정 창부터, 위 막대 한 줄, 회색 지금 마디, 상태 칩·구석 점, 어두운 무대, 손 잠금, 자신 없으면 넘기지 않기, 페달 키 맞추기, 늦게 들어올 때 카드
+// node test/pwperform2.cjs [총보 접두어=9203ad49] [파트보 접두어=52f7f3f4] [그림 접두어]
+const { chromium, devices } = require('playwright'); const fs = require('fs'), path = require('path');
+const [preS = '9203ad49', preP = '52f7f3f4', shot = ''] = process.argv.slice(2), SM = __SWR + '/samples/';
+const pick = pre => { const t = '/tmp/pick-' + pre + '.pdf'; fs.copyFileSync(SM + fs.readdirSync(SM).find(f => f.startsWith(pre)), t); return t; };
+let bad = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) bad++; };
+async function open(b, ctxo, pre) {
+  const ctx = await b.newContext(ctxo); const p = await ctx.newPage(); p.errs = [];
+  p.on('pageerror', e => { p.errs.push(e.message); console.log('ERR', e.message); }); p.on('dialog', d => d.accept());
+  await p.route('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/**', r => { const f = r.request().url().split('pdfjs-dist@4.10.38/')[1].replace('.min.mjs', '.mjs'); r.fulfill({ path: __SWR + '/web/node_modules/pdfjs-dist/' + f, contentType: 'text/javascript' }); });
+  await p.route(/^https:\/\/(?!cdn\.jsdelivr).*/, r => r.abort());
+  await p.addInitScript(() => { window.__pfNoFs = 1; localStorage.setItem('hapju-tips-test', '1'); });
+  await p.goto('file://' + path.resolve('dist/index.html')); await p.waitForFunction(() => window.__appReady === 'ok');
+  await p.setInputFiles('#pdfInput', pick(pre));
+  await p.waitForFunction(() => /읽었습니다/.test(document.getElementById('fileInfo').textContent), null, { timeout: 200000 }); await p.waitForTimeout(800);
+  await p.evaluate(() => { const m = document.getElementById('msg'); if (m && !m.hidden) m.click(); });
+  return p;
+}
+const bars = p => p.evaluate(() => { document.getElementById('pf').classList.add('pf-bars'); clearTimeout(window.__pf.PF.hideT); });
+const enter = async p => { const vis = await p.evaluate(() => { const b = document.getElementById('svPerform'); return !!(b && b.offsetParent); }); if (vis) await p.click('#svPerform'); else await p.evaluate(() => window.__pf.enter()); await p.waitForFunction(() => window.__pf.PF.on && document.querySelector('#pfStage .pf-pg canvas'), null, { timeout: 30000 }); await p.waitForTimeout(300); };
+(async () => {
+  const b = await chromium.launch();
+  // ── 총보 · PC: 처음 쓰는 기기
+  let p = await open(b, { viewport: { width: 1280, height: 800 } }, preS);
+  await enter(p);
+  ok(await p.evaluate(() => !document.getElementById('pfSet').hidden), '처음 쓰는 기기는 설정 창부터');
+  ok(await p.evaluate(() => !window.__pf.PF.mic && !window.__pf.PF.started), '설정 창에서는 마이크를 아직 켜지 않음');
+  ok(await p.evaluate(() => [...document.querySelectorAll('#pfHear input')].map(i => i.value)[0] === 'all' && document.querySelector('#pfHear .pf-rad.on input').value === 'all'), '총보: 듣기 기본 = 합주');
+  ok(await p.evaluate(() => !!document.getElementById('pfHearOther') && document.getElementById('pfHearOther').options.length > 3), '총보: 다른 악기 혼자 연습 고르기 칸');
+  if (shot) await p.screenshot({ path: shot + '_set.png' });
+  // [직접]으로 고르고 시작(마이크 없이 화면만)
+  await p.click('#pfSrc button[data-src="hand"]'); await p.click('#pfGo'); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => document.getElementById('pfSet').hidden && window.__pf.PF.started), '[연주 시작]으로 설정 창 닫힘');
+  ok(await p.evaluate(() => JSON.parse(localStorage.getItem('hapju-perform')).src === 'hand'), '설정 저장');
+  const top = await p.evaluate(() => { const r = document.getElementById('pfTop').getBoundingClientRect(); return { h: r.height }; });
+  ok(top.h <= 64, `위 막대 한 줄(높이 ${Math.round(top.h)}px)`);
+  // 지금 마디: 회색, 선·꼬리표 없음
+  await p.evaluate(() => { const P = window.__pf.PF; P.src = 'beat'; window.__pf.setPos(3, 0.5); });
+  const hl = await p.evaluate(() => { const e = document.getElementById('pfHl'), cs = getComputedStyle(e); return { hid: e.hidden, bg: cs.backgroundColor, kids: e.children.length, ol: cs.outlineStyle }; });
+  ok(!hl.hid && /rgba\(0, 0, 0, 0\.08\)/.test(hl.bg) && hl.kids === 0 && hl.ol === 'none', `지금 마디 = 회색만(${hl.bg}, 자식 ${hl.kids})`);
+  ok(await p.evaluate(() => /^\d+마디$/.test(document.getElementById('pfChipBar').textContent)), '상태 칩에 지금 마디');
+  // 막대 숨기면 구석 점
+  await p.waitForTimeout(3900);
+  ok(await p.evaluate(() => !document.getElementById('pf').classList.contains('pf-bars') && !document.getElementById('pfDot').hidden), '3.5초 뒤 막대 숨고 구석 점');
+  // 자신 없으면 넘기지 않기
+  const r1 = await p.evaluate(() => { const P = window.__pf.PF, o = window.__pf.order(); P.src = 'mic'; const v0 = P.vkey; window.__pf.status('unsure'); let far = o.length - 1; window.__pf.setPos(far, 0); const v1 = P.vkey; window.__pf.status('follow'); window.__pf.setPos(far, 0); const v2 = P.vkey; window.__pf.status('off'); P.src = 'hand'; window.__pf.setPos(0, 0); return { v0, v1, v2 }; });
+  ok(r1.v0 === r1.v1 && r1.v2 !== r1.v1, `자신 없음이면 쪽 그대로, 확신하면 넘김(${r1.v0} → ${r1.v1} → ${r1.v2})`);
+  // 상태 칩 색
+  const chip = await p.evaluate(() => { window.__pf.status('follow'); const c = getComputedStyle(document.getElementById('pfMic')).backgroundColor; window.__pf.status('off'); return c; });
+  ok(/rgba\(60, 199, 154/.test(chip), '듣는 중 = 청록 칩');
+  // 페달 키 맞추기: Enter를 다음 쪽으로
+  await bars(p); await p.click('#pfSetBtn'); await p.click('#pfKeyLearn'); await p.keyboard.press('Enter'); await p.keyboard.press('Escape');
+  ok(await p.evaluate(() => window.__pf.PF.keys.next[0] === 'Enter' && !window.__pf.PF.learn), '페달 키 맞추기(다음 쪽 = Enter)');
+  await p.keyboard.press('PageDown'); ok(await p.evaluate(() => /PageDown 받음 · 다음 쪽/.test(document.getElementById('pfKeyTxt').textContent)), '설정 창에서 페달 누르면 받은 키 보여 줌');
+  await p.click('#pfSetX');
+  const pg0 = await p.evaluate(() => window.__pf.PF.vkey); await p.keyboard.press('Enter'); await p.waitForTimeout(200);
+  ok(await p.evaluate(v => window.__pf.PF.vkey !== v, pg0), 'Enter(맞춘 키)로 쪽 넘김');
+  // 어두운 무대
+  await bars(p); await p.click('#pfSetBtn'); await p.click('label:has(#pfDark)'); await p.click('label:has(#pfLockOn)'); await p.click('#pfSetX'); await p.waitForTimeout(300);
+  const dk = await p.evaluate(() => ({ dark: document.getElementById('pf').classList.contains('dark'), f: getComputedStyle(document.querySelector('#pfStage .pf-cv')).filter, lock: !document.getElementById('pfLock').hidden }));
+  ok(dk.dark && /sepia/.test(dk.f), '어두운 무대 보기(쪽 그림 sepia)'); ok(dk.lock, '손 잠금 표시');
+  if (shot) { await p.evaluate(() => { document.getElementById('pf').classList.remove('pf-bars'); document.getElementById('pfDot').hidden = false; }); await p.screenshot({ path: shot + '_dark.png' }); }
+  // 손 잠금: 가운데 누르기는 막대를 보이지 않음, 양옆은 넘김
+  await p.evaluate(() => window.__pf.PF.hideT && clearTimeout(window.__pf.PF.hideT)); await p.evaluate(() => document.getElementById('pf').classList.remove('pf-bars'));
+  await p.mouse.click(640, 400); await p.waitForTimeout(150);
+  ok(await p.evaluate(() => !document.getElementById('pf').classList.contains('pf-bars')), '손 잠금: 가운데 누르기 무시');
+  await p.evaluate(() => window.__pf.turn(-1)); const pg1 = await p.evaluate(() => window.__pf.PF.vkey); await p.mouse.click(1250, 400); await p.waitForTimeout(150);
+  ok(await p.evaluate(v => window.__pf.PF.vkey !== v, pg1), '손 잠금: 오른쪽 누르기는 넘김');
+  await p.click('#pfLock'); ok(await p.evaluate(() => document.getElementById('pf').classList.contains('pf-bars')), '[손 잠금] 단추로 막대 보임');
+  await p.evaluate(() => window.__pf.exit());
+  // 다시 들어가면 설정 창 없이 바로
+  await enter(p); ok(await p.evaluate(() => document.getElementById('pfSet').hidden && window.__pf.PF.dark && window.__pf.PF.lock), '두 번째부터는 저장한 설정으로 바로');
+  await p.evaluate(() => window.__pf.exit()); const e1 = p.errs.length; await p.context().close();
+  // ── 파트보 · 아이패드: 늦게 들어올 때 카드
+  p = await open(b, { ...devices['iPad Pro 11'] }, preP);
+  await p.evaluate(() => localStorage.setItem('hapju-perform', JSON.stringify({ v: 2, src: 'hand' })));
+  await enter(p);
+  ok(await p.evaluate(() => document.querySelectorAll('#pfHear input').length === 1 && /파트보만/.test(document.getElementById('pfHearNote').textContent)), '파트보: 듣기는 그 악기 + 합주 안내');
+  const w = await p.evaluate(() => { const P = window.__pf.PF; P.src = 'mic'; window.__pf.setPos(0, 0); window.__pf.status('wait'); const c = document.getElementById('pfWait'); return { on: !c.hidden, n: document.getElementById('pfWaitN').textContent, t: document.getElementById('pfWaitT').textContent, j: document.getElementById('pfJump').textContent }; });
+  ok(w.on && /마디 남음/.test(w.n) && /마디부터예요/.test(w.t), `늦게 들어올 때 카드: ${w.n} · ${w.t} · [${w.j}]`);
+  if (shot) await p.screenshot({ path: shot + '_wait.png' });
+  await p.click('#pfCount'); ok(await p.evaluate(() => document.getElementById('pfWait').hidden && window.__pf.PF.count), '[쉬는 마디 세기]로 카드 닫히고 세기');
+  await p.evaluate(() => { window.__pf.PF.src = 'hand'; window.__pf.status('off'); window.__pf.exit(); });
+  ok(e1 + p.errs.length === 0, `화면 오류 ${e1 + p.errs.length}`);
+  await b.close(); console.log(bad ? `FAIL ${bad}` : 'ALL OK'); process.exit(bad ? 1 : 0);
+})();

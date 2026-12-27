@@ -2168,61 +2168,124 @@ html:not(#_):not(#_) .savebox .save-format-row .btn { flex: 1 1 100%; margin-lef
 @media (min-width: 901px) and (max-width: 1199px) { html:not(#_):not(#_) .dock .dock-row > #dockLoop, html:not(#_):not(#_) .dock .dock-row > #abPick { margin-left: -9px; } }
 /* 386번(사용자 12-26): [전 구간] 켜짐(연주 범위 = 곡 전체) — [⟲ 구간 반복] 켬과 같은 노란 테두리·글자, 오른쪽 테두리가 [구간 반복] 밑에 가리지 않게 위로 */
 html:not(#_):not(#_) .dock .dock-range .range #rangeAll[aria-pressed="true"] { border-color: var(--hi); color: var(--hi); background: rgba(246, 214, 107, .12); font-weight: 600; position: relative; z-index: 2; }
-/* ---------- 388번 시안: 연주모드 ---------- */
+/* ---------- 388번: 연주모드(무대·합주에서 종이 악보 대신 보면대 위 태블릿으로 — 설계안 https://claude.ai/artifact/5Q12T6vQo15pGNWcYYJ859) ---------- */
 body.pf-on { overflow: hidden; }
-.pf { position: fixed; inset: 0; z-index: 3000; background: #2A2D33; color: var(--c-dock-ink); display: block; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.pf { position: fixed; inset: 0; z-index: 3000; background: #22252C; color: #F3F1EC; display: block; touch-action: manipulation; -webkit-user-select: none; user-select: none; font-family: var(--font-body); }
 .pf[hidden] { display: none; }
+.pf.dark { background: #0E0F12; }
 .pf-stage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 6px; padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0); }
 .pf-slot { flex: 1 1 0; height: 100%; display: flex; align-items: center; justify-content: center; position: relative; min-width: 0; }
 .pf-stage.two .pf-slot:first-child { justify-content: flex-end; } .pf-stage.two .pf-slot:last-child { justify-content: flex-start; }
 .pf-pg { position: relative; background: #fff; box-shadow: 0 2px 14px rgba(0, 0, 0, .35); flex: none; }
+.pf.dark .pf-pg { background: #D4CCBB; box-shadow: none; }
+.pf.dark .pf-cv { filter: sepia(.35) brightness(.8) contrast(1.05); }   /* 어두운 무대: 종이를 어둡고 따뜻하게(눈부심 줄임) */
 .pf-slot .pf-pg.pf-up, .pf-slot .pf-pg.pf-lo { position: absolute; }
 .pf-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.pf-pno { position: absolute; right: 6px; bottom: 4px; font: 600 11px/1 var(--font-body); color: #8a8f99; z-index: 1; }
-.pf-split { position: absolute; left: 0; right: 0; height: 3px; background: var(--c-primary); z-index: 3; }
-.pf-split span { position: absolute; left: 8px; top: 4px; padding: 2px 8px; border-radius: 999px; background: var(--c-primary); color: #fff; font: 700 12px/18px var(--font-body); white-space: nowrap; }
-.pf-hl { position: absolute; z-index: 2; border-radius: 4px; background: rgba(242, 193, 78, .20); outline: 3px solid #E0A100; pointer-events: none; }
-.pf-hl b { position: absolute; left: -3px; top: -22px; padding: 0 7px; border-radius: 4px 4px 0 0; background: #E0A100; color: #fff; font: 800 13px/22px var(--font-body); }
-.pf-hl i { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1px; background: #D6453A; border-radius: 2px; }
-.pf-hl i[hidden] { display: none; }
-.pf-top, .pf-bot { position: absolute; left: 0; right: 0; z-index: 5; display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: rgba(27, 31, 42, .92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: transform .2s, opacity .2s; flex-wrap: wrap; }
-.pf-top { top: 0; padding-top: max(8px, env(safe-area-inset-top, 0px)); }
-.pf-bot { bottom: 0; padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)); font: 500 13px/1.3 var(--font-body); color: var(--c-dock-ink-2); }
-.pf:not(.pf-bars) .pf-top { transform: translateY(-100%); opacity: 0; pointer-events: none; }
-.pf:not(.pf-bars) .pf-bot { transform: translateY(100%); opacity: 0; pointer-events: none; }
-.pf .btn { background: var(--c-dock-2); color: var(--c-dock-ink); border: 1px solid var(--c-dock-line); min-height: 36px; padding: 0 12px; border-radius: 10px; display: inline-flex; align-items: center; gap: 4px; font: 600 14px/1 var(--font-body); }
-.pf .btn[aria-pressed="true"] { background: var(--c-play); color: var(--c-play-ink); border-color: var(--c-play); }
-.pf-seg { display: inline-flex; } .pf-seg .btn { border-radius: 0; margin-left: -1px; } .pf-seg .btn:first-child { border-radius: 10px 0 0 10px; margin-left: 0; } .pf-seg .btn:last-child { border-radius: 0 10px 10px 0; }
+.pf-pno { position: absolute; right: 6px; bottom: 4px; font: 600 11px/1 var(--font-body); color: #6A707C; z-index: 1; }
+.pf-split { position: absolute; left: 0; right: 0; height: 4px; margin-top: -2px; background: #22252C; z-index: 3; }
+.pf-split span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 3px 12px; border-radius: 999px; background: #2A2F3D; color: #D5D9E2; font: 600 12px/18px var(--font-body); white-space: nowrap; }
+/* 지금 마디: 선·꼬리표 없이, 종이보다 조금 짙은 회색으로만(사용자 12-27 — 이질감 없이 자리만) */
+.pf-hl { position: absolute; z-index: 2; border-radius: 3px; background: rgba(0, 0, 0, .08); pointer-events: none; }
+.pf.dark .pf-hl { background: rgba(0, 0, 0, .12); }
+.pf-in { position: absolute; z-index: 2; border-radius: 3px; background: rgba(52, 70, 168, .10); pointer-events: none; }   /* 내 악기가 들어갈 마디: 아주 옅은 쪽빛 */
+/* 위 막대(한 줄, 떠 있는 어두운 판)·아래 줄 — 3.5초 뒤 숨고 가운데를 누르면 다시 */
+.pf-top, .pf-bot { position: absolute; z-index: 5; display: flex; align-items: center; gap: 8px; transition: transform .2s, opacity .2s; }
+.pf-top { top: max(10px, env(safe-area-inset-top, 0px)); left: 12px; right: 12px; min-height: 60px; box-sizing: border-box; padding: 6px 8px; border-radius: 14px; background: rgba(27, 31, 42, .96); box-shadow: 0 6px 20px rgba(0, 0, 0, .35); }
+.pf-bot { bottom: max(10px, env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); width: min(920px, calc(100% - 24px)); box-sizing: border-box; padding: 9px 16px; border-radius: 12px; background: rgba(27, 31, 42, .92); font: 500 13px/1.3 var(--font-body); color: #A9AFBD; gap: 14px; }
+.pf:not(.pf-bars) .pf-top { transform: translateY(calc(-100% - 24px)); opacity: 0; pointer-events: none; }
+.pf:not(.pf-bars) .pf-bot { transform: translate(-50%, calc(100% + 24px)); opacity: 0; pointer-events: none; }
+.pf .btn { background: rgba(255, 255, 255, .08); color: #F3F1EC; border: 0; min-height: 44px; min-width: 44px; padding: 0 12px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font: 600 14px/1 var(--font-body); white-space: nowrap; box-shadow: none; }
+.pf .btn.pf-pri { background: #3446A8; color: #fff; }
+.pf-ttl { display: flex; flex-direction: column; gap: 3px; padding-left: 12px; border-left: 1px solid rgba(255, 255, 255, .14); min-width: 0; }
+.pf-ttl b { font: 700 15px/1.2 var(--font-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 30vw; }
+.pf-ttl small { font: 500 12px/1.2 var(--font-body); color: #A9AFBD; white-space: nowrap; }
 .pf-sp { flex: 1; }
-.pf-mic { display: inline-flex; align-items: center; gap: 8px; font: 600 13px/1.2 var(--font-body); color: var(--c-dock-ink-2); }
-.pf-mic[hidden] { display: none; }
-.pf-lvl { width: 54px; height: 8px; border-radius: 4px; background: var(--c-dock-line); overflow: hidden; } .pf-lvl i { display: block; height: 100%; width: 0; background: #5BC08F; }
-.pf-mic[data-st="follow"] #pfMicTxt { color: #7BD8A8; } .pf-mic[data-st="unsure"] #pfMicTxt { color: #F2C14E; } .pf-mic[data-st="lost"] #pfMicTxt, .pf-mic[data-st="err"] #pfMicTxt { color: #FF8A7A; }
-.pf-halfl, .pf-turnl { font: 600 13px/1 var(--font-body); color: var(--c-dock-ink-2); display: inline-flex; align-items: center; gap: 4px; }
-.pf-turnl select { background: var(--c-dock-2); color: var(--c-dock-ink); border: 1px solid var(--c-dock-line); border-radius: 8px; min-height: 32px; }
-.pf-pos { font-weight: 700; color: var(--c-dock-ink); white-space: nowrap; }
-.pf-prog { flex: 1; height: 6px; border-radius: 3px; background: var(--c-dock-line); overflow: hidden; min-width: 80px; } .pf-prog i { display: block; height: 100%; width: 0; background: var(--c-play); }
+/* 상태 칩(색 = 상태): 꺼짐 회색 · 준비·기다림 하늘 · 듣는 중 청록 · 자신 없음 송화 · 놓침 주홍 */
+.pf-chip { display: inline-flex; align-items: center; gap: 10px; height: 42px; box-sizing: border-box; padding: 0 16px; border-radius: 999px; background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); min-width: 0; max-width: 48vw; }
+.pf-chip b { font: 700 14px/1.1 var(--font-body); color: #D5D9E2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.pf-chip-bar { font: 700 15px/1 var(--font-body); color: #F3F1EC; white-space: nowrap; display: inline-flex; align-items: center; gap: 10px; } .pf-chip-bar:empty { display: none; }
+.pf-chip-bar::before { content: ''; width: 1px; height: 16px; background: rgba(255, 255, 255, .2); }
+.pf-chip small { font: 500 13px/1 var(--font-body); color: #A9AFBD; white-space: nowrap; } .pf-chip small:empty { display: none; }
+.pf-lvl { display: inline-flex; align-items: flex-end; gap: 2px; height: 18px; flex: none; } .pf-lvl[hidden] { display: none; }
+.pf-lvl i { width: 3px; height: 4px; border-radius: 1px; background: rgba(255, 255, 255, .3); }
+.pf-chip[data-st="ask"], .pf-chip[data-st="prep"], .pf-chip[data-st="wait"] { background: rgba(143, 160, 255, .16); box-shadow: inset 0 0 0 1px rgba(143, 160, 255, .45); }
+.pf-chip[data-st="ask"] b, .pf-chip[data-st="prep"] b, .pf-chip[data-st="wait"] b { color: #C3CCFF; } .pf-chip[data-st="wait"] .pf-lvl i { background: #8FA0FF; }
+.pf-chip[data-st="follow"] { background: rgba(60, 199, 154, .14); box-shadow: inset 0 0 0 1px rgba(60, 199, 154, .45); } .pf-chip[data-st="follow"] b { color: #8EE6C4; } .pf-chip[data-st="follow"] .pf-lvl i { background: #3CC79A; }
+.pf-chip[data-st="unsure"] { background: rgba(242, 193, 78, .16); box-shadow: inset 0 0 0 1px rgba(242, 193, 78, .45); } .pf-chip[data-st="unsure"] b { color: #F5D88A; } .pf-chip[data-st="unsure"] .pf-lvl i { background: #F2C14E; }
+.pf-chip[data-st="lost"], .pf-chip[data-st="err"] { background: rgba(240, 123, 63, .18); box-shadow: inset 0 0 0 1px rgba(240, 123, 63, .5); } .pf-chip[data-st="lost"] b, .pf-chip[data-st="err"] b { color: #F6B08B; }
+.pf-pos { white-space: nowrap; } .pf-pos b { color: #F3F1EC; font-size: 14px; }
+.pf-prog { flex: 1; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .14); overflow: hidden; min-width: 80px; } .pf-prog i { display: block; height: 100%; width: 0; background: #F2C14E; border-radius: 3px; }
 .pf-hint { white-space: nowrap; }
-.pf-toast { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 6; padding: 10px 18px; border-radius: 12px; background: rgba(27, 31, 42, .9); color: #fff; font: 700 16px/1.3 var(--font-body); pointer-events: none; }
-.pf-toast[hidden] { display: none; }
-@media (max-width: 700px) { .pf-top .btn span, .pf-hint { display: none; } .pf-top { gap: 6px; padding-left: 8px; padding-right: 8px; } .pf-turnl { display: none; } .pf-mic #pfMicTxt { max-width: 46vw; } }
-.pf-in { position: absolute; z-index: 2; border-radius: 4px; outline: 3px dashed var(--c-primary); background: rgba(52, 70, 168, .08); pointer-events: none; }
-.pf-in b { position: absolute; left: -3px; bottom: 100%; margin-bottom: 3px; padding: 0 7px; border-radius: 4px; background: var(--c-primary); color: #fff; font: 800 12px/20px var(--font-body); white-space: nowrap; }
-.pf-hl.rest { background: rgba(160, 160, 160, .12); outline-color: #9AA0AA; } .pf-hl.rest b { background: #8A909A; }
-.pf-rest { position: absolute; z-index: 6; right: 14px; bottom: 58px; padding: 8px 14px; border-radius: 12px; background: var(--c-primary); color: #fff; font: 800 16px/1.2 var(--font-body); box-shadow: 0 4px 16px rgba(0, 0, 0, .35); pointer-events: none; }
+/* 막대를 숨기면(공연 중) 구석의 작은 점 색으로만 상태를 알림 */
+.pf-dot { position: absolute; z-index: 4; right: max(14px, env(safe-area-inset-right, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px)); height: 26px; box-sizing: border-box; padding: 0 10px; border-radius: 999px; background: rgba(14, 15, 18, .82); display: inline-flex; align-items: center; gap: 6px; font: 600 12px/1 var(--font-body); color: #A9AFBD; pointer-events: none; }
+.pf-dot[hidden] { display: none; } .pf-dot span:empty { display: none; }
+.pf-dot i { width: 8px; height: 8px; border-radius: 50%; background: #8B91A0; }
+.pf[data-st="ask"] .pf-dot i, .pf[data-st="prep"] .pf-dot i, .pf[data-st="wait"] .pf-dot i { background: #8FA0FF; } .pf[data-st="follow"] .pf-dot i { background: #2E9E78; }
+.pf[data-st="unsure"] .pf-dot i { background: #D9A21B; } .pf[data-st="lost"] .pf-dot i, .pf[data-st="err"] .pf-dot i { background: #E0622A; }
+.pf-lock { position: absolute; z-index: 4; left: max(14px, env(safe-area-inset-left, 0px)); bottom: max(10px, env(safe-area-inset-bottom, 0px)); height: 34px; box-sizing: border-box; padding: 0 12px; border: 0; border-radius: 999px; background: rgba(14, 15, 18, .82); color: #A9AFBD; font: 600 12px/1 var(--font-body); display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+.pf-lock[hidden] { display: none; } .pf-lock .ic { width: 14px; height: 14px; }
+.pf.pf-bars .pf-lock { bottom: max(64px, calc(env(safe-area-inset-bottom, 0px) + 56px)); }
+.pf-rest { position: absolute; z-index: 6; right: 14px; bottom: 64px; padding: 8px 14px; border-radius: 12px; background: rgba(27, 31, 42, .92); color: #fff; font: 700 15px/1.2 var(--font-body); box-shadow: 0 4px 16px rgba(0, 0, 0, .35); pointer-events: none; }
 .pf-rest[hidden] { display: none; }
-.pf-hearl, .pf-ratel { font: 600 13px/1 var(--font-body); color: var(--c-dock-ink-2); display: inline-flex; align-items: center; gap: 4px; }
-.pf-hearl[hidden], .pf-ratel[hidden] { display: none; }
-.pf-hearl select, .pf-ratel select { background: var(--c-dock-2); color: var(--c-dock-ink); border: 1px solid var(--c-dock-line); border-radius: 8px; min-height: 32px; max-width: 46vw; }
-.pf .btn.pf-count { background: var(--c-primary); border-color: var(--c-primary); color: #fff; }
-.pf-parttip { color: #F2C14E; }
+/* 내 악기가 늦게 들어올 때: 남은 마디·들어갈 마디 카드 */
+.pf-wait { position: absolute; z-index: 6; left: 50%; bottom: max(72px, calc(env(safe-area-inset-bottom, 0px) + 64px)); transform: translateX(-50%); width: min(640px, calc(100% - 32px)); box-sizing: border-box; padding: 18px 20px; border-radius: 18px; background: rgba(27, 31, 42, .97); box-shadow: 0 12px 36px rgba(0, 0, 0, .45); display: flex; flex-direction: column; gap: 12px; }
+.pf-wait[hidden] { display: none; }
+.pf-wait-h { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; } .pf-wait-h b { font: 700 26px/1.15 var(--font-body); color: #F2C14E; } .pf-wait-h span { font: 500 16px/1.35 var(--font-body); }
+.pf-wait p { margin: 0; font: 400 14px/1.6 var(--font-body); color: #C9CED8; }
+.pf-wait-b { display: flex; gap: 10px; flex-wrap: wrap; } .pf-wait-b .btn { min-height: 48px; font-size: 15px; }
+/* 설정 창 */
+.pf-set { position: absolute; inset: 0; z-index: 8; background: rgba(10, 11, 14, .62); display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: max(16px, env(safe-area-inset-top, 0px)) 12px 16px; box-sizing: border-box; }
+.pf-set[hidden] { display: none; }
+.pf-set-in { width: min(1080px, 100%); margin: auto 0; box-sizing: border-box; padding: 20px 28px 18px; border-radius: 20px; background: #FBFAF7; color: #1B1F2A; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); display: flex; flex-direction: column; gap: 16px; -webkit-user-select: none; user-select: none; }
+.pf-set-h { display: flex; align-items: flex-start; gap: 16px; } .pf-set-h > div { flex: 1; }
+.pf-set h2 { margin: 0; font: 700 22px/1.3 var(--font-body); color: #1B1F2A; }
+.pf-set h3 { margin: 0 0 10px; font: 700 15px/1.3 var(--font-body); color: #1B1F2A; }
+.pf-set p { margin: 6px 0 0; font: 400 13px/1.55 var(--font-body); color: #5A6070; }
+.pf-set .btn { background: #ECE9E2; color: #1B1F2A; } .pf-set .btn.pf-pri { background: #3446A8; color: #fff; min-height: 48px; padding: 0 24px; font-size: 16px; }
+.pf-set-g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+.pf-col { display: flex; flex-direction: column; gap: 18px; min-width: 0; } .pf-set section[hidden] { display: none; }
+.pf-opts { display: flex; flex-direction: column; gap: 8px; }
+.pf-opts button { display: flex; align-items: center; gap: 12px; min-height: 52px; box-sizing: border-box; padding: 8px 12px; border-radius: 12px; border: 1px solid #E2DED5; background: #fff; color: #1B1F2A; text-align: left; font: inherit; cursor: pointer; }
+.pf-opts button[aria-pressed="true"] { border: 2px solid #3446A8; padding: 7px 11px; background: #EEF0FA; }
+.pf-opts i { width: 36px; height: 36px; border-radius: 10px; background: #F1EFE9; color: #3446A8; display: flex; align-items: center; justify-content: center; flex: none; } .pf-opts [aria-pressed="true"] i { background: #3446A8; color: #fff; }
+.pf-opts span, .pf-rad > span, .pf-sw > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pf-opts b, .pf-rad b { font: 700 15px/1.3 var(--font-body); } .pf-sw b { font: 700 14px/1.3 var(--font-body); }
+.pf-opts small, .pf-rad small, .pf-sw small { font: 400 13px/1.45 var(--font-body); color: #5A6070; }
+.pf-chips { display: flex; gap: 6px; } .pf-chips button { flex: 1; min-height: 40px; border-radius: 10px; border: 1px solid #E2DED5; background: #fff; color: #1B1F2A; font: 500 14px/1 var(--font-body); cursor: pointer; padding: 0; }
+.pf-chips [aria-pressed="true"] { border: 2px solid #3446A8; background: #EEF0FA; color: #26348A; font-weight: 700; }
+.pf-radios { display: flex; flex-direction: column; gap: 8px; }
+.pf-rad { display: flex; align-items: center; gap: 10px; min-height: 56px; box-sizing: border-box; padding: 8px 12px; border-radius: 12px; border: 1px solid #E2DED5; background: #fff; cursor: pointer; }
+.pf-rad.on { border: 2px solid #3446A8; padding: 7px 11px; background: #EEF0FA; } .pf-rad > span { flex: 1; }
+.pf-rad input { width: 18px; height: 18px; margin: 0; accent-color: #3446A8; flex: none; }
+.pf-rad em { font: normal 500 12px/1 var(--font-body); color: #3446A8; background: #E3E7F8; padding: 4px 8px; border-radius: 999px; white-space: nowrap; }
+.pf-rad select { margin-top: 4px; min-height: 36px; border: 1px solid #E2DED5; border-radius: 8px; background: #fff; color: #1B1F2A; max-width: 100%; font: 500 14px var(--font-body); }
+.pf-set p.pf-note { margin: 0; padding: 10px 12px; border-radius: 10px; background: #FDF3D7; color: #5E4100; } .pf-note:empty { display: none; }
+.pf-seg2 { display: flex; gap: 2px; padding: 3px; border-radius: 11px; background: #ECE9E2; }
+.pf-seg2 button { flex: 1; min-height: 40px; border: 0; border-radius: 8px; background: none; color: #4A5060; font: 500 13px/1.2 var(--font-body); cursor: pointer; padding: 0 4px; }
+.pf-seg2 [aria-pressed="true"] { background: #fff; color: #1B1F2A; font-weight: 700; box-shadow: 0 1px 3px rgba(27, 31, 42, .18); }
+.pf-sw { display: flex; align-items: center; gap: 12px; margin-top: 12px; cursor: pointer; } .pf-sw > span { flex: 1; }
+.pf-sw input { -webkit-appearance: none; appearance: none; width: 52px; height: 32px; flex: none; border-radius: 16px; background: #C9C5BC; position: relative; cursor: pointer; margin: 0; transition: background .15s; }
+.pf-sw input::after { content: ''; position: absolute; left: 3px; top: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .15s; }
+.pf-sw input:checked { background: #3446A8; } .pf-sw input:checked::after { transform: translateX(20px); }
+.pf-sw input:focus-visible, .pf-set button:focus-visible, .pf-rad input:focus-visible { outline: 3px solid #9AA8F5; outline-offset: 2px; }
+.pf-lab { display: block; margin: 14px 0 8px; font: 500 13px/1.3 var(--font-body); color: #4A5060; }
+.pf-stg { padding: 12px 16px 14px; border-radius: 14px; background: #F1EFE9; } .pf-stg .pf-sw { margin-top: 0; }
+.pf-set-f { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid #E2DED5; font: 500 13px/1.3 var(--font-body); color: #4A5060; }
+.pf-set-f b { color: #1B1F2A; font-size: 14px; } .pf-set-f > .ic { color: #3446A8; }
+.pf-lvl2 { width: 110px; height: 8px; border-radius: 4px; background: #ECE9E2; overflow: hidden; } .pf-lvl2 i { display: block; height: 100%; width: 0; background: #2E9E78; }
+.pf-vl { width: 1px; height: 28px; background: #E2DED5; margin: 0 4px; }
+#pfKeyTxt.learn { color: #26348A; font-weight: 700; }
+.pf-toast { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 9; padding: 10px 18px; border-radius: 12px; background: rgba(27, 31, 42, .92); color: #fff; font: 700 16px/1.3 var(--font-body); pointer-events: none; max-width: calc(100% - 40px); text-align: center; }
+.pf-toast[hidden] { display: none; }
+@media (max-width: 1100px) { .pf-hint { display: none; } .pf-ttl b { max-width: 22vw; } }
+@media (max-width: 900px) { .pf-set-g { grid-template-columns: minmax(0, 1fr); gap: 18px; } .pf-set-in { padding: 18px 16px; } .pf-chip small { display: none; } }
+@media (max-width: 700px) { .pf-top .btn span, .pf-ttl { display: none; } .pf-top { left: 6px; right: 6px; gap: 6px; padding: 4px 6px; min-height: 52px; } .pf-chip { padding: 0 12px; max-width: 58vw; } .pf-rest { bottom: 16px; right: 10px; font-size: 14px; } .pf-set-f .pf-vl { display: none; } }
 @media (min-width: 1101px) { body.ed-open .score-view.sv-editing .sv-tools #svPerform { display: none; } }   /* 363번처럼: 검사기가 열려 좁으면 뺌 */
 @media (max-width: 900px) { .score-view:not(.sv-full) .sv-tools:not(.open) > #svPerform { display: none; } }   /* 휴대폰: [보기 설정 ▾] 안에 */
-@media (max-width: 700px) { .pf-ratel, .pf-parttip { display: none; } .pf-rest { bottom: 16px; right: 10px; font-size: 14px; } }
 </style>
 
 <!-- 374번: 선 아이콘 한 벌(Lucide, ISC 허가 https://lucide.dev — 무료, 저작권 표시 뒤 자유롭게 씀). 쓰는 법: <svg class="ic"><use href="#i-이름"/></svg>, 코드에서는 IC('이름') -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><symbol id="i-sticky-note" viewBox="0 0 24 24"><path d="M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z"/> <path d="M15 3v5a1 1 0 0 0 1 1h5"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/> <path d="m15 5 4 4"/></symbol><symbol id="i-maximize" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"/> <path d="M21 8V5a2 2 0 0 0-2-2h-3"/> <path d="M3 16v3a2 2 0 0 0 2 2h3"/> <path d="M16 21h3a2 2 0 0 0 2-2v-3"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/> <path d="m6 6 12 12"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/> <path d="M12 16v-4"/> <path d="M12 8h.01"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/> <path d="M3 11v-1a4 4 0 0 1 4-4h14"/> <path d="m7 22-4-4 4-4"/> <path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol><symbol id="i-headphones" viewBox="0 0 24 24"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></symbol><symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/> <path d="M12 9v4"/> <path d="M12 17h.01"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/> <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/> <path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol><symbol id="i-keyboard" viewBox="0 0 24 24"><path d="M10 8h.01"/> <path d="M12 12h.01"/> <path d="M14 8h.01"/> <path d="M16 12h.01"/> <path d="M18 8h.01"/> <path d="M6 8h.01"/> <path d="M7 16h10"/> <path d="M8 12h.01"/> <rect width="20" height="16" x="2" y="4" rx="2"/></symbol><symbol id="i-undo-2" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6"/> <path d="M14 11v6"/> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/> <path d="M3 6h18"/> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M3 5h.01"/> <path d="M3 12h.01"/> <path d="M3 19h.01"/> <path d="M8 5h13"/> <path d="M8 12h13"/> <path d="M8 19h13"/></symbol><symbol id="i-circle-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/> <path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/> <path d="M12 17h.01"/></symbol><symbol id="i-folder-open" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-mouse-pointer-2" viewBox="0 0 24 24"><path d="M13.97 15.76a3 3 0 0 1 1.8-1.8l5.71-2.08a1 1 0 0 0-.1-1.8l-17-7a1 1 0 0 0-1.3 1.3l7 17a1 1 0 0 0 1.86-.04z" /></symbol><symbol id="i-volume-2" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <path d="M16 9a5 5 0 0 1 0 6" /> <path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></symbol><symbol id="i-volume-x" viewBox="0 0 24 24"><path d="M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z" /> <path d="m16.5 14.5 5-5" /> <path d="m16.5 9.5 5 5" /></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-audio-lines" viewBox="0 0 24 24"><path d="M2 10v3" /> <path d="M6 6v11" /> <path d="M10 3v18" /> <path d="M14 8v7" /> <path d="M18 5v13" /> <path d="M22 10v3" /></symbol><symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4" /> <path d="M3.34 19a10 10 0 1 1 17.32 0" /></symbol><symbol id="i-sliders-horizontal" viewBox="0 0 24 24"><path d="M10 5H3" /> <path d="M12 19H3" /> <path d="M14 3v4" /> <path d="M16 17v4" /> <path d="M21 12h-9" /> <path d="M21 19h-5" /> <path d="M21 5h-7" /> <path d="M8 10v4" /> <path d="M8 12H3" /></symbol><symbol id="i-square-plus" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M8 12h8" /> <path d="M12 8v8" /></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 2v13" /> <path d="m16 6-4-4-4 4" /> <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" /></symbol><symbol id="i-ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" /> <circle cx="19" cy="12" r="1" /> <circle cx="5" cy="12" r="1" /></symbol><symbol id="i-ellipsis-vertical" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" /> <circle cx="12" cy="5" r="1" /> <circle cx="12" cy="19" r="1" /></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 12h16" /> <path d="M4 18h16" /> <path d="M4 6h16" /></symbol><symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 19v3"/> <path d="M19 10v2a7 7 0 0 1-14 0v-2"/> <rect x="9" y="2" width="6" height="13" rx="3"/></symbol><symbol id="i-mic-off" viewBox="0 0 24 24"><path d="M12 19v3"/> <path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/> <path d="M16.95 16.95A7 7 0 0 1 5 12v-2"/> <path d="M18.89 13.23A7 7 0 0 0 19 12v-2"/> <path d="m2 2 20 20"/> <path d="M9 9v3a3 3 0 0 0 5.12 2.12"/></symbol><symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 5v16"/> <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/> <path d="M14 2v5a1 1 0 0 0 1 1h5"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="3" width="5" height="18" rx="1"/> <rect x="5" y="3" width="5" height="18" rx="1"/></symbol><symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/> <path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/> <path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/> <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></symbol><symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/> <path d="M3 3v5h5"/></symbol><symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol><symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19"/> <circle cx="18" cy="16" r="3"/> <circle cx="6" cy="19" r="3"/></symbol><symbol id="i-ear" viewBox="0 0 24 24"><path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0"/> <path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><symbol id="i-sticky-note" viewBox="0 0 24 24"><path d="M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z"/> <path d="M15 3v5a1 1 0 0 0 1 1h5"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/> <path d="m15 5 4 4"/></symbol><symbol id="i-maximize" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"/> <path d="M21 8V5a2 2 0 0 0-2-2h-3"/> <path d="M3 16v3a2 2 0 0 0 2 2h3"/> <path d="M16 21h3a2 2 0 0 0 2-2v-3"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/> <path d="m6 6 12 12"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/> <path d="M12 16v-4"/> <path d="M12 8h.01"/></symbol><symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/> <path d="M3 11v-1a4 4 0 0 1 4-4h14"/> <path d="m7 22-4-4 4-4"/> <path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol><symbol id="i-headphones" viewBox="0 0 24 24"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></symbol><symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/> <path d="M12 9v4"/> <path d="M12 17h.01"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/> <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/> <path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol><symbol id="i-keyboard" viewBox="0 0 24 24"><path d="M10 8h.01"/> <path d="M12 12h.01"/> <path d="M14 8h.01"/> <path d="M16 12h.01"/> <path d="M18 8h.01"/> <path d="M6 8h.01"/> <path d="M7 16h10"/> <path d="M8 12h.01"/> <rect width="20" height="16" x="2" y="4" rx="2"/></symbol><symbol id="i-undo-2" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/></symbol><symbol id="i-trash-2" viewBox="0 0 24 24"><path d="M10 11v6"/> <path d="M14 11v6"/> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/> <path d="M3 6h18"/> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><path d="M3 5h.01"/> <path d="M3 12h.01"/> <path d="M3 19h.01"/> <path d="M8 5h13"/> <path d="M8 12h13"/> <path d="M8 19h13"/></symbol><symbol id="i-circle-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/> <path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/> <path d="M12 17h.01"/></symbol><symbol id="i-folder-open" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-mouse-pointer-2" viewBox="0 0 24 24"><path d="M13.97 15.76a3 3 0 0 1 1.8-1.8l5.71-2.08a1 1 0 0 0-.1-1.8l-17-7a1 1 0 0 0-1.3 1.3l7 17a1 1 0 0 0 1.86-.04z" /></symbol><symbol id="i-volume-2" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <path d="M16 9a5 5 0 0 1 0 6" /> <path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></symbol><symbol id="i-volume-x" viewBox="0 0 24 24"><path d="M11 4.702a.7.7 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.7.7 0 0 0 11 19.298z" /> <path d="m16.5 14.5 5-5" /> <path d="m16.5 9.5 5 5" /></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol><symbol id="i-audio-lines" viewBox="0 0 24 24"><path d="M2 10v3" /> <path d="M6 6v11" /> <path d="M10 3v18" /> <path d="M14 8v7" /> <path d="M18 5v13" /> <path d="M22 10v3" /></symbol><symbol id="i-gauge" viewBox="0 0 24 24"><path d="m12 14 4-4" /> <path d="M3.34 19a10 10 0 1 1 17.32 0" /></symbol><symbol id="i-sliders-horizontal" viewBox="0 0 24 24"><path d="M10 5H3" /> <path d="M12 19H3" /> <path d="M14 3v4" /> <path d="M16 17v4" /> <path d="M21 12h-9" /> <path d="M21 19h-5" /> <path d="M21 5h-7" /> <path d="M8 10v4" /> <path d="M8 12H3" /></symbol><symbol id="i-square-plus" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /> <path d="M8 12h8" /> <path d="M12 8v8" /></symbol><symbol id="i-share" viewBox="0 0 24 24"><path d="M12 2v13" /> <path d="m16 6-4-4-4 4" /> <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" /></symbol><symbol id="i-ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" /> <circle cx="19" cy="12" r="1" /> <circle cx="5" cy="12" r="1" /></symbol><symbol id="i-ellipsis-vertical" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" /> <circle cx="12" cy="5" r="1" /> <circle cx="12" cy="19" r="1" /></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 12h16" /> <path d="M4 18h16" /> <path d="M4 6h16" /></symbol><symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 19v3"/> <path d="M19 10v2a7 7 0 0 1-14 0v-2"/> <rect x="9" y="2" width="6" height="13" rx="3"/></symbol><symbol id="i-mic-off" viewBox="0 0 24 24"><path d="M12 19v3"/> <path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"/> <path d="M16.95 16.95A7 7 0 0 1 5 12v-2"/> <path d="M18.89 13.23A7 7 0 0 0 19 12v-2"/> <path d="m2 2 20 20"/> <path d="M9 9v3a3 3 0 0 0 5.12 2.12"/></symbol><symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 5v16"/> <path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/> <path d="M14 2v5a1 1 0 0 0 1 1h5"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><rect x="14" y="3" width="5" height="18" rx="1"/> <rect x="5" y="3" width="5" height="18" rx="1"/></symbol><symbol id="i-hand" viewBox="0 0 24 24"><path d="M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2"/> <path d="M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2"/> <path d="M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8"/> <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></symbol><symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/> <path d="M3 3v5h5"/></symbol><symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol><symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol><symbol id="i-music" viewBox="0 0 24 24"><path d="M21 16V3a1 1 0 0 0-1.28-.96l-10 2.917a1 1 0 0 0-.72.96V19"/> <circle cx="18" cy="16" r="3"/> <circle cx="6" cy="19" r="3"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/> <path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol><symbol id="i-ear" viewBox="0 0 24 24"><path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0"/> <path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 1 1 0 4"/></symbol></svg>
 <div class="app2" id="app2">
   <div class="msg openext" id="bootMsg" role="alert"><span id="bootText">이 화면에서는 프로그램이 실행되지 않습니다. 카카오톡·파일 앱·메일에서 html 파일을 누르면 미리보기로 열려 버튼이 동작하지 않습니다. 컴퓨터에서는 파일을 내려받아 두 번 누르면 브라우저에서 열리고, 안드로이드는 파일을 저장한 뒤 [다른 앱으로 열기] → Chrome을 고르세요. 아이폰·아이패드는 파일로는 열 수 없어 웹 주소(링크)로 열어야 합니다.</span>
     <a class="btn primary" id="bootOpen" href="https://commst.github.io/scoreworks/" target="_blank" rel="noopener">브라우저에서 실행</a></div>
@@ -2413,6 +2476,9 @@ body.pf-on { overflow: hidden; }
     <dl>
       <dt>휴대폰: 재생하면 악보만 보기 <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=61" target="_blank" rel="noopener" title="사용설명서 61쪽 열기">설명서 61쪽</a></dt>
       <dd>휴대폰·태블릿 세로에서 재생하면 위 막대·보기 단추·도구·마디 정보 줄이 접히고 악보가 화면을 채웁니다. 위 가운데 <b>[▾ 도구]</b>를 누르면 다시 보이고, 멈추면 저절로 돌아옵니다. 싫으면 [보기 설정 ▾]의 <b>재생하면 악보만 보기</b>를 끄세요. 휴대폰에서는 [확인 n]도 [보기 설정 ▾] 안에 있습니다. 가로로 들면 위 줄들이 붙지 않아 화면을 밀어 악보를 볼 수 있습니다.</dd>
+      <dt>연주모드 (시험판) — 무대·합주에서</dt>
+      <dd>원본 악보 칸 위 <b>[연주모드]</b>를 누르면 보면대 위 태블릿에 종이 악보처럼 쪽을 화면 가득 보여 줍니다(가로 두 쪽·세로 한 쪽). 처음에는 설정 창에서 <b>쪽 넘기는 방법</b>(소리 듣고 — 마이크로 연주를 듣고 따라감 / 앱 연주 / 빠르기대로 / 직접)과 <b>무엇을 듣고 따라갈지</b>(총보는 합주, 혼자 연습이면 그 악기)를 고르고 <b>[연주 시작]</b>을 누르세요. 지금 마디는 옅은 회색, 내 악기가 들어갈 마디는 옅은 쪽빛으로 보이고, 위 막대는 3.5초 뒤 숨어 구석에 지금 마디 번호만 남습니다(화면을 누르면 다시 보임). 양옆을 누르면 앞·다음 쪽, 마디를 길게 누르면 거기부터 따라갑니다. 무대에서는 <b>어두운 무대 보기</b>·<b>손 잠금</b>(양옆·페달만 받음)·<b>자신 없으면 넘기지 않기</b>를 켜 두세요. 블루투스 넘김 페달은 [키 맞추기]를 누르고 페달을 밟으면 됩니다(아이패드는 페달을 연결하면 화면 자판이 숨을 수 있음). 마이크 소리는 기기 밖으로 보내지 않습니다.
+        <span class="eg">합주 연습 → [연주모드] → 소리 듣고 · 합주 → [연주 시작] → 쪽이 저절로 넘어감 / 대금 혼자 연습 → 무엇을 듣고: 내 악기(대금)</span></dd>
       <dt>화면 켜 두기 · 잠금 화면 단추</dt>
       <dd>[보기 설정 ▾] 맨 아래 <b>화면 켜 두기</b>로 휴대폰·태블릿 화면이 저절로 꺼지지 않게 합니다(악보 보는 동안 — 휴대폰·태블릿 처음 값 / 재생 중만 — 컴퓨터 처음 값 / 끔). 재생 중에는 잠금 화면·이어폰·블루투스 단추로 재생·일시정지하고, 앞·뒤 단추로 마디를 옮깁니다.</dd>
       <dt>인터넷 없이 · 홈 화면 아이콘</dt>
@@ -2897,7 +2963,7 @@ body.pf-on { overflow: hidden; }
       <div class="score-view" id="scoreView" hidden>
         <div class="sv-tools">
           <span class="sv-part"><span class="sv-part-l">보기</span> <select id="svPartSel" aria-label="악보 보기에서 볼 줄"><option value="">총보 전체</option></select><button type="button" class="btn sv-part-btn" id="svPartBtn" aria-haspopup="true" aria-expanded="false" title="화면에 볼 악기를 고릅니다(여러 개 고를 수 있음)">총보 전체 ▾</button><div class="sv-part-pop" id="svPartPop" role="group" aria-label="볼 악기 고르기" hidden></div><span class="sv-compsrc" id="svCompSrc" hidden></span></span>
-          <button type="button" class="btn" id="svFull" title="악보 칸을 화면 가득 보기"><svg class="ic" aria-hidden="true"><use href="#i-maximize"/></svg> 전체화면</button> <button type="button" class="btn sv-perform" id="svPerform" title="연주모드(시안): 원본 악보를 화면 가득 쪽으로 보고, 지금 마디를 표시하며, 연주 소리를 듣고 쪽을 넘깁니다"><svg class="ic" aria-hidden="true"><use href="#i-music"/></svg><span class="sv-tl"> 연주모드</span></button> <button type="button" class="btn sv-memo-btn" id="svMemo" title="마디 메모 — 메모 설정(기본 글자 색·크기), 메모 쓰기, 메모 목록" aria-haspopup="true" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-sticky-note"/></svg><span class="sv-tl"> 메모</span> ▾</button>
+          <button type="button" class="btn" id="svFull" title="악보 칸을 화면 가득 보기"><svg class="ic" aria-hidden="true"><use href="#i-maximize"/></svg> 전체화면</button> <button type="button" class="btn sv-perform" id="svPerform" title="연주모드(시험판): 무대·합주에서 종이 악보 대신 — 원본 악보를 화면 가득 쪽으로 보고, 지금 마디를 옅은 회색으로 표시하며, 연주 소리를 듣고 쪽을 넘깁니다"><svg class="ic" aria-hidden="true"><use href="#i-music"/></svg><span class="sv-tl"> 연주모드</span></button> <button type="button" class="btn sv-memo-btn" id="svMemo" title="마디 메모 — 메모 설정(기본 글자 색·크기), 메모 쓰기, 메모 목록" aria-haspopup="true" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-sticky-note"/></svg><span class="sv-tl"> 메모</span> ▾</button>
           <span class="sv-rev" id="svRevBox"><button type="button" class="btn sv-rev-btn" id="svRev" aria-haspopup="true" aria-expanded="false" title="확인할 곳: 확인 필요 마디·악보대로 고칠 곳·악보와 다르게 고친 곳·MusicXML 겹쳐 보기(예전 이름 '검토')">확인 <b id="svRevN"></b><span class="sv-rev-bad" id="svRevBad"></span> ▾</button>
             <div class="sv-rev-pop" id="svRevPop" role="group" aria-label="확인할 곳" hidden>
               <button type="button" class="btn sv-warn" id="svWarn" hidden title="확인 필요 마디 목록(마디로 · 여기부터 · 고치기)"><svg class="ic" aria-hidden="true"><use href="#i-triangle-alert"/></svg> 경고 <b id="svWarnN"></b><span class="sv-warn-bad" id="svWarnBad"></span></button> <button type="button" class="btn" id="svFix" hidden title="악보대로 고칠 수 있는 곳 모아 보기"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg> 악보대로</button> <button type="button" class="btn sv-diff" id="svDiff" hidden title="일부러 PDF와 다르게 고친 곳 목록(겹쳐 보기의 주황 점선 ✎)"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg> 악보와 다르게</button>
@@ -3008,6 +3074,11 @@ body.pf-on { overflow: hidden; }
 
 
 <template id="histTpl">
+  <section class="hday"><h3>12월 27일</h3>
+      <h4>기능 업데이트 <small>1</small></h4><ul class="hlist">
+        <li><details><summary>연주모드(시험판) — 무대·합주에서 종이 악보 대신</summary><p>원본 악보 칸의 <b>[연주모드]</b>를 누르면 악보를 화면 가득 쪽으로 보여 주고, 연주 소리를 듣고 지금 마디를 따라가며 쪽을 저절로 넘깁니다. 지금 마디는 선 없이 옅은 회색으로만 표시합니다. 처음에는 설정 창에서 쪽 넘기는 방법(소리 듣고·앱 연주·빠르기대로·직접), 무엇을 듣고 따라갈지(총보는 합주), 무대에서(어두운 무대 보기·손 잠금·자신 없으면 넘기지 않기), 블루투스 넘김 페달 키 맞추기를 고르고 [연주 시작]을 누릅니다. 위 막대는 잠시 뒤 숨고 구석에 지금 마디만 작게 보입니다. 내 악기가 늦게 들어오면 'n마디 남음' 카드가 뜹니다. 일부러 느리게 연습해도 실제 빠르기를 재어 따라갑니다. 마이크 소리는 기기 밖으로 보내지 않습니다. 시험판이라 메모 쓰기·확대·내 파트 화면은 다음 판에 더합니다.</p></details></li>
+      </ul>
+  </section>
   <section class="hday"><h3>12월 26일</h3>
       <h4>기능 업데이트 <small>15</small></h4><ul class="hlist">
         <li><details><summary>홈 화면에 아이콘 만들기 단추</summary><p>첫 화면과 [? 사용법] 창 위에 <b>[홈 화면에 아이콘 만들기]</b>(컴퓨터는 [바로가기 아이콘 만들기]) 단추가 생겼습니다. 한 번 만들어 두면 브라우저를 열고 주소를 넣지 않아도 아이콘을 눌러 바로 실행합니다. 안드로이드·컴퓨터의 Chrome·Edge·삼성 인터넷은 누르면 바로 설치 창이 뜨고, 아이폰·아이패드·맥 Safari는 웹페이지가 직접 만들 수 없어 따라 할 순서(공유 → 홈 화면에 추가)를 그림 단추와 함께 보여 줍니다. 카카오톡 안에서 열었으면 먼저 Safari·Chrome으로 여는 단추가 나옵니다. 아이콘으로 연 앱에서는 단추가 보이지 않습니다.</p></details></li>
@@ -3720,34 +3791,64 @@ body.pf-on { overflow: hidden; }
     </ul>
   </section>
 </template>
-<div class="pf" id="pf" hidden role="dialog" aria-label="연주모드" aria-modal="true">   <!-- 388번 시안: 연주모드 -->
+<div class="pf" id="pf" hidden role="dialog" aria-label="연주모드" aria-modal="true">   <!-- 388번: 연주모드(무대·합주에서 보면대 위 태블릿으로) -->
   <div class="pf-stage" id="pfStage"></div>
-  <div class="pf-hl" id="pfHl" hidden><b></b><i></i></div><div class="pf-in" id="pfIn" hidden><b></b></div>
+  <div class="pf-hl" id="pfHl" hidden></div><div class="pf-in" id="pfIn" hidden></div>
   <div class="pf-rest" id="pfRest" hidden></div>
   <div class="pf-top" id="pfTop">
     <button type="button" class="btn pf-x" id="pfExit" title="연주모드 끝내기(Esc)"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span> 끝내기</span></button>
-    <span class="pf-seg" id="pfSrc" role="group" aria-label="쪽 넘기는 방법">
-      <button type="button" class="btn" data-src="mic" aria-pressed="true" title="마이크로 연주 소리를 듣고 지금 마디를 찾아 쪽을 넘깁니다"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg><span> 소리 듣고</span></button>
-      <button type="button" class="btn" data-src="play" aria-pressed="false" title="앱이 연주하는 소리에 맞춰 넘깁니다(연습용)"><svg class="ic" aria-hidden="true"><use href="#i-music"/></svg><span> 앱 연주</span></button>
-      <button type="button" class="btn" data-src="beat" aria-pressed="false" title="앱 재생을 소리 없이 틀어 악보 빠르기(연주 칸의 빠르기 비율)대로 넘깁니다 — 파트보만 있는 합주 등 소리로 따라가기 어려울 때"><svg class="ic" aria-hidden="true"><use href="#i-gauge"/></svg><span> 빠르기대로</span></button>
-      <button type="button" class="btn" data-src="hand" aria-pressed="false" title="화면 왼쪽·오른쪽을 누르거나 넘김 발판(화살표·PageDown)으로 직접 넘깁니다"><svg class="ic" aria-hidden="true"><use href="#i-hand"/></svg><span> 직접</span></button>
-    </span>
-    <label class="pf-hearl" id="pfHearL" title="무엇을 듣고 따라갈지: 합주(악보의 모든 악기 소리와 견줌 — 총보 기본)·혼자 연습(그 악기 소리만 — 혼자 불 때는 이쪽이 훨씬 정확)">듣기 <select id="pfHear"></select></label>
-    <label class="pf-ratel" id="pfRateL" title="처음 빠르기(연주하면서 실제 빠르기를 다시 잼). 쉬는 마디를 셀 때 처음에 씀">처음 <select id="pfRate"><option value="1">100%</option><option value="0.9">90%</option><option value="0.8">80%</option><option value="0.7">70%</option><option value="0.6">60%</option></select></label>
-    <button type="button" class="btn pf-count" id="pfCount" hidden title="내 악기가 쉬는 마디를 빠르기대로 세며 마커를 움직입니다(누르지 않아도, 들어갈 마디에서 연주하면 바로 따라감)"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span> 쉬는 마디 세기</span></button>
-    <span class="pf-mic" id="pfMic" data-st="off"><span class="pf-lvl" id="pfLvl"><i></i></span><span id="pfMicTxt">마이크 꺼짐</span></span>
+    <span class="pf-ttl"><b id="pfTitle"></b><small id="pfPg"></small></span>
+    <span class="pf-sp"></span>
+    <span class="pf-chip" id="pfMic" data-st="off" role="status"><span class="pf-lvl" id="pfLvl" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><b id="pfMicTxt">마이크 꺼짐</b><span class="pf-chip-bar" id="pfChipBar"></span><small id="pfRateTxt"></small></span>
     <button type="button" class="btn pf-play" id="pfPlay" hidden><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span> 재생</span></button>
     <span class="pf-sp"></span>
-    <span class="pf-seg" id="pfView" role="group" aria-label="쪽 보기">
-      <button type="button" class="btn" data-two="null" aria-pressed="true" title="가로 화면은 두 쪽, 세로 화면은 한 쪽">자동</button>
-      <button type="button" class="btn" data-two="false" aria-pressed="false" title="한 쪽씩"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg><span> 한 쪽</span></button>
-      <button type="button" class="btn" data-two="true" aria-pressed="false" title="지금 쪽과 다음 쪽을 나란히"><svg class="ic" aria-hidden="true"><use href="#i-book-open"/></svg><span> 두 쪽</span></button>
-    </span>
-    <label class="chk pf-halfl" title="한 쪽 보기에서 아래쪽 단을 연주하면 화면 위 반에 다음 쪽 위 반을 먼저 보여 줍니다(단이 둘 이상인 쪽)"><input type="checkbox" id="pfHalf" checked>반쪽 먼저</label>
-    <label class="pf-turnl" title="단이 하나뿐인 쪽(총보 등)에서 쪽의 마지막 마디 어디쯤에서 넘길지">넘김 <select id="pfTurnAt"><option value="0">끝 마디 시작</option><option value="0.5">끝 마디 가운데</option><option value="0.85">끝 마디 끝</option></select></label>
-    <button type="button" class="btn" id="pfRestart" title="곡 처음부터 다시 따라갑니다"><svg class="ic" aria-hidden="true"><use href="#i-rotate-ccw"/></svg><span> 처음</span></button>
+    <button type="button" class="btn" id="pfViewBtn" title="쪽 보기 바꾸기(자동 → 한 쪽 → 두 쪽)"><svg class="ic" aria-hidden="true"><use href="#i-book-open"/></svg><span id="pfViewTxt"> 자동</span></button>
+    <button type="button" class="btn" id="pfRestart" title="곡 처음부터 다시 따라갑니다" aria-label="처음부터 다시"><svg class="ic" aria-hidden="true"><use href="#i-rotate-ccw"/></svg></button>
+    <button type="button" class="btn pf-pri" id="pfSetBtn" aria-haspopup="dialog" title="쪽 넘기는 방법·듣기·쪽 보기·무대 설정·넘김 페달"><svg class="ic" aria-hidden="true"><use href="#i-sliders-horizontal"/></svg><span> 설정</span></button>
   </div>
-  <div class="pf-bot" id="pfBot"><span class="pf-pos" id="pfPos"></span><span class="pf-parttip" id="pfPartTip" hidden>파트보: 혼자 연습은 소리로 따라가요. 합주 때는 [빠르기대로] + 마디 길게 눌러 맞추기, 또는 총보를 함께 올려 주세요</span><span class="pf-prog" id="pfProg"><i></i></span><span class="pf-hint">길게 누른 마디부터 따라감 · 양옆을 누르면 쪽 넘김</span></div>
+  <div class="pf-bot" id="pfBot"><span class="pf-pos" id="pfPos"></span><span class="pf-prog" id="pfProg"><i></i></span><span class="pf-hint">양옆 누르기 = 쪽 넘김 · 마디 길게 누르기 = 거기부터</span></div>
+  <div class="pf-dot" id="pfDot" hidden aria-hidden="true"><i></i><span></span></div>
+  <button type="button" class="pf-lock" id="pfLock" hidden title="손 잠금 중 — 누르면 막대가 보여요(설정에서 끔)"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><span> 손 잠금</span></button>
+  <div class="pf-wait" id="pfWait" hidden role="status">
+    <div class="pf-wait-h"><b id="pfWaitN"></b><span id="pfWaitT"></span></div>
+    <p id="pfWaitP"></p>
+    <div class="pf-wait-b"><button type="button" class="btn" id="pfCount" title="내 악기가 쉬는 마디를 빠르기대로 세며 지금 마디를 옮깁니다"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span> 쉬는 마디 세기</span></button><button type="button" class="btn pf-pri" id="pfJump"></button></div>
+  </div>
+  <div class="pf-set" id="pfSet" hidden role="dialog" aria-label="연주모드 설정" aria-modal="true"><div class="pf-set-in">
+    <div class="pf-set-h"><div><h2>연주모드 설정</h2><p>한 번 고르면 다음에도 그대로예요. 연주 중에는 위 막대 [설정]으로 바꿔요.</p></div><button type="button" class="btn" id="pfSetX" aria-label="설정 닫기"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="pf-set-g">
+      <div class="pf-col">
+        <section><h3>쪽 넘기는 방법</h3><div class="pf-opts" id="pfSrc" role="group" aria-label="쪽 넘기는 방법">
+          <button type="button" data-src="mic" aria-pressed="true"><i><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg></i><span><b>소리 듣고</b><small>마이크로 연주를 듣고 따라가요</small></span></button>
+          <button type="button" data-src="play" aria-pressed="false"><i><svg class="ic" aria-hidden="true"><use href="#i-music"/></svg></i><span><b>앱 연주</b><small>앱 반주에 맞춰 연습해요</small></span></button>
+          <button type="button" data-src="beat" aria-pressed="false"><i><svg class="ic" aria-hidden="true"><use href="#i-gauge"/></svg></i><span><b>빠르기대로</b><small>소리 없이 악보 빠르기로 세요</small></span></button>
+          <button type="button" data-src="hand" aria-pressed="false"><i><svg class="ic" aria-hidden="true"><use href="#i-hand"/></svg></i><span><b>직접</b><small>양옆 누르기·넘김 페달로 넘겨요</small></span></button>
+        </div></section>
+        <section id="pfRateS"><h3>처음 빠르기</h3><div class="pf-chips" id="pfRate" role="group" aria-label="처음 빠르기"><button type="button" data-v="1">100%</button><button type="button" data-v="0.9">90%</button><button type="button" data-v="0.8">80%</button><button type="button" data-v="0.7">70%</button><button type="button" data-v="0.6">60%</button></div><p>연주를 들으며 실제 빠르기로 계속 맞춰요. 일부러 느리게 연습해도 괜찮아요.</p></section>
+      </div>
+      <div class="pf-col">
+        <section id="pfHearS"><h3>무엇을 듣고 따라갈까요</h3><div class="pf-radios" id="pfHear" role="radiogroup" aria-label="무엇을 듣고 따라갈까요"></div><p class="pf-note" id="pfHearNote"></p></section>
+        <section id="pfCountS"><h3>내 악기가 쉬는 마디</h3><label class="pf-sw"><span><b>빠르기대로 세기</b><small>끄면 기다리다가, 내 악기 소리가 나면 들어갈 마디로 바로 맞춰요</small></span><input type="checkbox" id="pfCountDef" role="switch"></label></section>
+      </div>
+      <div class="pf-col">
+        <section><h3>쪽 보기</h3><div class="pf-seg2" id="pfView" role="group" aria-label="쪽 보기"><button type="button" data-two="null">자동</button><button type="button" data-two="false">한 쪽</button><button type="button" data-two="true">두 쪽</button></div>
+          <label class="pf-sw"><span><b>반쪽 먼저 넘기기</b><small>아래 단을 연주하면 위 반에 다음 쪽을 먼저 보여 줘요</small></span><input type="checkbox" id="pfHalf" role="switch" checked></label>
+          <span class="pf-lab">넘기는 때 (단이 하나뿐인 쪽)</span><div class="pf-seg2" id="pfTurnAt" role="group" aria-label="넘기는 때"><button type="button" data-v="0">끝 마디 시작</button><button type="button" data-v="0.5">끝 마디 가운데</button><button type="button" data-v="0.85">끝</button></div></section>
+      </div>
+    </div>
+    <section class="pf-stg"><h3>무대에서</h3><div class="pf-set-g">
+      <label class="pf-sw"><span><b>어두운 무대 보기</b><small>악보를 어둡고 따뜻한 색으로, 눈부심을 줄여요</small></span><input type="checkbox" id="pfDark" role="switch"></label>
+      <label class="pf-sw"><span><b>손 잠금</b><small>가운데·마디 누르기를 막고, 양옆과 페달만 받아요</small></span><input type="checkbox" id="pfLockOn" role="switch"></label>
+      <label class="pf-sw"><span><b>자신 없으면 넘기지 않기</b><small>맞는지 모를 땐 넘기지 않고 기다려요</small></span><input type="checkbox" id="pfSafe" role="switch" checked></label>
+    </div></section>
+    <div class="pf-set-f">
+      <svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg><b>마이크</b><span class="pf-lvl2" id="pfLvl2" aria-hidden="true"><i></i></span><span id="pfLvlTxt"></span>
+      <span class="pf-vl"></span>
+      <svg class="ic" aria-hidden="true"><use href="#i-keyboard"/></svg><b>넘김 페달</b><span id="pfKeyTxt" role="status"></span><button type="button" class="btn" id="pfKeyLearn" title="페달이 보내는 키를 다음 쪽·앞 쪽으로 맞춥니다(→·PageDown·↓ / ←·PageUp·↑는 늘 됨)">키 맞추기</button>
+      <span class="pf-sp"></span>
+      <button type="button" class="btn pf-pri" id="pfGo"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg> 연주 시작</button>
+    </div>
+  </div></div>
   <div class="pf-toast" id="pfToast" role="status" hidden></div>
 </div>
 <div class="mini" id="mini" hidden>
@@ -3808,7 +3909,7 @@ pdfjsReady.catch(e => console.error('pdf.js', e));
 /*__MELODY__*/
 // ---------- Studio 기능 묶음(SWS: 인식 악보 그리기·율명·정간보·편집 연산 — src/studio, 212번) ----------
 /*__STUDIO__*/
-// ---------- 연주모드 소리 따라가기(src/perform-follow.js, 388번 시안) ----------
+// ---------- 연주모드 소리 따라가기(src/perform-follow.js, 388번) ----------
 /*__FOLLOW__*/
 window.SWS = SWS;   // 모듈 스크립트라 전역으로 내보냄(시험·콘솔)
 
@@ -4552,14 +4653,29 @@ function setFull(on) {
   if (svEditing) setTimeout(palPlace, 50);   // 음표판·검사기를 전체화면 안 연주 막대 위로(222번)
 }
 $('svFull').addEventListener('click', () => setFull(!$('scoreView').classList.contains('sv-full')));
-// ---------- 388번 시안: 연주모드 — 원본 악보를 화면 가득(쪽 넘김), 지금 마디 표시, 소리 듣고 자동 넘김 ----------
+// ---------- 388번: 연주모드 — 무대·합주에서 종이 악보 대신 보면대 위 태블릿으로(설계안 https://claude.ai/artifact/5Q12T6vQo15pGNWcYYJ859) ----------
 // 따라가는 길 넷: 'mic' 마이크로 연주를 듣고(src/perform-follow.js — 앱이 만든 기준 소리와 온라인 DTW), 'play' 앱 재생 소리에 맞춰, 'beat' 소리 없이 빠르기대로, 'hand' 직접 넘기기.
 // 듣는 기준(PF.hear): 'all' = 합주(켠 악기 모두 — 총보 기본), 줄 키 = 혼자 연습(그 악기 소리만 — 파트보는 늘 그 줄). 내 악기가 쉬는 마디는 '들어갈 마디'와 남은 마디 수를 보여 주고, 들어갈 마디가 다른 쪽이면 그 쪽을 미리 펼침
 // 쪽 보기: 한 쪽(여러 단이면 아래 단을 칠 때 위 반쪽에 다음 쪽을 먼저 — 반쪽 넘기기) · 두 쪽(지금 쪽 + 다음 쪽, 다음 쪽으로 들어가면 한 쪽씩 밂).
-// 다음 쪽은 '연주 순서'로 찾음 — 도돌이표로 앞쪽으로 돌아가면 그 쪽을 보여 줌
+// 다음 쪽은 '연주 순서'로 찾음 — 도돌이표로 앞쪽으로 돌아가면 그 쪽을 보여 줌. 지금 마디는 종이보다 조금 짙은 회색으로만(사용자 12-27)
+// 무대 설정: 어두운 무대 보기(dark) · 손 잠금(lock — 가운데·마디 누르기 막음) · 자신 없으면 넘기지 않기(safe). 넘김 페달은 →·PageDown·↓ / ←·PageUp·↑ + [키 맞추기]로 고른 키
 const PF = { on: false, src: 'mic', two: null, half: true, turnAt: 0.5, view: null, vkey: '', pos: null, hold: null, pages: [], vps: new Map(), cache: new Map(),
   ref: null, refKey: '', refBusy: null, mic: null, trk: null, mst: 'off', lvl: 0, lostT: 0, raf: 0, hideT: 0, wake: null, man: null, longT: 0, longAt: 0, sys: new Map(), prog: 0,
-  hear: 'all', rate0: 1, count: false, rest: null, myMemo: null, muted: null };
+  hear: 'all', rate0: 1, count: false, countDef: false, rest: null, muted: null, started: false, dark: false, lock: false, safe: true, keys: { next: [], prev: [] }, learn: null };
+const pfT = (el, t) => { el = typeof el === 'string' ? $(el) : el; if (el && el.textContent !== t) el.textContent = t; };
+function pfSave() { try { localStorage.setItem('hapju-perform', JSON.stringify({ v: 2, src: PF.src, two: PF.two, half: PF.half, turnAt: PF.turnAt, rate0: PF.rate0, countDef: PF.countDef, dark: PF.dark, lock: PF.lock, safe: PF.safe, keys: PF.keys })); } catch (e) {} }
+function pfLoad() {   // 저장해 둔 설정이 있으면 true(처음 쓰는 기기는 설정 창부터)
+  let o = null; try { o = JSON.parse(localStorage.getItem('hapju-perform') || 'null'); } catch (e) {} if (!o || typeof o !== 'object') return false;
+  if (['mic', 'play', 'beat', 'hand'].includes(o.src)) PF.src = o.src; if (o.rate0 >= 0.3 && o.rate0 <= 1.5) PF.rate0 = o.rate0;
+  if (o.two === true || o.two === false || o.two === null) PF.two = o.two; PF.half = o.half !== false; if (o.turnAt >= 0 && o.turnAt <= 1) PF.turnAt = o.turnAt;
+  PF.countDef = !!o.countDef; PF.dark = !!o.dark; PF.lock = !!o.lock; PF.safe = o.safe !== false;
+  const ks = a => Array.isArray(a) ? a.filter(x => typeof x === 'string' && x.length < 24).slice(0, 4) : [];
+  if (o.keys) PF.keys = { next: ks(o.keys.next), prev: ks(o.keys.prev) };
+  return true;
+}
+const PF_NX = ['ArrowRight', 'PageDown', 'ArrowDown'], PF_PV = ['ArrowLeft', 'PageUp', 'ArrowUp'];   // 블루투스 넘김 페달은 보통 화살표·PageDown/PageUp을 보냄
+const pfKeyName = k => ({ ArrowRight: '→', ArrowLeft: '←', ArrowDown: '↓', ArrowUp: '↑', ' ': 'Space', Enter: 'Enter' })[k] || k;
+const pfLineName = k => (lineLabel(state.lineIds.find(i => cfgKey(i) === k)) || '줄').replace(/\s*\(.*?\)/g, '');
 // 내 악기 줄: 혼자 연습으로 고른 줄 → '내 악기'(355번)와 맞는 줄 → 줄이 하나뿐인 악보(파트보). 없으면 null(합주 — 쉬는 마디 표시 없음)
 function pfMyKeys() {
   if (PF.hear !== 'all') return [PF.hear];
@@ -4620,7 +4736,8 @@ const pfVKey = v => v ? v.slots.map(s => s.page + (s.half ? '^' + s.half.next : 
 function pfSetPos(i, f) {
   PF.pos = { i, f }; PF.rest = PF.src === 'hand' ? null : pfRestAt(i);
   const w = pfWant(i, f), wk = pfVKey(w);
-  if (w && wk !== PF.vkey && (!PF.hold || PF.hold !== wk)) { PF.hold = null; pfShow(w); }
+  const shy = PF.safe && PF.src === 'mic' && (PF.mst === 'unsure' || PF.mst === 'lost');   // 자신 없으면 넘기지 않기: 자리를 확신할 때까지 지금 쪽 그대로
+  if (w && wk !== PF.vkey && (!PF.hold || PF.hold !== wk) && !shy) { PF.hold = null; pfShow(w); }
   else if (PF.hold && PF.hold !== wk) PF.hold = null;   // 직접 넘긴 뒤에는, 따라가는 자리가 다음 넘길 곳에 이를 때까지 기다림
   pfMark();
 }
@@ -4668,47 +4785,57 @@ function pfShow(v) {
   for (const q of [PF.pages[pi + 1], PF.pages[pi + 2]]) if (q != null && !PF.cache.has(q)) setTimeout(() => { if (PF.on) pfCanvas(q, Math.min(dprW, (PF.vps.get(q) || { w: 595 }).w * H / ((PF.vps.get(q) || { h: 842 }).h) * dpr)).catch(() => {}); }, 120);
   pfInfo();
 }
-// 지금 마디 표시(노란 칸 + 마디 안 자리 선)
+// 지금 마디 표시: 그 마디(단 전체 높이)를 종이보다 조금 짙은 회색으로만 칠함 — 선·꼬리표 없음(사용자 12-27)
 function pfMark() {
-  const hl = PF_HL; if (!PF.pos || !PF.view) { hl.hidden = true; return; }
+  const hl = PF_HL; if (!PF.pos || !PF.view) { hl.hidden = true; pfInfo(); return; }
   const ord = pfOrder(), k = ord[PF.pos.i], r = k != null ? pfRect(k) : null;
   const host = r && [...$('pfStage').querySelectorAll('.pf-pg')].find(d => +d.dataset.page === r.page && !d.classList.contains('pf-up'));
   if (!host) { hl.hidden = true; pfInfo(); return; }
   const vp = PF.vps.get(r.page); if (hl.parentNode !== host) host.appendChild(hl);
   hl.hidden = false; hl.style.left = (r.x0 / vp.w * 100) + '%'; hl.style.width = ((r.x1 - r.x0) / vp.w * 100) + '%'; hl.style.top = (r.y0 / vp.h * 100) + '%'; hl.style.height = ((r.y1 - r.y0) / vp.h * 100) + '%';
-  hl.firstChild.textContent = state.bars[k] ? state.bars[k].number : '';
-  hl.lastChild.style.left = (Math.max(0, Math.min(1, PF.pos.f)) * 100) + '%'; hl.lastChild.hidden = PF.src === 'hand';
-  hl.classList.toggle('rest', !!PF.rest);
   pfInfo();
 }
-// 쉬는 중: 들어갈 마디에 파란 점선 칸 + '쉼 · 13마디부터 · 7마디 남음'
+// 쉬는 중: 들어갈 마디를 아주 옅은 쪽빛으로 + '쉼 · 13마디부터 · 7마디 남음'(따라가는 중) 또는 기다림 카드(시작 전)
 function pfRestMark() {
   const box = PF_IN, tag = $('pfRest'), rs = PF.rest, ord = pfOrder();
   const k = rs && rs.i >= 0 ? ord[rs.i] : null, r = k != null ? pfRect(k) : null;
   const host = r && [...$('pfStage').querySelectorAll('.pf-pg')].find(d => +d.dataset.page === r.page && !d.classList.contains('pf-up'));
+  const n = k != null && state.bars[k] ? state.bars[k].number : null, left = rs ? Math.max(0, rs.n - (PF.pos ? PF.pos.f : 0)) : 0;
+  const card = pfWaitCard(rs, n, left);
   if (!rs) { box.hidden = true; tag.hidden = true; return; }
-  const n = k != null && state.bars[k] ? state.bars[k].number : null, left = Math.max(0, rs.n - (PF.pos ? PF.pos.f : 0));
-  tag.hidden = false; const t = n ? `쉼 · ${n}마디부터 · ${left < 1 ? '곧' : Math.ceil(left) + '마디 남음'}` : '쉼 · 끝까지';
-  if (tag.textContent !== t) tag.textContent = t;
+  tag.hidden = card; pfT(tag, n ? `쉼 · ${n}마디부터 · ${left < 1 ? '곧' : Math.ceil(left) + '마디 남음'}` : '쉼 · 끝까지');
   if (!host) { box.hidden = true; return; }
   const vp = PF.vps.get(r.page); if (box.parentNode !== host) host.appendChild(box);
   box.hidden = false; box.style.left = (r.x0 / vp.w * 100) + '%'; box.style.width = ((r.x1 - r.x0) / vp.w * 100) + '%'; box.style.top = (r.y0 / vp.h * 100) + '%'; box.style.height = ((r.y1 - r.y0) / vp.h * 100) + '%';
-  box.firstChild.textContent = n ? `${n}마디부터` : '';
+}
+// 내 악기가 늦게 들어올 때(소리를 기다리는 동안): '12마디 남음 · 내 악기(대금)는 13마디부터예요' + [쉬는 마디 세기] [13마디부터 바로 시작]
+function pfWaitCard(rs, n, left) {
+  const c = $('pfWait'), on = !!(rs && rs.i >= 0 && n && PF.src === 'mic' && PF.mst === 'wait' && !PF.count && $('pfSet').hidden);
+  c.hidden = !on; if (!on) return false;
+  const my = pfMyKeys(), nm = my && my.length === 1 ? pfLineName(my[0]) : '';
+  pfT('pfWaitN', left < 1 ? '곧 들어가요' : `${Math.ceil(left)}마디 남음`); pfT('pfWaitT', `내 악기${nm ? `(${nm})` : ''}는 ${n}마디부터예요`);
+  pfT('pfWaitP', (PF.hear === 'all' ? '합주가 시작되면 다른 악기 소리로 따라가요.' : `소리가 나면 ${n}마디로 바로 맞춰요.`) + ' 들어갈 마디가 다음 쪽이면 2마디 전에 미리 넘겨요.');
+  pfT('pfJump', `${n}마디부터 바로 시작`);
+  return true;
 }
 function pfInfo() {
   pfRestMark();
-  const ord = pfOrder(), k = PF.pos ? ord[PF.pos.i] : null, v = PF.view;
-  const pg = v ? v.slots.map(s => s.half ? `${s.half.next + 1}·${s.page + 1}` : s.page + 1).join('–') : '';
-  const t = `${k != null && state.bars[k] ? state.bars[k].number + '마디 · ' : ''}${pg}쪽 / ${PF.pages.length ? PF.pages[PF.pages.length - 1] + 1 : 0}쪽`;
-  if ($('pfPos').textContent !== t) $('pfPos').textContent = t;
+  const ord = pfOrder(), k = PF.pos ? ord[PF.pos.i] : null, v = PF.view, last = PF.pages.length ? PF.pages[PF.pages.length - 1] + 1 : 0;
+  pfT('pfPg', `${v ? v.slots.map(s => s.half ? `${s.half.next + 1}·${s.page + 1}` : s.page + 1).join('–') : ''}쪽 / ${last}쪽`);
+  const bn = k != null && state.bars[k] ? state.bars[k].number : null, show = bn != null && PF.src !== 'hand';
+  const pos = $('pfPos'), pt = bn != null ? `${bn} / ${lastBar()}마디` : `${lastBar()}마디`;
+  if (pos.dataset.t !== pt) { pos.dataset.t = pt; pos.textContent = ''; if (bn != null) pos.appendChild(tipNode('b', '', String(bn))); pos.appendChild(document.createTextNode(bn != null ? ` / ${lastBar()}마디` : pt)); }
+  pfT('pfChipBar', show ? `${bn}마디` : ''); pfT($('pfDot').lastChild, show ? String(bn) : '');
   const fr = PF.pos && ord.length ? (PF.pos.i + PF.pos.f) / ord.length : 0; $('pfProg').firstChild.style.width = (fr * 100).toFixed(1) + '%';
 }
-// 마이크 상태 글(듣는 중·따라가는 중·놓침)과 세기 막대
+// 상태 칩(색 = 상태)과 구석 점: 꺼짐·준비·기다림·듣는 중·자신 없음·놓침·오류
 function pfStatus(s, x) {
-  PF.mst = s; const el = $('pfMicTxt'), box = $('pfMic');
-  const rs = s === 'wait' && PF.pos ? pfRestAt(PF.pos.i) : null, ord = pfOrder(), en = rs && rs.i >= 0 && state.bars[ord[rs.i]] ? state.bars[ord[rs.i]].number : null;
-  const T = { off: '마이크 꺼짐', ask: '마이크 허락을 기다리는 중…', prep: `악보 소리 준비 중 ${Math.round((x || 0) * 100)}%`, wait: en ? `듣는 중 — 내 악기는 ${en}마디부터(바로 연주하면 ${en}마디부터 따라가요)` : '듣는 중 — 연주를 시작하세요', follow: '따라가는 중', unsure: '따라가는 중(자신 없음)', lost: '자리를 놓쳤어요 — 연주하는 마디를 길게 누르세요', err: x || '마이크를 쓸 수 없어요' };
-  el.textContent = T[s] || s; box.dataset.st = s; $('pfCount').hidden = !(s === 'wait' && en && !PF.count);
+  PF.mst = s; const box = $('pfMic');
+  const T = { off: { mic: '마이크 꺼짐', play: '앱 연주', beat: '빠르기대로', hand: '직접 넘기기' }[PF.src] || '꺼짐', ask: '마이크 허락 기다리는 중', prep: `준비 중 ${Math.round((x || 0) * 100)}%`, wait: '기다리는 중', follow: '듣는 중', unsure: '자신 없음', lost: '놓침 — 마디를 길게 누르세요', err: x || '마이크를 쓸 수 없어요' };
+  const t = T[s] || s; pfT('pfMicTxt', t); box.title = t; box.dataset.st = s; $('pf').dataset.st = s;
+  if (s !== 'follow') pfT('pfRateTxt', '');
+  if (s === 'err') pfToast(t);
+  pfRestMark();
 }
 function pfRefKey() { return [state.bars.length, PF.hear, JSON.stringify(currentMelodic()), JSON.stringify(state.tempoRows), $('optRepeat').checked, state.manualOrder ? state.manualOrder.join(',') : ''].join('|'); }
 // 기준 소리: 켠 악기를 악보 빠르기(100%)로, 카운트인·메트로놈 없이 곡 처음부터 끝까지 만들어 특징으로
@@ -4754,7 +4881,7 @@ async function pfMicStart() {
 function pfFirstI() { const ord = pfOrder(), p0 = PF.view ? PF.view.slots[0].page : null; const i = ord.findIndex(k => { const r = pfRect(k); return r && r.page === p0; }); return Math.max(0, i); }
 function pfTrkStart(i) {
   if (!PF.ref) return;
-  PF.trk = pfTracker(PF.ref.R, { rate: PF.rate0 }); PF.trk.start(pfI2J(i)); PF.lostT = 0; PF.posI0 = i; PF.count = false;
+  PF.trk = pfTracker(PF.ref.R, { rate: PF.rate0 }); PF.trk.start(pfI2J(i)); PF.lostT = 0; PF.posI0 = i; PF.count = PF.countDef;
   pfSetPos(i, 0); pfStatus('wait');
 }
 function pfMicStop() {
@@ -4772,6 +4899,7 @@ function pfOnFrame(q, live) {
   const c = PF.trk.cost, bad = c > 0.62, so = c > 0.5;
   PF.lostT = bad ? PF.lostT + 1 : 0;
   const s = PF.lostT > 60 ? 'lost' : so ? 'unsure' : 'follow'; if (s !== PF.mst && PF.mst !== 'wait') pfStatus(s);
+  if (PF.mst === 'follow' && PF.mic.n % 10 === 0) pfT('pfRateTxt', `실제 빠르기 ${Math.round(PF.trk.rate * 100)}%`);
   pfSetPos(i, f);
 }
 function pfLoop() {
@@ -4780,57 +4908,116 @@ function pfLoop() {
     const pl = state.rendered.plan, { i, f } = pfBarAt(pl.barTimes, pl.total, audio.currentTime || 0);
     if (!PF.pos || PF.pos.i !== i || Math.abs(PF.pos.f - f) > 0.004) pfSetPos(i, f);
   }
-  const lv = $('pfLvl'); if (lv) { const w = (PF.mic ? PF.lvl * 100 : 0).toFixed(0) + '%'; if (lv.firstChild.style.width !== w) lv.firstChild.style.width = w; }
+  const lv = PF.mic ? PF.lvl : 0, q = Math.round(lv * 20);
+  if (q !== PF.lvlQ) { PF.lvlQ = q; const K = [0.55, 0.8, 1, 0.85, 0.6]; [...$('pfLvl').children].forEach((e, j) => { e.style.height = (4 + Math.round(14 * Math.min(1, lv * 1.3 * K[j]))) + 'px'; });
+    $('pfLvl2').firstChild.style.width = (lv * 100).toFixed(0) + '%'; pfT('pfLvlTxt', !PF.mic ? (PF.src === 'mic' ? '연주 시작을 누르면 켜져요' : '쓰지 않음') : lv > 0.12 ? '소리가 잘 들려요' : '소리가 작아요'); }
   $('pfPlay').innerHTML = state.playing ? IC('pause') + '<span> 멈춤</span>' : IC('play') + '<span> 재생</span>';
   PF.raf = requestAnimationFrame(pfLoop);
 }
 function pfSrc(s) {
   if ((PF.src === 'play' || PF.src === 'beat') && s !== PF.src && state.playing) pause();
   PF.src = s; for (const b of document.querySelectorAll('#pfSrc button')) b.setAttribute('aria-pressed', String(b.dataset.src === s));
-  $('pfPlay').hidden = s !== 'play' && s !== 'beat'; $('pfMic').hidden = s !== 'mic'; $('pfHearL').hidden = s !== 'mic'; $('pfRateL').hidden = s !== 'mic';
+  $('pfPlay').hidden = s !== 'play' && s !== 'beat'; $('pfLvl').hidden = s !== 'mic';
+  for (const id of ['pfHearS', 'pfRateS', 'pfCountS']) $(id).hidden = s !== 'mic';
   if (s === 'beat') { if (PF.muted == null) PF.muted = audio.muted; audio.muted = true; } else if (PF.muted != null) { audio.muted = PF.muted; PF.muted = null; }   // 빠르기대로: 앱 재생을 소리 없이
-  if (s === 'mic') { if (!PF.mic) pfMicStart(); } else { pfMicStop(); pfStatus('off'); }
-  if (s === 'hand') { PF.pos = PF.pos ? PF.pos : null; }
-  try { localStorage.setItem('hapju-perform', JSON.stringify({ src: s, two: PF.two, half: PF.half, turnAt: PF.turnAt, rate0: PF.rate0 })); } catch (e) {}
-  pfMark();
+  if (s === 'mic') { if (!PF.mic && PF.started) pfMicStart(); else if (!PF.mic) pfStatus('off'); } else { pfMicStop(); pfStatus('off'); }
+  pfSave(); pfMark();
+}
+// 위 막대·아래 줄은 잠깐 보였다가 숨음(가운데를 누르면 다시). 숨으면 구석에 작은 점(상태 색 + 마디)
+function pfBars(on) {
+  const el = $('pf'); el.classList.toggle('pf-bars', on); $('pfDot').hidden = on; clearTimeout(PF.hideT);
+  if (on) PF.hideT = setTimeout(() => { if (!$('pfSet').hidden) return; const a = document.activeElement; if (a && $('pfTop').contains(a) && a.matches(':focus-visible')) return; pfBars(false); }, 3500);
 }
 async function pfEnter() {
   if (!pfOk()) { const t = '연주모드는 원본 악보(PDF)를 올렸을 때 쓸 수 있어요'; if (!nearTip($('svPerform'), t, true)) showMsg(t + '.'); return; }
-  try { const o = JSON.parse(localStorage.getItem('hapju-perform') || '{}'); if (['mic', 'play', 'beat', 'hand'].includes(o.src)) PF.src = o.src; if (o.rate0 >= 0.3 && o.rate0 <= 1.5) PF.rate0 = o.rate0; if (o.two === true || o.two === false) PF.two = o.two; if (o.half === false) PF.half = false; if (o.turnAt >= 0 && o.turnAt <= 1) PF.turnAt = o.turnAt; } catch (e) {}
+  const had = pfLoad();
   if (state.playing) pause();
   const G = state.scoreGeo, sc = G.sc;
   PF.pages = [...new Set(G.geo.filter(Boolean).map(g => g.page))].sort((a, b) => a - b); PF.sys.clear();
   const vps = await Promise.all(PF.pages.map(p => sc.doc.getPage(p + 1).then(pg => pg.getViewport({ scale: 1 })).catch(() => null)));
   PF.pages.forEach((p, j) => PF.vps.set(p, vps[j] ? { w: vps[j].width, h: vps[j].height } : { w: 595, h: 842 }));
-  PF.on = true; document.body.classList.add('pf-on'); $('pf').hidden = false;
+  PF.on = true; PF.learn = null; document.body.classList.add('pf-on'); $('pf').hidden = false;
   const el = $('pf'), rq = el.requestFullscreen || el.webkitRequestFullscreen; if (rq && !window.__pfNoFs) { try { const r = rq.call(el); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
   try { if (navigator.wakeLock) PF.wake = await navigator.wakeLock.request('screen'); } catch (e) { PF.wake = null; }
-  for (const b of document.querySelectorAll('#pfView button')) b.setAttribute('aria-pressed', String(b.dataset.two === String(PF.two)));
-  $('pfHalf').checked = PF.half; $('pfTurnAt').value = String(PF.turnAt); $('pfRate').value = String(PF.rate0);
-  // 듣는 기준: 파트보(줄 하나)는 그 줄, 총보는 합주가 기본 — 혼자 연습하려면 악기를 고름(내 악기를 정해 두었으면 맨 위에)
-  const on = state.lineIds.map(cfgKey).filter(k => state.lineCfg[k] && state.lineCfg[k].role !== 'off'), sel = $('pfHear');
-  sel.textContent = ''; const opt = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); };
-  if (on.length > 1) opt('all', `합주 — 악보의 악기 ${on.length}개 모두`);
-  const mine = on.filter(k => mineMatch(k)); for (const k of [...mine, ...on.filter(k => !mine.includes(k))]) opt(k, `혼자 연습 — ${(lineLabel(state.lineIds.find(i => cfgKey(i) === k)) || '줄').replace(/\s*\(.*?\)/g, '')}${mine.includes(k) ? ' (내 악기)' : ''}`);
-  if (![...sel.options].some(o => o.value === PF.hear)) PF.hear = sel.options[0] ? sel.options[0].value : 'all';
-  sel.value = PF.hear; $('pfPartTip').hidden = !(on.length === 1 && pfIsPart());
+  pfT('pfTitle', (state.score && state.score.title) || '악보'); pfFillHear(); pfSyncSet();
   const k0 = svCurrent >= 0 ? svCurrent : null, ord = pfOrder(); let i0 = k0 != null ? ord.indexOf(k0) : 0; if (i0 < 0) i0 = 0;
-  PF.pos = null; PF.hold = null; PF.view = null; PF.vkey = '';
-  requestAnimationFrame(() => { pfSetPos(i0, 0); if (PF.src === 'hand') { PF.pos = null; pfMark(); } pfSrc(PF.src); pfBars(true); });
+  PF.pos = null; PF.hold = null; PF.view = null; PF.vkey = ''; PF.started = had;   // 처음 쓰는 기기: 설정 창부터 — [연주 시작]을 누르면 마이크를 켬
+  requestAnimationFrame(() => { pfSetPos(i0, 0); if (PF.src === 'hand') { PF.pos = null; pfMark(); } pfSrc(PF.src); if (had) pfBars(true); else pfSetOpen(true); });
   PF.raf = requestAnimationFrame(pfLoop);
 }
 function pfExit() {
   if (!PF.on) return;
-  PF.on = false; pfMicStop(); if (state.playing && (PF.src === 'play' || PF.src === 'beat')) pause(); cancelAnimationFrame(PF.raf);
+  PF.on = false; PF.learn = null; pfMicStop(); if (state.playing && (PF.src === 'play' || PF.src === 'beat')) pause(); cancelAnimationFrame(PF.raf);
   if (PF.muted != null) { audio.muted = PF.muted; PF.muted = null; }
-  document.body.classList.remove('pf-on'); $('pf').hidden = true; $('pfStage').textContent = '';
+  document.body.classList.remove('pf-on'); $('pf').hidden = true; $('pfSet').hidden = true; $('pfWait').hidden = true; $('pfStage').textContent = '';
   for (const c of PF.cache.values()) if (c.getContext) freeCanvas(c); PF.cache.clear();
   const fe = document.fullscreenElement || document.webkitFullscreenElement; if (fe) { const x = document.exitFullscreen || document.webkitExitFullscreen; try { const r = x.call(document); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
   if (PF.wake) { try { PF.wake.release(); } catch (e) {} PF.wake = null; }
   const k = PF.pos ? pfOrder()[PF.pos.i] : null; if (k != null && viewMode === 'score') { svCurrent = -1; svShow(k, true); }
 }
-// 위 막대·아래 줄은 잠깐 보였다가 숨음(가운데를 누르면 다시)
-function pfBars(on) { $('pf').classList.toggle('pf-bars', on); clearTimeout(PF.hideT); if (on) PF.hideT = setTimeout(() => { if (!$('pf').matches(':focus-within') || document.activeElement === document.body) $('pf').classList.remove('pf-bars'); }, 4500); }
+// 듣는 기준 고르기: 합주(줄이 둘 이상) · 내 악기 혼자 연습 · 다른 악기 혼자 연습(고르기). 파트보(줄 하나)는 그 줄
+function pfFillHear() {
+  const on = state.lineIds.map(cfgKey).filter(k => state.lineCfg[k] && state.lineCfg[k].role !== 'off'), box = $('pfHear');
+  const mine = on.filter(k => mineMatch(k)), others = on.filter(k => !mine.includes(k)), vals = [];
+  box.textContent = '';
+  const add = (v, t, d, tag, sel) => {
+    const l = document.createElement('label'); l.className = 'pf-rad'; const inp = document.createElement('input'); inp.type = 'radio'; inp.name = 'pfHear'; inp.value = v;
+    const sp = document.createElement('span'); sp.appendChild(tipNode('b', '', t)); if (d) sp.appendChild(tipNode('small', '', d)); if (sel) sp.appendChild(sel);
+    l.append(inp, sp); if (tag) l.appendChild(tipNode('em', '', tag)); box.appendChild(l); return inp;
+  };
+  if (on.length > 1) { add('all', '합주', `악보의 악기 ${on.length}개 소리와 맞춰요`, '합주 기본'); vals.push('all'); }
+  for (const k of (on.length > 1 ? mine : on)) { add(k, `혼자 연습 — ${pfLineName(k)}`, on.length > 1 ? `혼자 불 때는 이쪽 — ${pfLineName(k)} 소리만` : `${pfLineName(k)} 소리를 듣고 따라가요`, mineMatch(k) ? '내 악기' : ''); vals.push(k); }
+  if (on.length > 1 && others.length) {
+    const sel = document.createElement('select'); sel.id = 'pfHearOther'; sel.setAttribute('aria-label', '혼자 연습할 악기');
+    for (const k of others) sel.appendChild(new Option(pfLineName(k), k));
+    if (others.includes(PF.hear)) sel.value = PF.hear;
+    const inp = add('other', '혼자 연습 — 다른 악기', '', '', sel);
+    sel.addEventListener('change', () => { inp.checked = true; pfSetHear(sel.value); });
+    sel.addEventListener('click', ev => ev.stopPropagation());
+    vals.push(...others);
+  }
+  if (!vals.includes(PF.hear)) PF.hear = vals[0] || 'all';
+  pfHearSync();
+  $('pfHearNote').textContent = on.length > 1 ? '혼자 불면서 ‘합주’로 두면 잘 못 따라가요. 혼자일 때는 내 악기를 고르세요.'
+    : pfIsPart() ? '파트보만 열었어요. 합주 때는 이 악기 소리만으로는 따라가기 어려워요 — [빠르기대로]를 쓰거나, 총보를 열어 내 악기를 골라 보세요.' : '';
+}
+function pfHearSync() {
+  const oth = $('pfHearOther'), inOther = !!oth && [...oth.options].some(o => o.value === PF.hear);
+  if (inOther) oth.value = PF.hear;
+  for (const inp of document.querySelectorAll('#pfHear input')) { inp.checked = inp.value === 'other' ? inOther : inp.value === PF.hear; inp.closest('.pf-rad').classList.toggle('on', inp.checked); }
+}
+function pfSetHear(h) {
+  if (h === PF.hear) { pfHearSync(); return; }
+  PF.hear = h; pfHearSync();
+  if (PF.src === 'mic' && PF.mic) { const i = PF.pos ? PF.pos.i : 0; PF.trk = null; pfEnsureRef().then(() => { if (PF.mic) pfTrkStart(i); }).catch(e => { console.error(e); pfStatus('err', '악보 소리를 만들지 못했어요'); }); }
+  if (PF.pos) pfSetPos(PF.pos.i, PF.pos.f);
+}
+// 설정 창의 단추·스위치를 PF에 맞춤
+function pfSyncSet() {
+  for (const b of document.querySelectorAll('#pfSrc button')) b.setAttribute('aria-pressed', String(b.dataset.src === PF.src));
+  for (const b of document.querySelectorAll('#pfRate button')) b.setAttribute('aria-pressed', String(+b.dataset.v === PF.rate0));
+  for (const b of document.querySelectorAll('#pfView button')) b.setAttribute('aria-pressed', String(b.dataset.two === String(PF.two)));
+  for (const b of document.querySelectorAll('#pfTurnAt button')) b.setAttribute('aria-pressed', String(+b.dataset.v === PF.turnAt));
+  $('pfHalf').checked = PF.half; $('pfCountDef').checked = PF.countDef; $('pfDark').checked = PF.dark; $('pfLockOn').checked = PF.lock; $('pfSafe').checked = PF.safe;
+  $('pf').classList.toggle('dark', PF.dark); $('pfLock').hidden = !PF.lock;
+  const vt = PF.two == null ? '자동' : PF.two ? '두 쪽' : '한 쪽'; pfT('pfViewTxt', ' ' + vt); $('pfViewBtn').title = `쪽 보기: ${vt} (누르면 자동 → 한 쪽 → 두 쪽)`;
+  $('pfViewBtn').querySelector('use').setAttribute('href', PF.two === false ? '#i-file' : '#i-book-open');
+  pfKeyText();
+}
+function pfKeyText(last) {
+  const el = $('pfKeyTxt'); el.classList.toggle('learn', !!PF.learn);
+  if (PF.learn === 'next') { pfT(el, '다음 쪽으로 쓸 페달을 눌러 주세요'); return; }
+  if (PF.learn === 'prev') { pfT(el, '앞 쪽으로 쓸 페달을 눌러 주세요(없으면 Esc)'); return; }
+  if (last) { pfT(el, `${pfKeyName(last.key)} 받음 · ${last.d > 0 ? '다음 쪽' : last.d < 0 ? '앞 쪽' : '쓰지 않는 키'}`); return; }
+  const c = [PF.keys.next.length ? `다음 ${PF.keys.next.map(pfKeyName).join('·')}` : '', PF.keys.prev.length ? `앞 ${PF.keys.prev.map(pfKeyName).join('·')}` : ''].filter(Boolean).join(' · ');
+  pfT(el, c ? `${c} (→·← 등도 됨)` : '눌러 보세요 — →·PageDown 다음, ←·PageUp 앞');
+}
+function pfSetOpen(on) {
+  $('pfSet').hidden = !on; PF.learn = null;
+  if (on) { pfSyncSet(); pfHearSync(); clearTimeout(PF.hideT); $('pfWait').hidden = true; setTimeout(() => { const b = $('pfSet').querySelector('#pfSrc [aria-pressed="true"]'); if (b) b.focus({ preventScroll: true }); }, 30); }
+  else { if (!PF.started) { PF.started = true; pfSrc(PF.src); } pfSave(); pfBars(true); pfRestMark(); }
+}
+function pfSetView(two) { PF.two = two; pfSyncSet(); PF.vkey = ''; if (PF.pos) pfSetPos(PF.pos.i, PF.pos.f); else pfTurn(0); pfSave(); }
 // 화면 누르기: 왼쪽 1/4 = 앞쪽, 오른쪽 1/4 = 다음 쪽, 가운데 = 막대 보이기. 마디를 길게 누르면 '여기부터 따라가기'
 function pfHitBar(ev) {
   const d = ev.target.closest && ev.target.closest('.pf-pg'); if (!d) return -1;
@@ -4850,36 +5037,61 @@ function pfToast(t) { const e = $('pfToast'); e.textContent = t; e.hidden = fals
 $('svPerform').addEventListener('click', pfEnter);
 $('pfExit').addEventListener('click', pfExit);
 $('pfPlay').addEventListener('click', () => { if (!state.playing && PF.pos) { const k = pfOrder()[PF.pos.i]; if (k != null && (!state.rendered || !fresh())) { playFromBar(state.bars[k].number); return; } } togglePlay(); });
-for (const b of document.querySelectorAll('#pfSrc button')) b.addEventListener('click', () => { if (PF.src !== b.dataset.src) pfSrc(b.dataset.src); pfBars(true); });
-for (const b of document.querySelectorAll('#pfView button')) b.addEventListener('click', () => { PF.two = b.dataset.two === 'null' ? null : b.dataset.two === 'true'; for (const x of document.querySelectorAll('#pfView button')) x.setAttribute('aria-pressed', String(x === b)); PF.vkey = ''; if (PF.pos) pfSetPos(PF.pos.i, PF.pos.f); else pfTurn(0); pfSrc(PF.src); pfBars(true); });
-$('pfHalf').addEventListener('change', () => { PF.half = $('pfHalf').checked; PF.vkey = ''; if (PF.pos) pfSetPos(PF.pos.i, PF.pos.f); pfSrc(PF.src); });
-$('pfTurnAt').addEventListener('change', () => { PF.turnAt = +$('pfTurnAt').value; pfSrc(PF.src); });
+$('pfSetBtn').addEventListener('click', () => pfSetOpen(true));
+$('pfSetX').addEventListener('click', () => pfSetOpen(false));
+$('pfGo').addEventListener('click', () => pfSetOpen(false));
+$('pfSet').addEventListener('pointerdown', ev => { if (ev.target === $('pfSet')) pfSetOpen(false); });   // 창 바깥(어두운 곳)을 누르면 닫힘
+for (const b of document.querySelectorAll('#pfSrc button')) b.addEventListener('click', () => { if (PF.src !== b.dataset.src) pfSrc(b.dataset.src); });
+for (const b of document.querySelectorAll('#pfRate button')) b.addEventListener('click', () => { PF.rate0 = +b.dataset.v || 1; pfSyncSet(); if (PF.trk && PF.mst === 'wait') pfTrkStart(PF.pos ? PF.pos.i : 0); pfSave(); });
+for (const b of document.querySelectorAll('#pfView button')) b.addEventListener('click', () => pfSetView(b.dataset.two === 'null' ? null : b.dataset.two === 'true'));
+for (const b of document.querySelectorAll('#pfTurnAt button')) b.addEventListener('click', () => { PF.turnAt = +b.dataset.v; pfSyncSet(); pfSave(); });
+$('pfViewBtn').addEventListener('click', () => { pfSetView(PF.two == null ? false : PF.two === false ? true : null); pfToast(`쪽 보기: ${PF.two == null ? '자동' : PF.two ? '두 쪽' : '한 쪽'}`); pfBars(true); });
+$('pfHear').addEventListener('change', ev => { const t = ev.target; if (!t || t.name !== 'pfHear') return; pfSetHear(t.value === 'other' ? $('pfHearOther').value : t.value); });
+$('pfHalf').addEventListener('change', () => { PF.half = $('pfHalf').checked; PF.vkey = ''; if (PF.pos) pfSetPos(PF.pos.i, PF.pos.f); pfSave(); });
+$('pfCountDef').addEventListener('change', () => { PF.countDef = $('pfCountDef').checked; if (PF.mst === 'wait') PF.count = PF.countDef; pfSave(); pfRestMark(); });
+$('pfDark').addEventListener('change', () => { PF.dark = $('pfDark').checked; pfSyncSet(); pfSave(); });
+$('pfLockOn').addEventListener('change', () => { PF.lock = $('pfLockOn').checked; pfSyncSet(); pfSave(); });
+$('pfSafe').addEventListener('change', () => { PF.safe = $('pfSafe').checked; pfSave(); });
+$('pfKeyLearn').addEventListener('click', () => { PF.learn = 'next'; pfKeyText(); });
+$('pfLock').addEventListener('click', () => { pfBars(true); pfToast('손 잠금 중 — 설정에서 끌 수 있어요'); });
 $('pfRestart').addEventListener('click', () => { const k = pfOrder()[0]; if (k != null) pfFrom(k); });
-$('pfHear').addEventListener('change', () => { PF.hear = $('pfHear').value; if (PF.src === 'mic' && PF.mic) { const i = PF.pos ? PF.pos.i : 0; PF.trk = null; pfEnsureRef().then(() => { if (PF.mic) pfTrkStart(i); }).catch(e => { console.error(e); pfStatus('err', '악보 소리를 만들지 못했어요'); }); } if (PF.pos) pfSetPos(PF.pos.i, PF.pos.f); });
-$('pfRate').addEventListener('change', () => { PF.rate0 = +$('pfRate').value || 1; if (PF.trk && PF.mst === 'wait') pfTrkStart(PF.pos ? PF.pos.i : 0); pfSrc(PF.src); });
-$('pfCount').addEventListener('click', () => { PF.count = true; $('pfCount').hidden = true; pfToast('쉬는 마디를 빠르기대로 셉니다'); });
+$('pfCount').addEventListener('click', () => { PF.count = true; pfToast('쉬는 마디를 빠르기대로 셉니다'); pfRestMark(); });
+$('pfJump').addEventListener('click', () => { const rs = PF.rest; if (!rs || rs.i < 0) return; const k = pfOrder()[rs.i]; if (PF.src === 'mic' && PF.trk) pfTrkStart(rs.i); else pfSetPos(rs.i, 0); if (k != null) pfToast(`${state.bars[k].number}마디부터 따라갑니다`); });
 $('pfStage').addEventListener('pointerdown', ev => {
-  if (ev.button > 0) return; PF.longAt = 0; const x = ev.clientX, y = ev.clientY;
+  if (ev.button > 0 || PF.lock) return; PF.longAt = 0; const x = ev.clientX, y = ev.clientY;
   clearTimeout(PF.longT); PF.longT = setTimeout(() => { const k = pfHitBar({ target: document.elementFromPoint(x, y), clientX: x, clientY: y }); if (k >= 0) { PF.longAt = Date.now(); pfFrom(k); } }, 550);
 });
 $('pfStage').addEventListener('pointermove', ev => { if (PF.longT && ev.pressure !== 0 && Math.abs(ev.movementX) + Math.abs(ev.movementY) > 6) clearTimeout(PF.longT); });
 $('pfStage').addEventListener('pointerup', ev => {
   clearTimeout(PF.longT); if (Date.now() - PF.longAt < 600) return;
   const W = $('pfStage').clientWidth, x = ev.clientX - $('pfStage').getBoundingClientRect().left;
-  if (x < W * 0.25) pfTurn(-1); else if (x > W * 0.75) pfTurn(1); else pfBars(!$('pf').classList.contains('pf-bars'));
+  if (x < W * 0.25) pfTurn(-1); else if (x > W * 0.75) pfTurn(1); else if (!PF.lock) pfBars(!$('pf').classList.contains('pf-bars'));   // 손 잠금: 가운데 누르기는 받지 않음(양옆과 페달만)
 });
 $('pfStage').addEventListener('contextmenu', ev => ev.preventDefault());
 document.addEventListener('keydown', ev => {
-  if (!PF.on || ev.ctrlKey || ev.metaKey || ev.altKey || /^(INPUT|SELECT|TEXTAREA)$/.test((ev.target || {}).tagName || '')) return;
-  const nx = ['ArrowRight', 'PageDown', 'ArrowDown'], pv = ['ArrowLeft', 'PageUp', 'ArrowUp'];   // 블루투스 넘김 발판은 보통 화살표·PageDown/PageUp을 보냄
-  if (nx.includes(ev.key)) { pfTurn(1); ev.preventDefault(); ev.stopPropagation(); }
-  else if (pv.includes(ev.key)) { pfTurn(-1); ev.preventDefault(); ev.stopPropagation(); }
-  else if (ev.key === 'Escape') { pfExit(); ev.preventDefault(); }
+  if (!PF.on || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  const tg = ev.target || {}; if (tg.isContentEditable || /^(SELECT|TEXTAREA)$/.test(tg.tagName || '') || (tg.tagName === 'INPUT' && !/^(checkbox|radio|button)$/.test(tg.type))) return;
+  const key = ev.key;
+  if (PF.learn) {   // [키 맞추기]: 페달을 눌러 다음 쪽·앞 쪽 키를 고름
+    ev.preventDefault(); ev.stopPropagation();
+    if (key === 'Escape') { if (PF.learn === 'prev') PF.keys.prev = []; PF.learn = null; pfSave(); pfKeyText(); return; }
+    if (PF.learn === 'next') { PF.keys.next = [key]; PF.learn = 'prev'; } else { PF.keys.prev = key === PF.keys.next[0] ? [] : [key]; PF.learn = null; pfSave(); }
+    pfKeyText(); return;
+  }
+  const d = PF.keys.next.includes(key) || (PF_NX.includes(key) && !PF.keys.prev.includes(key)) ? 1 : PF.keys.prev.includes(key) || PF_PV.includes(key) ? -1 : 0;
+  if (!$('pfSet').hidden) {   // 설정 창: 페달을 누르면 어떤 키가 왔는지 보여 줌(쪽은 넘기지 않음)
+    if (key === 'Escape') { pfSetOpen(false); ev.preventDefault(); return; }
+    if (!/^(Tab|Shift|Control|Alt|Meta|Escape)$/.test(key)) pfKeyText({ key, d });
+    if (d && !(tg.tagName === 'INPUT' && tg.type === 'radio')) { ev.preventDefault(); ev.stopPropagation(); }
+    return;
+  }
+  if (d) { pfTurn(d); ev.preventDefault(); ev.stopPropagation(); }
+  else if (key === 'Escape') { pfExit(); ev.preventDefault(); }
   else if (ev.code === 'Space') { ev.preventDefault(); ev.stopPropagation(); if (PF.src === 'play' || PF.src === 'beat') $('pfPlay').click(); }
 }, true);
 window.addEventListener('resize', () => { if (PF.on && PF.view) { PF.vkey = ''; if (PF.pos) pfSetPos(PF.pos.i, PF.pos.f); else pfShow(PF.view); } });
 document.addEventListener('visibilitychange', async () => { if (PF.on && document.visibilityState === 'visible' && navigator.wakeLock) { try { PF.wake = await navigator.wakeLock.request('screen'); } catch (e) {} } });
-window.__pf = { PF, restAt: pfRestAt, myKeys: pfMyKeys, enter: pfEnter, exit: pfExit, ensureRef: pfEnsureRef, from: pfFrom, setPos: pfSetPos, turn: pfTurn, order: pfOrder,   // 시험용(test/pwperform.cjs·test/pffollow.mjs)
+window.__pf = { PF, restAt: pfRestAt, myKeys: pfMyKeys, enter: pfEnter, exit: pfExit, ensureRef: pfEnsureRef, from: pfFrom, setPos: pfSetPos, turn: pfTurn, order: pfOrder, hear: pfSetHear, setOpen: pfSetOpen, status: pfStatus,   // 시험용(test/pwperform.cjs·test/pffollow.mjs)
   async build(over) { const o = { ...playOpts(), from: state.bars[0].number, to: lastBar(), countIn: false, metronome: false, restCount: 'off', speed: 100, ...(over || {}) }; const r = await buildAudio(null, o);
     const u = new Uint8Array(await r.blob.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
     return { b64: btoa(s), barTimes: r.plan.barTimes.map(b => ({ abs: b.abs, idx: b.idx, number: b.number })), total: r.plan.total }; } };
