@@ -2306,7 +2306,7 @@ body.pf-on { overflow: hidden; }
 .pf-col { display: flex; flex-direction: column; gap: 18px; min-width: 0; } .pf-set section[hidden] { display: none; }
 .pf-opts { display: flex; flex-direction: column; gap: 8px; }
 .pf-opts button { display: flex; align-items: center; gap: 12px; min-height: 52px; box-sizing: border-box; padding: 8px 12px; border-radius: 12px; border: 1px solid #E2DED5; background: #fff; color: #1B1F2A; text-align: left; font: inherit; cursor: pointer; }
-.pf-opts button[aria-pressed="true"] { border: 2px solid #3446A8; padding: 7px 11px; background: #EEF0FA; }
+.pf-opts button[aria-pressed="true"] { border: 2px solid #3446A8; padding: 7px 11px; background: var(--c-primary-soft); }
 .pf-opts i { width: 36px; height: 36px; border-radius: 10px; background: #F1EFE9; color: #3446A8; display: flex; align-items: center; justify-content: center; flex: none; } .pf-opts [aria-pressed="true"] i { background: #3446A8; color: #fff; }
 .pf-opts span, .pf-rad > span, .pf-sw > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .pf-opts b, .pf-rad b { font: 700 15px/1.3 var(--font-body); } .pf-sw b { font: 700 14px/1.3 var(--font-body); }
@@ -2315,7 +2315,7 @@ body.pf-on { overflow: hidden; }
 .pf-chips [aria-pressed="true"] { border: 2px solid #3446A8; background: #EEF0FA; color: #26348A; font-weight: 700; }
 .pf-radios { display: flex; flex-direction: column; gap: 8px; }
 .pf-rad { display: flex; align-items: center; gap: 10px; min-height: 56px; box-sizing: border-box; padding: 8px 12px; border-radius: 12px; border: 1px solid #E2DED5; background: #fff; cursor: pointer; }
-.pf-rad.on { border: 2px solid #3446A8; padding: 7px 11px; background: #EEF0FA; } .pf-rad > span { flex: 1; }
+.pf-rad.on { border: 2px solid #3446A8; padding: 7px 11px; background: var(--c-primary-soft); } .pf-rad > span { flex: 1; }
 .pf-rad input { width: 18px; height: 18px; margin: 0; accent-color: #3446A8; flex: none; }
 .pf-rad em { font: normal 500 12px/1 var(--font-body); color: #3446A8; background: #E3E7F8; padding: 4px 8px; border-radius: 999px; white-space: nowrap; }
 .pf-my { width: 100%; min-height: 44px; padding: 0 10px; border: 1px solid #E2DED5; border-radius: 10px; background: #fff; color: #1B1F2A; font: 500 15px var(--font-body); }   /* 397번 */
@@ -2515,6 +2515,32 @@ body.lib-cur #tbState { display: none; }   /* 보관함 곡은 위 막대 보관
   .lib-sort { margin-left: 0; } .lv-tabs button { padding: 0 10px; font-size: 13px; }
   .tb-lib .ll { display: none; }
 }
+/* 400번: 보관함 새 곡 넣기(홈 안에서 펼침 — 창 아님) · 저장 기록 [이때로] · 두 기기가 같은 곳을 고쳤을 때 고르기 */
+.lib-new { display: flex; flex-direction: column; gap: 12px; padding: 16px 18px; border-radius: 16px; background: var(--card); box-shadow: 0 0 0 2px var(--c-primary, #3446A8), 0 6px 20px rgba(27, 31, 42, .08); max-width: 900px; }
+.lib-new[hidden] { display: none; }
+.lib-new-h { display: flex; align-items: center; gap: 8px; } .lib-new-h h3 { margin: 0; flex: 1; font: 700 17px/1.3 var(--font-body); color: var(--ink); }
+.lib-nx { border: 0; background: transparent; color: var(--muted); font-size: 15px; min-width: 32px; min-height: 32px; border-radius: 8px; cursor: pointer; } .lib-nx:hover { background: var(--c-sunken); color: var(--ink); }
+.lib-new-n { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--c-ink-2); max-width: 420px; } .lib-new-n small { color: var(--muted); }
+.lib-new-n input { min-height: 40px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--card); color: var(--ink); font: inherit; font-size: 15px; }
+.lib-new-n input:disabled { background: var(--c-surface-2); }
+.lib-new-z { display: grid; grid-template-columns: 1fr 1.4fr; gap: 12px; }
+.lib-drop { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px 14px; border: 2px dashed var(--line-2); border-radius: 12px; background: var(--c-surface-2); font-size: 14px; min-width: 0; }
+.lib-drop small { color: var(--muted); font-size: 12px; } .lib-drop.over { border-color: var(--c-primary, #3446A8); background: var(--c-primary-soft); }
+.lib-drop .btn { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; font-size: 13px; } .lib-dh { font-size: 12px; color: var(--muted); }
+.lib-nl { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; width: 100%; max-height: 220px; overflow: auto; } .lib-nl:empty { display: none; }
+.lib-nl li { display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 10px; border-radius: 8px; background: var(--card); box-shadow: 0 0 0 1px var(--line); font-size: 13px; }
+.lib-nl .lib-nf { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .lib-nl small { flex: none; color: var(--muted); font-size: 12px; } .lib-nl .lib-nx { min-width: 28px; min-height: 28px; font-size: 13px; }
+.lib-new-w { margin: 0; font-size: 12.5px; color: var(--c-ink-2); overflow-wrap: anywhere; } .lib-new-w:empty { display: none; }
+.lib-new-b { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; } .lib-new-b .btn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; }
+.lib-new-m { font-size: 13px; color: var(--c-danger, #B3261E); } .lib-new-note { margin: 0; font-size: 12px; color: var(--muted); }
+.lib-hl li { align-items: baseline; } .lib-hb { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 10px; font-size: 12.5px; }
+.lib-hb[disabled] { opacity: .5; } .lib-hcur { flex: none; font-size: 12px; color: var(--muted); }
+.lib-fadd { border: 0; background: transparent; padding: 0; font: inherit; cursor: pointer; text-align: left; }
+.lib-pop-cf { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 10px; background: var(--c-danger-soft); color: #6B1A14; font-size: 13px; line-height: 1.45; }
+.lib-pop-cf .btn { display: inline-flex; align-items: center; gap: 5px; min-height: 34px; padding: 0 10px; font-size: 12.5px; }
+@media (pointer: coarse) { .lib-dh { display: none; } }
+.lib-chip-tb.cf::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #D93025; margin-left: 2px; }
+@media (max-width: 700px) { .lib-new-z { grid-template-columns: 1fr; } .lib-tools #libNewBtn .ll { display: inline; } .lib-new { padding: 14px; } }
 </style>
 </head>
 <body>
@@ -2565,10 +2591,30 @@ body.lib-cur #tbState { display: none; }   /* 보관함 곡은 위 막대 보관
             <div class="lib-ht"><h2 id="libH">악보 보관함</h2><p class="lib-sub" id="libSub"></p></div>
             <div class="lib-tools">
               <label class="lib-q"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span class="sr-only">곡 찾기</span><input type="search" id="libQ" placeholder="곡 이름 · 악기로 찾기" autocomplete="off" spellcheck="false"></label>
+              <button class="btn primary" type="button" id="libNewBtn" title="총보·파트보 PDF를 골라 보관함에 곡 폴더로 넣기"><svg class="ic" aria-hidden="true"><use href="#i-folder-plus"/></svg><span class="ll"> 새 곡 넣기</span></button>
               <button class="btn" type="button" id="libReload" title="보관함 목록을 다시 받기"><svg class="ic" aria-hidden="true"><use href="#i-refresh-cw"/></svg><span class="ll"> 새로 고침</span></button>
               <a class="btn lib-gh" id="libGh" href="https://github.com/" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-github"/></svg><span class="ll"> GitHub에서 보기</span></a>
             </div>
           </div>
+          <section class="lib-new" id="libNew" aria-labelledby="libNewH" hidden>
+            <div class="lib-new-h"><svg class="ic" aria-hidden="true"><use href="#i-folder-plus"/></svg><h3 id="libNewH">새 곡 넣기</h3>
+              <button class="lib-nx" type="button" id="libNewX" aria-label="새 곡 넣기 닫기">✕</button></div>
+            <label class="lib-new-n">곡 이름 <small>(보관함 폴더 이름)</small><input type="text" id="libNewName" maxlength="80" placeholder="예: 아름다운 나라" autocomplete="off"></label>
+            <div class="lib-new-z">
+              <div class="lib-drop" id="libNewFullDrop"><b>총보</b> <small>하나 · PDF 또는 MusicXML</small>
+                <ul class="lib-nl" id="libNewFullL"></ul>
+                <button class="btn" type="button" id="libNewFullBtn"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg> 총보 고르기</button><input type="file" id="libNewFull" accept=".pdf,.musicxml,.xml,.mxl,application/pdf" hidden>
+                <span class="lib-dh">또는 여기에 끌어 놓기</span></div>
+              <div class="lib-drop" id="libNewPartDrop"><b>파트보</b> <small>여럿 · 파일 이름 = 악기 이름(예: 대금.pdf)</small>
+                <ul class="lib-nl" id="libNewPartL"></ul>
+                <button class="btn" type="button" id="libNewPartBtn"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg> 파트보 고르기</button><input type="file" id="libNewPart" accept=".pdf,.musicxml,.xml,.mxl,application/pdf" multiple hidden>
+                <span class="lib-dh">또는 여기에 끌어 놓기</span></div>
+            </div>
+            <p class="lib-new-w" id="libNewWhere"></p>
+            <div class="lib-new-b"><button class="btn primary" type="button" id="libNewGo" disabled><svg class="ic" aria-hidden="true"><use href="#i-cloud-upload"/></svg> 보관함에 넣기</button>
+              <span class="lib-new-m" id="libNewMsg" role="status"></span></div>
+            <p class="lib-new-note">올리면 GitHub 보관함에 곡 폴더가 생깁니다(저장 기록 1개). 단원에게는 보이지 않아요 — 비공개 보관함입니다.</p>
+          </section>
           <div class="lib-msg" id="libMsg" role="status" hidden></div>
           <div class="lib-setup" id="libSetup" hidden>
             <div id="libSetupErr"><b>보관함을 열려면</b>
@@ -2578,7 +2624,7 @@ body.lib-cur #tbState { display: none; }   /* 보관함 곡은 위 막대 보관
                 <li>[새로 고침]을 누릅니다.</li>
               </ol></div>
             <div id="libSetupEmpty"><b>보관함이 비어 있습니다</b>
-              <p>GitHub 저장소에 <b>곡 이름 폴더</b>를 만들고 총보·파트보 PDF를 올려 주세요. PC 크롬에서는 저장소 화면의 <b>Add file → Upload files</b>에 곡 폴더째 끌어 놓으면 폴더 이름 그대로 올라갑니다. <a id="libUpLink" href="https://github.com/" target="_blank" rel="noopener">GitHub 저장소 열기</a></p></div>
+              <p>위 <b>[새 곡 넣기]</b>로 곡 이름과 총보·파트보 PDF를 고르면 앱이 곡 폴더를 만들어 올립니다. GitHub에서 직접 올려도 됩니다 — PC 크롬에서는 저장소 화면의 <b>Add file → Upload files</b>에 곡 폴더째 끌어 놓으면 폴더 이름 그대로 올라갑니다. <a id="libUpLink" href="https://github.com/" target="_blank" rel="noopener">GitHub 저장소 열기</a></p></div>
             <p class="lib-rule">폴더 규칙 — <b>폴더 하나 = 곡 하나</b>(폴더 이름이 곡 이름) · 폴더 바로 안의 PDF(또는 MusicXML) = <b>총보</b>(여럿이면 이름에 ‘총보’·score가 든 것) · 그 아래 <b>파트보/</b> 폴더 안 파일 = <b>파트보</b>(파일 이름 = 악기 이름, 예: 대금.pdf)</p>
             <button class="btn" id="libToFiles" type="button"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg> 이 기기에서 열기로</button>
           </div>
@@ -2705,7 +2751,7 @@ body.lib-cur #tbState { display: none; }   /* 보관함 곡은 위 막대 보관
       <dt>이번 연주회 곡</dt>
       <dd>관리자가 올린 연주회 곡 목록·연습 메모가 첫 화면과 [악보 파일] 창 맨 위에 보입니다(날짜·D-n). 악보 PDF는 저작권 때문에 각자 받은 파일로 열고, 이 기기에서 한 번 연 곡은 [열기]로 바로 열립니다. 목록에 있는 곡을 열면 위 막대에 <b>[다음 곡 ▶]</b>이 생겨 목록 순서대로 다음 곡을 바로 엽니다. 인터넷이 없어도 마지막에 받은 목록이 보입니다. 관리자(저장 토큰을 넣은 기기)는 [저장] 칸의 <b>[📋 연주회 곡 목록]</b>이나 목록의 [✎ 고치기]로 제목·날짜·메모·곡(이름·파일 이름·메모)을 고쳐 올립니다.</dd>
       <dt>악보 보관함 (관리자 · GitHub)</dt>
-      <dd>저장 토큰을 넣은 기기(관리자)는 첫 화면·[악보 파일] 창 위에 <b>[악보 보관함 | 이 기기에서 열기]</b> 탭이 생깁니다. 보관함은 GitHub 비공개 저장소(기본 commst/scoreworks-library)에 <b>곡 이름 폴더</b>마다 올려 둔 총보·파트보를 카드로 보여 주고, 카드를 누르면 곡 페이지(함께 열 파트보 고르기·저장 기록), ▶를 누르면 바로 엽니다. ⬇는 PDF 내려받기(곡 페이지 '내려받기' 칸에서 파일마다, 또는 [모두 받기]로 곡 폴더 모양 그대로 .zip 하나). 폴더 바로 안의 PDF = 총보, 그 아래 <b>파트보/</b> 폴더 안 파일 = 파트보(파일 이름 = 악기). 총보와 함께 연 파트보는 소리를 끄고(M) 총보 소리로 들으며, 보기·연주모드에서 내 파트보로 볼 수 있습니다. 한 번 받은 곡은 이 기기에 남아 인터넷 없이도 열리고(카드의 초록 표), 보관함에서 연 곡은 위 막대 <b>[‹ 보관함]</b>으로 곡 페이지에 돌아갑니다. 고친 곡 설정·음 수정은 10초 뒤 보관함에 <b>저절로 저장</b>되고(곡 이름 옆 저장 표시를 누르면 저장 판 — [지금 저장]·저절로 저장 끄기), 인터넷이 없으면 이 기기에 두었다가 올립니다. 단원에게는 저장 판·곡 페이지의 <b>[단원에게 공유]</b>를 누를 때만 보냅니다. 저장소 이름·이 기기 이름은 [저장] 칸 → 공유 설정 → 관리자에서 바꿉니다(토큰의 저장소 선택에 보관함 저장소도 넣어야 함). 악보 PDF는 저작권 때문에 공개 저장소(scoreworks)에는 넣지 않습니다.</dd>
+      <dd>저장 토큰을 넣은 기기(관리자)는 첫 화면·[악보 파일] 창 위에 <b>[악보 보관함 | 이 기기에서 열기]</b> 탭이 생깁니다. 보관함은 GitHub 비공개 저장소(기본 commst/scoreworks-library)에 <b>곡 이름 폴더</b>마다 올려 둔 총보·파트보를 카드로 보여 주고, 카드를 누르면 곡 페이지(함께 열 파트보 고르기·저장 기록), ▶를 누르면 바로 엽니다. ⬇는 PDF 내려받기(곡 페이지 '내려받기' 칸에서 파일마다, 또는 [모두 받기]로 곡 폴더 모양 그대로 .zip 하나). 폴더 바로 안의 PDF = 총보, 그 아래 <b>파트보/</b> 폴더 안 파일 = 파트보(파일 이름 = 악기). 총보와 함께 연 파트보는 소리를 끄고(M) 총보 소리로 들으며, 보기·연주모드에서 내 파트보로 볼 수 있습니다. 한 번 받은 곡은 이 기기에 남아 인터넷 없이도 열리고(카드의 초록 표), 보관함에서 연 곡은 위 막대 <b>[‹ 보관함]</b>으로 곡 페이지에 돌아갑니다. 고친 곡 설정·음 수정은 10초 뒤 보관함에 <b>저절로 저장</b>되고(곡 이름 옆 저장 표시를 누르면 저장 판 — [지금 저장]·저절로 저장 끄기), 인터넷이 없으면 이 기기에 두었다가 올립니다. 단원에게는 저장 판·곡 페이지의 <b>[단원에게 공유]</b>를 누를 때만 보냅니다. 새 곡은 보관함 위 <b>[새 곡 넣기]</b>(곡 이름 + 총보 하나 + 파트보 여럿을 고르거나 끌어 놓기 → [보관함에 넣기]), 있는 곡에 파일을 더하려면 곡 페이지 <b>[총보·파트보 더하기]</b>. 곡 페이지 저장 기록의 <b>[이때로]</b>는 곡 설정·음 수정을 그 저장 때로 되돌립니다(지금 것도 기록에 남음). 다른 기기에서도 같은 마디를 고쳤으면 저장 표시에 빨간 점이 생기고, 저장 판에서 [그 기기 것으로 바꾸기]를 고를 수 있습니다. 저장소 이름·이 기기 이름은 [저장] 칸 → 공유 설정 → 관리자에서 바꿉니다(토큰의 저장소 선택에 보관함 저장소도 넣어야 함). 악보 PDF는 저작권 때문에 공개 저장소(scoreworks)에는 넣지 않습니다.</dd>
       <dt>파트보로 총보 만들기 (총보 PDF가 없을 때) <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=20" target="_blank" rel="noopener" title="사용설명서 20쪽 열기">설명서 20쪽</a></dt>
       <dd>총보 없이 파트보 PDF만 있을 때 파트보를 모아 총보를 만듭니다. ① 첫 화면 [파트보 열기](악보를 연 뒤에는 [악보 파일] → [파트보 추가])로 파트보를 올립니다. <b>올린 순서가 총보의 악기 순서</b>이니, 순서를 정하려면 위에 올 악기부터 하나씩 올리세요(여러 개를 한꺼번에 고르면 파일 고르기 창의 차례대로 들어갑니다. 순서를 바꾸려면 ✕로 빼고 다시 올림). ② 다 읽으면 파트마다 연습 번호·박자 바뀜·D.S.·Fine 같은 표시를 견줘 마디를 자동으로 맞춥니다(여러 마디 쉼표 숫자를 잘못 읽어 뒤가 밀린 파트는 쉬는 마디를 늘리거나 줄여 맞춤 — 음 있는 마디는 그대로). 반복을 펼쳐 적은 파트보가 섞여 있으면, 두 번 적힌 음이 같을 때 도돌이표로 접어 맞춥니다. 결과는 악보 파일 창 파트보 칸에 '마디 맞추기: …'로 나옵니다. ③ 파트보 칸의 <b>[마디 맞추기 확인]</b>(확인할 곳이 있으면 '(확인할 곳 n)')을 누르면 파트 × 구간 표가 나옵니다(✓ 맞음, 자동 = 자동으로 맞춤, ? = 확인할 곳, 쉼 = 쉬는 구간). 칸을 누르면 그 구간을 파트마다 <b>원본 조각으로 위아래 나란히</b> 보여 주고(세로로 같은 칸이 같은 마디, ◀ 앞으로·뒤로 ▶), 어긋난 곳은 조각을 눌러 고른 뒤 [이 마디 앞에 쉬는 마디 넣기]·[이 쉬는 마디 빼기]로 맞춥니다. 손으로 고친 것은 이 기기에만 기억되고, [이 파트 손으로 고친 것 지우기]로 되돌립니다. ④ <b>MusicXML</b>: [저장] 칸 [MusicXML 저장] — 켠 파트가 올린 순서대로 들어가고 줄·쪽 나눔은 뮤즈스코어·피날레가 총보에 맞게 다시 나눕니다(곡 제목은 파트보에 적힌 제목, 곡 제목 칸에서 바꿀 수 있음). ⑤ <b>총보 PDF</b>: 악보 칸 [인식 악보]에서 '보기'를 '총보 전체'로 두고 '보기' 창 맨 위 [📄 총보 PDF로 만들기] → 위 '인쇄 모양' 줄에서 '단 사이'·'오선 크기'를 맞추고 [PDF로 저장](A4, 파일 이름 '곡_총보.pdf', 켠 파트 모두).</dd>
     </dl>
@@ -3382,7 +3428,8 @@ body.lib-cur #tbState { display: none; }   /* 보관함 곡은 위 막대 보관
 
 <template id="histTpl">
   <section class="hday"><h3>12월 28일</h3>
-      <h4>기능 업데이트 <small>3</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>4</small></h4><ul class="hlist">
+        <li><details><summary>악보 보관함: 앱에서 새 곡 넣기 · 저장 기록 [이때로] · 두 기기가 같은 곳을 고쳤을 때</summary><p>보관함 위 <b>[새 곡 넣기]</b>를 누르면 그 자리에 칸이 펼쳐져요 — 곡 이름을 넣고 총보 하나와 파트보 여럿(파일 이름 = 악기 이름)을 고르거나 끌어 놓은 뒤 <b>[보관함에 넣기]</b>를 누르면 GitHub 보관함에 곡 폴더가 생기고 바로 열 수 있어요. 곡 페이지의 <b>[총보·파트보 더하기]</b>로 있는 곡에 파일을 더할 수도 있어요. 곡 페이지 <b>저장 기록</b>의 <b>[이때로]</b>를 누르면 곡 설정·음 수정이 그 저장 때로 돌아가요(지금 것도 기록에 남아 다시 되돌릴 수 있어요). 다른 기기에서도 같은 마디를 고쳤으면 위 저장 표시에 빨간 점이 생기고, 눌러 열린 저장 판에서 <b>[그 기기 것으로 바꾸기]</b>를 고를 수 있어요.</p></details></li>
         <li><details><summary>악보 보관함: 고친 것을 보관함에 저절로 저장 · [단원에게 공유]</summary><p>보관함에서 연 곡은 악기·빠르기·메모 같은 곡 설정과 음 수정을 고치고 <b>10초</b> 지나면 보관함(GitHub)에 저절로 저장돼요. 저장할 때마다 GitHub에 '무엇을 고쳤는지 · 어느 기기'가 기록으로 남아요. 위 막대 곡 이름 옆에 <b>저장됨 · 고친 것 있음 · 저장 중 · 기기에 둠</b>이 보이고, 누르면 저장 판(이번에 저장한 것·[지금 저장]·저절로 저장 켜고 끄기·단원 공유)이 열려요. 인터넷이 없으면 이 기기에 두었다가 인터넷이 되면 올려요. 다른 기기에서 같은 곡을 고쳤으면 마디마다 합치고, 같은 마디를 둘 다 고쳤으면 이 기기 것으로 저장한 뒤 알려 줘요. 단원에게는 <b>[단원에게 공유]</b>를 누를 때만 보내요(저장 판·곡 페이지).</p></details></li>
         <li><details><summary>첫 화면 단추 이름: [총보 열기] · [파트보 열기] · [이 기기에서 열기]</summary><p>첫 화면의 [총보 올리기]·[파트보 올리기]를 <b>[총보 열기]·[파트보 열기]</b>로, 관리자 기기 위 탭 [이 기기 파일 올리기]를 <b>[이 기기에서 열기]</b>로 바꿨어요. [악보 보관함]과 [이 기기에서 열기] 두 탭은 같은 크기로 가운데에 놓았어요.</p></details></li>
         <li><details><summary>악보 보관함(관리자): GitHub 곡 폴더의 총보·파트보를 바로 열기</summary><p>저장 토큰을 넣은 기기는 첫 화면과 [악보 파일] 창 위에 <b>[악보 보관함 | 이 기기에서 열기]</b> 탭이 생겨요. GitHub 비공개 저장소(commst/scoreworks-library)에 곡 이름 폴더마다 올려 둔 총보·파트보가 카드로 보이고(이번 연주회 곡은 맨 위 줄에 순서대로), 곡 이름·악기로 찾을 수 있어요. 카드를 누르면 곡 페이지에서 함께 열 파트보를 악기 맵처럼 골라 <b>[총보 + 파트보 n 열기]</b>, 카드의 ▶는 바로 열기, ⬇는 바로 내려받기(곡 페이지에서는 파일마다, 또는 모두 .zip 하나로). 파일 열기 창은 쓰지 않아요. 한 번 받은 곡은 이 기기에 남아 인터넷이 없어도 열리고, 보관함에서 연 곡은 위 막대 <b>[‹ 보관함]</b>으로 돌아가요. 저장소 이름·이 기기 이름은 [저장] 칸 → 공유 설정 → 관리자에서. 고친 설정·음 수정을 보관함에 저절로 저장하는 것은 다음 업데이트에서 이어져요.</p></details></li>
@@ -19597,6 +19644,7 @@ function libSongRender(s) {
   if (s.full) row('file', `${s.full.name} · ${libMB(s.full.size)}`);
   if (libHasLocal(s)) row('hard-drive-download', '이 기기에 받아 둠 — 인터넷 없이 열려요', 'ok');
   const gh = tipNode('a', 'lib-fr lib-a'); gh.href = `${LIB.url || 'https://github.com/' + LIB.repo}/tree/${encodeURIComponent(LIB.branch)}/${libEnc(s.folder)}`; gh.target = '_blank'; gh.rel = 'noopener'; gh.innerHTML = IC('github'); gh.append(' GitHub에서 이 폴더 보기 '); gh.insertAdjacentHTML('beforeend', IC('external-link')); fi.append(gh);
+  const ad = tipNode('button', 'lib-fr lib-a lib-fadd'); ad.type = 'button'; ad.innerHTML = IC('folder-plus'); ad.append(' 총보·파트보 더하기'); ad.addEventListener('click', () => libNewOpen(s.folder)); fi.append(ad);   // 400번
   L.append(fi);
   const hd = tipNode('div', 'lib-sh2'), h = tipNode('h2', 'lib-st2', t); hd.append(h);
   const ci = libConcertSongs().indexOf(s); if (ci >= 0) { const c = tipNode('span', 'lib-chip cc'); c.innerHTML = IC('calendar'); c.append(` 이번 연주회 ${ci + 1}번째`); hd.append(c); }
@@ -19666,7 +19714,12 @@ function libHistRender(s) {
   const H = LIB.hist[s.folder];
   if (!H || !H.list) { ol.append(tipNode('li', 'lib-hn', LIB.offline ? '인터넷이 없어 저장 기록을 받지 못했습니다.' : '저장 기록을 받지 못했습니다.')); return; }
   if (!H.list.length) { ol.append(tipNode('li', 'lib-hn', '아직 기록이 없습니다.')); return; }
-  for (const c of H.list) { const li = tipNode('li', ''); li.append(tipNode('span', 'lib-hw', libWhen(c.when)), tipNode('span', 'lib-hm', c.msg)); ol.append(li); }
+  H.list.forEach((c, i) => {
+    const li = tipNode('li', ''); li.append(tipNode('span', 'lib-hw', libWhen(c.when)), tipNode('span', 'lib-hm', c.msg));
+    if (i === 0) li.append(tipNode('span', 'lib-hcur', '지금'));
+    else if (c.sha) { const b = tipNode('button', 'btn ghost lib-hb'); b.type = 'button'; b.innerHTML = IC('rotate-ccw'); b.append(' 이때로'); b.title = '이 저장 때의 곡 설정·음 수정으로 되돌리기(악보 파일은 그대로)'; b.addEventListener('click', () => libRevert(s, c)); li.append(b); }   // 400번
+    ol.append(li);
+  });
 }
 async function libSongJson(s) {
   if (!s.json) return;
@@ -19801,25 +19854,25 @@ function libLocal() {   // 이 기기의 지금 것(저장할 내용)
 function libMerge(R, B, L) {
   R = R || {}; B = B || {};
   const J = { format: 'scoreworks-song', v: 1, title: R.title || '', saved: R.saved, by: R.by, files: Object.assign({}, R.files, L.files), settings: Object.assign({}, R.settings), edits: Object.assign({}, R.edits) };
-  let conf = 0;
+  let conf = 0; const cl = [];   // 400번: 같은 곳을 둘 다 고친 것(다른 기기 값) — 저장 판에서 [그 기기 것으로]
   for (const [k, Ls] of Object.entries(L.settings)) {
     const r = (R.settings || {})[k], b = (B.settings || {})[k], lc = libSetCore(Ls), rc = libSetCore(r), bc = libSetCore(b);
     if (lc === rc) J.settings[k] = r || Ls;
     else if (r && lc === bc) J.settings[k] = r;
-    else { J.settings[k] = Ls; if (r && rc !== bc) conf++; }
+    else { J.settings[k] = Ls; if (r && rc !== bc) { conf++; cl.push({ kind: 'set', key: k, other: r }); } }
   }
   for (const [fp, Le] of Object.entries(L.edits)) {
     const r = ((R.edits || {})[fp] || {}).lines || {}, b = ((B.edits || {})[fp] || {}).lines || {}, l = Le.lines || {}, out = {};
     for (const lk of new Set([...Object.keys(r), ...Object.keys(b), ...Object.keys(l)])) {
       for (const bi of new Set([...Object.keys(r[lk] || {}), ...Object.keys(b[lk] || {}), ...Object.keys(l[lk] || {})])) {
         const rv = (r[lk] || {})[bi], lv = (l[lk] || {})[bi], rs = libJs(rv), bs = libJs((b[lk] || {})[bi]), ls = libJs(lv);
-        let v; if (ls === rs || rs === bs) v = lv; else if (ls === bs) v = rv; else { v = lv; conf++; }
+        let v; if (ls === rs || rs === bs) v = lv; else if (ls === bs) v = rv; else { v = lv; conf++; cl.push({ kind: 'bar', fp, lk, bi, other: rv }); }
         if (v !== undefined) (out[lk] || (out[lk] = {}))[bi] = v;
       }
     }
     if (Object.keys(out).length || (R.edits || {})[fp]) J.edits[fp] = { file: Le.file, title: Le.title, lines: out };
   }
-  return { J, conf };
+  return { J, conf, cl };
 }
 const libSongCore = J => JSON.stringify([Object.keys(J.settings || {}).sort().map(k => [k, libSetCore(J.settings[k])]), Object.keys(J.edits || {}).sort().map(k => [k, libJs(J.edits[k].lines)])]);
 // 무엇을 고쳤는지(커밋 메시지·저장 판): 음 수정 n마디 · 악기 설정 · 빠르기 · 메모 …
@@ -19909,7 +19962,7 @@ function libSaveNow() {
       for (let tries = 0; ; tries++) {
         const head = await libHead();
         const [rj, ri] = await Promise.all([libGetJson(`${f}/${LIB_SONG_JSON}`, head.commit), libGetJson(LIB_INDEX, head.commit)]);
-        const B = await libBaseGet(f), { J, conf } = libMerge(rj && rj.J, B, L);
+        const B = await libBaseGet(f), { J, conf, cl } = libMerge(rj && rj.J, B, L), otherBy = rj && rj.J ? rj.J.by || '' : '';
         if (rj && libSongCore(J) === libSongCore(rj.J)) { await libBaseSet(f, rj.J); if (!LIB.dirty) libSyncSet(f, { sha: rj.sha, pend: false }); if (LIB.cur === cur) libAdopt(rj.J, L); libState('ok'); return; }
         if (!rj && !cur.force && libSetCore(L.settings[L.key]) === cur.core0 && !Object.values(L.edits).some(e => countEdits(e, true))) { if (!LIB.dirty) libSyncSet(f, { pend: false }); libState('ok'); return; }   // 아직 고친 것 없음(재생만 함)
         const what = (rj ? libWhat(rj.J, J) : cur.force ? '이 기기에 있던 곡 설정·음 수정을 처음 올림' : libWhat({ settings: { [L.key]: cur.set0 }, edits: {} }, J)) || '곡 설정', now = new Date().toISOString(), dev = libDevice();
@@ -19926,7 +19979,7 @@ function libSaveNow() {
         delete LIB.hist[f];
         cur.log = (cur.log || []).concat([{ at: now, what }]).slice(-8); cur.force = false;
         if (LIB.cur === cur) libAdopt(J, L);
-        if (conf) showMsg(`다른 기기에서도 같은 곳을 고쳐, ${conf}곳은 이 기기에서 고친 것으로 저장했습니다. 다른 기기 것은 보관함 저장 기록에 남아 있습니다.`);
+        if (conf) { LIB.conf = { folder: f, list: cl, by: otherBy && otherBy !== dev ? otherBy : '', at: now }; showMsg(`${LIB.conf.by ? '‘' + LIB.conf.by + '’' : '다른 기기'}에서도 같은 곳을 고쳐, ${conf}곳은 이 기기에서 고친 것으로 저장했습니다. 위 저장 표시를 누르면 그 기기 것으로 바꿀 수 있습니다.`); }
         libState('ok'); return;
       }
     } catch (e) {
@@ -19951,7 +20004,7 @@ function libChip() {
   const b = $('libChip'); if (!b) return;
   const on = !!(LIB.cur && libOn() && state.score); b.hidden = !on; document.body.classList.toggle('lib-cur', on); if (!on) { libPop(false); return; }
   const st = LIB.st || (libSyncGet(LIB.cur.folder).pend ? 'wait' : 'ok'), d = LIB_ST[st] || LIB_ST.ok;
-  b.className = 'lib-chip-tb st-' + st; b.innerHTML = IC(d[0]);
+  b.className = 'lib-chip-tb st-' + st + (LIB.conf && LIB.conf.folder === LIB.cur.folder ? ' cf' : ''); b.innerHTML = IC(d[0]);
   const t = st === 'ok' && LIB.stAt ? `${d[1]} · ${Date.now() - LIB.stAt < 60000 ? '방금' : libWhen(new Date(LIB.stAt).toISOString()).replace(/^오늘 /, '')}` : d[1];
   b.append(tipNode('span', 'll', t)); b.title = `보관함 저장 — ${LIB.stMsg || t} (누르면 저장 판)`; b.setAttribute('aria-label', '보관함 저장 상태: ' + t);
 }
@@ -19968,6 +20021,13 @@ function libPopRender() {
     tipNode('span', 'lib-pop-s', (LIB.stAt ? libWhen(new Date(LIB.stAt).toISOString()) + ' · ' : '') + `${LIB.repo || libRepo()}/${cur.folder}`));
   hd.append(ic, tt); p.append(hd);
   if (LIB.stMsg && st !== 'ok') p.append(tipNode('p', 'lib-pop-m', LIB.stMsg));
+  if (LIB.conf && LIB.conf.folder === cur.folder) {   // 400번: 두 기기가 같은 곳을 고쳤을 때 — 이 기기 것으로 저장함, 고를 수 있게
+    const C = LIB.conf, nb = C.list.filter(x => x.kind === 'bar').length, ns = C.list.some(x => x.kind === 'set'), cf = tipNode('div', 'lib-pop-cf');
+    cf.append(tipNode('span', '', `${C.by ? '‘' + C.by + '’' : '다른 기기'}에서도 같은 곳을 고쳤어요(${[nb ? '음 수정 ' + nb + '마디' : '', ns ? '곡 설정' : ''].filter(Boolean).join(' · ')}). 지금은 이 기기에서 고친 것으로 저장했어요.`));
+    const r = tipNode('div', 'lib-pop-b'), tk = tipNode('button', 'btn'); tk.type = 'button'; tk.innerHTML = IC('git-merge'); tk.append(` ${C.by ? '‘' + C.by + '’' : '그 기기'} 것으로 바꾸기`); tk.addEventListener('click', libConfTake);
+    const kp = tipNode('button', 'btn ghost'); kp.type = 'button'; kp.append('이 기기 것 그대로'); kp.addEventListener('click', () => { LIB.conf = null; libChip(); libPopRender(); });
+    r.append(tk, kp); cf.append(r); p.append(cf);
+  }
   if (cur.log && cur.log.length) { const ul = tipNode('ul', 'lib-pop-l'); ul.append(tipNode('li', 'lib-pop-lh', '이번에 연 뒤 저장한 것')); for (const x of cur.log.slice().reverse()) { const li = tipNode('li', ''); li.append(tipNode('span', '', libWhen(x.at).replace(/^오늘 /, '')), tipNode('b', '', x.what)); ul.append(li); } p.append(ul); }
   p.append(tipNode('p', 'lib-pop-n', libLs('auto') === 'off' ? '저절로 저장을 꺼 두었어요. [지금 저장]을 눌러 올려 주세요.' : '고치고 10초 지나면 저절로 저장해요. 다른 곡을 열 때도 저장해요. 저장할 때마다 GitHub에 기록이 남아요.'));
   const row = tipNode('div', 'lib-pop-b');
@@ -20129,10 +20189,157 @@ $('libCheck').addEventListener('click', async () => {
 });
 libSetFill(); libTab('');
 setTimeout(() => { if (libOn() && LIB.tab === 'lib' && document.body.classList.contains('welcome')) libLoad(false); else if (libOn()) libCachedKeys(); }, 0);
+// ---------- 400번: 보관함에 새 곡 넣기 · 저장 기록 '이때로' · 두 기기가 같은 곳을 고쳤을 때 고르기 ----------
+// 새 곡 넣기: 보관함 홈 안에서 펼치는 칸(창 아님) — 곡 이름 + 총보(하나) + 파트보(여럿)를 골라 [보관함에 넣기] → 곡 폴더(총보는 바로 안, 파트보는 파트보/)로 커밋 하나.
+// PDF는 git/blobs(base64)로 올리고 tree·commit·ref. 빈 저장소(처음)는 README.md를 contents API로 먼저 넣어 브랜치를 만듦. 올린 파일은 이 기기에도 둠(바로 열림).
+// 곡 페이지 [파일 더하기]는 같은 칸에 그 곡 폴더로(총보를 고르면 옛 총보를 바꿈, 같은 이름 파트보는 덮어씀).
+var LIB_NEW = { full: null, parts: [], folder: '' };
+var LIB_README = '# ScoreWorks 악보 보관함\n\nScoreWorks(https://commst.github.io/scoreworks/) 관리자 기기에서 바로 여는 악보 보관함입니다. 악보 저작권 때문에 **비공개**로 둡니다.\n\n- 폴더 하나 = 곡 하나(폴더 이름 = 곡 이름)\n- 폴더 바로 안의 PDF(또는 MusicXML) = 총보\n- `파트보/` 폴더 안 파일 = 파트보(파일 이름 = 악기 이름, 예: `대금.pdf`)\n- `scoreworks.json` = 앱이 저장하는 곡 설정·음 수정, `_보관함.json` = 곡 카드 요약 (손으로 고치지 마세요)\n';
+const libSafeName = t => String(t || '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').replace(/^[_.\s]+/, '').replace(/\s+/g, ' ').trim().slice(0, 80);
+function libNewOpen(folder) {
+  LIB_NEW.full = null; LIB_NEW.parts = []; LIB_NEW.folder = folder || '';
+  const box = $('libNew'); box.hidden = false;
+  $('libNewH').textContent = folder ? `‘${folder}’에 파일 더하기` : '새 곡 넣기';
+  $('libNewName').value = folder || ''; $('libNewName').disabled = !!folder; $('libNewMsg').textContent = '';
+  if (folder) libShowSong(null);
+  libNewRender(); box.scrollIntoView({ block: 'nearest' }); try { (folder ? $('libNewFullBtn') : $('libNewName')).focus({ preventScroll: true }); } catch (e) {}
+}
+function libNewClose() { $('libNew').hidden = true; LIB_NEW.full = null; LIB_NEW.parts = []; }
+function libNewAdd(files, slot) {
+  files = [...files].filter(f => LIB_SCORE_RE.test(f.name)); if (!files.length) { $('libNewMsg').textContent = 'PDF 또는 MusicXML 파일만 넣을 수 있습니다.'; return; }
+  if (slot === 'full') { LIB_NEW.full = files[0]; files = files.slice(1); }
+  for (const f of files) { LIB_NEW.parts = LIB_NEW.parts.filter(x => x.name !== f.name).concat([f]); }
+  if (!LIB_NEW.folder && !$('libNewName').value.trim()) { const f0 = LIB_NEW.full || LIB_NEW.parts[0]; if (f0) $('libNewName').value = libSafeName(cleanStem(f0) || stemOf(f0)); }
+  $('libNewMsg').textContent = ''; libNewRender();
+}
+function libNewRender() {
+  const fl = $('libNewFullL'), pl = $('libNewPartL'), song = libSafeName($('libNewName').value) || '곡';
+  const row = (f, sub, rm) => { const li = tipNode('li', ''); li.append(tipNode('span', 'lib-nf', f.name), tipNode('small', '', sub + ' · ' + libMB(f.size))); const x = tipNode('button', 'lib-nx', '✕'); x.type = 'button'; x.setAttribute('aria-label', f.name + ' 빼기'); x.addEventListener('click', rm); li.append(x); return li; };
+  fl.textContent = ''; if (LIB_NEW.full) fl.append(row(LIB_NEW.full, '총보', () => { LIB_NEW.full = null; libNewRender(); }));
+  pl.textContent = ''; for (const f of LIB_NEW.parts) pl.append(row(f, '악기: ' + libInstName(f.name, song), () => { LIB_NEW.parts = LIB_NEW.parts.filter(x => x !== f); libNewRender(); }));
+  const n = (LIB_NEW.full ? 1 : 0) + LIB_NEW.parts.length;
+  $('libNewGo').disabled = !n; $('libNewGo').lastChild.textContent = n ? ` 보관함에 넣기 · ${n}개 ${libMB((LIB_NEW.full ? LIB_NEW.full.size : 0) + LIB_NEW.parts.reduce((a, f) => a + f.size, 0))}` : ' 보관함에 넣기';
+  $('libNewWhere').textContent = n ? `${LIB.repo || libRepo()} / ${song}/` + (LIB_NEW.full ? ` ← 총보` : '') + (LIB_NEW.parts.length ? ` · ${song}/파트보/ ← 파트보 ${LIB_NEW.parts.length}` : '') : '';
+}
+function libB64(u8) { let b = ''; for (let i = 0; i < u8.length; i += 0x8000) b += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(b); }
+async function libEnsureInit() {   // 빈 저장소: README.md를 contents API로 넣어 첫 커밋(브랜치)을 만듦
+  try { return await libHead(); } catch (e) { if (e.code !== 409 && e.code !== 404) throw e; }
+  const r = await libApi(`contents/README.md`, { method: 'PUT', body: { message: '악보 보관함 시작 · ' + libDevice(), content: b64utf8(LIB_README) } });
+  if (!r.ok && r.status !== 422) throw Object.assign(new Error(libErr(r.status)), { code: r.status });
+  return libHead();
+}
+async function libNewGo() {
+  const folder = LIB_NEW.folder || libSafeName($('libNewName').value), msg = $('libNewMsg');
+  if (!folder) { msg.textContent = '곡 이름을 넣어 주세요(보관함 폴더 이름이 됩니다).'; $('libNewName').focus(); return; }
+  if (!LIB_NEW.full && !LIB_NEW.parts.length) { msg.textContent = '총보나 파트보 파일을 골라 주세요.'; return; }
+  const old = LIB.songs.find(s => s.folder === folder);
+  if (!LIB_NEW.folder && old && !confirm(`보관함에 이미 ‘${folder}’ 곡이 있습니다. 그 곡에 이 파일들을 더할까요?` + (LIB_NEW.full && old.full ? `\n(총보는 새 파일로 바뀝니다 — 옛 파일은 저장 기록에 남음)` : ''))) return;
+  if (LIB.opening) return; LIB.opening = true; $('libNewGo').disabled = true; msg.textContent = '';
+  const list = (LIB_NEW.full ? [{ f: LIB_NEW.full, path: `${folder}/${LIB_NEW.full.name}` }] : []).concat(LIB_NEW.parts.map(f => ({ f, path: `${folder}/파트보/${f.name}` })));
+  try {
+    LIB.repo = libRepo(); if (!LIB.branch) LIB.branch = 'main';
+    const total = list.reduce((a, x) => a + x.f.size, 0) || 1; let done = 0, inited = false;
+    loadProgEnd(); loadProg(0, '보관함에 올리는 중…');
+    for (let i = 0; i < list.length; i++) {
+      const x = list[i]; loadProg(0.95 * done / total, `보관함에 올리는 중… ${i + 1}/${list.length} ${x.f.name}`);
+      x.data = await x.f.arrayBuffer();
+      const r = await libApi('git/blobs', { method: 'POST', body: { content: libB64(new Uint8Array(x.data)), encoding: 'base64' } });
+      if (r.status === 409 && !inited) { inited = true; await libEnsureInit(); i--; continue; }   // 빈 저장소는 blob도 받지 않음 — README로 시작한 뒤 다시
+      if (!r.ok) throw Object.assign(new Error(libErr(r.status)), { code: r.status });
+      x.sha = (await r.json()).sha; done += x.f.size;
+    }
+    const tree = list.map(x => ({ path: x.path, mode: '100644', type: 'blob', sha: x.sha }));
+    if (old && LIB_NEW.full && old.full && old.full.path !== `${folder}/${LIB_NEW.full.name}`) tree.push({ path: old.full.path, mode: '100644', type: 'blob', sha: null });   // 총보 바꾸기
+    const what = [LIB_NEW.full ? '총보' : '', LIB_NEW.parts.length ? `파트보 ${LIB_NEW.parts.length}` : ''].filter(Boolean).join(' · ');
+    for (let tries = 0; ; tries++) {
+      const head = await libEnsureInit();
+      let r = await libApi('git/trees', { method: 'POST', body: { base_tree: head.tree, tree } });
+      if (!r.ok) throw Object.assign(new Error(libErr(r.status)), { code: r.status });
+      const t = (await r.json()).sha;
+      r = await libApi('git/commits', { method: 'POST', body: { message: `${folder}: ${old ? '파일 더하기' : '새 곡 넣기'}(${what}) · ${libDevice()}`, tree: t, parents: [head.commit] } });
+      if (!r.ok) throw Object.assign(new Error(libErr(r.status)), { code: r.status });
+      const c = (await r.json()).sha;
+      r = await libApi(`git/refs/heads/${encodeURIComponent(LIB.branch)}`, { method: 'PATCH', body: { sha: c, force: false } });
+      if ((r.status === 422 || r.status === 409) && tries < 3) continue;
+      if (!r.ok) throw Object.assign(new Error(libErr(r.status)), { code: r.status });
+      break;
+    }
+    for (const x of list) { try { await libPut({ sha: x.sha, name: x.f.name }, x.data); } catch (e) {} }   // 올린 파일은 이 기기에도(바로 열림)
+    loadProgEnd(); libNewClose(); LIB.at = 0; delete LIB.hist[folder];
+    await libLoad(true); LIB.opening = false;
+    if (LIB.songs.some(s => s.folder === folder)) libShowSong(folder);
+    showMsg(`보관함에 ‘${folder}’ ${old ? '파일을 더했습니다' : '곡을 넣었습니다'}(${what}). [총보 열기]로 바로 열 수 있습니다.`);
+  } catch (e) { loadProgEnd(); msg.textContent = e && e.message && !/fetch|network|load failed/i.test(e.message) ? e.message : '보관함에 올리지 못했습니다. 인터넷 연결을 확인해 주세요.'; }
+  finally { LIB.opening = false; $('libNewGo').disabled = false; libNewRender(); }
+}
+$('libNewBtn').addEventListener('click', () => libNewOpen(''));
+$('libNewX').addEventListener('click', libNewClose);
+$('libNewName').addEventListener('input', libNewRender);
+$('libNewFull').addEventListener('change', ev => { libNewAdd(ev.target.files, 'full'); ev.target.value = ''; });
+$('libNewPart').addEventListener('change', ev => { libNewAdd(ev.target.files, 'parts'); ev.target.value = ''; });
+$('libNewGo').addEventListener('click', libNewGo);
+for (const [id, slot] of [['libNewFullDrop', 'full'], ['libNewPartDrop', 'parts']]) {
+  const z = $(id);
+  z.addEventListener('dragover', ev => { ev.preventDefault(); ev.stopPropagation(); z.classList.add('over'); });
+  z.addEventListener('dragleave', () => z.classList.remove('over'));
+  z.addEventListener('drop', ev => { ev.preventDefault(); ev.stopPropagation(); z.classList.remove('over'); libNewAdd(ev.dataTransfer.files, slot); });
+}
+// 저장 기록 '이때로': 그 커밋 때의 scoreworks.json을 새 커밋으로 되돌림(지금 것도 기록에 남아 다시 되돌릴 수 있음). 이 곡을 열어 두었으면 이 기기에도 바로 입힘
+async function libRevert(s, c) {
+  const f = s.folder, title = libTitle(s);
+  if (LIB.reverting) return;
+  if (!confirm(`‘${title}’의 곡 설정·음 수정을 ${libWhen(c.when)} 저장 때로 되돌릴까요?\n지금 것도 저장 기록에 남아 다시 되돌릴 수 있습니다.`)) return;
+  LIB.reverting = true;
+  try {
+    if (LIB.cur && LIB.cur.folder === f && (LIB.dirty || LIB.timer || LIB.saving)) { await libSaveNow(); if (LIB.saving) await LIB.saving; }
+    const old = await libGetJson(`${f}/${LIB_SONG_JSON}`, c.sha);
+    if (!old || !old.J || old.J.format !== 'scoreworks-song') { showMsg(`${libWhen(c.when)} 때는 보관함에 저장된 곡 설정·음 수정이 없었습니다.`); return; }
+    let J, sha;
+    for (let tries = 0; ; tries++) {
+      const head = await libHead(), ri = await libGetJson(LIB_INDEX, head.commit), now = new Date().toISOString(), dev = libDevice();
+      J = Object.assign({}, old.J, { title, saved: now, by: dev });
+      const txt = JSON.stringify(J, null, 1), I = ri && ri.J && ri.J.format === 'scoreworks-library' ? ri.J : { format: 'scoreworks-library', v: 1, songs: {} };
+      if (!I.songs || typeof I.songs !== 'object') I.songs = {};
+      const o = I.songs[f] || {}; I.songs[f] = Object.assign(o, libSumOf(J), { title, saved: now, by: dev, sinceShare: (o.sinceShare || 0) + 1 });
+      const nc = await libCommit(head, [[`${f}/${LIB_SONG_JSON}`, txt], [LIB_INDEX, JSON.stringify(I, null, 1)]], `${title}: ${libWhen(c.when)} 저장으로 되돌림 · ${dev}`);
+      if (nc === 'retry') { if (tries < 3) continue; throw new Error('그사이 보관함이 계속 바뀌어 되돌리지 못했습니다. 다시 해 주세요.'); }
+      sha = await libGitSha(txt); if (!sha) { const g = await libGetJson(`${f}/${LIB_SONG_JSON}`, nc); sha = g ? g.sha : ''; }
+      LIB.idx = I; break;
+    }
+    LIB.json[sha] = J; s.json = { sha, path: `${f}/${LIB_SONG_JSON}` }; delete LIB.hist[f];
+    if (LIB.cur && LIB.cur.folder === f) {
+      const L = libLocal(), Ja = Object.assign({}, J, { edits: Object.assign({}, J.edits) }); for (const fp of Object.keys(L.edits)) if (!Ja.edits[fp]) Ja.edits[fp] = { lines: {} };   // 그때 없던 악보 = 음 수정 없음
+      await libBaseSet(f, J); libSyncSet(f, { sha, pend: false }); libAdopt(Ja, L); LIB.cur.set0 = collectSettings(); LIB.cur.core0 = libSetCore(LIB.cur.set0); libState('ok'); }
+    showMsg(`‘${title}’을(를) ${libWhen(c.when)} 저장 때로 되돌렸습니다.` + (LIB.cur && LIB.cur.folder === f ? ' 지금 화면에도 입혔습니다.' : ' 다음에 열 때 이 설정으로 열립니다.'));
+    if (LIB.song === f) { libSongRender(s); libHist(s); libSongJson(s); }
+  } catch (e) { showMsg(e && e.message ? e.message : '되돌리지 못했습니다. 인터넷 연결을 확인해 주세요.'); }
+  finally { LIB.reverting = false; }
+}
+// 두 기기가 같은 곳을 고쳤을 때: 저장은 이 기기 것으로 하고, 저장 판에서 [그 기기 것으로]를 고를 수 있게(LIB.conf)
+function libConfTake() {
+  const C = LIB.conf; LIB.conf = null; libChip();
+  if (!C || !LIB.cur || LIB.cur.folder !== C.folder) { if (!$('libPop').hidden) libPopRender(); return; }
+  const srcs = libSrcs(), key = settingsKey(); let nb = 0, ns = 0; LIB.applying = true;
+  try {
+    for (const it of srcs) {
+      const xs = C.list.filter(x => x.kind === 'bar' && x.fp === it.sc.fp); if (!xs.length) continue;
+      const E = editsFor(it.sc.fp);
+      for (const x of xs) { const L = E.lines[x.lk] || (E.lines[x.lk] = {}); if (x.other === undefined || x.other === null) delete L[x.bi]; else L[x.bi] = JSON.parse(JSON.stringify(x.other)); nb++; }
+      saveEdits(it.sc);
+    }
+    const S = C.list.find(x => x.kind === 'set' && x.key === key);
+    if (S && S.other) { if (nb) state.lineRes = {}; restoreSettings(S.other, '다른 기기 설정으로 바꿈'); writeSettings(false); ns = 1; }
+    else if (nb) { state.lineRes = {}; state.dirty = true; applySelection(); }
+  } finally { LIB.applying = false; }
+  if (nb + ns) libDirty(true);
+  showMsg(nb + ns ? `${C.by ? '‘' + C.by + '’' : '다른 기기'}에서 고친 것으로 바꿨습니다(${nb ? '음 수정 ' + nb + '곳' : ''}${nb && ns ? ' · ' : ''}${ns ? '곡 설정' : ''}). 곧 보관함에 저장합니다.` : '바꿀 것을 찾지 못했습니다(그 악보가 지금 열려 있지 않음).');
+  if (!$('libPop').hidden) libPopRender();
+}
 window.__libT = {   // 399번 시험용: 보관함 곡 고치기·상태 보기
   ms: v => { LIB_SAVE_MS = v; }, title: t => setSongTitle(t), write: () => writeSettings(false), key: () => settingsKey(), fps: () => libSrcs().map(x => x.sc.fp),
   edit: (lk, bi, v) => { const x = libSrcs()[0]; if (!x) return false; const E = editsFor(x.sc.fp), L = E.lines[lk] || (E.lines[lk] = {}); if (v == null) delete L[bi]; else L[bi] = v; saveEdits(x.sc); return true; },
   lines: () => { const x = libSrcs()[0]; return x ? JSON.parse(JSON.stringify(editsFor(x.sc.fp).lines)) : null; },
+  conf: () => LIB.conf ? { n: LIB.conf.list.length, by: LIB.conf.by, folder: LIB.conf.folder } : null, take: () => libConfTake(),
   st: () => ({ st: LIB.st, chip: $('libChip').hidden ? '' : $('libChip').textContent, sync: LIB.cur ? libSyncGet(LIB.cur.folder) : null, dirty: !!LIB.dirty, timer: !!LIB.timer, saving: !!LIB.saving, songTitle: state.title })
 };
 window.__lib = () => ({ on: libOn(), tab: LIB.tab, repo: LIB.repo || libRepo(), err: LIB.err, code: LIB.code, songs: LIB.songs.map(s => ({ folder: s.folder, full: s.full ? s.full.name : '', parts: s.parts.map(p => p.inst + '|' + p.fam) })), cur: LIB.cur, song: LIB.song, cached: [...LIB.cached], cards: [...document.querySelectorAll('#libGrid .lib-card .lib-t')].map(e => e.textContent), cc: [...document.querySelectorAll('#libCcGrid .lib-card .lib-t')].map(e => e.textContent), shown: !$('libView').hidden && $('libView').offsetParent !== null, tbLib: !$('tbLib').hidden, lastDl: LIB.lastDl || '' });
@@ -23334,7 +23541,7 @@ document.querySelectorAll('#fullHelp .hp-go').forEach(b => b.addEventListener('c
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-28 11:29';
+const APP_VERSION = '2026-12-28 11:43';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();
