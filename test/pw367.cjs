@@ -8,6 +8,10 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
 const dev = n => { const d = Object.assign({}, devices[n]); delete d.defaultBrowserType; return d; };
 let pages = 66; try { const m = /\/Count (\d+)/.exec(fs.readFileSync(__dirname + '/../manual.pdf', 'latin1')); if (m) pages = +m[1]; } catch (e) {}
 (async () => {
+  if (!/\/Count/.test(fs.readFileSync(__dirname + '/../manual.pdf', 'latin1'))) try {   // 400번: shrinkpdf(pikepdf)로 줄인 PDF는 /Count가 압축돼 안 보임 → pdf.js로 쪽 수
+    const pdfjs = await import(__SWR + '/web/node_modules/pdfjs-dist/legacy/build/pdf.mjs');
+    pages = (await pdfjs.getDocument({ data: new Uint8Array(fs.readFileSync(__dirname + '/../manual.pdf')), verbosity: 0 }).promise).numPages;
+  } catch (e) { console.log('쪽 수를 읽지 못함', e.message); }
   const b = await chromium.launch();
   for (const [nm, opt] of [['PC', { viewport: { width: 1280, height: 800 } }], ['휴대폰', dev('iPhone 13')]]) {
     const ctx = await b.newContext(opt), p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
@@ -26,7 +30,7 @@ let pages = 66; try { const m = /\/Count (\d+)/.exec(fs.readFileSync(__dirname +
     ok(nm + ': 차례가 두 줄 안', st.rows <= 2, 'rows ' + st.rows);
     ok(nm + ': 첫 묶음은 악보 올리기부터', st.dts[0].startsWith('악보 올리기'), st.dts[0]);
     ok(nm + ': 새 항목 구간 고르기·음 고치기', st.dts.some(t => t.startsWith('구간 반복 · 구간 고르기')) && st.dts.some(t => t.startsWith('음 고치기 (편집)')), '');
-    ok(nm + ': 항목 21개', st.dts.length === 21, st.dts.length);
+    ok(nm + ': 항목 24개', st.dts.length === 24, st.dts.length);   // 367번 21개 + 그 뒤 더한 항목(연주모드·악보 보관함 등)
     ok(nm + ': 설명서 쪽 링크 ' + st.links.length + '개 — 모두 manual.pdf#page=1~' + pages, st.links.length >= 15 && st.links.every(h => { const m = /manual\.pdf#page=(\d+)$/.exec(h); return m && +m[1] >= 1 && +m[1] <= pages; }), st.links.join(' '));
     ok(nm + ': 옆으로 넘치지 않음', !st.over);
     await p.click('.hp-go[data-hp="hp-edit"]'); await p.waitForFunction(() => { const h = document.getElementById('hp-edit'), t = h.getBoundingClientRect().top; const ok = Math.abs(t - (window.__t367 ?? 1e9)) < 1; window.__t367 = t; return ok; }, null, { polling: 150, timeout: 5000 }).catch(() => {});   // 부드럽게 굴러가는 것이 멈출 때까지
