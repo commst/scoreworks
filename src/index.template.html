@@ -2533,6 +2533,15 @@ body.lib-cur #tbState { display: none; }   /* 보관함 곡은 위 막대 보관
 body.lib-notok #libHome > :not(#libTok) { display: none !important; } body.lib-notok #libSong { display: none !important; }
 body.lib-notok #libTok { margin-top: 8px; } body.lib-notok .lib-tok-form { margin: 0 auto; }
 @media (max-width: 700px) { .lib-tok-b { margin-left: 0; } .lib-tok-c { flex-basis: 100%; order: 3; } .lib-tok-form { padding: 14px; } }
+/* 405번: 곡 페이지 위 경로(‹ 악보 보관함 / 곡 이름)를 눈에 잘 띄게 — 되돌아가기는 큰 알약 단추, 곡 이름은 굵게 */
+.lib-crumb { gap: 12px; font-size: 18px; }
+.lib-back { gap: 6px; min-height: 44px; padding: 0 18px 0 12px; border-radius: 999px; background: var(--c-primary-soft); color: var(--c-primary-soft-ink); font: 700 16px/1 var(--font-body); }
+.lib-back .ic { width: 20px; height: 20px; stroke-width: 2.4; }
+.lib-back:hover { background: var(--c-primary); color: var(--c-primary-ink); }
+.lib-back:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+.lib-crumb .lib-sep { color: var(--muted); font-size: 18px; }
+.lib-crumb b { font-size: 19px; font-weight: 700; }
+@media (max-width: 700px) { .lib-crumb { gap: 8px; } .lib-back { min-height: 40px; padding: 0 14px 0 10px; font-size: 15px; } .lib-crumb b, .lib-crumb .lib-sep { font-size: 16px; } }
 /* 403번: 보관함 [카드 | 목록] 보기 */
 .lib-vseg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 10px; background: var(--c-sunken); }
 .lib-vseg button { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--c-ink-2); font: 600 13px/1 var(--font-body); cursor: pointer; }
@@ -2813,7 +2822,7 @@ body.lib-notok #libTok { margin-top: 8px; } body.lib-notok .lib-tok-form { margi
       <dt>이번 연주회 곡</dt>
       <dd>관리자가 올린 연주회 곡 목록·연습 메모가 첫 화면과 [악보 파일] 창 맨 위에 보입니다(날짜·D-n). 악보 PDF는 저작권 때문에 각자 받은 파일로 열고, 이 기기에서 한 번 연 곡은 [열기]로 바로 열립니다. 목록에 있는 곡을 열면 위 막대에 <b>[다음 곡 ▶]</b>이 생겨 목록 순서대로 다음 곡을 바로 엽니다. 인터넷이 없어도 마지막에 받은 목록이 보입니다. 관리자(저장 토큰을 넣은 기기)는 [저장] 칸의 <b>[📋 연주회 곡 목록]</b>이나 목록의 [✎ 고치기]로 제목·날짜·메모·곡(이름·파일 이름·메모)을 고쳐 올립니다.</dd>
       <dt>악보 보관함 (관리자 · GitHub) <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=81" target="_blank" rel="noopener" title="사용설명서 81쪽 열기">설명서 81쪽</a></dt>
-      <dd>저장 토큰을 넣은 기기(관리자)는 첫 화면·[악보 파일] 창 위에 <b>[악보 보관함 | 이 기기에서 열기]</b> 탭이 생깁니다. 토큰이 없는 기기는 첫 화면 위 작은 <b>[관리자 · 악보 보관함]</b>을 누르면 토큰 입력창이 나오고, 붙여 넣고 [저장]하면 보관함이 열립니다(넣은 뒤에는 보관함 위 ‘액세스 토큰 저장됨’ 줄에 연결 상태와 [바꾸기]·[지우기]). 보관함은 GitHub 비공개 저장소(기본 commst/scoreworks-library)에 <b>곡 이름 폴더</b>마다 올려 둔 총보·파트보를 카드로 보여 주고, 카드를 누르면 곡 페이지(함께 열 파트보 고르기·저장 기록), ▶를 누르면 바로 엽니다. ‘전체 곡’ 줄 오른쪽 끝 <b>[카드 | 목록]</b>으로 곡마다 한 줄씩 보는 목록으로 바꿀 수 있습니다. 카드·목록의 ⬇는 <b>곡 폴더째 내려받기</b>(총보 + 파트보 모두 .zip 하나, 폴더 모양 그대로). 파일 하나만 받으려면 곡 페이지 '내려받기' 칸에서. 폴더 바로 안의 PDF = 총보, 그 아래 <b>파트보/</b> 폴더 안 파일 = 파트보(파일 이름 = 악기). 총보와 함께 연 파트보는 소리를 끄고(M) 총보 소리로 들으며, 보기·연주모드에서 내 파트보로 볼 수 있습니다. 한 번 받은 곡은 이 기기에 남아 인터넷 없이도 열리고(카드의 초록 표), 보관함에서 연 곡은 위 막대 <b>[‹ 보관함]</b>으로 곡 페이지에 돌아갑니다. 고친 곡 설정·음 수정은 10초 뒤 보관함에 <b>저절로 저장</b>되고(곡 이름 옆 저장 표시를 누르면 저장 판 — [지금 저장]·저절로 저장 끄기), 인터넷이 없으면 이 기기에 두었다가 올립니다. 단원에게는 저장 판·곡 페이지의 <b>[단원에게 공유]</b>를 누를 때만 보냅니다. 새 곡은 GitHub 저장소에 곡 이름 폴더째 올리고, 있는 곡에 파일을 더하려면 곡 페이지 <b>[총보·파트보 더하기]</b>. 곡 페이지 저장 기록의 <b>[이때로]</b>는 곡 설정·음 수정을 그 저장 때로 되돌립니다(지금 것도 기록에 남음). 다른 기기에서도 같은 마디를 고쳤으면 저장 표시에 빨간 점이 생기고, 저장 판에서 [그 기기 것으로 바꾸기]를 고를 수 있습니다. 저장소 이름·이 기기 이름은 [저장] 칸 → 공유 설정 → 관리자에서 바꿉니다(토큰의 저장소 선택에 보관함 저장소도 넣어야 함). 악보 PDF는 저작권 때문에 공개 저장소(scoreworks)에는 넣지 않습니다.</dd>
+      <dd>저장 토큰을 넣은 기기(관리자)는 첫 화면·[악보 파일] 창 위에 <b>[악보 보관함 | 이 기기에서 열기]</b> 탭이 생깁니다. 토큰이 없는 기기는 첫 화면 위 작은 <b>[관리자 · 악보 보관함]</b>을 누르면 토큰 입력창이 나오고, 붙여 넣고 [저장]하면 보관함이 열립니다(넣은 뒤에는 보관함 위 ‘액세스 토큰 저장됨’ 줄에 연결 상태와 [바꾸기]·[지우기]). 보관함은 GitHub 비공개 저장소(기본 commst/scoreworks-library)에 <b>곡 이름 폴더</b>마다 올려 둔 총보·파트보를 카드로 보여 주고, 카드를 누르면 곡 페이지(함께 열 파트보 고르기·저장 기록), ▶를 누르면 바로 엽니다. ‘전체 곡’ 줄 오른쪽 끝 <b>[카드 | 목록]</b>으로 곡마다 한 줄씩 보는 목록으로 바꿀 수 있습니다. 카드·목록의 ⬇는 <b>곡 폴더째 내려받기</b>(총보 + 파트보 모두 .zip 하나, 폴더 모양 그대로). 파일 하나만 받으려면 곡 페이지 '내려받기' 칸에서. 폴더 바로 안의 PDF = 총보, 그 아래 <b>파트보/</b> 폴더 안 파일 = 파트보(파일 이름 = 악기). 총보와 함께 연 파트보는 소리를 끄고(M) 총보 소리로 들으며, 보기·연주모드에서 내 파트보로 볼 수 있습니다. 한 번 받은 곡은 이 기기에 남아 인터넷 없이도 열리고(카드의 초록 표), 보관함에서 연 곡은 위 막대 <b>[‹ 보관함]</b>으로 곡 페이지에 돌아갑니다. 곡 페이지에서 보관함 첫 화면으로는 위 <b>[‹ 악보 보관함]</b>이나 맨 위 [악보 보관함] 탭. 고친 곡 설정·음 수정은 10초 뒤 보관함에 <b>저절로 저장</b>되고(곡 이름 옆 저장 표시를 누르면 저장 판 — [지금 저장]·저절로 저장 끄기), 인터넷이 없으면 이 기기에 두었다가 올립니다. 단원에게는 저장 판·곡 페이지의 <b>[단원에게 공유]</b>를 누를 때만 보냅니다. 새 곡은 GitHub 저장소에 곡 이름 폴더째 올리고, 있는 곡에 파일을 더하려면 곡 페이지 <b>[총보·파트보 더하기]</b>. 곡 페이지 저장 기록의 <b>[이때로]</b>는 곡 설정·음 수정을 그 저장 때로 되돌립니다(지금 것도 기록에 남음). 다른 기기에서도 같은 마디를 고쳤으면 저장 표시에 빨간 점이 생기고, 저장 판에서 [그 기기 것으로 바꾸기]를 고를 수 있습니다. 저장소 이름·이 기기 이름은 [저장] 칸 → 공유 설정 → 관리자에서 바꿉니다(토큰의 저장소 선택에 보관함 저장소도 넣어야 함). 악보 PDF는 저작권 때문에 공개 저장소(scoreworks)에는 넣지 않습니다.</dd>
       <dt>파트보로 총보 만들기 (총보 PDF가 없을 때) <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=20" target="_blank" rel="noopener" title="사용설명서 20쪽 열기">설명서 20쪽</a></dt>
       <dd>총보 없이 파트보 PDF만 있을 때 파트보를 모아 총보를 만듭니다. ① 첫 화면 [파트보 열기](악보를 연 뒤에는 [악보 파일] → [파트보 추가])로 파트보를 올립니다. <b>올린 순서가 총보의 악기 순서</b>이니, 순서를 정하려면 위에 올 악기부터 하나씩 올리세요(여러 개를 한꺼번에 고르면 파일 고르기 창의 차례대로 들어갑니다. 순서를 바꾸려면 ✕로 빼고 다시 올림). ② 다 읽으면 파트마다 연습 번호·박자 바뀜·D.S.·Fine 같은 표시를 견줘 마디를 자동으로 맞춥니다(여러 마디 쉼표 숫자를 잘못 읽어 뒤가 밀린 파트는 쉬는 마디를 늘리거나 줄여 맞춤 — 음 있는 마디는 그대로). 반복을 펼쳐 적은 파트보가 섞여 있으면, 두 번 적힌 음이 같을 때 도돌이표로 접어 맞춥니다. 결과는 악보 파일 창 파트보 칸에 '마디 맞추기: …'로 나옵니다. ③ 파트보 칸의 <b>[마디 맞추기 확인]</b>(확인할 곳이 있으면 '(확인할 곳 n)')을 누르면 파트 × 구간 표가 나옵니다(✓ 맞음, 자동 = 자동으로 맞춤, ? = 확인할 곳, 쉼 = 쉬는 구간). 칸을 누르면 그 구간을 파트마다 <b>원본 조각으로 위아래 나란히</b> 보여 주고(세로로 같은 칸이 같은 마디, ◀ 앞으로·뒤로 ▶), 어긋난 곳은 조각을 눌러 고른 뒤 [이 마디 앞에 쉬는 마디 넣기]·[이 쉬는 마디 빼기]로 맞춥니다. 손으로 고친 것은 이 기기에만 기억되고, [이 파트 손으로 고친 것 지우기]로 되돌립니다. ④ <b>MusicXML</b>: [저장] 칸 [MusicXML 저장] — 켠 파트가 올린 순서대로 들어가고 줄·쪽 나눔은 뮤즈스코어·피날레가 총보에 맞게 다시 나눕니다(곡 제목은 파트보에 적힌 제목, 곡 제목 칸에서 바꿀 수 있음). ⑤ <b>총보 PDF</b>: 악보 칸 [인식 악보]에서 '보기'를 '총보 전체'로 두고 '보기' 창 맨 위 [📄 총보 PDF로 만들기] → 위 '인쇄 모양' 줄에서 '단 사이'·'오선 크기'를 맞추고 [PDF로 저장](A4, 파일 이름 '곡_총보.pdf', 켠 파트 모두).</dd>
     </dl>
@@ -3490,7 +3499,8 @@ body.lib-notok #libTok { margin-top: 8px; } body.lib-notok .lib-tok-form { margi
 
 <template id="histTpl">
   <section class="hday"><h3>12월 28일</h3>
-      <h4>기능 업데이트 <small>9</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>10</small></h4><ul class="hlist">
+        <li><details><summary>악보 보관함: 곡 페이지 위 경로를 크게 · [악보 보관함] 탭으로 첫 화면</summary><p>곡 페이지 위 <b>‹ 악보 보관함 / 곡 이름</b> 경로를 크게 바꿨어요(되돌아가기는 큰 알약 단추). 곡 페이지에서 맨 위 <b>[악보 보관함]</b> 탭을 눌러도 보관함 첫 화면으로 돌아가요.</p></details></li>
         <li><details><summary>악보 보관함: 액세스 토큰 넣는 화면</summary><p>토큰이 없는 기기는 첫 화면 위 작은 <b>[관리자 · 악보 보관함]</b>을 누르면 <b>토큰 입력창</b>이 나와요. GitHub 액세스 토큰(github_pat_…)을 붙여 넣고 [저장]하면 바로 보관함이 열려요. 토큰이 저장된 기기는 보관함 위에 <b>‘액세스 토큰 저장됨’</b> 줄(가린 토큰·연결 상태)이 보이고, [바꾸기]·[지우기]로 다른 토큰을 넣거나 지울 수 있어요. 토큰이 맞지 않거나 보관함 저장소를 열 수 없으면 그 줄이 빨갛게 이유를 알려 줘요.</p></details></li>
         <li><details><summary>악보 보관함: ⬇는 곡 폴더째 .zip</summary><p>보관함 카드·목록의 <b>⬇</b>를 누르면 그 곡의 <b>총보와 파트보를 모두</b> .zip 하나로 받아요(곡 폴더·파트보 폴더 모양 그대로). 파일 하나만 받으려면 곡 페이지의 ‘내려받기’ 칸에서 고르세요.</p></details></li>
         <li><details><summary>악보 보관함: 목록으로 보기</summary><p>보관함 ‘전체 곡’ 줄 오른쪽 끝의 <b>[카드 | 목록]</b>에서 <b>목록</b>을 고르면 곡마다 한 줄(곡 이름·총보/파트보 수·음 수정·공유 전·마지막 저장·⬇·▶)로 보여요. 곡이 많을 때 한눈에 볼 수 있고, 줄을 누르면 곡 페이지가 열려요. 고른 보기는 기기마다 기억해요.</p></details></li>
@@ -13111,7 +13121,7 @@ $('libTokClear').addEventListener('click', () => {
   LIB.tokEdit = false; LIB.wantTok = true; LIB.at = 0; LIB.err = ''; LIB.code = 0; ghSaveVis(); libTab('lib'); libTokMsg('이 기기의 액세스 토큰을 지웠습니다.', true);
 });
 function libShow(folder) { setFiles(true); libGo('lib'); if (folder) { const go = () => { if (LIB.songs.some(s => s.folder === folder)) libShowSong(folder); }; if (LIB.busy) LIB.busy.then(go); else go(); } }
-$('lvTabLib').addEventListener('click', () => libGo('lib'));
+$('lvTabLib').addEventListener('click', () => { libGo('lib'); if (LIB.song) libShowSong(null); });   // 405번: 곡 페이지에서 [악보 보관함] 탭 = 보관함 첫 화면으로
 $('lvTabFiles').addEventListener('click', () => libGo('files'));
 $('tbLib').addEventListener('click', () => libShow(LIB.cur && LIB.cur.folder));
 $('libReload').addEventListener('click', () => { LIB.hist = {}; libLoad(true).then(() => { if (LIB.song) { const s = LIB.songs.find(x => x.folder === LIB.song); if (s) { libHist(s); libSongJson(s); } } }); });
