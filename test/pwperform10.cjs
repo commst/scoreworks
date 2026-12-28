@@ -1,0 +1,125 @@
+const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리(샘플·pdf.js·Verovio·저장소) — 맥 등은 SW_ROOT로 바꿈
+// 417번: 연주모드 소리 듣고 — 시작할 마디를 짚어 시작(안내 카드) · 짚은 순간부터 빠르기대로 + 소리로 보정(소리로는 마커가 뒤로 가지 않음)
+//        · [멈춤]→[이어서]·설정 닫기·처음부터도 늘 시작할 마디 안내 · 옆으로 밀어 쪽 넘김(메모·옆으로 굴리는 확대 중엔 아님) · 막대가 숨어도 [멈춤]·[설정]·[끝내기]
+// node test/pwperform10.cjs [총보 접두어=9203ad49] [그림 접두어]   — 앱이 만든 합주 소리(40초)를 가짜 마이크로 들려줌, 휴대폰(iPhone 13) 손가락
+const { chromium, devices } = require('playwright'); const fs = require('fs'), path = require('path');
+const [preS = '9203ad49', shot = ''] = process.argv.slice(2), SM = __SWR + '/samples/';
+const pick = pre => { const t = '/tmp/pick-' + pre + '.pdf'; fs.copyFileSync(SM + fs.readdirSync(SM).find(f => f.startsWith(pre)), t); return t; };
+let bad = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) bad++; };
+async function open(b, ctxo, pre, perf) {
+  const ctx = await b.newContext({ ...ctxo }); const p = await ctx.newPage(); p.errs = [];
+  p.on('pageerror', e => { p.errs.push(e.message); console.log('ERR', e.message); }); p.on('dialog', d => d.accept());
+  await p.route('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/**', r => { const f = r.request().url().split('pdfjs-dist@4.10.38/')[1].replace('.min.mjs', '.mjs'); r.fulfill({ path: __SWR + '/web/node_modules/pdfjs-dist/' + f, contentType: 'text/javascript' }); });
+  await p.route(/^https:\/\/(?!cdn\.jsdelivr).*/, r => r.abort());
+  await p.addInitScript(o => { window.__pfNoFs = 1; localStorage.setItem('hapju-tips-test', '1'); localStorage.setItem('hapju-perform', JSON.stringify(o)); }, perf);
+  await p.goto('file://' + path.resolve('dist/index.html')); await p.waitForFunction(() => window.__appReady === 'ok');
+  await p.setInputFiles('#pdfInput', pick(pre));
+  await p.waitForFunction(() => /읽었습니다/.test(document.getElementById('fileInfo').textContent), null, { timeout: 200000 }); await p.waitForTimeout(800);
+  await p.evaluate(() => { const m = document.getElementById('msg'); if (m && !m.hidden) m.click(); });
+  return p;
+}
+const enter = async p => { await p.evaluate(() => window.__pf.enter()); await p.waitForFunction(() => window.__pf.PF.on && window.__pf.PF.V && document.querySelector('#pfStage .pf-pg canvas'), null, { timeout: 90000 }); await p.waitForTimeout(300); };
+const vis = (p, id) => p.evaluate(id => { const e = document.getElementById(id); return !!e && !e.hidden && !!e.offsetParent; }, id);
+const snap = p => p.evaluate(() => { const P = window.__pf.PF, k = P.pos ? window.__pf.order()[P.pos.i] : null; return { st: P.mst, bar: k != null ? window.__st.bars[k].number : 0, i: P.pos ? P.pos.i + P.pos.f : 0, page: P.view ? P.view.slots[0].page : -1, chip: document.getElementById('pfMicTxt').textContent, tap: !document.getElementById('pfTap').hidden, pause: !document.getElementById('pfPause').hidden, hp: P.hp }; });
+// 마디(번호 n)의 화면 자리(가운데)
+const barXY = (p, n, fy = 0.12) => p.evaluate(([n, fy]) => { const P = window.__pf.PF, k = window.__st.bars.findIndex(b => b.number === n), r = P.V.rects[k]; if (!r) return null;
+  const host = [...document.querySelectorAll('#pfStage .pf-pg')].find(d => +d.dataset.page === r.page), vp = P.vps.get(r.page); if (!host || !vp) return null; const b = host.getBoundingClientRect();
+  return { x: b.left + (r.x0 + r.x1) / 2 / vp.w * b.width, y: b.top + (r.y0 + (r.y1 - r.y0) * fy) / vp.h * b.height }; }, [n, fy]);
+// 보이는 쪽의 마디 번호들(연주 순서 아닌 악보 순서)
+const visBars = p => p.evaluate(() => { const P = window.__pf.PF, pg = new Set(P.view.slots.map(s => s.page)); return window.__st.bars.map((b, k) => ({ n: b.number, r: P.V.rects[k] })).filter(x => x.r && pg.has(x.r.page)).map(x => x.n); });
+const barsHidden = p => p.evaluate(() => !document.getElementById('pf').classList.contains('pf-bars'));
+(async () => {
+  // 가짜 마이크 소리: 앱이 만든 합주 소리 40초
+  const b1 = await chromium.launch();
+  let p = await open(b1, { viewport: { width: 1280, height: 800 } }, preS, { v: 2, src: 'hand' });
+  const B = await p.evaluate(() => window.__pf.build()); await b1.close();
+  const buf = Buffer.from(B.b64, 'base64'); let o = 12, fmt = null, data = null;
+  while (o < buf.length - 8) { const id = buf.toString('ascii', o, o + 4), n = buf.readUInt32LE(o + 4); if (id === 'fmt ') fmt = { ch: buf.readUInt16LE(o + 10), sr: buf.readUInt32LE(o + 12) }; if (id === 'data') { data = buf.subarray(o + 8, o + 8 + n); break; } o += 8 + n + (n & 1); }
+  const fb = fmt.ch * 2, body = data.subarray(0, 40 * fmt.sr * fb);
+  const hd = Buffer.alloc(44); hd.write('RIFF', 0); hd.writeUInt32LE(36 + body.length, 4); hd.write('WAVEfmt ', 8); hd.writeUInt32LE(16, 16); hd.writeUInt16LE(1, 20); hd.writeUInt16LE(fmt.ch, 22); hd.writeUInt32LE(fmt.sr, 24); hd.writeUInt32LE(fmt.sr * fb, 28); hd.writeUInt16LE(fb, 32); hd.writeUInt16LE(16, 34); hd.write('data', 36); hd.writeUInt32LE(body.length, 40);
+  const wav = '/tmp/pf-tap.wav'; fs.writeFileSync(wav, Buffer.concat([hd, body]));
+  const b2 = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--use-file-for-fake-audio-capture=' + wav + '%noloop'] });
+  p = await open(b2, { ...devices['iPhone 13'], permissions: ['microphone'] }, preS, { v: 2, src: 'hand' });
+  const cdp = await p.context().newCDPSession(p);
+  const swipe = async (x0, y0, x1, y1) => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y: y0 }] }); for (let i = 1; i <= 8; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + (x1 - x0) * i / 8, y: y0 + (y1 - y0) * i / 8 }] }); await p.waitForTimeout(25); } await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(350); };
+  await enter(p); await p.evaluate(() => window.__pf.ensureRef());
+  // ── 막대가 숨어도 왼쪽 아래 작은 단추(직접 넘기기에서도 [설정]·[끝내기])
+  await p.waitForTimeout(4000);
+  ok(await barsHidden(p) && await vis(p, 'pfMini') && await vis(p, 'pfMiniSet') && await vis(p, 'pfMiniExit') && !(await vis(p, 'pfMiniHold')), '막대가 숨으면 왼쪽 아래 [설정]·[끝내기]가 보임(직접 넘기기는 [멈춤] 없음)');
+  if (shot) await p.screenshot({ path: shot + '_mini.png' });
+  // ── 옆으로 밀기 = 쪽 넘김
+  let s = await snap(p); const pg0 = s.page;
+  await swipe(300, 420, 80, 430); let s2 = await snap(p); ok(s2.page === pg0 + 1, `왼쪽으로 밀기 → 다음 쪽(${pg0 + 1} → ${s2.page + 1}쪽)`);
+  await swipe(80, 420, 300, 410); s2 = await snap(p); ok(s2.page === pg0, `오른쪽으로 밀기 → 앞 쪽(${s2.page + 1}쪽)`);
+  await swipe(200, 300, 230, 600); s2 = await snap(p); ok(s2.page === pg0, `위아래로 끌기는 넘기지 않음(${s2.page + 1}쪽)`);
+  await p.evaluate(() => window.__pf.memo(true)); await p.waitForTimeout(200);
+  await swipe(300, 420, 80, 430); s2 = await snap(p); ok(s2.page === pg0, `메모·펜 쓰는 중에는 밀어도 넘기지 않음(${s2.page + 1}쪽)`);
+  await p.evaluate(() => window.__pf.memo(false)); await p.waitForTimeout(200);
+  await p.evaluate(() => window.__pf.zoom('free', 2.5)); await p.waitForTimeout(700);
+  const zx = await p.evaluate(() => { const st = document.getElementById('pfStage'); return { sw: st.scrollWidth, cw: st.clientWidth, top: st.scrollTop }; });
+  await swipe(300, 420, 80, 430); const zx2 = await p.evaluate(() => document.getElementById('pfStage').scrollTop);
+  ok(zx.sw > zx.cw + 4 && Math.abs(zx2 - zx.top) < 5, `옆으로 굴릴 수 있게 확대한 때는 밀어도 넘기지 않음(화면 옮기기 — 폭 ${zx.sw}/${zx.cw})`);
+  await p.evaluate(() => window.__pf.zoom('page')); await p.waitForTimeout(500);
+  // ── 소리 듣고: 시작할 마디 안내 → 소리가 나도 그대로 → 마디를 누르면 그 순간부터
+  await p.evaluate(() => { document.getElementById('pf').classList.add('pf-bars'); document.querySelector('#pfSrc button[data-src="mic"]').click(); });
+  await p.waitForFunction(() => window.__pf.PF.mst === 'tap', null, { timeout: 60000 }).catch(() => {});
+  s = await snap(p); ok(s.st === 'tap' && s.tap && /시작할 마디를 누르세요/.test(s.chip), `소리 듣고 시작 → '시작할 마디를 누르세요' 안내(${s.st}, 칩 '${s.chip}')`);
+  if (shot) await p.screenshot({ path: shot + '_tap.png' });
+  ok(!(await vis(p, 'pfPlay')), '안내 중에는 [멈춤] 단추 없음');
+  await p.waitForTimeout(2500); s2 = await snap(p); ok(s2.st === 'tap' && s2.bar === s.bar, `짚기 전에는 소리가 나도 마커 그대로(${s.bar} → ${s2.bar}마디)`);
+  let xy = await barXY(p, 2); await p.touchscreen.tap(xy.x, xy.y); await p.waitForTimeout(150);
+  s = await snap(p); ok(s.st !== 'tap' && !s.tap && s.bar === 2, `2마디를 누르면 바로 2마디부터 따라감(${s.st}, ${s.bar}마디)`);
+  const log = []; const t0 = Date.now();
+  while (Date.now() - t0 < 9000) { await p.waitForTimeout(250); log.push(await snap(p)); }
+  const backs = log.filter((x, i) => i && x.i < log[i - 1].i - 1e-6).length, last = log[log.length - 1];
+  ok(last.bar >= 4, `빠르기대로·소리로 나아감(9초 뒤 ${last.bar}마디, ${last.st})`);
+  ok(backs === 0, `마커가 한 번도 뒤로 가지 않음(${backs}번)`);
+  console.log(log.filter((x, i) => i % 4 === 0).map(x => `${x.st} ${x.bar}`).join(' | '));
+  // ── 작은 [멈춤] → 멈춤 카드 → [이어서] → 다시 시작할 마디 안내
+  await p.evaluate(() => { const el = document.getElementById('pf'); el.classList.remove('pf-bars'); }); await p.evaluate(() => window.__pf.PF && 0);
+  await p.waitForTimeout(4000);
+  ok(await vis(p, 'pfMiniHold') && /멈춤/.test(await p.evaluate(() => document.getElementById('pfMiniHold').textContent)), '막대가 숨어도 작은 [멈춤]이 보임');
+  await p.tap('#pfMiniHold'); await p.waitForTimeout(250); s = await snap(p);
+  ok(s.st === 'pause' && s.hp && s.pause, `작은 [멈춤] 한 번 → 멈춤(${s.st}, 카드 ${s.pause})`);
+  await p.tap('#pfResume'); await p.waitForTimeout(250); s = await snap(p);
+  ok(s.st === 'tap' && s.tap && !s.pause, `[이어서] → 다시 '시작할 마디를 누르세요'(${s.st})`);
+  // 멈춘 동안 마디 누르기(짧게)
+  await p.evaluate(() => window.__pf.hold(true)); await p.waitForTimeout(200); if (shot) await p.screenshot({ path: shot + '_pause.png' });
+  let vb = await visBars(p), tb = vb.find(n => n !== s.bar) || vb[0];
+  xy = await barXY(p, tb); if (xy) { console.log('  누름', tb, Math.round(xy.x), Math.round(xy.y), await p.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return e ? (e.id || e.className) + ' < ' + (e.parentElement && (e.parentElement.id || e.parentElement.className)) : '-'; }, [xy.x, xy.y])); await p.touchscreen.tap(xy.x, xy.y); await p.waitForTimeout(150); }
+  s = await snap(p); ok(s.st !== 'pause' && s.st !== 'tap' && s.bar === tb, `멈춘 동안 ${tb}마디를 누르면 바로 ${tb}마디부터(${s.st}, ${s.bar}마디)`);
+  // 따라가는 중 짧게 누르기는 옮기지 않음(실수로 닿아도) — 가운데 = 막대
+  await p.waitForTimeout(600); const bf = (await snap(p)).bar; vb = await visBars(p); const far = vb.filter(n => Math.abs(n - bf) >= 3).pop();
+  xy = far != null ? await barXY(p, far) : null; if (xy) { await p.touchscreen.tap(Math.min(Math.max(xy.x, 150), 240), xy.y); await p.waitForTimeout(200); }
+  s = await snap(p); ok(!!xy && Math.abs(s.bar - bf) <= 1, `따라가는 중 다른 마디(${far})에 짧게 닿아도 마커를 옮기지 않음(${bf} → ${s.bar}마디)`);
+  // ── 작은 [설정] → 듣기 멈춤 → [연주 시작] → 시작할 마디 안내
+  await p.evaluate(() => window.__pf.setOpen(true)); await p.waitForTimeout(150); await p.evaluate(() => window.__pf.setOpen(false)); await p.waitForTimeout(150);
+  s = await snap(p); ok(s.st === 'tap' && s.tap, `설정을 닫으면 다시 '시작할 마디를 누르세요'(${s.st})`);
+  vb = await visBars(p); xy = await barXY(p, vb[0]); await p.touchscreen.tap(xy.x, xy.y); await p.waitForTimeout(200);
+  s = await snap(p); ok(s.st !== 'tap' && s.bar === vb[0], `${vb[0]}마디를 누르면 시작(${s.st}, ${s.bar}마디)`);
+  await p.waitForTimeout(4200); ok(await barsHidden(p), '막대 숨음');
+  await p.tap('#pfMiniSet').catch(async () => { await p.evaluate(() => document.getElementById('pfMiniSet').click()); }); await p.waitForTimeout(250);
+  s = await snap(p); ok(await vis(p, 'pfSet') && s.hp, `작은 [설정] 한 번 → 설정 창, 듣기 멈춤(${s.hp})`);
+  const b0 = s.bar; await p.waitForTimeout(1500); s = await snap(p); ok(s.bar === b0, `설정 창이 열린 동안 마커 그대로(${b0} → ${s.bar}마디)`);
+  ok(await vis(p, 'pfSetExit'), '설정 창에 [끝내기]');
+  await p.click('#pfGo'); await p.waitForTimeout(250); s = await snap(p);
+  ok(s.st === 'tap' && s.tap, `설정 [연주 시작] → 다시 '시작할 마디를 누르세요'(${s.st})`);
+  // 스페이스 = 보이는 마디부터
+  await p.keyboard.press('Space'); await p.waitForTimeout(200); s = await snap(p); ok(s.st !== 'tap', `안내 중 스페이스 → 보이는 마디부터 시작(${s.st}, ${s.bar}마디)`);
+  // [소리가 나면 시작]
+  await p.evaluate(() => window.__pf.hold(true)); await p.evaluate(() => document.getElementById('pfResume').click()); await p.waitForTimeout(200);
+  await p.evaluate(() => document.getElementById('pfTapSnd').click()); await p.waitForTimeout(200); s = await snap(p);
+  ok(['wait', 'follow', 'unsure'].includes(s.st), `[소리가 나면 시작] → 소리를 기다렸다 따라감(${s.st})`);
+  // ── 설정 창 [연주모드 끝내기] = 한 번에 끝냄
+  await p.evaluate(() => window.__pf.setOpen(true)); await p.waitForTimeout(150);
+  await p.click('#pfSetExit'); await p.waitForTimeout(400);
+  ok(!(await p.evaluate(() => window.__pf.PF.on)), '설정 창 [끝내기] → 끝남');
+  // 다시 들어오면 시작할 마디 안내
+  await enter(p); await p.waitForFunction(() => window.__pf.PF.mst === 'tap', null, { timeout: 60000 }).catch(() => {});
+  s = await snap(p); ok(s.st === 'tap' && s.tap, `연주모드에 다시 들어오면 '시작할 마디를 누르세요'(${s.st})`);
+  await p.waitForTimeout(4000); ok(await vis(p, 'pfMiniExit'), '막대가 숨어도 [끝내기]');
+  await p.tap('#pfMiniExit'); await p.waitForTimeout(400); ok(!(await p.evaluate(() => window.__pf.PF.on)), '작은 [끝내기] 한 번 → 끝남');
+  ok(p.errs.length === 0, `화면 오류 ${p.errs.length}`);
+  await b2.close();
+  console.log(bad ? 'FAIL ' + bad : 'ALL OK'); process.exit(bad ? 1 : 0);
+})();

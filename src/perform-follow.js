@@ -230,6 +230,40 @@ export function pfTracker(R, opt = {}) {
   return self;
 }
 
+// 417번 템포대로 + 소리로 보정(사용자 12-28 실제 써 본 뒤: '마디가 진행되면 뒷마디로 갈 일이 없는데 오인식으로 앞뒤로 왔다갔다',
+//   '기본은 템포대로 진행하고 소리를 듣고 보정', '연주자가 임의로 짚는 경우를 빼고는 소리를 듣고 진행 마커가 앞뒤로 왔다갔다하면 안 돼')
+//   보여 줄 칸 d는 소리로 절대 뒤로 가지 않고 건너뛰지도 않음 — 소리로 하는 일은 빠르기 맞추기와 기다리기뿐. 다른 자리로 옮기는 것은 연주자가 마디를 짚을 때(start)만
+//   ① d는 빠르기(rate — 따라가기가 잰 실제 빠르기, 처음은 악보 빠르기 × 연습 빠르기)대로 나아감
+//   ② 따라가기(pfTracker j)가 자신 있고(cost < 0.5) 가까우면(lim칸 = 3초 안) 그 차이를 pull칸(2초)에 걸쳐 줄임:
+//      늦으면 조금 빨리(최대 빠르기의 2배), 앞서면 늦추거나 멈춤(뒤로는 안 감)
+//   ③ 따라가기가 3초 넘게 앞서 있고(far칸 = 15초 안) 0.5초 넘게 웬만큼 자신 있으면(cost < 0.62) 빠르기의 fast배까지 빨리 따라잡음(건너뛰지 않고 미끄러지듯)
+//   ④ 따라가기가 3초 넘게 뒤에 있고 자신 있으면 기다림(wait칸 = 10초까지) — 그 뒤엔 다시 빠르기대로
+//   ⑤ 연주가 조용한데 악보는 소리 나는 곳이면 기다림(멈춤·늘임표), 악보도 쉬는 곳이면 빠르기대로 셈
+export function pfSteady(R, opt = {}) {
+  const PULL = opt.pull ?? 40, LIM = opt.lim ?? 60, BOOST = opt.boost ?? 1, FAR = opt.far ?? 300, FAST = opt.fast ?? 3, FN = opt.farN ?? 10, WAIT = opt.wait ?? 200, C1 = opt.c1 ?? 0.5, C2 = opt.c2 ?? 0.62, FD = opt.fd ?? 1;
+  let d = null, fn = 0, wn = 0, quiet = 0;
+  const self = {
+    get pos() { return d == null ? 0 : Math.round(d); },
+    start(j) { d = Math.max(0, Math.min(R.n - 1, j)); fn = 0; wn = 0; quiet = 0; },
+    step(j, cost, sil, rate) {
+      if (d == null) d = j;
+      const e = j - d, conf = cost < C1; rate = rate || 1;
+      quiet = sil ? quiet + 1 : 0;
+      fn = e > LIM && e <= FAR ? (cost < C2 ? fn + 1 : Math.max(0, fn - FD)) : 0;
+      wn = conf && e < -LIM ? wn + 1 : (e < -LIM ? wn : 0);
+      let v = rate;
+      if (sil && quiet > 6 && !R.sil[Math.min(R.n - 1, Math.round(d))]) v = 0;   // ⑤
+      else if (conf && Math.abs(e) <= LIM) v = rate + Math.max(-rate, Math.min(rate * BOOST, e / PULL));   // ②
+      else if (fn >= FN) v = Math.min(rate * FAST, rate + e / PULL);   // ③
+      else if (e < -LIM && wn > 0 && wn <= WAIT) v = 0;   // ④
+      else if (!conf && e < -rate * 20 && e >= -LIM) v = rate * 0.5;   // 자신 없고 1초 넘게 앞섬: 천천히
+      d = Math.min(R.n - 1, d + Math.max(0, v));
+      return Math.round(d);
+    },
+  };
+  return self;
+}
+
 // 기준 칸 번호 ↔ 연주 순서(plan.barTimes)의 몇 번째 마디·마디 안 비율. off = 기준 소리에서 plan 시각 0의 자리(초)
 export function pfBarAt(barTimes, total, t) {
   let lo = 0, hi = barTimes.length - 1, k = -1;

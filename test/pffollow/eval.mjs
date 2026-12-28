@@ -28,24 +28,29 @@ if (noiseDb !== 'none') { let rms = 0; for (let i = 0; i < live.y.length; i += 7
 const rs = F.pfResampler(live.sr), L = F.pfLive(), tr = F.pfTracker(R, JSON.parse(process.env.TOPT || '{}'));
 const refI = n => { const i = refJ.barTimes.findIndex(b => b.number === n); return Math.max(0, i); };
 const j0 = Math.max(0, Math.round((refJ.barTimes[refI(+startBar)].abs - F.PF_N / 2 / F.PF_FS) / F.PF_DT));
-tr.start(j0);
-let frame = 0, waiting = true; const out = [];
+tr.start(j0); const sd = F.pfSteady(R, JSON.parse(process.env.SOPT || '{}')); sd.start(j0);   // 417번 보여 줄 자리(템포대로 + 소리로 보정, 소리로는 뒤로·건너뛰기 없음)
+let frame = 0, waiting = true, silF = 0; const out = []; const TAP = process.env.TAP != null ? +process.env.TAP : null;
 const T1 = Date.now();
 for (let s = 0; s < live.y.length; s += 2048) {
   for (const q of L.push(rs.push(live.y.subarray(s, s + 2048)))) {
     frame++; const tl = frame * F.PF_DT + (F.PF_N / 2) / F.PF_FS;   // 칸 가운데 시각(마이크 시각)
-    if (waiting && q.sil) { out.push({ tl, j: null }); continue; } waiting = false;
-    const j = tr.step(q); out.push({ tl, j, cost: tr.cost, sil: q.sil });
+    // 417번 TAP=초: 사람이 시작 마디를 짚은 순간부터(소리를 기다리지 않음 — 그 순간 기준 시작)
+    if (TAP != null) { if (tl < TAP) { out.push({ tl, j: null }); continue; } if (waiting) { waiting = false; tr.start(j0, 6); sd.start(j0); } }
+    else if (waiting && q.sil) { out.push({ tl, j: null }); continue; } waiting = false;
+    silF = q.sil ? silF + 1 : 0;   // 앱과 같게: 2.5초 넘게 조용하고 악보는 소리 나는 곳이면 멈춤(따라가기 쉼)
+    const paused = silF > 50 && !R.sil[Math.min(R.n - 1, tr.pos)];
+    const j = paused ? tr.pos : tr.step(q), dj = paused ? sd.pos : sd.step(j, tr.cost, q.sil, tr.rate); out.push({ tl, j, cost: tr.cost, sil: q.sil, d: dj });
   }
 }
 const tRun = Date.now() - T1;
+// 417번 USE=d: 보여 줄 자리(pfSteady)로 잼
 const pos = (bt, total, t) => { const { i, f } = F.pfBarAt(bt, total, t); return i + f; };
 const J2T = j => j * F.PF_DT + F.PF_N / 2 / F.PF_FS;
 // 정답이 있으면 마디 오차
 const res = { frames: out.length, tRef, tRun, liveSec: live.y.length / live.sr };
 if (liveBT) {
   const errs = [], rows = [];
-  for (const o of out) { if (o.j == null) continue; const u = unpause(o.tl); const tru = pos(liveBT.barTimes, liveBT.total, segT(u.t)); const est = pos(refJ.barTimes, refJ.total, J2T(o.j)); const e = est - tru; errs.push(Math.abs(e)); rows.push([o.tl.toFixed(2), tru.toFixed(2), est.toFixed(2), o.cost.toFixed(2), u.paused ? 1 : 0]); }
+  for (const o of out) { if (o.j == null) continue; const u = unpause(o.tl); const tru = pos(liveBT.barTimes, liveBT.total, segT(u.t)); const est = pos(refJ.barTimes, refJ.total, J2T(process.env.USE === 'd' ? o.d : o.j)); const e = est - tru; errs.push(Math.abs(e)); rows.push([o.tl.toFixed(2), tru.toFixed(2), est.toFixed(2), o.cost.toFixed(2), u.paused ? 1 : 0]); }
   const sorted = [...errs].sort((a, b) => a - b), q = p => sorted[Math.floor(p * (sorted.length - 1))];
   Object.assign(res, { within05: +(errs.filter(e => e < 0.5).length / errs.length * 100).toFixed(1), within1: +(errs.filter(e => e < 1).length / errs.length * 100).toFixed(1), within2: +(errs.filter(e => e < 2).length / errs.length * 100).toFixed(1), median: +q(0.5).toFixed(2), p90: +q(0.9).toFixed(2), max: +sorted[sorted.length - 1].toFixed(2) });
   fs.writeFileSync((process.env.PFEVAL || '/tmp/pfeval') + '/last.rows.json', JSON.stringify(rows));
@@ -58,7 +63,7 @@ if (liveBT) {
   const by = []; for (let k = 0; k < rows.length; k += 200) { const sl = rows.slice(k, k + 200); const m = sl.reduce((a, r) => a + Math.abs(r[2] - r[1]), 0) / sl.length; by.push(`${Math.round(sl[0][0])}s:${(+sl[0][1] + 1).toFixed(0)}→${(+sl[0][2] + 1).toFixed(0)}(${m.toFixed(1)})`); }
   res.by10s = by.join(' ');
 } else {
-  fs.writeFileSync((process.env.PFEVAL || '/tmp/pfeval') + '/last.out.json', JSON.stringify(out.map(o => [o.tl, o.j, o.cost])));
+  fs.writeFileSync((process.env.PFEVAL || '/tmp/pfeval') + '/last.out.json', JSON.stringify(out.map(o => [o.tl, o.j, o.cost, o.d, o.sil ? 1 : 0])));
   const by = []; for (let k = 0; k < out.length; k += 200) { const o = out[k]; by.push(`${Math.round(o.tl)}s:${o.j == null ? '-' : (pos(refJ.barTimes, refJ.total, J2T(o.j)) + 1).toFixed(1)}(${o.cost ? o.cost.toFixed(2) : ''})`); }
   res.by10s = by.join(' ');
 }

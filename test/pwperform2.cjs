@@ -53,9 +53,9 @@ const enter = async p => { const vis = await p.evaluate(() => { const b = docume
   // 막대 숨기면 구석 점
   await p.waitForTimeout(3900);
   ok(await p.evaluate(() => !document.getElementById('pf').classList.contains('pf-bars') && !document.getElementById('pfDot').hidden), '3.5초 뒤 막대 숨고 구석 점');
-  // 자신 없으면 넘기지 않기
+  // 417번: 보여 주는 자리가 소리로 뒤로 가거나 건너뛰지 않고 빠르기대로 가므로 자신 없어도 넘김('자신 없으면 넘기지 않기'는 뺌)
   const r1 = await p.evaluate(() => { const P = window.__pf.PF, o = window.__pf.order(); P.src = 'mic'; const v0 = P.vkey; window.__pf.status('unsure'); let far = o.length - 1; window.__pf.setPos(far, 0); const v1 = P.vkey; window.__pf.status('follow'); window.__pf.setPos(far, 0); const v2 = P.vkey; window.__pf.status('off'); P.src = 'hand'; window.__pf.setPos(0, 0); return { v0, v1, v2 }; });
-  ok(r1.v0 === r1.v1 && r1.v2 !== r1.v1, `자신 없음이면 쪽 그대로, 확신하면 넘김(${r1.v0} → ${r1.v1} → ${r1.v2})`);
+  ok(r1.v1 !== r1.v0 && r1.v2 === r1.v1, `자신 없어도 보여 주는 자리대로 넘김(${r1.v0} → ${r1.v1} → ${r1.v2})`);
   // 상태 칩 색
   const chip = await p.evaluate(() => { window.__pf.status('follow'); const c = getComputedStyle(document.getElementById('pfMic')).backgroundColor; window.__pf.status('off'); return c; });
   ok(/rgba\(60, 199, 154/.test(chip), '듣는 중 = 청록 칩');

@@ -2313,11 +2313,11 @@ body.pf-on { overflow: hidden; }
 .pf-chip small { font: 500 13px/1 var(--font-body); color: #A9AFBD; white-space: nowrap; } .pf-chip small:empty { display: none; }
 .pf-lvl { display: inline-flex; align-items: flex-end; gap: 2px; height: 18px; flex: none; } .pf-lvl[hidden] { display: none; }
 .pf-lvl i { width: 3px; height: 4px; border-radius: 1px; background: rgba(255, 255, 255, .3); }
-.pf-chip[data-st="ask"], .pf-chip[data-st="prep"], .pf-chip[data-st="wait"] { background: rgba(143, 160, 255, .16); box-shadow: inset 0 0 0 1px rgba(143, 160, 255, .45); }
-.pf-chip[data-st="ask"] b, .pf-chip[data-st="prep"] b, .pf-chip[data-st="wait"] b { color: #C3CCFF; } .pf-chip[data-st="wait"] .pf-lvl i { background: #8FA0FF; }
+.pf-chip[data-st="ask"], .pf-chip[data-st="prep"], .pf-chip[data-st="wait"], .pf-chip[data-st="tap"] { background: rgba(143, 160, 255, .16); box-shadow: inset 0 0 0 1px rgba(143, 160, 255, .45); }
+.pf-chip[data-st="ask"] b, .pf-chip[data-st="prep"] b, .pf-chip[data-st="wait"] b, .pf-chip[data-st="tap"] b { color: #C3CCFF; } .pf-chip[data-st="wait"] .pf-lvl i { background: #8FA0FF; }
 .pf-chip[data-st="follow"] { background: rgba(60, 199, 154, .14); box-shadow: inset 0 0 0 1px rgba(60, 199, 154, .45); } .pf-chip[data-st="follow"] b { color: #8EE6C4; } .pf-chip[data-st="follow"] .pf-lvl i { background: #3CC79A; }
 .pf-chip[data-st="unsure"] { background: rgba(242, 193, 78, .16); box-shadow: inset 0 0 0 1px rgba(242, 193, 78, .45); } .pf-chip[data-st="unsure"] b { color: #F5D88A; } .pf-chip[data-st="unsure"] .pf-lvl i { background: #F2C14E; }
-.pf-chip[data-st="lost"], .pf-chip[data-st="err"] { background: rgba(240, 123, 63, .18); box-shadow: inset 0 0 0 1px rgba(240, 123, 63, .5); } .pf-chip[data-st="lost"] b, .pf-chip[data-st="err"] b { color: #F6B08B; }
+.pf-chip[data-st="lost"], .pf-chip[data-st="err"], .pf-chip[data-st="far"] { background: rgba(240, 123, 63, .18); box-shadow: inset 0 0 0 1px rgba(240, 123, 63, .5); } .pf-chip[data-st="lost"] b, .pf-chip[data-st="err"] b, .pf-chip[data-st="far"] b { color: #F6B08B; }
 .pf-pos { white-space: nowrap; } .pf-pos b { color: #F3F1EC; font-size: 14px; }
 .pf-prog { flex: 1; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .14); overflow: hidden; min-width: 80px; } .pf-prog i { display: block; height: 100%; width: 0; background: #F2C14E; border-radius: 3px; }
 .pf-hint { white-space: nowrap; }
@@ -2327,6 +2327,17 @@ body.pf-on { overflow: hidden; }
 .pf-dot i { width: 8px; height: 8px; border-radius: 50%; background: #8B91A0; }
 .pf[data-st="ask"] .pf-dot i, .pf[data-st="prep"] .pf-dot i, .pf[data-st="wait"] .pf-dot i { background: #8FA0FF; } .pf[data-st="follow"] .pf-dot i { background: #2E9E78; }
 .pf[data-st="unsure"] .pf-dot i { background: #D9A21B; } .pf[data-st="lost"] .pf-dot i, .pf[data-st="err"] .pf-dot i { background: #E0622A; }
+.pf-mini { position: absolute; z-index: 4; left: max(12px, env(safe-area-inset-left, 0px)); bottom: max(10px, env(safe-area-inset-bottom, 0px)); display: flex; gap: 6px; }   /* 417번: 막대가 숨어도 한 번에 멈춤·설정·끝내기 */
+.pf-mini[hidden], .pf-mini button[hidden] { display: none; }
+.pf-mini button { height: 34px; box-sizing: border-box; padding: 0 12px; border: 0; border-radius: 999px; background: rgba(14, 15, 18, .78); color: #C9CED8; font: 600 13px/1 var(--font-body); display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+.pf-mini button:hover { background: rgba(14, 15, 18, .92); color: #fff; } .pf-mini button.pf-go { background: #2E9E78; color: #fff; }
+.pf-mini .ic { width: 15px; height: 15px; }
+.pf.pf-memo .pf-mini { display: none; }
+.pf-wait.pf-tap { bottom: max(56px, calc(env(safe-area-inset-bottom, 0px) + 50px)); padding: 12px 16px; gap: 8px; border: 2px solid #8FA0FF; flex-direction: row; flex-wrap: wrap; align-items: center; }   /* 417번: 시작할 마디 짚기 — 악보를 덜 가리게 작게 */
+.pf-wait.pf-tap .pf-wait-h { flex: 1 1 260px; } .pf-wait.pf-tap .pf-wait-h b { color: #B9C4FF; font-size: 20px; } .pf-wait.pf-tap .pf-wait-h span { font-size: 14px; color: #F2C14E; }
+.pf-wait.pf-tap p { flex: 1 1 100%; order: 3; font-size: 13px; line-height: 1.5; } .pf-wait.pf-tap .pf-wait-b .btn { min-height: 40px; font-size: 14px; }
+@media (max-width: 700px) { .pf-wait.pf-tap { bottom: max(52px, calc(env(safe-area-inset-bottom, 0px) + 46px)); padding: 10px 12px; } .pf-wait.pf-tap .pf-wait-h b { font-size: 17px; } .pf-wait.pf-tap p { display: none; } .pf-wait.pf-tap .pf-wait-b .btn { min-height: 36px; font-size: 13px; padding: 0 10px; } }
+.pf[data-st="tap"] .pf-dot i { background: #8FA0FF; } .pf[data-st="far"] .pf-dot i { background: #E0622A; }
 .pf-lock { position: absolute; z-index: 4; left: max(14px, env(safe-area-inset-left, 0px)); bottom: max(10px, env(safe-area-inset-bottom, 0px)); height: 34px; box-sizing: border-box; padding: 0 12px; border: 0; border-radius: 999px; background: rgba(14, 15, 18, .82); color: #A9AFBD; font: 600 12px/1 var(--font-body); display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
 .pf-lock[hidden] { display: none; } .pf-lock .ic { width: 14px; height: 14px; }
 .pf.pf-bars .pf-lock { bottom: max(64px, calc(env(safe-area-inset-bottom, 0px) + 56px)); }
@@ -2340,6 +2351,11 @@ body.pf-on { overflow: hidden; }
 .pf-wait-b { display: flex; gap: 10px; flex-wrap: wrap; } .pf-wait-b .btn { min-height: 48px; font-size: 15px; }
 /* 390번: 멈춤 카드(바로 가기)·메모 쓰기 줄·끝낼 때 메모 저장 */
 .pf-jumps { display: flex; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 700px), (max-height: 560px) {   /* 417번: 휴대폰은 멈춤 카드가 악보를 거의 가렸음 — 멈춘 동안 마디를 눌러 다시 시작할 수 있게 작게(바로 가기는 한 줄 옆으로 밀기) */
+  .pf-pause { padding: 10px 12px; gap: 8px; } .pf-pause p { display: none; } .pf-pause .pf-wait-h b { font-size: 20px; } .pf-pause .pf-wait-h span { font-size: 14px; }
+  .pf-pause .pf-jumps { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; } .pf-pause .pf-jumps button { flex: 0 0 auto; min-width: 52px; min-height: 42px; padding: 3px 8px; font-size: 15px; }
+  .pf-pause .pf-wait-b .btn { min-height: 40px; font-size: 14px; } .pf-pause .pf-barno input { min-height: 40px; width: 60px; }
+}
 .pf-jumps button { min-width: 64px; min-height: 48px; padding: 4px 12px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, .1); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; cursor: pointer; font: 700 17px/1.1 var(--font-body); }
 .pf-jumps button small { font: 500 11px/1.2 var(--font-body); color: #AEB4C0; } .pf-jumps button:hover { background: rgba(255, 255, 255, .18); }
 .pf-barno { display: inline-flex; align-items: center; gap: 6px; font: 500 14px/1 var(--font-body); color: #C9CED8; } .pf-barno input { width: 72px; min-height: 44px; box-sizing: border-box; border: 0; border-radius: 10px; padding: 0 10px; font: 600 16px/1 var(--font-body); }
@@ -2437,7 +2453,7 @@ body.sv-ink #svWrap .sv-page { cursor: crosshair; } body.sv-ink-er #svWrap .sv-p
 .pf-seg2 { display: flex; gap: 2px; padding: 3px; border-radius: 11px; background: #ECE9E2; }
 .pf-seg2 button { flex: 1; min-height: 40px; border: 0; border-radius: 8px; background: none; color: #4A5060; font: 500 13px/1.2 var(--font-body); cursor: pointer; padding: 0 4px; }
 .pf-seg2 [aria-pressed="true"] { background: #fff; color: #1B1F2A; font-weight: 700; box-shadow: 0 1px 3px rgba(27, 31, 42, .18); }
-.pf-sw { display: flex; align-items: center; gap: 12px; margin-top: 12px; cursor: pointer; } .pf-sw > span { flex: 1; }
+.pf-sw { display: flex; align-items: center; gap: 12px; margin-top: 12px; cursor: pointer; } .pf-sw > span { flex: 1; } .pf-sw[hidden] { display: none; }
 .pf-sw input { -webkit-appearance: none; appearance: none; width: 52px; height: 32px; flex: none; border-radius: 16px; background: #C9C5BC; position: relative; cursor: pointer; margin: 0; transition: background .15s; }
 .pf-sw input::after { content: ''; position: absolute; left: 3px; top: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .15s; }
 .pf-sw input:checked { background: #3446A8; } .pf-sw input:checked::after { transform: translateX(20px); }
@@ -2997,27 +3013,28 @@ body.lib-notok #libTok { margin-top: 8px; } body.lib-notok .lib-tok-form { margi
       <dt>휴대폰: 재생하면 악보만 보기 <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=61" target="_blank" rel="noopener" title="사용설명서 61쪽 열기">설명서 61쪽</a></dt>
       <dd>휴대폰·태블릿 세로에서 재생하면 위 막대·보기 단추·도구·마디 정보 줄이 접히고 악보가 화면을 채웁니다. 위 가운데 <b>[▾ 도구]</b>를 누르면 다시 보이고, 멈추면 저절로 돌아옵니다. 싫으면 [보기 설정 ▾]의 <b>재생하면 악보만 보기</b>를 끄세요. 휴대폰에서는 [확인 n]도 [보기 설정 ▾] 안에 있습니다. 가로로 들면 위 줄들이 붙지 않아 화면을 밀어 악보를 볼 수 있습니다.</dd>
       <dt>연주모드 (시험판) — 무대·합주에서 <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=69" target="_blank" rel="noopener" title="사용설명서 69쪽 열기">설명서 69쪽</a></dt>
-      <dd>원본 악보 칸 위 <b>[연주모드]</b>(휴대폰·태블릿 세로는 [원본 · 인식 · 나란히 · 정간보] 줄 오른쪽)를 누르면 보면대 위 태블릿에 종이 악보처럼 쪽을 화면 가득 보여 줍니다(가로 두 쪽·세로 한 쪽). 처음에는 설정 창에서 <b>쪽 넘기는 방법</b>(소리 듣고 — 마이크로 연주를 듣고 따라감 / 앱 연주 / 빠르기대로 / 직접)과 <b>무엇을 듣고 따라갈지</b>(총보는 합주, 혼자 연습이면 그 악기)를 고르고 <b>[연주 시작]</b>을 누르세요. 지금 마디는 악기 오선마다 그 마디 가운데 위 작은 쪽빛 ▼(앱이 확신하지 못하면 흐리게), 내 악기가 들어갈 마디는 내 악기 오선 위 속이 빈 ▽로 보이고, 위 막대는 3.5초 뒤 숨어 구석에 지금 마디 번호만 남습니다(화면을 누르면 다시 보임). 양옆을 누르면 앞·다음 쪽, 마디를 길게 누르면 거기부터 따라갑니다. 무대에서는 <b>어두운 무대 보기</b>·<b>손 잠금</b>(양옆·페달만 받음)·<b>자신 없으면 넘기지 않기</b>를 켜 두세요. 블루투스 넘김 페달은 [키 맞추기]를 누르고 페달을 밟으면 됩니다(아이패드는 페달을 연결하면 화면 자판이 숨을 수 있음). 마이크 소리는 기기 밖으로 보내지 않습니다. 연주모드 동안은 '화면 켜 두기' 설정과 상관없이 화면이 꺼지거나 잠기지 않게 합니다(전원 단추로 직접 잠그거나 다른 앱으로 가면 풀림 — 돌아오면 다시).
+      <dd>원본 악보 칸 위 <b>[연주모드]</b>(휴대폰·태블릿 세로는 [원본 · 인식 · 나란히 · 정간보] 줄 오른쪽)를 누르면 보면대 위 태블릿에 종이 악보처럼 쪽을 화면 가득 보여 줍니다(가로 두 쪽·세로 한 쪽). 처음에는 설정 창에서 <b>쪽 넘기는 방법</b>(소리 듣고 — 마이크로 연주를 듣고 따라감 / 앱 연주 / 빠르기대로 / 직접)과 <b>무엇을 듣고 따라갈지</b>(총보는 합주, 혼자 연습이면 그 악기)를 고르고 <b>[연주 시작]</b>을 누르세요. 소리 듣고는 <b>'시작할 마디를 누르세요'</b>가 뜨면 시작할 마디를 누릅니다 — 누른 순간부터 <b>악보 빠르기대로</b> 나아가며 연주 소리를 듣고 빠르기를 맞추고, 소리가 그치면 기다립니다. <b>소리 때문에 마커가 뒤로 가거나 건너뛰지 않습니다</b>(다른 자리로 옮기는 것은 마디를 누를 때만). 손이 바쁘면 카드의 [n마디부터 소리가 나면 시작]. 다시 시작할 때([멈춤] 뒤 [이어서]·설정 닫기·처음부터·연주모드에 다시 들어올 때)도 늘 같은 안내가 뜹니다. 지금 마디는 악기 오선마다 그 마디 가운데 위 작은 쪽빛 ▼(앱이 확신하지 못하면 흐리게), 내 악기가 들어갈 마디는 내 악기 오선 위 속이 빈 ▽로 보이고, 위 막대는 3.5초 뒤 숨어 오른쪽 아래에 지금 마디 번호, 왼쪽 아래에 작은 <b>[멈춤]·[설정]·[끝내기]</b>만 남습니다(한 번 누르면 바로 — 가운데를 누르면 막대도 다시 보임). <b>옆으로 밀거나</b> 양옆을 누르면 앞·다음 쪽(메모·펜 쓰는 중과 옆으로 굴릴 수 있게 확대한 때는 밀어도 넘기지 않음), 연주 중에 마디를 <b>길게</b> 누르면 거기부터 따라갑니다(짧게 닿으면 옮기지 않음 — 멈춘 동안은 짧게 눌러도 됨). 설정 창 아래 <b>[끝내기]</b>로도 끝냅니다. 무대에서는 <b>어두운 무대 보기</b>·<b>손 잠금</b>(양옆·페달만 받음)을 켜 두세요. 블루투스 넘김 페달은 [키 맞추기]를 누르고 페달을 밟으면 됩니다(아이패드는 페달을 연결하면 화면 자판이 숨을 수 있음). 마이크 소리는 기기 밖으로 보내지 않습니다. 연주모드 동안은 '화면 켜 두기' 설정과 상관없이 화면이 꺼지거나 잠기지 않게 합니다(전원 단추로 직접 잠그거나 다른 앱으로 가면 풀림 — 돌아오면 다시).
         <b>합주에서 내 파트(또는 몇 악기)만 보려면</b> 총보를 열고 악보 칸 위 <b>[보기 ▾]</b>에서 악기를 고른 뒤(여럿도 됨) [연주모드]를 누르세요. 고른 악기만 인쇄 모양으로 보이고, 소리는 총보로 맞춰 잘 따라갑니다('총보 전체'면 총보). 연주모드 [설정]의 <b>보는 악보</b>에서도 바꿀 수 있습니다(총보 · 고른 악기만 · 악기 하나만). <b>내 악기</b>는 [설정]에서 따로 고릅니다 — 고르면 내 악기가 쉬는 마디에 '쉼 · n마디부터'를 보여 주고, 고르지 않아도 연주모드는 그대로 씁니다(악기 하나만 보면 그 악기). 내 파트보 PDF가 있으면 [악보 추가]로 함께 올린 뒤 '내 파트보'를 고르면 그 쪽 그대로 보입니다(파트보만 열면 합주 소리와 맞추기 어려움).
-        <b>합주 중 멈추면</b>(소리가 2.5초 넘게 그치거나 위 막대 <b>[멈춤]</b>·스페이스) '멈춤' 카드에서 연습 번호·마디 번호를 눌러 거기부터, <b>[이어서]</b>로 그 마디부터 다시 따라가고, <b>[메모]</b>를 누르면 소리 듣기를 쉬고 악보를 누르는 곳에 메모를 씁니다(자주 쓰는 말은 한 번에). 메모 줄의 <b>[펜]·[형광펜]</b>으로 악보 위에 그리고, <b>[기호]</b>로 숨표 V·늘임표·&lt; &gt;·pp~ff·rit. 같은 기호를 누른 곳에 찍고, <b>[지우개]</b>·<b>[↶]</b>로 지우거나 되돌립니다(펜슬로 한 번 그리면 손가락은 화면 옮기기만). <b>[저장]</b>을 누르면 이 기기에 저장하고 다시 듣습니다. [PDF에도 저장]은 [📝 메모 ▾]의 PDF 저장과 같습니다(펜 필기도 함께, 함께 올린 내 파트보를 보고 있으면 그 파트보 PDF에).
+        <b>합주 중 멈추면</b>(소리가 2.5초 넘게 그치거나 위 막대 <b>[멈춤]</b>·스페이스) '멈춤' 카드에서 연습 번호·마디 번호나 악보의 마디를 눌러 거기부터, <b>[이어서]</b>를 누르면 시작할 마디를 다시 고르고(같은 자리에서 이어 연주하면 그냥 두어도 따라감), <b>[메모]</b>를 누르면 소리 듣기를 쉬고 악보를 누르는 곳에 메모를 씁니다(자주 쓰는 말은 한 번에). 메모 줄의 <b>[펜]·[형광펜]</b>으로 악보 위에 그리고, <b>[기호]</b>로 숨표 V·늘임표·&lt; &gt;·pp~ff·rit. 같은 기호를 누른 곳에 찍고, <b>[지우개]</b>·<b>[↶]</b>로 지우거나 되돌립니다(펜슬로 한 번 그리면 손가락은 화면 옮기기만). <b>[저장]</b>을 누르면 이 기기에 저장하고 다시 듣습니다. [PDF에도 저장]은 [📝 메모 ▾]의 PDF 저장과 같습니다(펜 필기도 함께, 함께 올린 내 파트보를 보고 있으면 그 파트보 PDF에).
         <b>악보를 크게 보려면</b> 위 막대 <b>[확대]</b>에서 폭 맞춤(쪽 폭을 화면 폭에)·크게(단을 나눠 화면 폭에 맞춰 이어 붙임)·− +를 고르거나 두 손가락으로 벌리세요(컴퓨터는 + − 키·Ctrl+휠, 0 = 쪽 맞춤). 확대하면 쪽을 넘기지 않고 악보를 굴려서 지금 마디를 화면 위쪽에 둡니다. 손으로 옮기면 화면만 잠깐 멈추고 [지금 n마디로 돌아가기]가 뜹니다(손을 떼고 5초 뒤 저절로). 확대는 악보마다 기억합니다.
-        <span class="eg">합주 연습 → 총보 열기 → [보기 ▾]에서 대금 → [연주모드] → 소리 듣고 · 합주 → [연주 시작] → 대금 파트가 저절로 넘어감 / 관악 셋을 함께 → [보기 ▾]에서 대금·피리·해금 → [연주모드](내 악기는 [설정]에서 대금) / 대금 혼자 연습 → 무엇을 듣고: 내 악기(대금)</span></dd>
+        <span class="eg">합주 연습 → 총보 열기 → [보기 ▾]에서 대금 → [연주모드] → 소리 듣고 · 합주 → [연주 시작] → 첫 음에 1마디 누르기 → 대금 파트가 저절로 넘어감 / 관악 셋을 함께 → [보기 ▾]에서 대금·피리·해금 → [연주모드](내 악기는 [설정]에서 대금) / 대금 혼자 연습 → 무엇을 듣고: 내 악기(대금)</span></dd>
       <dt>연주모드 — 이럴 때 이렇게 <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=79" target="_blank" rel="noopener" title="사용설명서 79쪽 열기">설명서 79쪽</a></dt>
       <dd>무대·합주에서 쓰는 장면별로 무엇을 누르면 되는지 모았습니다(사용설명서 17-7 표, 그림은 69~80쪽).
-        <span class="eg"><b>총보를 보며 합주</b> → 소리 듣고 · 무엇을 듣고 '합주'(총보는 처음부터) → [연주 시작]. 다른 악기 소리로 따라가 내 악기가 쉬어도 자리를 압니다<br>
+        <span class="eg"><b>총보를 보며 합주</b> → 소리 듣고 · 무엇을 듣고 '합주'(총보는 처음부터) → [연주 시작] → 첫 음에 시작할 마디 누르기. 악보 빠르기대로 가며 다른 악기 소리로 맞춰 내 악기가 쉬어도 자리를 압니다(타악이 먼저 나와도 괜찮음)<br>
         <b>내 파트만 크게 보며 합주</b> → 총보를 열고 [보기 ▾]에서 내 악기(여럿도 됨)를 고른 뒤 [연주모드] — 고른 악기만 인쇄 모양으로(연주모드 [설정] '보는 악보'에서도, [악보 추가]로 올린 '내 파트보'도). 소리는 총보로 맞춥니다<br>
-        <b>내 악기가 20마디부터</b> → 그냥 시작. '12마디 남음' 카드와 들어갈 마디 위 ▽, 다음 쪽이면 2마디 전에 넘김. 다른 악기 없이 혼자면 [쉬는 마디 세기]. 총보·여러 악기를 볼 때는 [설정] '내 악기'를 골라 두세요<br>
+        <b>내 악기가 20마디부터</b> → 곡 첫 음에 1마디를 누르고 시작. 들어갈 마디 위 ▽와 '쉼 · 20마디부터', 다음 쪽이면 2마디 전에 넘김. 총보·여러 악기를 볼 때는 [설정] '내 악기'를 골라 두세요<br>
         <b>일부러 느리게 연습</b> → 처음 빠르기 70%처럼. 연주를 들으며 실제 빠르기로 계속 맞춰 앞서 나가지 않습니다<br>
         <b>혼자 연습</b> → 무엇을 듣고 '내 악기'(파트보만 열면 저절로). 반주와 함께면 '앱 연주'<br>
-        <b>지휘자가 멈춤</b> → 그냥 두면 2.5초 뒤 멈춤 카드. 다시 연주하면 이어서 따라갑니다<br>
-        <b>내가 바로 멈추기</b> → 위 막대 [멈춤](스페이스) → 다시 [이어서]. 멈춘 동안 말소리에 자리가 움직이지 않습니다<br>
+        <b>지휘자가 멈춤</b> → 그냥 두면 2.5초 뒤 멈춤 카드. 같은 자리에서 다시 연주하면 이어서 따라가고, 다른 마디부터면 그 마디를 누르세요(소리로는 뒤로 가지 않음)<br>
+        <b>내가 바로 멈추기</b> → 왼쪽 아래 [멈춤](스페이스) → 다시 [이어서] → 시작할 마디 누르기. 멈춘 동안 말소리에 자리가 움직이지 않습니다<br>
         <b>멈추고 메모</b> → [메모] → 악보에서 적을 곳을 누르고 쓰기(자주 쓰는 말 한 번에) → [저장]. 다른 기기에서도 보려면 [PDF에도 저장]<br>
         <b>원하는 마디부터 다시</b> → 멈춤 카드 바로 가기(처음·A·B…)·마디 번호 [가기], 악보에서 마디 길게 누르기, 곡 처음은 ↺<br>
-        <b>공연장에서 시작</b> → 리허설 때 [설정] '무대에서' 3가지(어두운 무대·손 잠금·자신 없으면 넘기지 않기)·마이크·페달 맞추기 → 무대에서 첫 쪽을 펴 두고 [연주 시작]<br>
-        <b>자리를 놓침</b> → 페달·양옆 누르기로 넘기고, 여유가 있으면 지금 마디 길게 누르기(앱도 1초마다 다시 찾음)<br>
+        <b>공연장에서 시작</b> → 리허설 때 [설정] '무대에서'(어두운 무대·손 잠금)·마이크·페달 맞추기 → 무대에서 첫 쪽을 펴 두고 [연주 시작] → 첫 음에 1마디 누르기<br>
+        <b>자리를 놓침</b> → 페달·옆으로 밀기로 넘기고, 여유가 있으면 지금 마디 길게 누르기(칩에 '자리가 달라 보여요'가 뜨면 그때도)<br>
         <b>넘김 페달</b> → 대부분 그냥 됩니다(→·PageDown·↓ 다음, ←·PageUp·↑ 앞). 안 되면 [설정] → [키 맞추기]<br>
         <b>화면 꺼짐</b> → 할 일 없음 — 연주모드 동안 켜 둡니다(전원 단추로 직접 잠그기·다른 앱·저전력 모드는 막지 못함)<br>
-        <b>악보가 작게 보임</b> → 위 막대 [확대] → 폭 맞춤·크게·직접(두 손가락)</span></dd>
+        <b>악보가 작게 보임</b> → 위 막대 [확대] → 폭 맞춤·크게·직접(두 손가락)<br>
+        <b>설정을 바꾸거나 끝내기</b> → 왼쪽 아래 작은 [설정]·[끝내기]를 한 번(설정을 열면 듣기를 멈추고, 닫으면 시작할 마디를 다시 고름). 설정 창 아래 [끝내기]도</span></dd>
       <dt>화면 켜 두기 · 잠금 화면 단추</dt>
       <dd>[보기 설정 ▾] 맨 아래 <b>화면 켜 두기</b>로 휴대폰·태블릿 화면이 저절로 꺼지지 않게 합니다(악보 보는 동안 — 휴대폰·태블릿 처음 값 / 재생 중만 — 컴퓨터 처음 값 / 끔). 재생 중에는 잠금 화면·이어폰·블루투스 단추로 재생·일시정지하고, 앞·뒤 단추로 마디를 옮깁니다.</dd>
       <dt>화면 색 테마 <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=87" target="_blank" rel="noopener" title="사용설명서 87쪽 열기">설명서 87쪽</a></dt>
@@ -3622,7 +3639,10 @@ body.lib-notok #libTok { margin-top: 8px; } body.lib-notok .lib-tok-form { margi
 
 <template id="histTpl">
   <section class="hday"><h3>12월 28일</h3>
-      <h4>기능 업데이트 <small>17</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>20</small></h4><ul class="hlist">
+        <li><details><summary>연주모드: 시작할 마디를 눌러 시작 · 그다음은 악보 빠르기대로 + 소리로 맞춤</summary><p>소리 듣고로 시작하면 <b>'시작할 마디를 누르세요'</b>가 떠요. 첫 음에 맞춰 시작할 마디를 누르면 그 순간부터 <b>악보 빠르기대로</b> 나아가고, 연주 소리를 듣고 빠르기를 맞춰요(늦으면 조금 빨리, 앞서면 늦추거나 기다림). 소리가 그치면 기다려요. 이제 <b>소리 때문에 마커가 뒤로 가거나 멀리 건너뛰지 않아요</b> — 다른 자리로 옮기는 것은 마디를 누를 때만이에요(연주 중에는 길게, 멈춘 동안은 짧게 눌러도). [멈춤] 뒤 [이어서]·설정 닫기·처음부터·다시 들어올 때도 늘 같은 안내가 떠요. 손이 바쁘면 [n마디부터 소리가 나면 시작]. 늘봄 녹음으로 재 보니 맞는 쪽을 보여 준 시간이 프론티어 94→98%, 미락흘 99%로 같고, 마커가 뒤로 간 일은 없어졌어요.</p></details></li>
+        <li><details><summary>연주모드: 옆으로 밀어 쪽 넘기기</summary><p>화면을 <b>왼쪽으로 밀면 다음 쪽, 오른쪽으로 밀면 앞 쪽</b>이에요(양옆 누르기·페달도 그대로). 메모·펜을 쓰는 중이나 옆으로 굴릴 수 있게 크게 확대한 때는 밀어도 넘기지 않고 화면만 옮겨요. 시작할 마디를 고를 때도 밀어서 쪽을 찾으면 돼요.</p></details></li>
+        <li><details><summary>연주모드: 막대가 숨어도 한 번에 [멈춤]·[설정]·[끝내기]</summary><p>위 막대가 숨으면 왼쪽 아래에 작은 <b>[멈춤]·[설정]·[끝내기]</b>가 남아 한 번만 누르면 돼요(예전에는 가운데를 눌러 막대를 꺼낸 뒤 눌러야 했음). 연주 중에 설정을 열면 듣기를 멈추고, 닫으면 시작할 마디를 다시 골라요. 설정 창 아래에도 <b>[끝내기]</b>가 있어요. 휴대폰에서 멈춤 카드가 악보를 거의 가리던 것도 작게 줄였어요(바로 가기는 한 줄, 옆으로 밀기).</p></details></li>
         <li><details><summary>PDF에 저장할 때 펜 필기도 · 손글씨 글꼴 세 가지 더</summary><p><b>[💾 PDF에 메모 저장]</b>(연주모드는 <b>[PDF에도 저장]</b>)을 누르면 글 메모와 함께 <b>펜·형광펜·기호</b>도 PDF에 선 그대로 들어가요(확대해도 또렷). 그 PDF를 다시 열면 다른 기기에서도 필기를 지우고 고칠 수 있어요. 연주모드에서 함께 올린 내 파트보를 보며 쓴 것은 그 파트보 PDF에 넣어요. 연주모드를 끝낼 때 펜 필기만 했어도 PDF에 넣을지 물어요. 메모 글꼴에 <b>또박 손글씨 · 동글 손글씨 · 연필 손글씨</b>가 생겼어요([📝 메모 ▾]의 글꼴, 쓰는 중 [가 ▾]).</p></details></li>
         <li><details><summary>원본 악보 보기에서도 펜으로 쓰기</summary><p><b>[📝 메모 ▾] → [✏️ 메모 쓰기]</b>를 켜면 원본 악보 위 줄에 연주모드와 같은 <b>[글 · 펜 · 형광펜 · 기호 · 지우개]</b>가 나와요. 원본 악보 위에 그리고 기호를 찍으면 연주모드에서도 같은 자리에 보이고, 연주모드에서 그린 것도 여기 보여요. 악기 하나만 보기(오선 띠)에서는 그 오선 둘레에 그린 것만 보여요.</p></details></li>
         <li><details><summary>연주모드: 펜으로 쓰기 · 기호 찍기</summary><p>연주모드 <b>[메모]</b> 줄에 <b>[글 · 펜 · 형광펜 · 기호 · 지우개]</b>가 생겼어요. 펜·형광펜은 색과 굵기를 골라 악보 위에 그대로 그리고, 기호는 <b>숨표 V · 숨 · 늘임표 · 악센트 · &lt; &gt; · pp~ff · rit. · a tempo · 안경 · 동그라미 · ↑↓</b> 중에서 골라 누른 곳에 찍어요(오선 크기에 맞춰). 지우개는 누르거나 문지른 것을 지우고, <b>↶</b>로 되돌려요. 아이패드는 펜슬로 한 번 그리면 그 뒤 손가락으로는 그리지 않고 화면만 옮겨요. 그린 것은 악보 쪽 그 자리에 남아서 총보에 그린 것이 뽑은 내 파트에도 보이고, 글 메모처럼 이 기기·보관함에 저절로 저장되고 [단원에게 공유]에 함께 들어가요.</p></details></li>
@@ -4411,17 +4431,25 @@ body.lib-notok #libTok { margin-top: 8px; } body.lib-notok .lib-tok-form { margi
     <p>크게 = 단을 나눠 화면 폭에 맞춰 이어 붙여요. 확대하면 쪽을 넘기지 않고 굴려서 따라가요. 두 손가락으로 벌려도 돼요.</p>
   </div>
   <div class="pf-zback" id="pfZBack" hidden><button type="button" class="btn" id="pfZBackBtn"><svg class="ic" aria-hidden="true"><use href="#i-arrow-down"/></svg><span id="pfZBackT">지금 자리로 돌아가기</span></button><small>손을 떼고 5초 뒤 저절로 돌아가요</small></div>
-  <div class="pf-bot" id="pfBot"><span class="pf-pos" id="pfPos"></span><span class="pf-prog" id="pfProg"><i></i></span><span class="pf-hint" id="pfHint">양옆 누르기 = 쪽 넘김 · 마디 길게 누르기 = 거기부터</span></div>
+  <div class="pf-bot" id="pfBot"><span class="pf-pos" id="pfPos"></span><span class="pf-prog" id="pfProg"><i></i></span><span class="pf-hint" id="pfHint">옆으로 밀기·양옆 누르기 = 쪽 넘김 · 마디 길게 누르기 = 거기부터</span></div>
   <div class="pf-dot" id="pfDot" hidden aria-hidden="true"><i></i><span></span></div>
+  <div class="pf-mini" id="pfMini" hidden role="toolbar" aria-label="연주모드 단추">   <!-- 417번: 막대가 숨어도 한 번에 멈춤·설정·끝내기 -->
+    <button type="button" id="pfMiniHold" hidden></button><button type="button" id="pfMiniSet" title="설정 — 연주 중이면 듣기를 멈추고, 닫으면 시작할 마디를 다시 골라요"><svg class="ic" aria-hidden="true"><use href="#i-sliders-horizontal"/></svg><span> 설정</span></button><button type="button" id="pfMiniExit" title="연주모드 끝내기(Esc)"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span> 끝내기</span></button>
+  </div>
   <button type="button" class="pf-lock" id="pfLock" hidden title="손 잠금 중 — 누르면 막대가 보여요(설정에서 끔)"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><span> 손 잠금</span></button>
   <div class="pf-wait" id="pfWait" hidden role="status">
     <div class="pf-wait-h"><b id="pfWaitN"></b><span id="pfWaitT"></span></div>
     <p id="pfWaitP"></p>
     <div class="pf-wait-b"><button type="button" class="btn" id="pfCount" title="내 악기가 쉬는 마디를 빠르기대로 세며 지금 마디를 옮깁니다"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span> 쉬는 마디 세기</span></button><button type="button" class="btn pf-pri" id="pfJump"></button></div>
   </div>
+  <div class="pf-wait pf-tap" id="pfTap" hidden role="status">   <!-- 417번: 시작할 마디를 짚어 시작 -->
+    <div class="pf-wait-h"><b>시작할 마디를 누르세요</b><span id="pfTapT"></span></div>
+    <p>누른 순간부터 악보 빠르기대로 나아가고, 소리를 듣고 빠르기를 맞춰요. 소리 때문에 마커가 뒤로 가지는 않아요. 다른 쪽이면 옆으로 밀어 넘기세요.</p>
+    <div class="pf-wait-b"><button type="button" class="btn" id="pfTapSnd" title="손이 바쁠 때: 이 마디에서 소리가 나기 시작하면 따라가요"><svg class="ic" aria-hidden="true"><use href="#i-ear"/></svg><span id="pfTapSndT"> 소리가 나면 시작</span></button></div>
+  </div>
   <div class="pf-wait pf-pause" id="pfPause" hidden role="status">   <!-- 390번: 합주 중 멈췄을 때 -->
     <div class="pf-wait-h"><b>멈춤</b><span id="pfPauseT"></span></div>
-    <p id="pfPauseP">어디서든 다시 연주하면 그 자리를 찾아요. 바로 가기를 누르면 거기부터 따라가요.</p>
+    <p id="pfPauseP">같은 자리에서 이어 하면 그대로 따라가요. 다른 마디부터 하면 그 마디나 바로 가기를 누르세요.</p>
     <div class="pf-jumps" id="pfJumps" role="group" aria-label="바로 가기"></div>
     <div class="pf-wait-b"><button type="button" class="btn pf-pri" id="pfResume" hidden><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span> 이어서</span></button><button type="button" class="btn pf-pri" id="pfMemoGo"><svg class="ic" aria-hidden="true"><use href="#i-sticky-note"/></svg><span> 메모 쓰기</span></button><span class="pf-sp"></span><label class="pf-barno">마디 <input type="number" id="pfBarNo" inputmode="numeric" min="1" aria-label="가고 싶은 마디 번호"></label><button type="button" class="btn" id="pfBarGo">가기</button></div>
   </div>
@@ -4443,7 +4471,7 @@ body.lib-notok #libTok { margin-top: 8px; } body.lib-notok .lib-tok-form { margi
     <div class="pf-end-b"><button type="button" class="btn" id="pfEndLater">나중에</button><button type="button" class="btn pf-pri" id="pfEndPdf">PDF에 저장</button></div>
   </div></div>
   <div class="pf-set" id="pfSet" hidden role="dialog" aria-label="연주모드 설정" aria-modal="true"><div class="pf-set-in">
-    <div class="pf-set-h"><div><h2>연주모드 설정</h2><p>한 번 고르면 다음에도 그대로예요. 연주 중에는 위 막대 [설정]으로 바꿔요.</p></div><button type="button" class="btn" id="pfSetX" aria-label="설정 닫기"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+    <div class="pf-set-h"><div><h2>연주모드 설정</h2><p>한 번 고르면 다음에도 그대로예요. 연주 중에는 왼쪽 아래 [설정]으로 바꿔요(닫으면 시작할 마디를 다시 골라요).</p></div><button type="button" class="btn" id="pfSetX" aria-label="설정 닫기"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button></div>
     <div class="pf-set-g">
       <div class="pf-col">
         <section><h3>쪽 넘기는 방법</h3><div class="pf-opts" id="pfSrc" role="group" aria-label="쪽 넘기는 방법">
@@ -4470,13 +4498,14 @@ body.lib-notok #libTok { margin-top: 8px; } body.lib-notok .lib-tok-form { margi
     <section class="pf-stg"><h3>무대에서</h3><div class="pf-set-g">
       <label class="pf-sw"><span><b>어두운 무대 보기</b><small>악보를 어둡고 따뜻한 색으로, 눈부심을 줄여요</small></span><input type="checkbox" id="pfDark" role="switch"></label>
       <label class="pf-sw"><span><b>손 잠금</b><small>가운데·마디 누르기를 막고, 양옆과 페달만 받아요</small></span><input type="checkbox" id="pfLockOn" role="switch"></label>
-      <label class="pf-sw"><span><b>자신 없으면 넘기지 않기</b><small>맞는지 모를 땐 넘기지 않고 기다려요</small></span><input type="checkbox" id="pfSafe" role="switch" checked></label>
+      <label class="pf-sw" hidden><span><b>자신 없으면 넘기지 않기</b><small>맞는지 모를 땐 넘기지 않고 기다려요</small></span><input type="checkbox" id="pfSafe" role="switch" checked></label>
     </div></section>
     <div class="pf-set-f">
       <svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg><b>마이크</b><span class="pf-lvl2" id="pfLvl2" aria-hidden="true"><i></i></span><span id="pfLvlTxt"></span>
       <span class="pf-vl"></span>
       <svg class="ic" aria-hidden="true"><use href="#i-keyboard"/></svg><b>넘김 페달</b><span id="pfKeyTxt" role="status"></span><button type="button" class="btn" id="pfKeyLearn" title="페달이 보내는 키를 다음 쪽·앞 쪽으로 맞춥니다(→·PageDown·↓ / ←·PageUp·↑는 늘 됨)">키 맞추기</button>
       <span class="pf-sp"></span>
+      <button type="button" class="btn" id="pfSetExit" title="연주모드를 끝내고 악보 화면으로(Esc 두 번)"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg> 끝내기</button>
       <button type="button" class="btn pf-pri" id="pfGo"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg> 연주 시작</button>
     </div>
   </div></div>
@@ -5300,7 +5329,7 @@ const PF = { on: false, src: 'mic', two: null, half: true, turnAt: 0.5, view: nu
   ref: null, refKey: '', refBusy: null, mic: null, trk: null, mst: 'off', lvl: 0, lostT: 0, raf: 0, hideT: 0, man: null, longT: 0, longAt: 0, sys: new Map(), prog: 0,
   hear: 'all', rate0: 1, count: false, countDef: false, rest: null, muted: null, started: false, dark: false, lock: false, safe: true, keys: { next: [], prev: [] }, learn: null,
   lookBy: {}, lookDef: 'score', V: null, lookTok: 0, look: 'score', myBy: {},   // 397번: look = 지금 보는 악보 값(들어갈 때 '보기'에서 고른 악기로) · myBy = 악보마다 '내 악기'(''면 고르지 않음)
-  memo: false, silF: 0, memoNew: new Set(), inkNew: new Set(), hp: false, ns: null,
+  memo: false, silF: 0, memoNew: new Set(), inkNew: new Set(), hp: false, ns: null, sd: null, far: 0, sw: null,   // 417번: sd = 보여 줄 자리(템포대로 + 소리로 보정, 소리로는 뒤로·건너뛰기 없음) · far = 소리로 찾은 자리가 멀리 다른 칸 수 · sw = 옆으로 밀기
   zm: 'page', zs: 1.5, zoomBy: {}, Z: null, zp: 0, zPanned: false, zTouch: false, zAutoT: 0, zoffF: 0, zNear: null, pinch: null, down: null };   // 392번: 확대(쪽 맞춤·폭 맞춤·크게·직접)와 굴려 따라가기   // 391번: [멈춤]으로 듣기를 쉼·화면 꺼짐 막기 예비 동영상   // 390번: 메모 쓰는 중(듣기 쉼)·조용한 칸 수(멈춤)·이번에 쓴 메모   // 389번: 보는 악보(PF.V = 지금 보는 쪽들과 마디 자리)
 const pfT = (el, t) => { el = typeof el === 'string' ? $(el) : el; if (el && el.textContent !== t) el.textContent = t; };
 function pfSave() { try { localStorage.setItem('hapju-perform', JSON.stringify({ v: 2, src: PF.src, two: PF.two, half: PF.half, turnAt: PF.turnAt, rate0: PF.rate0, countDef: PF.countDef, dark: PF.dark, lock: PF.lock, safe: PF.safe, keys: PF.keys, lookDef: PF.lookDef, lookBy: PF.lookBy, myBy: PF.myBy, zoomBy: PF.zoomBy })); } catch (e) {} }
@@ -5429,7 +5458,7 @@ function pfSetPos(i, f) {
   PF.pos = { i, f }; PF.rest = PF.src === 'hand' ? null : pfRestAt(i);
   if (pfZOn()) { pfZPos(); pfMark(); return; }   // 392번: 확대한 채로 — 쪽을 넘기지 않고 굴림
   const w = pfWant(i, f), wk = pfVKey(w);
-  const shy = PF.safe && PF.src === 'mic' && (PF.mst === 'unsure' || PF.mst === 'lost');   // 자신 없으면 넘기지 않기: 자리를 확신할 때까지 지금 쪽 그대로
+  const shy = false;   // 417번: 보여 줄 자리(pfSteady)가 소리로 뒤로 가거나 건너뛰지 않고 빠르기대로 가므로 '자신 없으면 넘기지 않기'는 쓰지 않음(설정도 숨김 — 실제 녹음 시험에서 넘기는 편이 맞는 쪽 94→98%)
   if (w && wk !== PF.vkey && (!PF.hold || PF.hold !== wk) && !shy) { PF.hold = null; pfShow(w); }
   else if (PF.hold && PF.hold !== wk) PF.hold = null;   // 직접 넘긴 뒤에는, 따라가는 자리가 다음 넘길 곳에 이를 때까지 기다림
   pfMark();
@@ -5518,6 +5547,17 @@ function pfWaitCard(rs, n, left) {
   pfT('pfJump', `${n}마디부터 바로 시작`);
   return true;
 }
+// 417번: 시작할 마디 짚기 안내(소리 듣고 — 들어올 때·[연주 시작]·[이어서]·메모 끝·처음부터·설정 닫은 뒤). 짚은 마디부터 빠르기대로 가며 소리로 맞춤
+function pfTapCard() {
+  const c = $('pfTap'), on = PF.on && PF.src === 'mic' && !!PF.trk && PF.mst === 'tap' && !PF.memo && $('pfSet').hidden && $('pfEnd').hidden;
+  if (on) {
+    const ord = pfOrder(), k = PF.pos ? ord[PF.pos.i] : null, n = k != null && state.bars[k] ? state.bars[k].number : null, rs = PF.rest, rk = rs && rs.i >= 0 ? ord[rs.i] : null;
+    const my = pfMyKeys(), nm = my && my.length === 1 ? pfLineName(my[0]) : '';
+    pfT('pfTapT', rk != null && state.bars[rk] && rs.n >= 1 ? `내 악기${nm ? `(${nm})` : ''}는 ${state.bars[rk].number}마디부터예요` : '');
+    pfT('pfTapSndT', n != null ? ` ${n}마디부터 소리가 나면 시작` : ' 소리가 나면 시작');
+  }
+  c.hidden = !on;
+}
 function pfInfo() {
   pfRestMark();
   const ord = pfOrder(), k = PF.pos ? ord[PF.pos.i] : null, v = PF.view, last = PF.pages.length ? PF.pages[PF.pages.length - 1] + 1 : 0;
@@ -5531,11 +5571,11 @@ function pfInfo() {
 // 상태 칩(색 = 상태)과 구석 점: 꺼짐·준비·기다림·듣는 중·자신 없음·놓침·오류
 function pfStatus(s, x) {
   PF.mst = s; const box = $('pfMic');
-  const T = { off: { mic: '마이크 꺼짐', play: '앱 연주', beat: '빠르기대로', hand: '직접 넘기기' }[PF.src] || '꺼짐', ask: '마이크 허락 기다리는 중', prep: `준비 중 ${Math.round((x || 0) * 100)}%`, wait: '기다리는 중', follow: '듣는 중', unsure: '자신 없음', lost: '놓침 — 마디를 길게 누르세요', err: x || '마이크를 쓸 수 없어요', pause: PF.hp ? '멈춤 · 듣기 쉬는 중' : '멈춤', memo: '메모 쓰는 중' };
+  const T = { off: { mic: '마이크 꺼짐', play: '앱 연주', beat: '빠르기대로', hand: '직접 넘기기' }[PF.src] || '꺼짐', ask: '마이크 허락 기다리는 중', prep: `준비 중 ${Math.round((x || 0) * 100)}%`, wait: '소리 기다리는 중', tap: '시작할 마디를 누르세요', follow: '듣는 중', unsure: '자신 없음', lost: '소리를 못 맞춤 · 빠르기대로', far: '자리가 달라 보여요 — 마디를 길게 누르세요', err: x || '마이크를 쓸 수 없어요', pause: PF.hp ? '멈춤 · 듣기 쉬는 중' : '멈춤', memo: '메모 쓰는 중' };
   const t = T[s] || s; pfT('pfMicTxt', t); box.title = t; box.dataset.st = s; $('pf').dataset.st = s;
   if (s !== 'follow') pfT('pfRateTxt', '');
   if (s === 'err') pfToast(t);
-  pfRestMark(); pfPauseCard();
+  pfRestMark(); pfPauseCard(); pfTapCard();
 }
 function pfRefKey() { return [state.bars.length, PF.hear, JSON.stringify(currentMelodic()), JSON.stringify(state.tempoRows), $('optRepeat').checked, state.manualOrder ? state.manualOrder.join(',') : ''].join('|'); }
 // 기준 소리: 켠 악기를 악보 빠르기(100%)로, 카운트인·메트로놈 없이 곡 처음부터 끝까지 만들어 특징으로
@@ -5584,13 +5624,15 @@ async function pfMicStart() {
   Object.assign(PF.mic, { node, sp, mute, live });
   sp.onaudioprocess = ev => { if (PF.mic && PF.mic.sp === sp) for (const q of live.push(rs.push(ev.inputBuffer.getChannelData(0)))) pfOnFrame(q, live); };
   node.connect(sp); sp.connect(mute); mute.connect(ac.destination);
-  pfTrkStart(PF.pos ? PF.pos.i : pfFirstI());
+  pfTrkStart(PF.pos ? PF.pos.i : pfFirstI(), 'tap');   // 417번: 시작할 마디를 짚기를 기다림
 }
 function pfFirstI() { const ord = pfOrder(), p0 = PF.view ? PF.view.slots[0].page : null; const i = ord.findIndex(k => { const r = pfRect(k); return r && r.page === p0; }); return Math.max(0, i); }
-function pfTrkStart(i) {
+// 417번 how: 'tap' = 시작할 마디 짚기를 기다림(안내 카드 — 소리는 듣지 않음) · 'go' = 지금 그 마디에서 시작(짚은 순간부터 빠르기대로) · 'snd' = 소리가 나면 시작(예전 방식)
+function pfTrkStart(i, how) {
   if (!PF.ref) return;
-  PF.trk = pfTracker(PF.ref.R, { rate: PF.rate0 }); PF.trk.start(pfI2J(i)); PF.lostT = 0; PF.silF = 0; PF.posI0 = i; PF.count = PF.countDef; PF.hp = false;
-  pfSetPos(i, 0); pfStatus('wait');
+  const j = pfI2J(i); PF.trk = pfTracker(PF.ref.R, { rate: PF.rate0 }); PF.trk.start(j, how === 'go' ? 6 : undefined); PF.sd = pfSteady(PF.ref.R); PF.sd.start(j);
+  PF.lostT = 0; PF.silF = 0; PF.far = 0; PF.posI0 = i; PF.count = PF.countDef; PF.hp = false;
+  pfSetPos(i, 0); pfStatus(how === 'go' ? 'follow' : how === 'tap' ? 'tap' : 'wait');
 }
 function pfMicStop() {
   const m = PF.mic; PF.mic = null; PF.trk = null; if (!m) return;
@@ -5600,17 +5642,19 @@ function pfMicStop() {
 function pfOnFrame(q, live) {
   PF.lvl = Math.max(0, Math.min(1, (q.e - live.floor) / 45)); PF.mic.n++;
   if (window.__pfLog) window.__pfLog.push(q.e);
-  if (!PF.trk || !PF.ref || PF.memo || PF.hp) return;   // 391번: [멈춤]을 누른 동안도 듣지 않음(말소리·조율 소리에 자리가 움직이지 않게) · 390번: 메모 쓰는 동안은 듣지 않음(말소리·연습 소리에 자리가 움직이지 않게)
+  if (!PF.trk || !PF.ref || PF.memo || PF.hp || PF.mst === 'tap') return;   // 417번: 시작할 마디를 짚기 전에는 듣지 않음 · 391번: [멈춤]을 누른 동안도 듣지 않음(말소리·조율 소리에 자리가 움직이지 않게) · 390번: 메모 쓰는 동안은 듣지 않음(말소리·연습 소리에 자리가 움직이지 않게)
   if (PF.mst === 'wait') { if (q.sil && !PF.count) return; if (!q.sil) pfStatus('follow'); }
   // 390번 멈춤: 따라가던 중 2.5초 넘게 조용하고 악보(기준 소리)는 쉬는 곳이 아니면 — 지휘자가 멈춤. 다시 소리가 나면 그대로 따라가고(1초마다 다시 찾기로 다른 곳도 찾음)
   PF.silF = q.sil ? PF.silF + 1 : 0;
   if (PF.mst === 'pause') { if (q.sil) return; pfStatus('follow'); }
   else if (PF.silF > 50 && PF.mst !== 'wait' && !PF.ref.R.sil[Math.min(PF.ref.R.n - 1, PF.trk.pos)]) { pfStatus('pause'); return; }   // [▶ 쉬는 마디 세기]를 누르면 소리 없이도 빠르기대로 셈
-  const j = PF.trk.step(q), { i, f } = pfBarAt(PF.ref.plan.barTimes, PF.ref.plan.total, pfJ2T(j));
-  if (window.__pfTrace) window.__pfTrace.push([PF.mic.n, j, i, +f.toFixed(3), +PF.trk.cost.toFixed(3)]);
-  const c = PF.trk.cost, bad = c > 0.62, so = c > 0.5;
+  // 417번: 따라가기(j)는 소리로 찾은 자리, 보여 주는 자리(d)는 템포대로 + 소리로 보정 — 소리로는 뒤로 가거나 건너뛰지 않음(사용자 12-28)
+  const j = PF.trk.step(q), c = PF.trk.cost, d = PF.sd.step(j, c, q.sil, PF.trk.rate), { i, f } = pfBarAt(PF.ref.plan.barTimes, PF.ref.plan.total, pfJ2T(d));
+  if (window.__pfTrace) window.__pfTrace.push([PF.mic.n, j, i, +f.toFixed(3), +c.toFixed(3), d]);
+  const bad = c > 0.62, so = c > 0.5;
   PF.lostT = bad ? PF.lostT + 1 : 0;
-  const s = PF.lostT > 60 ? 'lost' : so ? 'unsure' : 'follow'; if (s !== PF.mst && PF.mst !== 'wait') pfStatus(s);
+  PF.far = Math.abs(j - d) > 60 && !so ? PF.far + 1 : 0;   // 소리로 찾은 자리가 3초 넘게 다른 채 3초: 마커는 그대로 두고 칩으로만 '마디를 길게 누르세요'
+  const s = PF.far > 60 ? 'far' : PF.lostT > 60 ? 'lost' : so ? 'unsure' : 'follow'; if (s !== PF.mst && PF.mst !== 'wait') pfStatus(s);
   if (PF.mst === 'follow' && PF.mic.n % 10 === 0) pfT('pfRateTxt', `실제 빠르기 ${Math.round(PF.trk.rate * 100)}%`);
   pfSetPos(i, f);
 }
@@ -5624,10 +5668,11 @@ function pfLoop() {
   if (q !== PF.lvlQ) { PF.lvlQ = q; const K = [0.55, 0.8, 1, 0.85, 0.6]; [...$('pfLvl').children].forEach((e, j) => { e.style.height = (4 + Math.round(14 * Math.min(1, lv * 1.3 * K[j]))) + 'px'; });
     $('pfLvl2').firstChild.style.width = (lv * 100).toFixed(0) + '%'; pfT('pfLvlTxt', !PF.mic ? (PF.src === 'mic' ? '연주 시작을 누르면 켜져요' : '쓰지 않음') : lv > 0.12 ? '소리가 잘 들려요' : '소리가 작아요'); }
   if (PF.Z && PF.zPanned && !PF.zTouch && !PF.pinch && Date.now() > PF.zp) { PF.zPanned = false; pfZBackSync(); if (PF.pos) pfZFollow(false); }   // 392번: 손을 떼고 5초 뒤 지금 자리로
-  const mic = PF.src === 'mic', pk = mic ? (PF.trk && !PF.memo ? (PF.hp ? 'go' : 'hold') : '') : PF.src === 'play' || PF.src === 'beat' ? (state.playing ? 'pause' : 'play') : '';   // 391번: 소리 듣고 — [멈춤] = 듣기 쉼, [이어서] = 다시 들음
+  const mic = PF.src === 'mic', pk = mic ? (PF.trk && !PF.memo && PF.mst !== 'tap' ? (PF.hp ? 'go' : 'hold') : '') : PF.src === 'play' || PF.src === 'beat' ? (state.playing ? 'pause' : 'play') : '';   // 391번: 소리 듣고 — [멈춤] = 듣기 쉼, [이어서] = 다시 들음
   if (pk !== PF.pk) { PF.pk = pk; const b = $('pfPlay'); b.hidden = !pk; b.classList.toggle('pf-go', pk === 'go');
     b.innerHTML = pk === 'pause' || pk === 'hold' ? IC('pause') + '<span> 멈춤</span>' : IC('play') + `<span> ${pk === 'go' ? '이어서' : '재생'}</span>`;
-    b.title = pk === 'hold' ? '듣기를 잠깐 쉬어요 — 멈춘 동안의 말소리·조율 소리에 자리가 움직이지 않아요(스페이스)' : pk === 'go' ? '지금 마디부터 다시 들어요(스페이스)' : ''; }
+    b.title = pk === 'hold' ? '듣기를 잠깐 쉬어요 — 멈춘 동안의 말소리·조율 소리에 자리가 움직이지 않아요(스페이스)' : pk === 'go' ? '시작할 마디를 골라 다시 시작해요(스페이스)' : '';
+    const m = $('pfMiniHold'); m.hidden = !pk; m.innerHTML = b.innerHTML; m.title = b.title; }   // 417번: 막대가 숨어도 보이는 작은 단추
   PF.raf = requestAnimationFrame(pfLoop);
 }
 function pfSrc(s) {
@@ -5642,7 +5687,7 @@ function pfSrc(s) {
 }
 // 위 막대·아래 줄은 잠깐 보였다가 숨음(가운데를 누르면 다시). 숨으면 구석에 작은 점(상태 색 + 마디)
 function pfBars(on) {
-  const el = $('pf'); el.classList.toggle('pf-bars', on); $('pfDot').hidden = on; clearTimeout(PF.hideT);
+  const el = $('pf'); el.classList.toggle('pf-bars', on); $('pfDot').hidden = on; $('pfMini').hidden = on || PF.lock; clearTimeout(PF.hideT);   // 417번: 막대가 숨으면 왼쪽 아래 작은 [멈춤]·[설정]·[끝내기]
   if (!on) pfZPop(false);
   if (on) PF.hideT = setTimeout(() => { if (!$('pfSet').hidden || !$('pfZoom').hidden) return; const a = document.activeElement; if (a && $('pfTop').contains(a) && a.matches(':focus-visible')) return; pfBars(false); }, 3500);
 }
@@ -5865,7 +5910,7 @@ function pfExit(force) {
   PF.on = false; PF.learn = null; pfMicStop(); if (state.playing && (PF.src === 'play' || PF.src === 'beat')) pause(); cancelAnimationFrame(PF.raf);
   if (PF.muted != null) { audio.muted = PF.muted; PF.muted = null; }
   pfZDrop(); $('pfZoom').hidden = true; $('pfZBack').hidden = true; PF.zPanned = false; PF.pinch = null;
-  document.body.classList.remove('pf-on'); $('pf').hidden = true; $('pfSet').hidden = true; $('pfWait').hidden = true; $('pfStage').textContent = '';
+  document.body.classList.remove('pf-on'); $('pf').hidden = true; $('pfSet').hidden = true; $('pfWait').hidden = true; $('pfTap').hidden = true; $('pfMini').hidden = true; $('pfStage').textContent = '';
   for (const c of PF.cache.values()) if (c.getContext) freeCanvas(c); PF.cache.clear();
   const fe = document.fullscreenElement || document.webkitFullscreenElement; if (fe) { const x = document.exitFullscreen || document.webkitExitFullscreen; try { const r = x.call(document); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
   pfNoSleep(false); wakeSync();   // 391번: 화면 켜 두기는 원래 설정대로
@@ -5915,7 +5960,7 @@ function pfSyncSet() {
   for (const b of document.querySelectorAll('#pfView button')) b.setAttribute('aria-pressed', String(b.dataset.two === String(PF.two)));
   for (const b of document.querySelectorAll('#pfTurnAt button')) b.setAttribute('aria-pressed', String(+b.dataset.v === PF.turnAt));
   $('pfHalf').checked = PF.half; $('pfCountDef').checked = PF.countDef; $('pfDark').checked = PF.dark; $('pfLockOn').checked = PF.lock; $('pfSafe').checked = PF.safe;
-  $('pf').classList.toggle('dark', PF.dark); $('pfLock').hidden = !PF.lock;
+  $('pf').classList.toggle('dark', PF.dark); $('pfLock').hidden = !PF.lock; if (PF.lock) $('pfMini').hidden = true;
   const vt = PF.two == null ? '자동' : PF.two ? '두 쪽' : '한 쪽'; pfT('pfViewTxt', ' ' + vt); $('pfViewBtn').title = `쪽 보기: ${vt} (누르면 자동 → 한 쪽 → 두 쪽)`;
   $('pfViewBtn').querySelector('use').setAttribute('href', PF.two === false ? '#i-file' : '#i-book-open');
   pfZSync(); pfKeyText();
@@ -5930,8 +5975,9 @@ function pfKeyText(last) {
 }
 function pfSetOpen(on) {
   $('pfSet').hidden = !on; PF.learn = null;
-  if (on) { pfSyncSet(); pfHearSync(); clearTimeout(PF.hideT); $('pfWait').hidden = true; setTimeout(() => { const b = $('pfSet').querySelector('#pfSrc [aria-pressed="true"]'); if (b) b.focus({ preventScroll: true }); }, 30); }
-  else { if (!PF.started) { PF.started = true; pfSrc(PF.src); } pfSave(); pfBars(true); pfRestMark(); }
+  if (on) { pfSyncSet(); pfHearSync(); clearTimeout(PF.hideT); $('pfWait').hidden = true; $('pfTap').hidden = true; if (PF.src === 'mic' && PF.trk && PF.mst !== 'tap') PF.hp = true;   // 417번: 연주 중에 설정을 열면 듣기를 멈춤(닫으면 시작할 마디를 다시 짚음)
+    setTimeout(() => { const b = $('pfSet').querySelector('#pfSrc [aria-pressed="true"]'); if (b) b.focus({ preventScroll: true }); }, 30); }
+  else { if (!PF.started) { PF.started = true; pfSrc(PF.src); } else if (PF.src === 'mic' && PF.trk) pfTrkStart(PF.pos ? PF.pos.i : pfFirstI(), 'tap'); pfSave(); pfBars(true); pfRestMark(); pfTapCard(); }
 }
 function pfSetView(two) { PF.two = two; pfSyncSet(); pfPrnFit(); PF.vkey = ''; if (PF.pos) pfSetPos(PF.pos.i, PF.pos.f); else pfTurn(0); pfSave(); }
 // 화면 누르기: 왼쪽 1/4 = 앞쪽, 오른쪽 1/4 = 다음 쪽, 가운데 = 막대 보이기. 마디를 길게 누르면 '여기부터 따라가기'
@@ -5945,7 +5991,7 @@ function pfFrom(k) {
   PF.zPanned = false; PF.zp = 0; pfZBackSync();   // 392번: 직접 고른 자리는 바로 따라감(손으로 옮겨 쉬던 중이어도)
   const ord = pfOrder(); let i = -1, bi = Infinity; const cur = PF.pos ? PF.pos.i : 0;
   ord.forEach((x, j) => { if (x === k && Math.abs(j - cur) < bi) { bi = Math.abs(j - cur); i = j; } }); if (i < 0) return;
-  if (PF.src === 'mic' && PF.trk) pfTrkStart(i);
+  if (PF.src === 'mic' && PF.trk) pfTrkStart(i, 'go');   // 417번: 짚은 순간부터 그 마디에서 빠르기대로(소리로 맞춤)
   else if (PF.src === 'play' || PF.src === 'beat') { const n = state.bars[k].number; playFromBar(n); }
   else pfSetPos(i, 0);
   pfToast(`${state.bars[k].number}마디부터 따라갑니다`);
@@ -5953,7 +5999,7 @@ function pfFrom(k) {
 // ---------- 390번: 합주 중 멈춤 · 바로 가기 · 메모 쓰기([저장] = 이 기기, [PDF에도 저장] = 332번) ----------
 function pfPauseCard() {
   const c = $('pfPause'), on = PF.on && PF.mst === 'pause' && !PF.memo && $('pfSet').hidden && $('pfEnd').hidden;
-  $('pfResume').hidden = !PF.hp; $('pfMemoGo').classList.toggle('pf-pri', !PF.hp); pfT('pfPauseP', PF.hp ? '듣기를 쉬고 있어요. [이어서]를 누르면 이 마디부터 다시 듣고, 바로 가기를 누르면 거기부터 따라가요.' : '어디서든 다시 연주하면 그 자리를 찾아요. 바로 가기를 누르면 거기부터 따라가요.');   // 391번: [멈춤]으로 멈췄을 때
+  $('pfResume').hidden = !PF.hp; $('pfMemoGo').classList.toggle('pf-pri', !PF.hp); pfT('pfPauseP', PF.hp ? '듣기를 쉬고 있어요. [이어서]를 누르면 시작할 마디를 고르고, 마디나 바로 가기를 누르면 거기부터 바로 따라가요.' : '같은 자리에서 이어 하면 그대로 따라가요. 다른 마디부터 하면 그 마디나 바로 가기를 누르세요.');   // 417번: 소리로는 마커가 뒤로 가지 않음   // 391번: [멈춤]으로 멈췄을 때
   if (c.hidden === !on) return; c.hidden = !on; if (!on) return;
   const k = PF.pos ? pfOrder()[PF.pos.i] : null; pfT('pfPauseT', k != null && state.bars[k] ? `${state.bars[k].number}마디에서 멈췄어요` : '멈췄어요');
   const box = $('pfJumps'); box.textContent = '';
@@ -5965,7 +6011,7 @@ function pfPauseCard() {
 function pfHold(on) {
   if (PF.src !== 'mic' || !PF.trk) return;
   if (on) { PF.hp = true; PF.silF = 0; pfStatus('pause'); pfBars(true); }
-  else pfTrkStart(PF.pos ? PF.pos.i : pfFirstI());
+  else pfTrkStart(PF.pos ? PF.pos.i : pfFirstI(), 'tap');   // 417번: 다시 시작할 때는 늘 시작할 마디를 짚음(사용자 12-28)
 }
 function pfJumpTo(n) {
   const k = state.bars.findIndex(b => b.number === n); if (k < 0) { pfToast(`${n}마디가 없어요`); return; }
@@ -5982,9 +6028,9 @@ function pfMemoSet(on) {
     const box = $('pfMemoChips'); box.textContent = '';
     for (const t of PF_MEMO_WORDS) { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.addEventListener('pointerdown', e => e.preventDefault()); b.addEventListener('click', () => pfMemoWord(t)); box.appendChild(b); }
     pfStatus('memo'); clearTimeout(PF.hideT); $('pf').classList.add('pf-bars');
-  } else if (PF.src === 'mic' && PF.trk) pfTrkStart(PF.pos ? PF.pos.i : pfFirstI());   // 다시 듣기: 지금 마디에서 소리를 기다림(다른 곳부터 해도 찾음)
+  } else if (PF.src === 'mic' && PF.trk) pfTrkStart(PF.pos ? PF.pos.i : pfFirstI(), 'tap');   // 417번: 다시 듣기 — 시작할 마디를 짚음
   else pfStatus(PF.src === 'mic' && PF.mic ? 'wait' : 'off');
-  pfPauseCard(); pfMemoMarks(); if (!on) pfBars(true);
+  pfPauseCard(); pfTapCard(); pfMemoMarks(); if (!on) pfBars(true);
 }
 const PF_MEMO_WORDS = ['숨', '여리게', '세게', '천천히', '지휘 보기', '반복 주의'];
 // 자주 쓰는 말: 쓰는 중이면 글 칸에 넣고, 아니면 지금 마디에 새 메모로
@@ -6363,7 +6409,7 @@ function pfZSync() {
   pfT('pfZoomTxt', ' ' + (m === 'free' ? pct + '%' : PF_ZN[m])); pfT('pfZPct', m === 'page' ? '쪽 맞춤' : `${PF_ZN[m]} · ${pct}%`);
   for (const b of document.querySelectorAll('#pfZm button, #pfZmS button')) b.setAttribute('aria-pressed', String(b.dataset.z === m));
   $('pfViewBtn').hidden = m !== 'page'; $('pfZoomBtn').classList.toggle('on', m !== 'page');
-  pfT('pfHint', m === 'page' ? '양옆 누르기 = 쪽 넘김 · 마디 길게 누르기 = 거기부터' : '끌어서 옮기기 · 양옆 누르기 = 한 화면씩 · 마디 길게 누르기 = 거기부터');
+  pfT('pfHint', m === 'page' ? '옆으로 밀기·양옆 누르기 = 쪽 넘김 · 마디 길게 누르기 = 거기부터' : '끌어서 옮기기 · 양옆 누르기 = 한 화면씩 · 마디 길게 누르기 = 거기부터');
 }
 function pfZPop(on) { const e = $('pfZoom'); if (on == null) on = e.hidden; if (e.hidden === !on) return; e.hidden = !on; $('pfZoomBtn').setAttribute('aria-expanded', String(on)); if (on) { pfZSync(); pfBars(true); } }
 // 보기 다시 그리기(보는 악보·화면 크기·확대가 바뀐 뒤) — 따라가는 자리가 있으면 그 자리로
@@ -6394,14 +6440,21 @@ function pfPinchDone(r, cx, cy) {
 { const st = $('pfStage'), dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY), mid = t => ({ x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 });
   st.addEventListener('touchstart', e => {
     if (!PF.on) return; PF.tch = true; if (PF.Z) PF.zTouch = true;
+    PF.sw = e.touches.length === 1 && !PF.memo ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() } : null;   // 417번: 옆으로 밀어 쪽 넘기기
     if (e.touches.length === 2 && !PF.memo) { e.preventDefault(); clearTimeout(PF.longT); const c = mid(e.touches), b = st.getBoundingClientRect(); PF.pinch = { d0: dist(e.touches), r: 1, cx: c.x, cy: c.y, ox: c.x - b.left, oy: c.y - b.top }; }
   }, { passive: false });
   st.addEventListener('touchmove', e => {
+    if (e.touches.length > 1) PF.sw = null;
     if (PF.pinch && e.touches.length === 2) { e.preventDefault(); const P = PF.pinch, c = mid(e.touches); P.r = Math.max(0.3, Math.min(6, dist(e.touches) / P.d0)); P.cx = c.x; P.cy = c.y; pfPinchView(P.r, P.ox, P.oy); return; }
     if (PF.Z && PF.zTouch && PF.down && Math.hypot(e.touches[0].clientX - PF.down.x, e.touches[0].clientY - PF.down.y) > 10) pfZPan();
   }, { passive: false });
   const end = e => {
     if (e.touches.length >= 2) return;
+    const sw = PF.sw; PF.sw = null;   // 417번: 옆으로 밀기 = 쪽 넘김(어떤 때든 — 메모·펜 쓰는 중과 옆으로 굴릴 수 있게 확대한 때는 빼고). 왼쪽으로 밀면 다음 쪽
+    if (sw && e.type === 'touchend' && !e.touches.length && !PF.memo && !PF.pinch && $('pfSet').hidden && e.changedTouches[0]) {
+      const t = e.changedTouches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y;
+      if (Math.abs(dx) >= Math.max(50, st.clientWidth * 0.08) && Math.abs(dx) > 1.6 * Math.abs(dy) && Date.now() - sw.t < 900 && !(PF.Z && st.scrollWidth > st.clientWidth + 4)) { clearTimeout(PF.longT); PF.swAt = Date.now(); pfTurn(dx < 0 ? 1 : -1); }
+    }
     if (PF.pinch) { const P = PF.pinch; PF.pinch = null; pfPinchDone(P.r, P.cx, P.cy); }
     if (!e.touches.length) { PF.tch = false; if (PF.zTouch) { PF.zTouch = false; pfZPanEnd(); } }
   };
@@ -6441,7 +6494,7 @@ $('pfSetX').addEventListener('click', () => pfSetOpen(false));
 $('pfGo').addEventListener('click', () => pfSetOpen(false));
 $('pfSet').addEventListener('pointerdown', ev => { if (ev.target === $('pfSet')) pfSetOpen(false); });   // 창 바깥(어두운 곳)을 누르면 닫힘
 for (const b of document.querySelectorAll('#pfSrc button')) b.addEventListener('click', () => { if (PF.src !== b.dataset.src) pfSrc(b.dataset.src); });
-for (const b of document.querySelectorAll('#pfRate button')) b.addEventListener('click', () => { PF.rate0 = +b.dataset.v || 1; pfSyncSet(); if (PF.trk && PF.mst === 'wait') pfTrkStart(PF.pos ? PF.pos.i : 0); pfSave(); });
+for (const b of document.querySelectorAll('#pfRate button')) b.addEventListener('click', () => { PF.rate0 = +b.dataset.v || 1; pfSyncSet(); if (PF.trk && (PF.mst === 'wait' || PF.mst === 'tap')) pfTrkStart(PF.pos ? PF.pos.i : 0, PF.mst === 'tap' ? 'tap' : 'snd'); pfSave(); });
 for (const b of document.querySelectorAll('#pfView button')) b.addEventListener('click', () => pfSetView(b.dataset.two === 'null' ? null : b.dataset.two === 'true'));
 for (const b of document.querySelectorAll('#pfTurnAt button')) b.addEventListener('click', () => { PF.turnAt = +b.dataset.v; pfSyncSet(); pfSave(); });
 $('pfViewBtn').addEventListener('click', () => { pfSetView(PF.two == null ? false : PF.two === false ? true : null); pfToast(`쪽 보기: ${PF.two == null ? '자동' : PF.two ? '두 쪽' : '한 쪽'}`); pfBars(true); });
@@ -6455,7 +6508,12 @@ $('pfLockOn').addEventListener('change', () => { PF.lock = $('pfLockOn').checked
 $('pfSafe').addEventListener('change', () => { PF.safe = $('pfSafe').checked; pfSave(); });
 $('pfKeyLearn').addEventListener('click', () => { PF.learn = 'next'; pfKeyText(); });
 $('pfLock').addEventListener('click', () => { pfBars(true); pfToast('손 잠금 중 — 설정에서 끌 수 있어요'); });
-$('pfRestart').addEventListener('click', () => { const k = pfOrder()[0]; if (k != null) pfFrom(k); });
+$('pfTapSnd').addEventListener('click', () => { if (PF.src !== 'mic' || !PF.trk) return; const i = PF.pos ? PF.pos.i : pfFirstI(), k = pfOrder()[i]; pfTrkStart(i, 'snd'); if (k != null) pfToast(`${state.bars[k].number}마디에서 소리를 기다려요`); });   // 417번
+$('pfMiniHold').addEventListener('click', () => $('pfPlay').click());
+$('pfMiniSet').addEventListener('click', () => pfSetOpen(true));
+$('pfMiniExit').addEventListener('click', () => pfExit());
+$('pfSetExit').addEventListener('click', () => pfExit());
+$('pfRestart').addEventListener('click', () => { const k = pfOrder()[0]; if (k == null) return; if (PF.src === 'mic' && PF.trk) { pfTrkStart(0, 'tap'); pfToast('처음부터 — 시작할 마디를 누르세요'); } else pfFrom(k); });   // 417번: 소리 듣고는 시작할 마디를 짚음
 $('pfCount').addEventListener('click', () => { PF.count = true; pfToast('쉬는 마디를 빠르기대로 셉니다'); pfRestMark(); });
 $('pfJump').addEventListener('click', () => { const rs = PF.rest; if (!rs || rs.i < 0) return; const k = pfOrder()[rs.i]; if (PF.src === 'mic' && PF.trk) pfTrkStart(rs.i); else pfSetPos(rs.i, 0); if (k != null) pfToast(`${state.bars[k].number}마디부터 따라갑니다`); });
 $('pfStage').addEventListener('pointerdown', ev => {
@@ -6470,6 +6528,7 @@ $('pfStage').addEventListener('pointerup', ev => {
   clearTimeout(PF.longT); if (Date.now() - PF.longAt < 600) return;
   const dn = PF.down; PF.down = null; if ((dn && Math.hypot(ev.clientX - dn.x, ev.clientY - dn.y) > 10) || (PF.pinchEnd && Date.now() - PF.pinchEnd < 450)) return;   // 392번: 끌어 옮기기·두 손가락 확대는 누르기가 아님
   if (PF.memo) { if (INK.tool !== 'text' || ev.button > 0 || (ev.target.closest && ev.target.closest('.sv-memo')) || (MEMO.justEnded && Date.now() - MEMO.justEnded < 500)) return; const host = ev.target.closest && ev.target.closest('.pf-pg'); if (host) memoNewAt('pf', host, ev.clientX, ev.clientY); return; }
+  if (PF.src === 'mic' && PF.trk && (PF.mst === 'tap' || PF.mst === 'pause') && ev.button <= 0) { const k = pfHitBar(ev); if (k >= 0) { pfFrom(k); return; } }   // 417번: 시작할 마디 짚기(멈춘 동안도) — 마디를 누르면 양옆 넘기기보다 먼저
   const W = $('pfStage').clientWidth, x = ev.clientX - $('pfStage').getBoundingClientRect().left;
   if (x < W * 0.25) pfTurn(-1); else if (x > W * 0.75) pfTurn(1); else if (!PF.lock) pfBars(!$('pf').classList.contains('pf-bars'));   // 손 잠금: 가운데 누르기는 받지 않음(양옆과 페달만)
 });
@@ -6496,7 +6555,7 @@ document.addEventListener('keydown', ev => {
   if (d) { pfTurn(d); ev.preventDefault(); ev.stopPropagation(); }
   else if (key === 'Escape') { if (!$('pfZoom').hidden) pfZPop(false); else pfExit(); ev.preventDefault(); }
   else if (key === '+' || key === '=' || key === '-' || key === '0') { ev.preventDefault(); if (key === '0') pfZSet('page'); else pfZStep(key === '-' ? -1 : 1); }   // 392번
-  else if (ev.code === 'Space') { ev.preventDefault(); ev.stopPropagation(); if (!$('pfPlay').hidden) $('pfPlay').click(); }
+  else if (ev.code === 'Space') { ev.preventDefault(); ev.stopPropagation(); if (PF.src === 'mic' && PF.trk && PF.mst === 'tap') { const k = pfOrder()[PF.pos ? PF.pos.i : pfFirstI()]; if (k != null) pfFrom(k); } else if (!$('pfPlay').hidden) $('pfPlay').click(); }   // 417번: 시작할 마디를 고르는 중이면 스페이스 = 보이는 마디부터 시작
 }, true);
 window.addEventListener('resize', pfFit);
 function pfFit() {

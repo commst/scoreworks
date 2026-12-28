@@ -354,7 +354,9 @@ const stop = p => p.evaluate(() => { const s = window.__st; if (s && s.playing) 
     await p.evaluate(() => window.__pf.enter()); await p.waitForFunction(() => window.__pf.PF.on && window.__pf.PF.V && document.querySelector('#pfStage .pf-pg canvas'), null, { timeout: 90000 }); await p.waitForTimeout(800);
     if (want('62_pf_wait')) {
       await p.evaluate(() => window.__pf.look('prn:대금')); await p.waitForFunction(() => window.__pf.PF.V && window.__pf.PF.V.kind === 'prn' && document.querySelector('#pfStage .pf-pg canvas'), null, { timeout: 120000 }); await p.waitForTimeout(800);
-      await p.evaluate(() => { const P = window.__pf.PF; P.src = 'mic'; P.count = 0; window.__pf.setPos(0, 0); window.__pf.status('wait'); }); await p.waitForTimeout(400); await bars(); await p.waitForTimeout(300);
+      // 417번: 시작할 마디 안내(뽑은 대금 — 내 악기는 13마디부터) + 막대가 숨어도 보이는 작은 [설정]·[끝내기]
+      await p.evaluate(() => { const P = window.__pf.PF; P.src = 'mic'; P.count = 0; P.trk = P.trk || { pos: 0 }; window.__pf.setPos(0, 0); window.__pf.status('tap'); }); await p.waitForTimeout(400);
+      await p.evaluate(() => { clearTimeout(window.__pf.PF.hideT); document.getElementById('pf').classList.remove('pf-bars'); document.getElementById('pfDot').hidden = false; document.getElementById('pfMini').hidden = false; }); await p.waitForTimeout(300);
       await shot(p, '62_pf_wait');
       await p.evaluate(() => { window.__pf.PF.trk = null; window.__pf.status('off'); window.__pf.look('score'); }); await p.waitForFunction(() => window.__pf.PF.V && window.__pf.PF.V.kind === 'score' && document.querySelector('#pfStage .pf-pg canvas'), null, { timeout: 120000 }); await p.waitForTimeout(800);
     }

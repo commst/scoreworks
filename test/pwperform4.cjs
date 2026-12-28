@@ -99,6 +99,8 @@ const pgPt = (p, fx, fy, nth = 0) => p.evaluate(([fx, fy, nth]) => { const d = d
   p = await open(b2, { viewport: { width: 1280, height: 800 }, permissions: ['microphone'] }, preS, { v: 2, src: 'hand' });
   await enter(p); await p.evaluate(() => window.__pf.ensureRef());
   await p.evaluate(() => document.querySelector('#pfSrc button[data-src="mic"]').click());
+  await p.waitForFunction(() => window.__pf.PF.mst === 'tap', null, { timeout: 60000 }).catch(() => {});   // 417번: 시작할 마디 안내 → [소리가 나면 시작]
+  await p.evaluate(() => document.getElementById('pfTapSnd').click());
   const log = [], s0 = Date.now();
   while (Date.now() - s0 < 30000) { await p.waitForTimeout(500); log.push(await p.evaluate(t => { const P = window.__pf.PF, k = P.pos ? window.__pf.order()[P.pos.i] : null; return { t, st: P.mst, bar: k != null ? window.__st.bars[k].number : 0, card: !document.getElementById('pfPause').hidden }; }, Math.round((Date.now() - s0) / 100) / 10)); }
   console.log(log.filter((x, i) => i % 2 === 0).map(x => `${x.t}s ${x.st} ${x.bar}${x.card ? ' [멈춤 카드]' : ''}`).join(' | '));

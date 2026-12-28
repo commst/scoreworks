@@ -71,6 +71,8 @@ const wk = p => p.evaluate(() => window.__pf.wake());
   await enter(p); await p.evaluate(() => window.__pf.ensureRef());
   ok(await p.evaluate(() => document.getElementById('pfPlay').hidden), "'직접'에서는 [멈춤] 단추 없음");
   await p.evaluate(() => document.querySelector('#pfSrc button[data-src="mic"]').click());
+  await p.waitForFunction(() => window.__pf.PF.mst === 'tap', null, { timeout: 60000 }).catch(() => {});   // 417번: 시작할 마디 안내 → [소리가 나면 시작]
+  await p.evaluate(() => document.getElementById('pfTapSnd').click());
   const snap = t => p.evaluate(t => { const P = window.__pf.PF, k = P.pos ? window.__pf.order()[P.pos.i] : null; return { t, st: P.mst, bar: k != null ? window.__st.bars[k].number : 0, card: !document.getElementById('pfPause').hidden, res: !document.getElementById('pfResume').hidden, btn: document.getElementById('pfPlay').hidden ? '' : document.getElementById('pfPlay').textContent.trim() }; }, t);
   const s0 = Date.now(), T = () => Math.round((Date.now() - s0) / 100) / 10, log = [];
   while (T() < 9) { await p.waitForTimeout(500); log.push(await snap(T())); }
@@ -81,11 +83,14 @@ const wk = p => p.evaluate(() => window.__pf.wake());
   const hb = h.bar; while (T() < 15) { await p.waitForTimeout(500); log.push(await snap(T())); }
   h = await snap(T()); ok(h.st === 'pause' && h.bar === hb, `멈춘 동안 소리가 계속 나도 자리 그대로(${hb} → ${h.bar}마디, ${h.st})`);
   await p.click('#pfResume'); await p.waitForTimeout(200); h = await snap(T());
-  ok(!h.card && (h.st === 'wait' || h.st === 'follow') && h.btn === '멈춤', `[이어서] → 다시 들음(${h.st})`);
+  ok(!h.card && h.st === 'tap' && !(await p.evaluate(() => document.getElementById('pfTap').hidden)) && h.btn === '', `[이어서] → 시작할 마디 안내(417번 — ${h.st})`);
+  await p.evaluate(() => document.getElementById('pfTapSnd').click()); await p.waitForTimeout(200); h = await snap(T());
+  ok((h.st === 'wait' || h.st === 'follow') && h.btn === '멈춤', `[소리가 나면 시작] → 다시 들음(${h.st})`);
   while (T() < 24) { await p.waitForTimeout(500); log.push(await snap(T())); }
   h = await snap(T()); ok(h.st !== 'pause' && h.bar > hb + 2, `다시 소리를 찾아 따라감(${hb} → ${h.bar}마디, ${h.st})`);
   await p.keyboard.press('Space'); await p.waitForTimeout(250); h = await snap(T()); ok(h.st === 'pause' && h.res, '스페이스 → 멈춤');
-  await p.keyboard.press('Space'); await p.waitForTimeout(250); h = await snap(T()); ok(h.st !== 'pause', '스페이스 → 이어서');
+  await p.keyboard.press('Space'); await p.waitForTimeout(250); h = await snap(T()); ok(h.st === 'tap', '스페이스 → 이어서(시작할 마디 안내)');
+  await p.keyboard.press('Space'); await p.waitForTimeout(250); h = await snap(T()); ok(h.st !== 'tap' && h.st !== 'pause' && h.btn === '멈춤', `안내 중 스페이스 → 보이는 마디부터(${h.st})`);
   await p.keyboard.press('Space'); await p.waitForTimeout(250);
   await p.evaluate(() => document.querySelector('#pfJumps button').click()); await p.waitForTimeout(250); h = await snap(T());
   ok(h.st !== 'pause' && !h.card && h.bar <= 2 && h.btn === '멈춤', `멈춘 뒤 바로 가기 '처음' → 1마디부터 다시 들음(${h.bar}마디, ${h.st})`);
