@@ -2381,6 +2381,19 @@ body.sv-ink #svWrap .sv-page { cursor: crosshair; } body.sv-ink-er #svWrap .sv-p
 .pf-ink-syms button svg { width: 38px; height: 30px; overflow: visible; }
 .pf-ink-syms button[aria-pressed="true"] { box-shadow: 0 0 0 3px #7446C8; border-color: #fff; }
 @media (max-width: 700px) { .pf-ink-seg button span { display: none; } .pf-ink-seg button { padding: 0 8px; } .pf-ink-syms button { width: 40px; } }
+/* 416번(점검): 휴대폰에서 펜 도구 줄이 악보를 거의 가리던 것 — 원본 보기 줄 237 → 약 130px, 연주모드 메모 줄 433 → 약 260px.
+   도구 + ↶ 한 줄, 색 + 굵기 한 줄, 기호는 옆으로 밀어 보는 한 줄, 안내 글은 작게, [끝내기]는 안내 옆 */
+@media (max-width: 520px) {
+  .memo-modebar.has-ink { gap: 6px 8px; padding: 6px 8px; } .memo-modebar.has-ink .memo-mode-h { flex: 1 1 150px; font-size: 12.5px; line-height: 1.35; }
+  .pf-mb-tools { gap: 6px; } .pf-ink-seg { order: 0; } .pf .pf-ink-undo, .sv-inkbar .pf-ink-undo { order: 1; } .pf-ink-cols { order: 2; } .pf-ink-ws { order: 3; }
+  .pf-ink-seg button { min-width: 40px; min-height: 36px; padding: 0 6px; }
+  .pf-ink-cols button, .sv-inkbar .pf-ink-cols button { width: 28px; height: 28px; } .pf-ink-ws button, .sv-inkbar .pf-ink-ws button { width: 32px; height: 32px; }
+  .pf .pf-ink-undo, .sv-inkbar .pf-ink-undo { min-width: 40px; min-height: 36px; }
+  .pf-ink-syms { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding: 3px; margin: -3px; } .pf-ink-syms::-webkit-scrollbar { display: none; }
+  .pf-ink-syms button, .sv-inkbar.pf-ink-syms button { flex: 0 0 auto; width: 40px; height: 38px; }
+  .pf-memobar { padding: 10px 12px; gap: 8px; } .pf-mb-h { gap: 2px 10px; } .pf-mb-h b { font-size: 15px; } .pf-mb-h span { font-size: 12.5px; }
+}
+@media (max-width: 400px) { .pf-mb-b #pfMemoPrev span, .pf-mb-b #pfMemoNext span { display: none; } .pf-mb-b #pfMemoPrev, .pf-mb-b #pfMemoNext { min-width: 44px; padding: 0 10px; } }
 .pf-chip[data-st="memo"] { background: rgba(116, 70, 200, .22); box-shadow: inset 0 0 0 1px rgba(170, 130, 240, .55); } .pf-chip[data-st="memo"] b { color: #E7D3FF; }
 .pf[data-st="memo"] .pf-dot i { background: #7446C8; } .pf[data-st="pause"] .pf-dot i { background: #9AA0AC; }
 .pf .sv-memo { z-index: 3; } .pf:not(.pf-memo) .sv-memo { pointer-events: none; } .pf:not(.pf-memo) .sv-memo .memo-h { display: none; }   /* 연주 중에는 메모를 눌러도 쪽 넘기기(메모 쓰기 중에만 고침) */
@@ -2962,7 +2975,7 @@ body.lib-notok #libTok { margin-top: 8px; } body.lib-notok .lib-tok-form { margi
         [연주] 칸의 <b>반복할 때마다 빠르게</b>를 켜면 70%에서 시작해 한 바퀴마다 5%씩 빨라집니다.
         <span class="eg">빠른 대목 연습 → 구간 고르기로 41~48마디 → 반복할 때마다 빠르게 켜기 → 재생</span></dd>
       <dt>마디 메모 <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=37" target="_blank" rel="noopener" title="사용설명서 37쪽 열기">설명서 37쪽</a></dt>
-      <dd>마디마다 글을 남길 수 있습니다(예: 조금 빠르게, 홍길동, 이 마디는 무시). 원본·인식 악보 위에서 마우스를 잠깐 멈추면 옆에 <b>[메모 입력]</b>이 뜨고, 누르면 <b>그 자리에 바로</b> 씁니다(Enter로 마침, Shift+Enter 줄바꿈). 새 메모의 글자 색·크기·<b>글꼴</b>(기본·손글씨·또박 손글씨·동글 손글씨·연필 손글씨·붓글씨·명조·굵은 글씨)은 악보 칸 도구줄 <b>[📝 메모 ▾]</b>의 <b>메모 설정</b>에서 정하고, 쓰는 중 서식 줄의 <b>[가 기본 ▾]</b>로 메모마다 바꿉니다(글꼴은 처음 쓸 때 한 번 받음). 써 둔 메모(노란 쪽지)의 글을 누르면 그 자리에서 고치고, 글을 끌어 고른 뒤 위에 뜨는 서식 줄에서 색·크기를 누르면 <b>고른 부분만</b> 바뀝니다(안 고르면 메모 전체). 쪽지 왼쪽 <b>📝 손잡이</b>를 끌면 옮기고, 서식 줄의 ↺ 자리로 처음 자리, 🗑로 지웁니다. 휴대폰·태블릿은 [📝 메모 ▾] → <b>[✏️ 메모 쓰기]</b>를 켠 동안 악보를 누르는 곳에 메모가 써집니다. 같은 메뉴의 [메모 목록]에서 모아 보고(가기·고치기·▶ 여기부터), 마디 번호로 새로 쓸 수도 있습니다. 📝를 누를 때마다 새 메모가 생기므로 한 마디에 여러 개를 쓸 수 있고(정보 줄의 [📝 메모]도 누를 때마다 새 메모), 📝 손잡이로 끌어 다른 마디에 놓으면 그 마디의 메모가 됩니다. 메모는 이 기기에 저절로 저장되어 같은 악보를 다시 열면 그대로 있으며, 설정 파일·공유 설정에도 함께 들어가 단원들과 나눌 수 있습니다. <b>[💾 PDF에 메모 저장]</b>(같은 메뉴)은 연 PDF 파일 전체(모든 쪽·모든 악기)에 메모를 바로 저장하고(컴퓨터 크롬·엣지 — 처음 한 번 파일을 고쳐도 되는지 묻습니다. 휴대폰·사파리·파이어폭스는 새 파일 이름_메모.pdf로 내려받음), <b>[다른 이름으로 저장]</b>은 원래 PDF를 그대로 두고 새 PDF로 저장합니다. 그 PDF를 다시 열면 다른 기기에서도 메모를 고치고 지울 수 있습니다(다시 저장하면 지운 메모는 PDF에서도 빠짐). 재생에는 영향을 주지 않습니다. 고른 악기 PDF(인쇄 모양)에는 <b>[메모 넣기]</b>로 넣고 빼며(처음엔 넣음), MusicXML에는 내보내기 칸의 <b>[MusicXML에 마디 메모도 넣기]</b>를 켜면 마디 위 글로 들어갑니다. <b>펜으로 쓰기</b>: [✏️ 메모 쓰기]를 켜면 원본 악보 위 줄에 [글 · 펜 · 형광펜 · 기호 · 지우개]가 나와요 — 펜·형광펜으로 그리고, 숨표 V·늘임표·&lt; &gt;·pp~ff 같은 기호를 누른 곳에 찍고, 지우개·↶로 지우거나 되돌립니다(연주모드 [메모]와 같은 필기 — 어느 쪽에서 그려도 둘 다에 보여요). [💾 PDF에 메모 저장]을 누르면 펜 필기도 PDF에 선 그대로 들어갑니다.</dd>
+      <dd>마디마다 글을 남길 수 있습니다(예: 조금 빠르게, 홍길동, 이 마디는 무시). 원본·인식 악보 위에서 마우스를 잠깐 멈추면 옆에 <b>[메모 입력]</b>이 뜨고, 누르면 <b>그 자리에 바로</b> 씁니다(Enter로 마침, Shift+Enter 줄바꿈). 새 메모의 글자 색·크기·<b>글꼴</b>(기본·손글씨·또박 손글씨·동글 손글씨·연필 손글씨·붓글씨·명조·굵은 글씨)은 악보 칸 도구줄 <b>[📝 메모 ▾]</b>의 <b>메모 설정</b>에서 정하고, 쓰는 중 서식 줄의 <b>[가 기본 ▾]</b>로 메모마다 바꿉니다(글꼴은 처음 쓸 때 한 번 받음). 써 둔 메모(노란 쪽지)의 글을 누르면 그 자리에서 고치고, 글을 끌어 고른 뒤 위에 뜨는 서식 줄에서 색·크기를 누르면 <b>고른 부분만</b> 바뀝니다(안 고르면 메모 전체). 쪽지 왼쪽 <b>📝 손잡이</b>를 끌면 옮기고, 서식 줄의 ↺ 자리로 처음 자리, 🗑로 지웁니다. 휴대폰·태블릿은 [📝 메모 ▾] → <b>[✏️ 메모 쓰기]</b>를 켠 동안 악보를 누르는 곳에 메모가 써집니다. 같은 메뉴의 [메모 목록]에서 모아 보고(가기·고치기·▶ 여기부터), 마디 번호로 새로 쓸 수도 있습니다. 📝를 누를 때마다 새 메모가 생기므로 한 마디에 여러 개를 쓸 수 있고(정보 줄의 [📝 메모]도 누를 때마다 새 메모), 📝 손잡이로 끌어 다른 마디에 놓으면 그 마디의 메모가 됩니다. 메모는 이 기기에 저절로 저장되어 같은 악보를 다시 열면 그대로 있으며, 설정 파일·공유 설정에도 함께 들어가 단원들과 나눌 수 있습니다. <b>[💾 PDF에 메모 저장]</b>(같은 메뉴)은 연 PDF 파일 전체(모든 쪽·모든 악기)에 메모를 바로 저장하고(컴퓨터 크롬·엣지 — 처음 한 번 파일을 고쳐도 되는지 묻습니다. 휴대폰·사파리·파이어폭스는 새 파일 이름_메모.pdf로 내려받음), <b>[다른 이름으로 저장]</b>은 원래 PDF를 그대로 두고 새 PDF로 저장합니다. 그 PDF를 다시 열면 다른 기기에서도 메모를 고치고 지울 수 있습니다(다시 저장하면 지운 메모는 PDF에서도 빠짐). 재생에는 영향을 주지 않습니다. 고른 악기 PDF(인쇄 모양)에는 <b>[메모 넣기]</b>로 넣고 빼며(처음엔 넣음), MusicXML에는 내보내기 칸의 <b>[MusicXML에 마디 메모도 넣기]</b>를 켜면 마디 위 글로 들어갑니다. <b>펜으로 쓰기</b>: [✏️ 메모 쓰기]를 켜면 원본 악보 위 줄에 [글 · 펜 · 형광펜 · 기호 · 지우개]가 나와요 — 펜·형광펜으로 그리고, 숨표 V·늘임표·&lt; &gt;·pp~ff 같은 기호를 누른 곳에 찍고, 지우개·↶로 지우거나 되돌립니다. 두 손가락으로 끌면 화면을 옮겨요(연주모드 [메모]와 같은 필기 — 어느 쪽에서 그려도 둘 다에 보여요). [💾 PDF에 메모 저장]을 누르면 펜 필기도 PDF에 선 그대로 들어갑니다.</dd>
     </dl>
     <h4 class="hp-h" id="hp-edit">④ 편집</h4>
     <dl>
@@ -3628,7 +3641,11 @@ body.lib-notok #libTok { margin-top: 8px; } body.lib-notok .lib-tok-form { margi
         <li><details><summary>첫 화면 단추 이름: [총보 열기] · [파트보 열기] · [이 기기에서 열기]</summary><p>첫 화면의 [총보 올리기]·[파트보 올리기]를 <b>[총보 열기]·[파트보 열기]</b>로, 관리자 기기 위 탭 [이 기기 파일 올리기]를 <b>[이 기기에서 열기]</b>로 바꿨어요. [악보 보관함]과 [이 기기에서 열기] 두 탭은 같은 크기로 가운데에 놓았어요.</p></details></li>
         <li><details><summary>악보 보관함(관리자): GitHub 곡 폴더의 총보·파트보를 바로 열기</summary><p>저장 토큰을 넣은 기기는 첫 화면과 [악보 파일] 창 위에 <b>[악보 보관함 | 이 기기에서 열기]</b> 탭이 생겨요. GitHub 비공개 저장소(commst/scoreworks-library)에 곡 이름 폴더마다 올려 둔 총보·파트보가 카드로 보이고(이번 연주회 곡은 맨 위 줄에 순서대로), 곡 이름·악기로 찾을 수 있어요. 카드를 누르면 곡 페이지에서 함께 열 파트보를 악기 맵처럼 골라 <b>[총보 + 파트보 n 열기]</b>, 카드의 ▶는 바로 열기, ⬇는 바로 내려받기(곡 페이지에서는 파일마다, 또는 모두 .zip 하나로). 파일 열기 창은 쓰지 않아요. 한 번 받은 곡은 이 기기에 남아 인터넷이 없어도 열리고, 보관함에서 연 곡은 위 막대 <b>[‹ 보관함]</b>으로 돌아가요. 저장소 이름·이 기기 이름은 [저장] 칸 → 공유 설정 → 관리자에서. 고친 설정·음 수정을 보관함에 저절로 저장하는 것은 다음 업데이트에서 이어져요.</p></details></li>
       </ul>
-      <details class="hbug"><summary>버그 수정 <small>8건</small></summary><ul class="hlist">
+      <details class="hbug"><summary>버그 수정 <small>12건</small></summary><ul class="hlist">
+        <li><details><summary>휴대폰: 펜 도구 줄이 악보를 거의 가리던 것</summary><p>원본 악보 보기의 메모 쓰기 줄과 연주모드 메모 줄을 휴대폰에서 작게 모았어요(도구와 ↶ 한 줄, 색과 굵기 한 줄, 기호는 옆으로 밀어 보는 한 줄).</p></details></li>
+        <li><details><summary>손가락으로 그리는 중에는 화면을 옮길 수 없던 것</summary><p>펜·형광펜·기호·지우개를 고른 동안에도 <b>두 손가락으로 끌면</b> 화면이 움직여요(그리던 획은 취소).</p></details></li>
+        <li><details><summary>메모 쓰기 중 보기를 바꾸면 펜 도구 줄이 그대로 남던 것</summary><p>인식 악보·나란히·정간보로 바꾸면 도구 줄을 숨기고 글 메모로, 원본으로 돌아오면 다시 보여요.</p></details></li>
+        <li><details><summary>나란히 보기에서 원본 쪽에 펜 필기가 안 보이던 것</summary><p>나란히 보기의 원본 악보에도 그린 것이 보여요(그리기는 원본 보기에서).</p></details></li>
         <li><details><summary>메모 넣은 PDF를 다시 저장할 때마다 파일이 조금씩 커지던 것</summary><p>앞서 넣은 메모 그림이 PDF 안에 남아 다시 저장할 때마다 쌓였어요. 이제 빼고 새로 넣어 크기가 그대로예요. 보이는 테두리(자르기 상자)가 따로 있는 PDF에서도 메모·필기가 화면과 같은 자리에 들어가요.</p></details></li>
         <li><details><summary>연주모드: 폭이 좁은 휴대폰에서 위 막대 ‘n마디’가 [멈춤] 단추에 겹치던 것</summary><p>갤럭시처럼 폭이 360px쯤인 휴대폰에서 연주모드 위 막대의 상태 칩 글자 ‘36마디’가 옆 <b>[멈춤]</b> 단추 위로 넘쳐 겹쳤어요. 휴대폰에서 단추를 조금 좁히려던 설정이 먹지 않고 있었어요. 이제 휴대폰에서는 단추를 조금 좁히고, 마디 번호가 보일 때는 상태 글자(‘듣는 중’ 등) 대신 칩 색과 소리 막대로 보여 줘요.</p></details></li>
         <li><details><summary>연주모드: 소리 듣고 넘기다 엉뚱한 쪽으로 건너뛰던 것</summary><p>늘봄 실제 합주 녹음으로 재 보니, 곡이 <b>타악만으로 시작</b>하는 곳(미락흘 1~8마디)이나 <b>앞에 나온 가락이 다시 나오는</b> 곳에서 연주모드가 멀리 떨어진 마디로 건너뛰어, 몇십 초 동안 엉뚱한 쪽을 보여 줄 때가 있었어요. 이제 끊김 없이 이어 연주하는 동안에는 멀리 건너뛰기 전에 더 오래 확인하고, 타악만 나오는 곳에서는 멀리 건너뛰지 않아요. 같은 녹음에서 맞는 쪽을 보인 시간이 미락흘 89% → 99%, 프론티어 88% → 94%로 늘었어요. 지휘자가 멈췄다가 다른 마디부터 다시 하면 예전처럼 바로 찾아가요.</p></details></li>
@@ -5198,7 +5215,7 @@ function svSyncView() {
       if (pdfOk) { b.removeAttribute('aria-disabled'); b.title = b.dataset.t0; } else { b.setAttribute('aria-disabled', 'true'); b.title = (state.score ? 'PDF 악보를 올렸을 때만 볼 수 있습니다(지금 악보는 MusicXML이라 쪽 그림이 없음)' : '예시 장단에는 악보 그림이 없습니다'); } }
   }
   $('svWrap').hidden = viewMode === 'score' && (eff === 'rec' || eff === 'jg'); $('recWrap').hidden = !(viewMode === 'score' && (eff === 'rec' || eff === 'side')); $('jgWrap').hidden = !(viewMode === 'score' && eff === 'jg');
-  svBaseSync();
+  svBaseSync(); if (MEMO.mode && $('memoModeBar')) memoModeSet(true);   // 416번(점검): 메모 쓰기 중 보기를 바꾸면 펜 도구 줄도 맞춤(인식·나란히·정간보는 글만)
   $('svPanes').classList.toggle('side', eff === 'side'); recSideLayout(); if (svEditing) palPlace();   // 290번: 보기를 바꾸면(나란히 위아래 ↔ 하나) 음표판만큼 줄인 칸 높이도 다시
   $('tBars').textContent = eff === 'jg' ? '정간보' : eff === 'rec' ? '인식 악보' : eff === 'side' ? '원본 PDF · 인식 악보' : '악보';
   $('bars').hidden = true; $('scoreView').hidden = false;
@@ -6095,9 +6112,20 @@ function inkSvgIn(host, vb, clip) {
   svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'ink-svg' + (clip ? ' ink-clip' : '')); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('viewBox', vb); svg._k = ''; host.appendChild(svg); return svg;
 }
 // 연주모드 쪽 칸(.pf-pg)에서 시작
+// 416번(점검): 두 손가락으로 끌면 화면 옮기기 — 손가락으로 그릴 때도(둘째 손가락이 닿으면 그리던 획은 취소). el = 굴릴 칸(연주모드 #pfStage, 원본 보기 #svWrap)
+function inkTouch2(ev, el, kind) {
+  if (ev.pointerType !== 'touch') return false;
+  const T = INK.tp || (INK.tp = new Map()), mid = () => { let x = 0, y = 0; for (const q of T.values()) { x += q.x; y += q.y; } return { x: x / T.size, y: y / T.size }; };
+  if (kind === 'up') { T.delete(ev.pointerId); if (T.size < 2) INK.two = null; return false; }
+  if (kind === 'down') { T.set(ev.pointerId, { x: ev.clientX, y: ev.clientY }); if (T.size < 2 || !el) return false; if (INK.live) inkCancel(); INK.pan = null; INK.two = { el, ...mid() }; return true; }
+  if (!T.has(ev.pointerId)) return false; T.set(ev.pointerId, { x: ev.clientX, y: ev.clientY });
+  const P = INK.two; if (!P) return false; const m = mid(); P.el.scrollLeft -= m.x - P.x; P.el.scrollTop -= m.y - P.y; P.x = m.x; P.y = m.y; return true;
+}
+window.addEventListener('pointerup', ev => inkTouch2(ev, null, 'up'), true); window.addEventListener('pointercancel', ev => inkTouch2(ev, null, 'up'), true);
 function pfInkDown(ev) {
   if (!PF.on || !PF.memo || INK.tool === 'text') return;
   const host = ev.target.closest && ev.target.closest('.pf-pg'); if (!host) return;
+  if (inkTouch2(ev, $('pfStage'), 'down')) return;
   if (ev.pointerType === 'pen') INK.penSeen = true;
   if (INK.live) { if (ev.pointerType === 'touch' && INK.live.touch) { inkCancel(); INK.pan = null; } return; }   // 두 번째 손가락 = 그리기 멈춤
   if (ev.pointerType === 'touch' && INK.penSeen) { INK.pan = { id: ev.pointerId, x: ev.clientX, y: ev.clientY }; return; }   // 펜슬을 쓰면 손가락은 화면 옮기기만
@@ -6108,6 +6136,7 @@ function pfInkDown(ev) {
     svg: () => inkSvgIn(host, `0 0 ${vp.w} ${vp.h}`), symZ: (x, y) => inkSymZ(PF.V && PF.V.sc, m.page, y) });
 }
 function pfInkMove(ev) {
+  if (inkTouch2(ev, null, 'move')) return;
   const P = INK.pan; if (P && P.id === ev.pointerId) { const st = $('pfStage'); st.scrollLeft -= ev.clientX - P.x; st.scrollTop -= ev.clientY - P.y; P.x = ev.clientX; P.y = ev.clientY; return; }
   inkMove(ev);
 }
@@ -6119,7 +6148,7 @@ function inkUndo() {
 }
 function inkPrefLoad() { try { const o = JSON.parse(localStorage.getItem(INK.key) || 'null'); if (o) { if (INK.colors.some(c => c[0] === o.c)) INK.c = o.c; if (INK.hls.some(c => c[0] === o.hc)) INK.hc = o.hc; if (o.w >= 0 && o.w <= 2) INK.w = o.w | 0; if (INK.syms.some(q => q[0] === o.g)) INK.g = o.g; } } catch (e) {} }
 function inkPrefSave() { try { localStorage.setItem(INK.key, JSON.stringify({ c: INK.c, hc: INK.hc, w: INK.w, g: INK.g })); } catch (e) {} }
-var PF_INK_HINT = { text: '악보를 누르면 그 자리에 써요. 쓰는 동안은 소리를 듣지 않아요.', pen: '악보 위에 그려요. 펜슬을 쓰면 손가락으로는 그리지 않고 화면만 옮겨요.', hl: '반투명으로 칠해요. 펜슬을 쓰면 손가락으로는 그리지 않아요.',
+var PF_INK_HINT = { text: '악보를 누르면 그 자리에 써요. 쓰는 동안은 소리를 듣지 않아요.', pen: '악보 위에 그려요. 두 손가락으로 끌면 화면을 옮겨요(펜슬을 쓰면 손가락은 옮기기만).', hl: '반투명으로 칠해요. 두 손가락으로 끌면 화면을 옮겨요.',
   sym: '아래에서 기호를 고르고 악보를 누르면 그 자리에 찍혀요.', er: '지울 획이나 기호를 누르거나 문질러요.' };
 function inkSymBtn(g, nm) {
   const NS = 'http://www.w3.org/2000/svg', b = document.createElement('button'); b.type = 'button'; b.dataset.g = g; b.title = nm; b.setAttribute('aria-label', nm);
@@ -10293,7 +10322,7 @@ for (const [id, where] of [['svWrap', 'pdf'], ['recWrap', 'rec']]) {
 // ── 413번 2단계: 원본 악보 보기(svWrap 쪽·띠 칸 svPages)의 필기 — 칸마다 svg.ink-svg(viewBox = 그 칸이 보이는 원본 쪽 부분 ox oy w h, 쪽 pt 그대로)
 function svInkSrc() { const G = svGeo(); if (!G) return null; return !state.scoreGeo || G.sc === state.scoreGeo.sc ? 'S' : svPart ? 'L:' + svPart : 'S'; }
 function svInkPaint() {
-  if (viewMode !== 'score' || svSrcEff() !== 'pdf') return; const src = svInkSrc(); if (!src) return;
+  const ef = svSrcEff(); if (viewMode !== 'score' || (ef !== 'pdf' && ef !== 'side')) return; const src = svInkSrc(); if (!src) return;   // 416번: 나란히 보기의 원본 쪽에도 보임(그리기는 원본 보기에서만)
   for (const P of svPages.values()) {
     if (!P.el || !P.w || !P.h || P.el.classList.contains('sv-prn-head')) continue;
     let svg = P.el.querySelector(':scope > svg.ink-svg'); const key = INK.ver + '|' + src + '|' + [P.ox, P.oy, P.w, P.h].join(',');
@@ -10310,6 +10339,7 @@ function svInkAt(P, cx, cy) { const bb = P.el.getBoundingClientRect(); if (!bb.w
 function svInkDown(ev) {
   INK.lastPT = ev.pointerType; if (!svInkOn() || ev.target.closest('.sv-memo')) return;
   const P = svInkPanel(ev.target); if (!P) return; ev.stopPropagation();
+  if (!(INK.penSeen && ev.pointerType === 'touch') && inkTouch2(ev, $('svWrap'), 'down')) return;   // 416번: 두 손가락 = 화면 옮기기(펜슬을 쓴 뒤엔 브라우저 굴리기 그대로)
   if (ev.pointerType === 'pen') INK.penSeen = true;
   if (INK.live) { if (ev.pointerType === 'touch' && INK.live.touch) inkCancel(); return; }
   if ((ev.pointerType === 'touch' && INK.penSeen) || ev.button > 0) return;   // 펜슬을 쓰면 손가락은 화면 굴리기(브라우저 그대로)
@@ -10319,7 +10349,7 @@ function svInkDown(ev) {
 }
 { const w = $('svWrap');
   w.addEventListener('pointerdown', svInkDown, true);
-  w.addEventListener('pointermove', ev => { if (INK.live && inkMove(ev)) ev.stopPropagation(); }, true);
+  w.addEventListener('pointermove', ev => { if (inkTouch2(ev, null, 'move')) { ev.stopPropagation(); return; } if (INK.live && inkMove(ev)) ev.stopPropagation(); }, true);
   w.addEventListener('pointerup', ev => { if (INK.live && inkEnd(ev)) ev.stopPropagation(); }, true);
   w.addEventListener('pointercancel', ev => { if (INK.live && inkEnd(ev)) ev.stopPropagation(); }, true);
   // 터치 화면: 그리는 동안 화면이 굴러가지 않게(펜슬을 쓴 뒤 손가락은 굴리기 그대로)
@@ -13202,7 +13232,7 @@ function libSongJsonRender(s, J) {
   if (S) { li('악기 이름 · 소리 · 음량', Object.keys(S.lines || {}).length + '줄'); li('빠르기 표', (S.tempoRows || []).length + '구간'); }
   const en = Object.values(J.edits || {}).reduce((a, e) => a + countEdits(e), 0);
   li('음정 · 길이 수정', en ? en + '곳' : '없음', en ? 'ed' : '');
-  if (S && S.memos) li('마디 메모', Object.keys(S.memos).length + '마디');
+  if (S && S.memos) { const ni = Object.keys(S.inks || {}).length; li('마디 메모', Object.keys(S.memos).length + '개' + (ni ? ` · 펜 필기 ${ni}개` : '')); }   // 416번: 펜 필기도
   b.append(ul);
   if (J.saved) b.append(tipNode('p', 'lib-svw', `마지막 저장 ${libWhen(J.saved)}` + (J.by ? ` · ${J.by}` : '')));
   if (J.settings && Object.keys(J.settings).length) {   // 399번: 단원 공유

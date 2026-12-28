@@ -42,6 +42,27 @@ const drag = async (p, a, c, steps = 12) => { await p.mouse.move(a.x, a.y); awai
   await drag(p, { x: fmc.x - 5, y: fmc.y }, { x: fmc.x + 5, y: fmc.y }, 4);
   ok(await p.evaluate(() => !Object.values(window.__ink.all()).some(v => v.g === 'fm')), '지우개로 늘임표 지움');
   await p.click('#pfInkUndo'); ok(await p.evaluate(() => Object.values(window.__ink.all()).some(v => v.g === 'fm')), '되돌리기');
+  // 416번: 손가락 — 한 손가락은 그리기, 두 손가락으로 끌면 화면 옮기기(그리지 않음)
+  { await p.click('#pfInkTool button[data-t="pen"]'); const cdp = await ctx.newCDPSession(p); await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
+    const T = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map((q, i) => ({ x: q.x, y: q.y, id: i })) });
+    const n0 = (await p.evaluate(() => Object.keys(window.__ink.all()).length)), a = await pt(0.35, 0.06);
+    await T('touchStart', [a]); for (let i = 1; i <= 6; i++) await T('touchMove', [{ x: a.x + i * 12, y: a.y + i * 2 }]); await T('touchEnd', []); await p.waitForTimeout(150);
+    const n1 = await p.evaluate(() => Object.keys(window.__ink.all()).length);
+    ok(n1 === n0 + 1, `한 손가락으로 끌면 그림(${n0} → ${n1})`);
+    await p.click('#pfInkUndo');
+    const st0 = await p.evaluate(() => document.getElementById('svWrap').scrollTop), c = await pt(0.4, 0.12), d = { x: c.x + 120, y: c.y };
+    await T('touchStart', [c]); await T('touchStart', [c, d]); for (let i = 1; i <= 8; i++) await T('touchMove', [{ x: c.x, y: c.y - i * 20 }, { x: d.x, y: d.y - i * 20 }]); await T('touchEnd', []); await p.waitForTimeout(200);
+    const st1 = await p.evaluate(() => document.getElementById('svWrap').scrollTop), n2 = await p.evaluate(() => Object.keys(window.__ink.all()).length);
+    ok(st1 - st0 > 120 && n2 === n0, `두 손가락으로 끌면 화면이 움직이고 그리지 않음(굴림 ${Math.round(st1 - st0)}px, 필기 ${n0} → ${n2})`);
+    await p.evaluate(y => { document.getElementById('svWrap').scrollTop = y; }, st0); await cdp.send('Emulation.setTouchEmulationEnabled', { enabled: false }); await p.waitForTimeout(200); }
+  // 416번: 메모 쓰기 중 인식 악보로 바꾸면 펜 도구 숨김(글만), 원본으로 오면 다시
+  await p.click('#pfInkTool button[data-t="pen"]'); await p.click('#viewRec'); await p.waitForTimeout(500);
+  ok(await p.evaluate(() => document.getElementById('pfInkBar').hidden && window.__ink.INK.tool === 'text' && !document.body.classList.contains('sv-ink') && !document.getElementById('memoModeBar').hidden), '메모 쓰기 중 인식 악보로 → 펜 도구 숨고 글 메모');
+  await p.click('#viewSide'); await p.waitForTimeout(1500);
+  ok(await p.evaluate(() => document.querySelectorAll('#svWrap svg.ink-svg [data-ink]').length >= 1 && document.getElementById('pfInkBar').hidden), '나란히 보기: 원본 쪽에 필기가 보임(그리기 도구는 숨김)');
+  await p.click('#viewScore'); await p.waitForTimeout(600);
+  ok(await p.evaluate(() => !document.getElementById('pfInkBar').hidden && document.getElementById('memoModeBar').classList.contains('has-ink')), '원본으로 돌아오면 펜 도구 다시');
+  await p.evaluate(() => document.querySelector('#svWrap .sv-page').scrollIntoView({ block: 'start' })); await p.waitForTimeout(400);
   // 글로 돌아가면 예전처럼 누른 곳에 메모
   await p.click('#pfInkTool button[data-t="text"]'); const tp = await pt(0.7, fy + 0.05); await p.mouse.click(tp.x, tp.y); await p.waitForTimeout(300);
   ok(await p.evaluate(() => !!document.querySelector('#svWrap .sv-memo.editing')), '글: 누른 곳에 메모 쓰기(예전 그대로)');
