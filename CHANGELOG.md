@@ -1965,6 +1965,16 @@
 - 남은 것: 꺾쇠(< >)는 아직 경계에서 끊김
 - 시험: 새 test/pwxtie.cjs(월광 총보 모든 줄 — 시작·끝 붙임줄 41·이음줄 20, 제자리·누르기 안 받음·크기 바꿔도 한 겹, 휴대폰), pwrec·pwside·pwed·pwed2·pwpal·pwdnd·pwyul·pwnomap·pwboot ALL OK
 
+## 2026-12-28 (415) · 펜 필기 3단계 — PDF에 저장할 때 필기도 · 손글씨 글꼴 세 가지 더
+- 사용자 요청(12-28 21:28 KST '펜글씨·기호, 손글씨체도')의 마지막 단계
+- PDF에 필기: `memoPdfMake(T)`가 `inkPdfOps`로 펜·형광펜·기호를 'ScoreWorks 메모' 층(BDC /OC) 안 벡터로 그림 — 획 = `inkPathD` 경로(`drawSvgPath`, 둥근 끝·이음), 형광펜 = ExtGState(CA·ca 0.4, BM Multiply), 기호 = `inkSymEl`의 경로 + 글자(Times Bold Italic 표준 글꼴, 가운데 맞춤). 형광펜 먼저, 그 위 획·기호, 맨 위 글 메모 그림. 필기만 있어도 층을 만듦. 자료 ScoreWorksMemos에 `inks`(악보는 함께 올린 파트보 것까지 모두 — 다시 열 때 잃지 않게)
+- 쓸 PDF `memoPdfTarget`: 연주모드에서 함께 올린 내 파트보(V.kind 'pdf')를 보고 있으면 그 파트보 PDF(그 파트보 메모 자리·'L:열쇠' 필기 → 자료에는 s 'S'로 — 따로 열면 연 악보), 아니면 예전대로(파트보 하나만 열었으면 그것)
+- 연주모드를 끝낼 때: 글 메모 없이 펜 필기만 했어도 'PDF에도 저장' 물음(PF.inkNew, '새 펜 필기 n개가 있어요'). 저장 알림 '메모 n개와 펜 필기 m개'
+- 버그: ① 다시 저장할 때 앞서 넣은 메모 그림 개체가 남아 파일이 조금씩 커짐(pdf-lib은 안 쓰는 개체도 씀) → `memoPdfStrip`이 SWMemo 흐름·SWMemoIm·SWInk 자원 이름과 그 개체(SMask까지)를 지움 ② 쪽 자리 바꾸기를 MediaBox → CropBox로(pdf.js 화면과 같은 보이는 상자 — 자르기 상자가 따로 있는 PDF에서 어긋날 수 있었음) ③ 설정을 불러와 필기가 바뀌면 원본 보기도 다시 그림(svInkPaint)
+- 글꼴: MEMO_FONTS에 또박 손글씨(Gaegu 700, 1.05배)·동글 손글씨(Gamja Flower, 1.1배)·연필 손글씨(Poor Story, 1.05배) — 모두 OFL, `fonts/memo/gaegu·gamja·poorstory/`에 @fontsource 한글 조각(약 4MB, 저장소에만, 쓰인 글자 조각만 받음)과 memo-fonts.css 274줄 더함, LICENSE-*.txt. 글꼴 칸 8개(줄마다 같은 높이). CSS 주소를 `memo-fonts.css?v=415`로(서비스 워커가 fonts/를 기억한 것 먼저 쓰므로 예전 CSS를 받은 기기도 새 글꼴을 봄)
+- 시험: 새 test/pwinkpdf.cjs 14개(층 안 획·형광펜·기호 글자, 필기만 있는 쪽, 자료 inks, 읽기 오류 없음, 새 기기에서 다시 열면 필기 그대로·층 감춤, 지우고 다시 저장, 자원·파일 크기 안 늘어남, 필기만 저장) ALL OK, pwink(끝낼 때 필기 물음 +2) ALL OK, pwmemopdf·pwmemofont(8가지)·pwink2·pwperform4·pwboot ALL OK
+- 문서: 이력(12월 28일 기능 17·버그 8건), 사용법 창 '마디 메모'·연주모드, 사용설명서 7장(글꼴·PDF 저장)·17-3, 그림 53_memo 다시
+
 ## 2026-12-28 (414) · 펜 필기 2단계 — 원본 악보 보기에서도 펜 · 기호
 - 413의 다음 단계: 도구줄 [📝 메모 ▾] → [✏️ 메모 쓰기] 줄(`#memoModeBar`)에 같은 도구 줄(`#pfInkBar`·`#pfInkSyms` — 하나를 연주모드 메모 줄과 이 줄 사이로 옮김, `inkBarTo`). 원본 악보(PDF)일 때만, 인식 악보·정간보에서는 숨기고 글 메모
 - 그리기 엔진을 둘이 함께 쓰게 정리(`inkStart`·`inkMove`·`inkEnd`·`inkCancel`·`inkErase` + ctx: 쪽 pt 바꾸기·SVG·기호 크기). 원본 보기는 칸(svPages — 쪽, 악기 하나 보기의 오선 띠, 인쇄 모양 띠)마다 `svg.ink-svg.ink-clip`(viewBox = 그 칸이 보이는 원본 쪽 부분 ox oy w h, 넘치는 곳 자름) — 쪽 pt 그대로라 연주모드와 같은 자리. svMarks·inkChanged 때 다시 그림

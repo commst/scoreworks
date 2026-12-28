@@ -22,7 +22,7 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   // 글꼴 고른 메모
   const id = await p.evaluate(() => window.__memo.set(2, '여기서 숨', '#1565c0', { add: true, f: 'pen' }));
   await p.waitForTimeout(800);
-  let r = await p.evaluate(id => { const M = window.__memo.list().find(m => m.id === id), el = document.querySelector(`#svWrap .sv-memo[data-id="${id}"]`); return { f: M && M.f, tagF: el && el.dataset.f, fam: el && getComputedStyle(el).fontFamily, css: !!document.querySelector('link[href$="memo-fonts.css"]') }; }, id);
+  let r = await p.evaluate(id => { const M = window.__memo.list().find(m => m.id === id), el = document.querySelector(`#svWrap .sv-memo[data-id="${id}"]`); return { f: M && M.f, tagF: el && el.dataset.f, fam: el && getComputedStyle(el).fontFamily, css: !!document.querySelector('link[href*="memo-fonts.css"]') }; }, id);
   ok('메모 자료에 글꼴 f', r.f === 'pen', JSON.stringify(r)); ok('쪽지 글꼴 = 손글씨', r.tagF === 'pen' && /Nanum Pen Script/.test(r.fam)); ok('글꼴 CSS는 쓸 때 붙임', r.css);
   ok('다시 읽어도(memoClean) f', await p.evaluate(() => window.__memo.clean({ a: { n: 3, t: 'x', f: 'batang' }, b: { n: 4, t: 'y', f: 'nope' } }).a.f === 'batang' && !window.__memo.clean({ b: { n: 4, t: 'y', f: 'nope' } }).b.f));
   { const x = await p.evaluate(id => window.__memo.xmlWords(id), id); ok('MusicXML words font-family', /font-family="Nanum Pen Script"/.test(x), x); }
@@ -31,7 +31,7 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   ok('PDF 메모 그림이 그 글꼴로', w.loaded && Math.abs(w.f - w.base) > 2, JSON.stringify(w));
   // [메모 ▾] 글꼴 칸 → 새 메모 기본값
   await p.click('#svMemo'); await p.waitForTimeout(300);
-  ok('설정에 글꼴 5가지', await p.evaluate(() => document.querySelectorAll('#memoPop .memo-f').length === 5));
+  ok('설정에 글꼴 8가지(415번 손글씨 셋 더)', await p.evaluate(() => document.querySelectorAll('#memoPop .memo-f').length === 8));
   await p.click('#memoPop .memo-f[data-f="batang"]'); await p.waitForTimeout(200);
   ok('기본 글꼴 기억', await p.evaluate(() => localStorage.getItem('hapju-memofont') === 'batang' && document.querySelector('#memoPop .memo-f[data-f="batang"]').getAttribute('aria-pressed') === 'true'));
   await p.keyboard.press('Escape');

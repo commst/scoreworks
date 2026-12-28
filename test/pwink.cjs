@@ -102,6 +102,11 @@ const drag = async (p, a, c, steps = 12) => { await p.mouse.move(a.x, a.y); awai
   await p.evaluate(() => window.__pf.look('score')); await p.waitForFunction(() => window.__pf.PF.V && window.__pf.PF.V.kind === 'score' && document.querySelector('#pfStage .pf-pg canvas'), null, { timeout: 120000 }); await p.waitForTimeout(600);
   await p.evaluate(() => window.__pf.setPos(window.__pf.order().findIndex(i => window.__st.bars[i].number === 30), 0.2)); await p.waitForTimeout(500);
   ok(await p.evaluate(() => [...document.querySelectorAll('#pfStage svg.ink-svg path[data-ink]')].some(e => e.getAttribute('stroke') === '#2f5bd3')), '총보로 돌아가도 파란 획이 보임');
+  // 415번: 끝낼 때 — 글 메모 없이 펜 필기만 했어도 PDF에도 넣을지 물음
+  await bars(p); await p.click('#pfExit'); await p.waitForTimeout(200);
+  { const e = await p.evaluate(() => ({ on: window.__pf.PF.on, shown: !document.getElementById('pfEnd').hidden, t: document.getElementById('pfEndT').textContent })); ok(e.on && e.shown && /펜 필기 \d+개/.test(e.t), '끝낼 때: 펜 필기도 PDF 저장 물음 — ' + e.t); }
+  await p.click('#pfEndLater'); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => !window.__pf.PF.on && !window.__pf.PF.inkNew.size), '[나중에] → 끝, 이번 필기 목록 비움');
   // 깨끗하게: 이상한 값은 버림
   ok(await p.evaluate(() => { const o = window.__ink.clean({ a: { s: 'S', p: 0, t: 'pen', c: 'red', w: 1, d: [1, 2, 3] }, b: { s: 'S', p: 1, t: 'sym', g: 'zz', x: 1, y: 1, z: 5 }, c: { s: 'S', p: 2, t: 'hl', c: '#FFD23F', w: 99, d: [1, 2, 3, 4] } }); return Object.keys(o).join() === 'c' && o.c.c === '#ffd23f' && o.c.w === 30; }), '잘못된 필기 값은 버리고 고침');
   ok(!p.errs.length, `화면 오류 ${p.errs.length}`);
