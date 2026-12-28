@@ -240,7 +240,7 @@ export function pfTracker(R, opt = {}) {
 //   ④ 따라가기가 3초 넘게 뒤에 있고 자신 있으면 기다림(wait칸 = 10초까지) — 그 뒤엔 다시 빠르기대로
 //   ⑤ 연주가 조용한데 악보는 소리 나는 곳이면 기다림(멈춤·늘임표), 악보도 쉬는 곳이면 빠르기대로 셈
 export function pfSteady(R, opt = {}) {
-  const PULL = opt.pull ?? 40, LIM = opt.lim ?? 60, BOOST = opt.boost ?? 1, FAR = opt.far ?? 300, FAST = opt.fast ?? 3, FN = opt.farN ?? 10, WAIT = opt.wait ?? 200, C1 = opt.c1 ?? 0.5, C2 = opt.c2 ?? 0.62, FD = opt.fd ?? 1;
+  const PULL = opt.pull ?? 40, LIM = opt.lim ?? 60, BOOST = opt.boost ?? 1, FAR = opt.far ?? 300, FAST = opt.fast ?? 3, FN = opt.farN ?? 10, WAIT = opt.wait ?? 200, C1 = opt.c1 ?? 0.5, C2 = opt.c2 ?? 0.62, FD = opt.fd ?? 1, BAND = opt.band ?? 0, BASE = opt.base ?? 1;
   let d = null, fn = 0, wn = 0, quiet = 0;
   const self = {
     get pos() { return d == null ? 0 : Math.round(d); },
@@ -248,6 +248,7 @@ export function pfSteady(R, opt = {}) {
     step(j, cost, sil, rate) {
       if (d == null) d = j;
       const e = j - d, conf = cost < C1; rate = rate || 1;
+      if (BAND > 0) rate = Math.max(BASE * (1 - BAND), Math.min(BASE * (1 + BAND), rate));   // 418번: 바탕 빠르기는 곡 설정 빠르기(× 연습 빠르기 BASE)의 ±BAND 안 — 앱은 0.2(늘봄 녹음 셋에서 ±10~30% 모두 결과 같음, 엉뚱하게 빨라지거나 느려지지 않게)
       quiet = sil ? quiet + 1 : 0;
       fn = e > LIM && e <= FAR ? (cost < C2 ? fn + 1 : Math.max(0, fn - FD)) : 0;
       wn = conf && e < -LIM ? wn + 1 : (e < -LIM ? wn : 0);
