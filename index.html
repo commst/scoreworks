@@ -2328,8 +2328,10 @@ body.pf-on { overflow: hidden; }
 .pf-prog { flex: 1; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .14); overflow: hidden; min-width: 80px; } .pf-prog i { display: block; height: 100%; width: 0; background: #F2C14E; border-radius: 3px; }
 .pf-hint { white-space: nowrap; }
 /* 막대를 숨기면(공연 중) 구석의 작은 점 색으로만 상태를 알림 */
-.pf-dot { position: absolute; z-index: 4; right: max(14px, env(safe-area-inset-right, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px)); height: 26px; box-sizing: border-box; padding: 0 10px; border-radius: 999px; background: rgba(14, 15, 18, .82); display: inline-flex; align-items: center; gap: 6px; font: 600 12px/1 var(--font-body); color: #A9AFBD; pointer-events: none; }
+.pf-dot { position: absolute; z-index: 4; right: max(14px, env(safe-area-inset-right, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px)); height: 26px; box-sizing: border-box; padding: 0 10px; border-radius: 999px; background: rgba(14, 15, 18, .82); display: inline-flex; align-items: center; gap: 6px; font: 600 12px/1 var(--font-body); color: #A9AFBD; border: 0; cursor: pointer; }
 .pf-dot[hidden] { display: none; } .pf-dot span:empty { display: none; }
+.pf-dot::after { content: ''; position: absolute; inset: -10px -8px; }   /* 420번: 점을 누르면 막대(예전엔 손이 그대로 지나가 오른쪽 누르기 = 다음 쪽이 됨) — 누를 자리를 조금 넓게 */
+.pf.pf-lk .pf-dot { pointer-events: none; }   /* 손 잠금이면 예전처럼 지나감(양옆 누르기만) */
 .pf-dot i { width: 8px; height: 8px; border-radius: 50%; background: #8B91A0; }
 .pf[data-st="ask"] .pf-dot i, .pf[data-st="prep"] .pf-dot i, .pf[data-st="wait"] .pf-dot i { background: #8FA0FF; } .pf[data-st="follow"] .pf-dot i { background: #2E9E78; }
 .pf[data-st="unsure"] .pf-dot i { background: #D9A21B; } .pf[data-st="lost"] .pf-dot i, .pf[data-st="err"] .pf-dot i { background: #E0622A; }
@@ -3046,7 +3048,7 @@ body.lib-notok #libTok { margin-top: 8px; } body.lib-notok .lib-tok-form { margi
         <b>넘김 페달</b> → 대부분 그냥 됩니다(→·PageDown·↓ 다음, ←·PageUp·↑ 앞). 안 되면 [설정] → [키 맞추기]<br>
         <b>화면 꺼짐·마이크 끊김</b> → 화면은 연주모드 동안 켜 둡니다(전원 단추로 직접 잠그기·다른 앱·저전력 모드는 막지 못함 — 꺼졌다 켜지면 '시작할 마디를 누르세요'). 마이크가 끊기면 마커는 빠르기대로 가고 왼쪽 아래 [마이크 다시]. 언제나 페달·밀기로 넘길 수 있어요<br>
         <b>악보가 작게 보임</b> → 위 막대 [확대] → 폭 맞춤·크게·직접(두 손가락)<br>
-        <b>설정을 바꾸거나 끝내기</b> → 왼쪽 아래 작은 [설정]·[끝내기]를 한 번(설정을 열면 듣기를 멈추고, 닫으면 시작할 마디를 다시 고름). 설정 창 아래 [끝내기]도</span></dd>
+        <b>설정을 바꾸거나 끝내기</b> → 왼쪽 아래 작은 [설정]·[끝내기]를 한 번(오른쪽 아래 마디 번호 점을 누르면 위 막대도)(설정을 열면 듣기를 멈추고, 닫으면 시작할 마디를 다시 고름). 설정 창 아래 [끝내기]도</span></dd>
       <dt>화면 켜 두기 · 잠금 화면 단추</dt>
       <dd>[보기 설정 ▾] 맨 아래 <b>화면 켜 두기</b>로 휴대폰·태블릿 화면이 저절로 꺼지지 않게 합니다(악보 보는 동안 — 휴대폰·태블릿 처음 값 / 재생 중만 — 컴퓨터 처음 값 / 끔). 재생 중에는 잠금 화면·이어폰·블루투스 단추로 재생·일시정지하고, 앞·뒤 단추로 마디를 옮깁니다.</dd>
       <dt>화면 색 테마 <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=87" target="_blank" rel="noopener" title="사용설명서 87쪽 열기">설명서 87쪽</a></dt>
@@ -3655,7 +3657,9 @@ body.lib-notok #libTok { margin-top: 8px; } body.lib-notok .lib-tok-form { margi
         <li><details><summary>연주모드: 공연 중 고장이 나도 악보는 그대로, 손으로 넘기기는 언제나</summary><p>마이크가 끊기면(빼기·전화·다른 앱·권한 거둠·소리가 0만 8초) 칩이 <b>'마이크 끊김 · 빠르기대로'</b>로 바뀌고, 따라가던 중이면 마커는 <b>악보 빠르기대로 계속</b> 가며 쪽도 넘겨요. 왼쪽 아래 <b>[마이크 다시]</b>(또는 칩)를 누르면 다시 켜고 지금 마디부터 이어 따라가요. 화면이 꺼졌다 켜지거나 다른 앱에 갔다 와서 그동안 소리를 못 들었으면 자리를 모르니 <b>'시작할 마디를 누르세요'</b>가 떠요(그동안에도 들었으면 그대로). 쪽 그림이 메모리 부족으로 실패하면 다른 쪽 그림을 비우고 작게 다시 그리고, 그래도 안 되면 '누르면 다시'를 보여 줘요. 어느 때든 악보는 보이고 페달·옆으로 밀기·양옆 누르기로 넘길 수 있어요.</p></details></li>
         <li><details><summary>연주모드: 마커는 곡 설정 빠르기를 바탕으로</summary><p>마커가 나아가는 바탕 빠르기는 <b>곡 설정의 빠르기</b>(중간에 바뀌는 빠르기·rit.·accel.·늘임표 포함) × 연습 빠르기예요. 소리로 재는 실제 빠르기는 그 <b>±20% 안</b>에서만 따르고, 그 밖의 차이는 소리로 조금씩 따라잡아요(엉뚱하게 빨라지거나 느려지지 않게). 늘봄 녹음으로 재 보니 결과는 그대로예요(프론티어 98% · 미락흘 99%).</p></details></li>
       </ul>
-      <details class="hbug"><summary>버그 수정 <small>9건</small></summary><ul class="hlist">
+      <details class="hbug"><summary>버그 수정 <small>11건</small></summary><ul class="hlist">
+        <li><details><summary>연주모드: 오른쪽 아래 마디 번호 점을 누르면 쪽만 넘어가던 것</summary><p>막대가 숨었을 때 오른쪽 아래 작은 점(상태 색 + 마디 번호)을 누르면 이제 <b>위 막대</b>([끝내기]·[설정])가 나와요. 예전엔 손이 점을 지나가 '오른쪽 누르기 = 다음 쪽'이 됐어요. 손 잠금을 켰으면 예전처럼 쪽을 넘겨요. 왼쪽 아래 작은 [멈춤]·[설정]·[끝내기]도 그대로예요.</p></details></li>
+        <li><details><summary>연주모드: 새 판이 나와도 알림이 연주모드 화면 뒤에 가려지던 것</summary><p>연주모드에 오래 둔 태블릿은 옛 판인 채로 쓰일 수 있었어요(옛 판에는 왼쪽 아래 작은 [설정]·[끝내기]가 없음). 이제 듣고 따라가는 중이 아닐 때 막대가 나오면 '새 판이 나왔어요 — 연주모드를 끝내고 새로 고치면 바뀌어요'를 한 번 알려요.</p></details></li>
         <li><details><summary>연주모드를 끝낸 뒤에도 마이크가 켜진 채 남을 수 있던 것</summary><p>[소리 듣고]와 다른 넘기기 방법을 빠르게 오가거나 [마이크 다시]를 두 번 누르면 마이크가 두 개 열리고 앞의 것이 닫히지 않았어요. 이제 늦게 열린 것은 바로 닫고, 끝내면 모두 닫아요.</p></details></li>
         <li><details><summary>연주모드: [마이크 다시]가 실패하면 마커가 멈추고 단추도 사라지던 것</summary><p>마이크가 아직 빠져 있거나 전화 중이라 다시 켜지 못하면, 이제 마커는 <b>빠르기대로 계속</b> 가고 [마이크 다시]도 그대로 남아요('마이크를 아직 쓸 수 없어요' 알림만). 새 마이크를 받은 뒤에만 바꿔 끼워요. 처음 켤 때 마이크를 쓰지 못했을 때도(허락·다른 기기가 가져감) 이제 [마이크 다시]가 나와 바로 다시 켤 수 있어요.</p></details></li>
         <li><details><summary>연주모드: 마이크가 돌아오면 마커가 그 마디 처음으로 돌아가 늦던 것</summary><p>잠깐 끊겼다 저절로 돌아오거나 [마이크 다시]를 누르면 지금 마디의 처음부터 다시 세어 그만큼 늦었어요. 이제 가던 자리와 빠르기 그대로 이어 따라가요.</p></details></li>
@@ -4461,7 +4465,7 @@ body.lib-notok #libTok { margin-top: 8px; } body.lib-notok .lib-tok-form { margi
   </div>
   <div class="pf-zback" id="pfZBack" hidden><button type="button" class="btn" id="pfZBackBtn"><svg class="ic" aria-hidden="true"><use href="#i-arrow-down"/></svg><span id="pfZBackT">지금 자리로 돌아가기</span></button><small>손을 떼고 5초 뒤 저절로 돌아가요</small></div>
   <div class="pf-bot" id="pfBot"><span class="pf-pos" id="pfPos"></span><span class="pf-prog" id="pfProg"><i></i></span><span class="pf-hint" id="pfHint">옆으로 밀기·양옆 누르기 = 쪽 넘김 · 마디 길게 누르기 = 거기부터</span></div>
-  <div class="pf-dot" id="pfDot" hidden aria-hidden="true"><i></i><span></span></div>
+  <button type="button" class="pf-dot" id="pfDot" hidden title="누르면 위 막대가 나와요(설정·끝내기)" aria-label="연주모드 단추 보이기"><i></i><span></span></button>   <!-- 420번: 눌러도 쪽이 넘어가지 않고 막대가 나옴 -->
   <div class="pf-mini" id="pfMini" hidden role="toolbar" aria-label="연주모드 단추">   <!-- 417번: 막대가 숨어도 한 번에 멈춤·설정·끝내기 -->
     <button type="button" id="pfMiniMic" class="pf-warn" hidden title="마이크를 다시 켜요 — 따라가던 중이면 지금 마디부터 이어서"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg><span> 마이크 다시</span></button><button type="button" id="pfMiniHold" hidden></button><button type="button" id="pfMiniSet" title="설정 — 연주 중이면 듣기를 멈추고, 닫으면 시작할 마디를 다시 골라요"><svg class="ic" aria-hidden="true"><use href="#i-sliders-horizontal"/></svg><span> 설정</span></button><button type="button" id="pfMiniExit" title="연주모드 끝내기(Esc)"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg><span> 끝내기</span></button>
   </div>
@@ -13020,8 +13024,14 @@ function pfSrc(s) {
 // 위 막대·아래 줄은 잠깐 보였다가 숨음(가운데를 누르면 다시). 숨으면 구석에 작은 점(상태 색 + 마디)
 function pfBars(on) {
   const el = $('pf'); el.classList.toggle('pf-bars', on); $('pfDot').hidden = on; $('pfMini').hidden = on || PF.lock; clearTimeout(PF.hideT);   // 417번: 막대가 숨으면 왼쪽 아래 작은 [멈춤]·[설정]·[끝내기]
-  if (!on) pfZPop(false);
+  if (!on) pfZPop(false); else pfNewVer();
   if (on) PF.hideT = setTimeout(() => { if (!$('pfSet').hidden || !$('pfZoom').hidden) return; const a = document.activeElement; if (a && $('pfTop').contains(a) && a.matches(':focus-visible')) return; pfBars(false); }, 3500);
+}
+// 420번: 새 판 알림(updateBar)은 연주모드 화면 뒤에 가려 — 밤새 연주모드에 둔 태블릿이 옛 판(작은 [설정]·[끝내기]가 없던 판)인 채로 쓰였음.
+// 연주 중(듣고 따라가는 중)이 아닐 때 막대가 나오면 한 번 알림(판마다 한 번)
+function pfNewVer() {
+  const u = $('updateBar'); if (!PF.on || !u || u.hidden || PF_RUN.includes(PF.mst) || PF.verSaid === u.dataset.v) return;
+  PF.verSaid = u.dataset.v; setTimeout(() => { if (PF.on) pfToast('새 판이 나왔어요 — 연주모드를 끝내고 새로 고치면 바뀌어요', 6000); }, 600);
 }
 async function pfEnter() {
   if (!pfOk()) { const t = '연주모드는 원본 악보(PDF)를 올렸을 때 쓸 수 있어요', bt = $('vsPerform').offsetParent ? $('vsPerform') : $('svPerform'); if (!nearTip(bt, t, true)) showMsg(t + '.'); return; }
@@ -13295,7 +13305,7 @@ function pfSyncSet() {
   for (const b of document.querySelectorAll('#pfView button')) b.setAttribute('aria-pressed', String(b.dataset.two === String(PF.two)));
   for (const b of document.querySelectorAll('#pfTurnAt button')) b.setAttribute('aria-pressed', String(+b.dataset.v === PF.turnAt));
   $('pfHalf').checked = PF.half; $('pfCountDef').checked = PF.countDef; $('pfDark').checked = PF.dark; $('pfLockOn').checked = PF.lock; $('pfSafe').checked = PF.safe;
-  $('pf').classList.toggle('dark', PF.dark); $('pfLock').hidden = !PF.lock; if (PF.lock) $('pfMini').hidden = true;
+  $('pf').classList.toggle('dark', PF.dark); $('pf').classList.toggle('pf-lk', PF.lock); $('pfLock').hidden = !PF.lock; $('pfMini').hidden = PF.lock || $('pf').classList.contains('pf-bars');   // 420번: 손 잠금을 끄면 작은 단추도 다시
   const vt = PF.two == null ? '자동' : PF.two ? '두 쪽' : '한 쪽'; pfT('pfViewTxt', ' ' + vt); $('pfViewBtn').title = `쪽 보기: ${vt} (누르면 자동 → 한 쪽 → 두 쪽)`;
   $('pfViewBtn').querySelector('use').setAttribute('href', PF.two === false ? '#i-file' : '#i-book-open');
   pfZSync(); pfKeyText();
@@ -13844,6 +13854,7 @@ $('pfLockOn').addEventListener('change', () => { PF.lock = $('pfLockOn').checked
 $('pfSafe').addEventListener('change', () => { PF.safe = $('pfSafe').checked; pfSave(); });
 $('pfKeyLearn').addEventListener('click', () => { PF.learn = 'next'; pfKeyText(); });
 $('pfLock').addEventListener('click', () => { pfBars(true); pfToast('손 잠금 중 — 설정에서 끌 수 있어요'); });
+$('pfDot').addEventListener('click', () => { if (!PF.lock) pfBars(true); });   // 420번: 구석 점(상태 색 + 마디)을 누르면 위 막대(설정·끝내기)
 $('pfTapSnd').addEventListener('click', () => { if (PF.src !== 'mic' || !PF.trk) return; const i = PF.pos ? PF.pos.i : pfFirstI(), k = pfOrder()[i]; pfTrkStart(i, 'snd'); if (k != null) pfToast(`${state.bars[k].number}마디에서 소리를 기다려요`); });   // 417번
 $('pfMiniHold').addEventListener('click', () => $('pfPlay').click());
 $('pfMiniMic').addEventListener('click', () => pfMicRetry());
@@ -24495,7 +24506,7 @@ document.querySelectorAll('#fullHelp .hp-go').forEach(b => b.addEventListener('c
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-29 01:52';
+const APP_VERSION = '2026-12-29 08:46';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();
@@ -24508,7 +24519,7 @@ $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreW
       const j = await r.json();
       if (j && j.v && j.v > APP_VERSION && j.v !== dismissed) {
         $('updateText').textContent = `새 판(${j.v})이 나왔습니다. 지금 화면은 ${APP_VERSION} 판입니다. 새로 고치면 최신 판으로 바뀝니다(저장한 설정은 그대로 남습니다).`;
-        $('updateBar').hidden = false; $('updateBar').dataset.v = j.v;
+        $('updateBar').hidden = false; $('updateBar').dataset.v = j.v; pfNewVer();   // 420번: 연주모드 안에서도
       }
     } catch (e) {}
   };
