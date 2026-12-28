@@ -116,12 +116,11 @@ const pdf = (name, pre) => ({ name, mimeType: 'application/pdf', buffer: S(pre) 
   await p.waitForTimeout(400);
   await p.evaluate(() => { const v = document.querySelector('#libSong .lib-hl').closest('.lib-box'); v.id = 'manHist'; const w = document.querySelector('#libSong .lib-svb'); if (w) w.closest('.lib-box').id = 'manSaved'; });
   await clip(p, '72_lib_hist', ['#manSaved', '#manHist'], 8);
-  // 새 곡 넣기
-  await p.click('.lib-crumb .lib-back'); await p.click('#libNewBtn'); await p.waitForSelector('#libNew:not([hidden])');
-  await p.setInputFiles('#libNewFull', pdf('방황_총보.pdf', '20983efb'));
-  await p.setInputFiles('#libNewPart', [pdf('대아쟁.pdf', '2096e1c3'), pdf('해금.pdf', '10ef889e'), pdf('대금.pdf', '047aeebe')]);
-  await p.fill('#libNewName', '방황 2'); await p.dispatchEvent('#libNewName', 'input');
-  await p.evaluate(() => { document.getElementById('libNewName').blur(); document.getElementById('libNew').scrollIntoView({ block: 'center' }); }); await p.waitForTimeout(400); await msgOff(p);
+  // 곡 페이지 [총보·파트보 더하기](402번부터 홈의 [새 곡 넣기] 단추는 숨김)
+  await p.click('.lib-crumb .lib-back'); await p.click('#libGrid .lib-card:has-text("방황") .lib-cv'); await p.waitForSelector('#libSong .lib-fadd');
+  await p.click('#libSong .lib-fadd'); await p.waitForSelector('#libNew:not([hidden])');
+  await p.setInputFiles('#libNewPart', [pdf('해금.pdf', '10ef889e'), pdf('대금.pdf', '047aeebe')]);
+  await p.evaluate(() => document.getElementById('libNew').scrollIntoView({ block: 'center' })); await p.waitForTimeout(400); await msgOff(p);
   await el(p, '#libNew', '68_lib_new', 8);
   await p.close();
   // ── 휴대폰 ──

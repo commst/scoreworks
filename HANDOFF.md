@@ -3,7 +3,7 @@
 새 대화에서 이어 작업할 때 먼저 읽는 문서입니다. 무엇을 왜 고쳤는지는 CHANGELOG.md, 사용법·구성·빌드는 README.md에 있습니다. 이 문서는 **작업 규칙, 작업 환경, 샘플 목록, 검사 순서, 남은 과제**만 모았습니다. (마지막 갱신: 2026-12-27, CHANGELOG 393번까지)
 
 
-## ★ 악보 보관함 (12-28~, 사용자 '코드작업을 시작해') — 398·399·400·401(사용설명서 18장) main 배포, 끝
+## ★ 악보 보관함 (12-28~, 사용자 '코드작업을 시작해') — 398·399·400·401(사용설명서 18장)·402([새 곡 넣기] 단추 숨김) main 배포, 끝
 - 사용자 요구: GitHub에 곡 이름 폴더마다 총보·파트보 → 관리자 토큰 기기에서 바로 열기 → 거기서 고친 곡 설정·음 수정은 그대로 저장. **파일 열기 창 방식은 쓰지 말 것**. 단원 공유는 **[단원에게 공유]를 누를 때만**(12-28 결정 — 자동 저장은 비공개 보관함에만, 공개 저장소 main 커밋은 Pages 빌드라서)
 - 시안(디자인 캔버스 8장) https://claude.ai/artifact/B69aGvpaq6jBXgVszh33s5 — 0 구조, 1 보관함 홈, 2 곡 페이지, 3 연 뒤 저장 판, 4 저장 표시 5가지·두 기기 겹침 띠, 5 새 곡 넣기(홈 안에서 펼침), 6 [저장] 칸 관리자, 7 휴대폰
 - 보관함 저장소 **commst/scoreworks-library**(비공개, 12-28 사용자 결정으로 만듦, 기본 브랜치 dev). 사용자는 토큰의 저장소 선택에 이 저장소를 더해야 함
@@ -12,6 +12,7 @@
 - (399 설계 메모) 고치고 10초 뒤 scoreworks.json + _보관함.json을 git data API로 커밋 하나(ref → commit → tree → commit → PATCH ref force:false, 422면 다시 받아 합침), 커밋 메시지에 바뀐 것·기기 이름, 위 막대 저장 표시 5가지(저장됨·저장 중·기기에 모아 둠·겹침·실패) + 저장 판, 인터넷 없으면 기기에 모았다가 올림(받은 판을 base로 3-way), [단원에게 공유] = ghSave 길(묻지 않고) + sharedAt·sinceShare
 - 400(끝): [새 곡 넣기](홈 안 #libNew — 곡 이름 + 총보 + 파트보 → git/blobs base64 → tree(sha) → commit → ref, 빈 저장소 409면 contents PUT README.md로 시작)·곡 페이지 [총보·파트보 더하기](같은 칸, 폴더 고정)·저장 기록 [이때로](libRevert — contents?ref=커밋 → 새 커밋, 열어 둔 곡이면 libAdopt, 그때 없던 악보 = 음 수정 없음)·두 기기 겹침(libMerge cl → LIB.conf → 저장 표시 .cf 빨간 점 + 저장 판 .lib-pop-cf [그 기기 것으로 바꾸기] libConfTake). `// ---------- 400번` 묶음, CSS `/* 400번 */`, 시험 test/pwlib3.cjs(빈 저장소에서 시작하는 가짜 git, commits?path 거름)
 - 401(끝): 사용설명서 18장 '악보 보관함'(81~86쪽) — 그림은 새 tools/manual/mancap13.cjs(가짜 GitHub 보관함, 66~73번), 01_welcome·11c_share는 mancap12 ONLY로 다시. PDF는 tools/manual/fonts/에 PretendardVariable.woff2·outfit woff2를 두고(저장소엔 안 넣음 — $SW_ROOT/work/fonts에서 복사) ~/.fonts에 Pretendard OTF → mkpdf → shrinkpdf(pip install pikepdf). 1~17장 쪽 번호 그대로 확인(pypdf로 장 제목 쪽 뽑기). test/pw367 고침(항목 24, 쪽 수 pdf.js)
+- 402(끝, 사용자 12-28 12:04 '새 곡넣기 기능은 일단 빼줘'): 홈 [새 곡 넣기] 단추만 hidden(코드·칸은 그대로 — 곡 페이지 [총보·파트보 더하기]가 같은 칸을 씀). 되살리면 빈 보관함 안내·사용법·사용설명서 18-4도 함께 되돌릴 것
 - 사용자 할 일: 저장 토큰의 저장소 선택에 commst/scoreworks-library 더하기(Contents Read and write) → 관리자 기기에서 보관함 탭 → [새 곡 넣기]로 곡 올리기
 
 ## ★ 연주모드 (12-27~, 사용자 '설계안대로 만들어 시험판 배포') — 4단계 모두 main 배포 끝(388~392), 사용설명서 17장(393), 마지막 점검(394), 보기에서 고른 악기·내 악기(397)

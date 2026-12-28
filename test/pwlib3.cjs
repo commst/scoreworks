@@ -1,5 +1,5 @@
 const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리(샘플·pdf.js·Verovio·저장소) — 맥 등은 SW_ROOT로 바꿈
-// 400번 시험: 보관함 새 곡 넣기 · 저장 기록 [이때로] · 두 기기가 같은 곳을 고쳤을 때 [그 기기 것으로 바꾸기]
+// 400번 시험: 보관함 새 곡 넣기(402번부터 단추는 숨김 — 칸은 단추 click으로 열어 시험) · 저장 기록 [이때로] · 두 기기가 같은 곳을 고쳤을 때 [그 기기 것으로 바꾸기]
 // 가짜 git 저장소(빈 저장소에서 시작 — 409)에 [새 곡 넣기]로 총보 1 + 파트보 2를 올리면 README 첫 커밋 + 곡 폴더 커밋, 올린 파일은 받지 않고 바로 열림,
 // 곡 페이지 [총보·파트보 더하기]로 파트보 하나 더하기, 저장 기록 [이때로]로 scoreworks.json을 그때 것으로(열어 둔 곡에도 입힘),
 // 같은 마디를 두 기기가 고치면 저장 표시에 빨간 점 + 저장 판 띠 → [그 기기 것으로 바꾸기]면 그 값으로 다시 저장.
@@ -60,8 +60,9 @@ const FULL = fs.readFileSync(sample('1aeefe07')), DAE = fs.readFileSync(sample('
   // 1. 빈 저장소 → 안내 + [새 곡 넣기] → 총보 1 · 파트보 2 → README 첫 커밋 + 곡 폴더 커밋
   const p = await newPage();
   await p.waitForFunction(() => !document.getElementById('libSetup').hidden && !document.getElementById('libSetupEmpty').hidden, null, { timeout: 10000 });
-  ok(/새 곡 넣기/.test(await p.textContent('#libSetupEmpty')), '빈 보관함 안내에 [새 곡 넣기]');
-  await p.click('#libNewBtn'); await p.waitForSelector('#libNew:not([hidden])');
+  ok(/Upload files/.test(await p.textContent('#libSetupEmpty')) && !/새 곡 넣기/.test(await p.textContent('#libSetupEmpty')), '빈 보관함 안내: GitHub에서 올리기(402번 — [새 곡 넣기]는 잠시 뺌)');
+  ok(!(await p.isVisible('#libNewBtn')), '402번: [새 곡 넣기] 단추는 숨김');
+  await p.evaluate(() => document.getElementById('libNewBtn').click()); await p.waitForSelector('#libNew:not([hidden])');   // 코드는 남겨 둠(되살릴 때)
   ok(await p.evaluate(() => document.getElementById('libNewGo').disabled), '파일을 고르기 전 [보관함에 넣기]는 꺼짐');
   await p.setInputFiles('#libNewFull', pdf('아름다운나라_Full Score.pdf', FULL));
   await p.setInputFiles('#libNewPart', [pdf('대금.pdf', DAE), pdf('거문고.pdf', GEO)]);
@@ -127,7 +128,7 @@ const FULL = fs.readFileSync(sample('1aeefe07')), DAE = fs.readFileSync(sample('
   ok(F.get(SONG + '/파트보/꽹과리.pdf') && F.get(SONG + '/파트보/꽹과리.pdf').equals(KK) && F.get(SONG + '/scoreworks.json') && /파일 더하기\(파트보 1\)/.test(lastMsg()), '파트보 더하기 커밋(곡 설정은 그대로) · ' + lastMsg());
   ok(L.songs[0].parts.includes('꽹과리|perc') && /파일을 더했습니다/.test(await p.textContent('#msg')), '곡 페이지에 꽹과리 · 알림');
   // 6. 휴대폰 크기 칸 모양
-  await p.setViewportSize({ width: 390, height: 800 }); await p.click('.lib-crumb .lib-back'); await p.click('#libNewBtn'); await p.waitForSelector('#libNew:not([hidden])');
+  await p.setViewportSize({ width: 390, height: 800 }); await p.click('.lib-crumb .lib-back'); await p.evaluate(() => document.getElementById('libNewBtn').click()); await p.waitForSelector('#libNew:not([hidden])');
   const wz = await p.evaluate(() => { const z = document.querySelectorAll('#libNew .lib-drop'); return [z[0].getBoundingClientRect().width, document.getElementById('libNew').scrollWidth <= document.getElementById('libNew').clientWidth + 1]; });
   ok(wz[0] > 280 && wz[1], '휴대폰: 총보·파트보 칸이 한 줄씩 · 넘침 없음 ' + JSON.stringify(wz));
   await p.screenshot({ path: '/tmp/pwlib3-phone.png' });
