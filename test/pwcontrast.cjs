@@ -1,5 +1,5 @@
 const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리(샘플·pdf.js·Verovio·저장소) — 맥 등은 SW_ROOT로 바꿈
-// 밝은·어두운 모드 글자 대비 검사: node pwcontrast.cjs <html> [shotdir]
+// 밝은·어두운 모드 글자 대비 검사: node pwcontrast.cjs <html> [shotdir]   (색상 테마: THEMES=baekja,cheongja,hongmae node pwcontrast.cjs …)
 const { chromium } = require('playwright'); const fs = require('fs');
 const [, , HTML, SHOT] = process.argv;
 const SM = __SWR + '/samples/', pick = p => { const s = SM + fs.readdirSync(SM).find(f => f.startsWith(p)), t = '/tmp/pick-' + p + '.pdf'; fs.copyFileSync(s, t); return t; }   // 한글 파일 이름은 setInputFiles가 올리지 못해 영어 이름으로 복사;
@@ -30,8 +30,8 @@ const audit = () => {
 };
 (async () => {
   const b = await chromium.launch(); let total = 0;
-  for (const scheme of ['light', 'dark']) for (const [nm, w, h] of [['phone', 390, 844], ['desk', 1366, 860]]) {
-    const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: w < 900, isMobile: w < 900, colorScheme: scheme }); await ctx.addInitScript(() => { try { if (!localStorage.getItem('hapju-layout')) localStorage.setItem('hapju-layout', JSON.stringify({ mode: 'push', side: true, top: true })); } catch (e) {} }); 
+  for (const scheme of (process.env.THEMES ? process.env.THEMES.split(',') : ['light', 'dark'])) for (const [nm, w, h] of [['phone', 390, 844], ['desk', 1366, 860]]) {   // 색상 테마: THEMES=hanji,baekja,cheongja,hongmae,meok 처럼 주면 그 테마로(hapju-theme)
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: w < 900, isMobile: w < 900, colorScheme: scheme === 'dark' || scheme === 'meok' ? 'dark' : 'light' }); if (!/^(light|dark)$/.test(scheme)) await ctx.addInitScript(k => { try { localStorage.setItem('hapju-theme', k); } catch (e) {} }, scheme); await ctx.addInitScript(() => { try { if (!localStorage.getItem('hapju-layout')) localStorage.setItem('hapju-layout', JSON.stringify({ mode: 'push', side: true, top: true })); } catch (e) {} }); 
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.route('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/**', r => { const f = r.request().url().split('pdfjs-dist@4.10.38/')[1].replace('.min.mjs', '.mjs'); r.fulfill({ path: __SWR + '/web/node_modules/pdfjs-dist/' + f, contentType: 'text/javascript' }); });
     await p.route('https://fonts.googleapis.com/**', r => r.fulfill({ body: '', contentType: 'text/css' }));
