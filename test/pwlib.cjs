@@ -94,8 +94,8 @@ const CORS = { 'access-control-allow-origin': '*' };
   ok(s.shown && s.song === '아름다운나라' && await p.evaluate(() => document.body.classList.contains('files-open')), '[‹ 보관함] → 보관함 한 쪽 + 그 곡 페이지');
   ok(await p.isVisible('#libSong .lib-local, #libSong .lib-fr.ok'), '곡 페이지: 이 기기에 받아 둠 표시');
   await p.screenshot({ path: '/tmp/pwlib-back.png' });
-  // 6. 이 기기 파일 올리기 탭 → 예전 화면(올리기 칸), 다시 보관함
-  await p.click('#lvTabFiles'); ok(await p.isHidden('#libView') && await p.isVisible('#drop'), '[이 기기 파일 올리기] 탭: 올리기 칸');
+  // 6. 이 기기에서 열기 탭 → 예전 화면(올리기 칸), 다시 보관함
+  await p.click('#lvTabFiles'); ok(await p.isHidden('#libView') && await p.isVisible('#drop'), '[이 기기에서 열기] 탭: 올리기 칸');
   await p.click('#lvTabLib'); ok(await p.isVisible('#libView'), '[악보 보관함] 탭으로 돌아옴');
   await p.click('#filesClose');
   // 7. 새 탭: 같은 곡 다시 열기 = 받지 않음
@@ -134,7 +134,7 @@ const CORS = { 'access-control-allow-origin': '*' };
   const e4 = await newPage(); await e4.waitForTimeout(800); s = await L(e4);
   ok(s.code === 404 && await e4.isVisible('#libSetup') && await e4.isVisible('#libSetupErr') && /찾지 못했습니다/.test(await e4.textContent('#libMsg')), '저장소 없음: 안내(만들기·토큰에 더하기) ' + s.err);
   const e5 = await newPage(); s = await L(e5);
-  ok(s.tab === 'files' && await e5.isVisible('#lvTabs') && await e5.isVisible('.load-view .hero'), '저장소를 못 찾은 기기: 다음엔 [이 기기 파일 올리기] 탭부터');
+  ok(s.tab === 'files' && await e5.isVisible('#lvTabs') && await e5.isVisible('.load-view .hero'), '저장소를 못 찾은 기기: 다음엔 [이 기기에서 열기] 탭부터');
   // 11. 휴대폰 너비
   mode = 'ok'; await e5.evaluate(() => localStorage.setItem('hapju-lib-tab', 'lib'));
   const ph = await newPage({ width: 390, height: 844 }); await ph.waitForFunction(() => window.__lib().cards.length > 0, null, { timeout: 10000 }).catch(() => {});
