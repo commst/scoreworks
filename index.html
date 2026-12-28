@@ -2519,6 +2519,26 @@ body.lib-cur #tbState { display: none; }   /* 보관함 곡은 위 막대 보관
 .lib-new { display: flex; flex-direction: column; gap: 12px; padding: 16px 18px; border-radius: 16px; background: var(--card); box-shadow: 0 0 0 2px var(--c-primary, #3446A8), 0 6px 20px rgba(27, 31, 42, .08); max-width: 900px; }
 .lib-new[hidden] { display: none; }
 #libNewBtn[hidden] { display: none !important; }
+/* 404번: 보관함 액세스 토큰(저장됨 상태 줄 / 입력창) · 토큰 없는 기기의 [관리자 · 악보 보관함] */
+.lv-admin { display: flex; justify-content: center; margin: -4px 0 8px; } .lv-admin[hidden], .lib-tok-st[hidden], .lib-tok-form[hidden] { display: none; }
+.lv-admin button { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: 600 13px/1 var(--font-body); cursor: pointer; }
+.lv-admin button:hover { background: var(--c-sunken); color: var(--ink); } .lv-admin .ic { width: 15px; height: 15px; }
+.lib-tok-st { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 10px 8px 12px; border-radius: 12px; background: var(--card); box-shadow: 0 0 0 1px var(--line); font-size: 13.5px; }
+.lib-tok-i { width: 30px; height: 30px; flex: none; border-radius: 9px; display: grid; place-items: center; background: #E1F0E9; color: #1D664F; } .lib-tok-i .ic { width: 16px; height: 16px; }
+.lib-tok-t { display: inline-flex; align-items: baseline; gap: 8px; min-width: 0; } .lib-tok-t code { font-size: 12.5px; color: var(--muted); background: var(--c-sunken); padding: 1px 6px; border-radius: 6px; }
+.lib-tok-c { flex: 1 1 200px; min-width: 0; font-size: 13px; color: var(--muted); } .lib-tok-c.ok { color: #1D664F; } .lib-tok-c.err { color: var(--c-danger); } .lib-tok-c.warn { color: var(--c-warn); }
+.lib-tok-b { display: inline-flex; gap: 6px; margin-left: auto; } .lib-tok-b .btn { min-height: 32px; padding: 0 12px; font-size: 13px; } .lib-tok-x { color: var(--c-danger); }
+.lib-tok-st.bad .lib-tok-i { background: var(--c-danger-soft); color: var(--c-danger); }
+.lib-tok-form { display: flex; flex-direction: column; gap: 10px; max-width: 640px; padding: 18px 20px; border-radius: 16px; background: var(--card); box-shadow: 0 0 0 2px var(--c-primary), 0 6px 20px rgba(27, 31, 42, .08); }
+.lib-tok-h { display: flex; align-items: center; gap: 10px; } .lib-tok-h h3 { margin: 0; font: 700 18px/1.3 var(--font-body); color: var(--ink); }
+.lib-tok-p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--c-ink-2); } .lib-tok-p code, .lib-tok-how code { font-size: 12.5px; background: var(--c-sunken); padding: 1px 5px; border-radius: 5px; }
+.lib-tok-row { display: flex; gap: 8px; flex-wrap: wrap; } .lib-tok-row input { flex: 1 1 240px; min-width: 0; min-height: 42px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--card); color: var(--ink); font: inherit; font-size: 15px; }
+.lib-tok-row .btn { min-height: 42px; padding: 0 18px; }
+.lib-tok-m { margin: 0; font-size: 13px; color: var(--c-danger); } .lib-tok-m:empty { display: none; } .lib-tok-m.ok { color: #1D664F; }
+.lib-tok-how { font-size: 13px; color: var(--c-ink-2); } .lib-tok-how summary { cursor: pointer; color: var(--c-primary); font-weight: 600; } .lib-tok-how ol { margin: 8px 0 0; padding-left: 20px; line-height: 1.6; }
+body.lib-notok #libHome > :not(#libTok) { display: none !important; } body.lib-notok #libSong { display: none !important; }
+body.lib-notok #libTok { margin-top: 8px; } body.lib-notok .lib-tok-form { margin: 0 auto; }
+@media (max-width: 700px) { .lib-tok-b { margin-left: 0; } .lib-tok-c { flex-basis: 100%; order: 3; } .lib-tok-form { padding: 14px; } }
 /* 403번: 보관함 [카드 | 목록] 보기 */
 .lib-vseg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 10px; background: var(--c-sunken); }
 .lib-vseg button { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--c-ink-2); font: 600 13px/1 var(--font-body); cursor: pointer; }
@@ -2612,6 +2632,7 @@ body.lib-cur #tbState { display: none; }   /* 보관함 곡은 위 막대 보관
         <button type="button" id="lvTabLib" aria-pressed="true"><svg class="ic" aria-hidden="true"><use href="#i-folder-open"/></svg> 악보 보관함</button>
         <button type="button" id="lvTabFiles" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg> 이 기기에서 열기</button>
       </nav>
+      <div class="lv-admin" id="lvLibAdmin" hidden><button type="button" id="lvLibAdminBtn" title="관리자: GitHub 액세스 토큰을 넣고 악보 보관함 쓰기"><svg class="ic" aria-hidden="true"><use href="#i-key-round"/></svg> 관리자 · 악보 보관함</button></div>   <!-- 404번: 토큰이 없는 기기에서 보관함(토큰 넣기)으로 가는 길 -->
       <section class="lib-view" id="libView" aria-labelledby="libH" hidden>
         <div class="lib-home" id="libHome">
           <div class="lib-head">
@@ -2623,6 +2644,27 @@ body.lib-cur #tbState { display: none; }   /* 보관함 곡은 위 막대 보관
               <a class="btn lib-gh" id="libGh" href="https://github.com/" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#i-github"/></svg><span class="ll"> GitHub에서 보기</span></a>
             </div>
           </div>
+          <section class="lib-tok" id="libTok" aria-label="GitHub 액세스 토큰">   <!-- 404번: 저장돼 있으면 상태 줄, 없으면 입력창 -->
+            <div class="lib-tok-st" id="libTokSt" hidden>
+              <span class="lib-tok-i"><svg class="ic" aria-hidden="true"><use href="#i-key-round"/></svg></span>
+              <span class="lib-tok-t"><b>액세스 토큰 저장됨</b> <code id="libTokMask"></code></span>
+              <span class="lib-tok-c" id="libTokConn" role="status"></span>
+              <span class="lib-tok-b"><button class="btn" id="libTokChange" type="button">바꾸기</button><button class="btn ghost lib-tok-x" id="libTokClear" type="button">지우기</button></span>
+            </div>
+            <div class="lib-tok-form" id="libTokForm" hidden>
+              <div class="lib-tok-h"><span class="lib-tok-i"><svg class="ic" aria-hidden="true"><use href="#i-key-round"/></svg></span><h3 id="libTokH">GitHub 액세스 토큰 넣기</h3></div>
+              <p class="lib-tok-p">악보 보관함은 <b>관리자 기기</b>에서 씁니다. GitHub에서 만든 액세스 토큰(<code>github_pat_…</code>)을 붙여 넣고 [저장]을 누르세요. 토큰은 이 기기의 이 브라우저에만 보관되며, [저장] 칸 공유 설정의 저장 토큰과 같은 것입니다.</p>
+              <div class="lib-tok-row"><label class="sr-only" for="libTokIn">GitHub 액세스 토큰</label><input type="password" id="libTokIn" autocomplete="off" spellcheck="false" placeholder="github_pat_… 붙여 넣기"><button class="btn primary" id="libTokSave" type="button">저장</button><button class="btn ghost" id="libTokCancel" type="button" hidden>취소</button></div>
+              <p class="lib-tok-m" id="libTokMsg" role="status"></p>
+              <details class="lib-tok-how"><summary>토큰 만드는 방법</summary>
+                <ol>
+                  <li>GitHub(github.com)에 저장소 주인 계정으로 로그인 → 오른쪽 위 프로필 사진 → <b>Settings</b> → 맨 아래 <b>Developer settings</b> → <b>Personal access tokens</b> → <b>Fine-grained tokens</b> → <b>Generate new token</b>.</li>
+                  <li><b>Repository access</b> → <b>Only select repositories</b> → <b>commst/scoreworks</b>와 악보 보관함 저장소 <b class="lib-tok-repo">commst/scoreworks-library</b>를 함께 고릅니다.</li>
+                  <li><b>Permissions</b> → Repository permissions → <b>Contents</b>를 <b>Read and write</b>로.</li>
+                  <li><b>Generate token</b>을 누르면 나오는 <code>github_pat_…</code> 글자를 복사해 위 칸에 붙여 넣고 [저장]. 이미 만든 토큰에 보관함 저장소를 더하려면 Fine-grained tokens에서 그 토큰 → <b>Edit</b>(토큰 글자는 그대로).</li>
+                </ol></details>
+            </div>
+          </section>
           <section class="lib-new" id="libNew" aria-labelledby="libNewH" hidden>
             <div class="lib-new-h"><svg class="ic" aria-hidden="true"><use href="#i-folder-plus"/></svg><h3 id="libNewH">새 곡 넣기</h3>
               <button class="lib-nx" type="button" id="libNewX" aria-label="새 곡 넣기 닫기">✕</button></div>
@@ -2647,7 +2689,7 @@ body.lib-cur #tbState { display: none; }   /* 보관함 곡은 위 막대 보관
             <div id="libSetupErr"><b>보관함을 열려면</b>
               <ol>
                 <li>GitHub에 <b>비공개</b> 저장소가 있어야 합니다(기본 이름 <code id="libSetupRepo">commst/scoreworks-library</code>). 다른 이름이면 [저장] 칸 → 관리자 → ‘악보 보관함 저장소’에 넣습니다.</li>
-                <li>저장 토큰의 <b>Repository access</b>에 이 저장소도 골라 둡니다(Contents: Read and write). 이미 만든 토큰은 GitHub → Settings → Developer settings → Fine-grained tokens에서 토큰을 눌러 <b>Edit</b>로 저장소를 더할 수 있습니다.</li>
+                <li>저장 토큰의 <b>Repository access</b>에 이 저장소도 골라 둡니다(Contents: Read and write). 이미 만든 토큰은 GitHub → Settings → Developer settings → Fine-grained tokens에서 토큰을 눌러 <b>Edit</b>로 저장소를 더할 수 있습니다. 다른 토큰을 쓰려면 위 토큰 줄의 <b>[바꾸기]</b>.</li>
                 <li>[새로 고침]을 누릅니다.</li>
               </ol></div>
             <div id="libSetupEmpty"><b>보관함이 비어 있습니다</b>
@@ -2779,7 +2821,7 @@ body.lib-cur #tbState { display: none; }   /* 보관함 곡은 위 막대 보관
       <dt>이번 연주회 곡</dt>
       <dd>관리자가 올린 연주회 곡 목록·연습 메모가 첫 화면과 [악보 파일] 창 맨 위에 보입니다(날짜·D-n). 악보 PDF는 저작권 때문에 각자 받은 파일로 열고, 이 기기에서 한 번 연 곡은 [열기]로 바로 열립니다. 목록에 있는 곡을 열면 위 막대에 <b>[다음 곡 ▶]</b>이 생겨 목록 순서대로 다음 곡을 바로 엽니다. 인터넷이 없어도 마지막에 받은 목록이 보입니다. 관리자(저장 토큰을 넣은 기기)는 [저장] 칸의 <b>[📋 연주회 곡 목록]</b>이나 목록의 [✎ 고치기]로 제목·날짜·메모·곡(이름·파일 이름·메모)을 고쳐 올립니다.</dd>
       <dt>악보 보관함 (관리자 · GitHub) <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=81" target="_blank" rel="noopener" title="사용설명서 81쪽 열기">설명서 81쪽</a></dt>
-      <dd>저장 토큰을 넣은 기기(관리자)는 첫 화면·[악보 파일] 창 위에 <b>[악보 보관함 | 이 기기에서 열기]</b> 탭이 생깁니다. 보관함은 GitHub 비공개 저장소(기본 commst/scoreworks-library)에 <b>곡 이름 폴더</b>마다 올려 둔 총보·파트보를 카드로 보여 주고, 카드를 누르면 곡 페이지(함께 열 파트보 고르기·저장 기록), ▶를 누르면 바로 엽니다. ‘전체 곡’ 줄 오른쪽 끝 <b>[카드 | 목록]</b>으로 곡마다 한 줄씩 보는 목록으로 바꿀 수 있습니다. ⬇는 PDF 내려받기(곡 페이지 '내려받기' 칸에서 파일마다, 또는 [모두 받기]로 곡 폴더 모양 그대로 .zip 하나). 폴더 바로 안의 PDF = 총보, 그 아래 <b>파트보/</b> 폴더 안 파일 = 파트보(파일 이름 = 악기). 총보와 함께 연 파트보는 소리를 끄고(M) 총보 소리로 들으며, 보기·연주모드에서 내 파트보로 볼 수 있습니다. 한 번 받은 곡은 이 기기에 남아 인터넷 없이도 열리고(카드의 초록 표), 보관함에서 연 곡은 위 막대 <b>[‹ 보관함]</b>으로 곡 페이지에 돌아갑니다. 고친 곡 설정·음 수정은 10초 뒤 보관함에 <b>저절로 저장</b>되고(곡 이름 옆 저장 표시를 누르면 저장 판 — [지금 저장]·저절로 저장 끄기), 인터넷이 없으면 이 기기에 두었다가 올립니다. 단원에게는 저장 판·곡 페이지의 <b>[단원에게 공유]</b>를 누를 때만 보냅니다. 새 곡은 GitHub 저장소에 곡 이름 폴더째 올리고, 있는 곡에 파일을 더하려면 곡 페이지 <b>[총보·파트보 더하기]</b>. 곡 페이지 저장 기록의 <b>[이때로]</b>는 곡 설정·음 수정을 그 저장 때로 되돌립니다(지금 것도 기록에 남음). 다른 기기에서도 같은 마디를 고쳤으면 저장 표시에 빨간 점이 생기고, 저장 판에서 [그 기기 것으로 바꾸기]를 고를 수 있습니다. 저장소 이름·이 기기 이름은 [저장] 칸 → 공유 설정 → 관리자에서 바꿉니다(토큰의 저장소 선택에 보관함 저장소도 넣어야 함). 악보 PDF는 저작권 때문에 공개 저장소(scoreworks)에는 넣지 않습니다.</dd>
+      <dd>저장 토큰을 넣은 기기(관리자)는 첫 화면·[악보 파일] 창 위에 <b>[악보 보관함 | 이 기기에서 열기]</b> 탭이 생깁니다. 토큰이 없는 기기는 첫 화면 위 작은 <b>[관리자 · 악보 보관함]</b>을 누르면 토큰 입력창이 나오고, 붙여 넣고 [저장]하면 보관함이 열립니다(넣은 뒤에는 보관함 위 ‘액세스 토큰 저장됨’ 줄에 연결 상태와 [바꾸기]·[지우기]). 보관함은 GitHub 비공개 저장소(기본 commst/scoreworks-library)에 <b>곡 이름 폴더</b>마다 올려 둔 총보·파트보를 카드로 보여 주고, 카드를 누르면 곡 페이지(함께 열 파트보 고르기·저장 기록), ▶를 누르면 바로 엽니다. ‘전체 곡’ 줄 오른쪽 끝 <b>[카드 | 목록]</b>으로 곡마다 한 줄씩 보는 목록으로 바꿀 수 있습니다. 카드·목록의 ⬇는 <b>곡 폴더째 내려받기</b>(총보 + 파트보 모두 .zip 하나, 폴더 모양 그대로). 파일 하나만 받으려면 곡 페이지 '내려받기' 칸에서. 폴더 바로 안의 PDF = 총보, 그 아래 <b>파트보/</b> 폴더 안 파일 = 파트보(파일 이름 = 악기). 총보와 함께 연 파트보는 소리를 끄고(M) 총보 소리로 들으며, 보기·연주모드에서 내 파트보로 볼 수 있습니다. 한 번 받은 곡은 이 기기에 남아 인터넷 없이도 열리고(카드의 초록 표), 보관함에서 연 곡은 위 막대 <b>[‹ 보관함]</b>으로 곡 페이지에 돌아갑니다. 고친 곡 설정·음 수정은 10초 뒤 보관함에 <b>저절로 저장</b>되고(곡 이름 옆 저장 표시를 누르면 저장 판 — [지금 저장]·저절로 저장 끄기), 인터넷이 없으면 이 기기에 두었다가 올립니다. 단원에게는 저장 판·곡 페이지의 <b>[단원에게 공유]</b>를 누를 때만 보냅니다. 새 곡은 GitHub 저장소에 곡 이름 폴더째 올리고, 있는 곡에 파일을 더하려면 곡 페이지 <b>[총보·파트보 더하기]</b>. 곡 페이지 저장 기록의 <b>[이때로]</b>는 곡 설정·음 수정을 그 저장 때로 되돌립니다(지금 것도 기록에 남음). 다른 기기에서도 같은 마디를 고쳤으면 저장 표시에 빨간 점이 생기고, 저장 판에서 [그 기기 것으로 바꾸기]를 고를 수 있습니다. 저장소 이름·이 기기 이름은 [저장] 칸 → 공유 설정 → 관리자에서 바꿉니다(토큰의 저장소 선택에 보관함 저장소도 넣어야 함). 악보 PDF는 저작권 때문에 공개 저장소(scoreworks)에는 넣지 않습니다.</dd>
       <dt>파트보로 총보 만들기 (총보 PDF가 없을 때) <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=20" target="_blank" rel="noopener" title="사용설명서 20쪽 열기">설명서 20쪽</a></dt>
       <dd>총보 없이 파트보 PDF만 있을 때 파트보를 모아 총보를 만듭니다. ① 첫 화면 [파트보 열기](악보를 연 뒤에는 [악보 파일] → [파트보 추가])로 파트보를 올립니다. <b>올린 순서가 총보의 악기 순서</b>이니, 순서를 정하려면 위에 올 악기부터 하나씩 올리세요(여러 개를 한꺼번에 고르면 파일 고르기 창의 차례대로 들어갑니다. 순서를 바꾸려면 ✕로 빼고 다시 올림). ② 다 읽으면 파트마다 연습 번호·박자 바뀜·D.S.·Fine 같은 표시를 견줘 마디를 자동으로 맞춥니다(여러 마디 쉼표 숫자를 잘못 읽어 뒤가 밀린 파트는 쉬는 마디를 늘리거나 줄여 맞춤 — 음 있는 마디는 그대로). 반복을 펼쳐 적은 파트보가 섞여 있으면, 두 번 적힌 음이 같을 때 도돌이표로 접어 맞춥니다. 결과는 악보 파일 창 파트보 칸에 '마디 맞추기: …'로 나옵니다. ③ 파트보 칸의 <b>[마디 맞추기 확인]</b>(확인할 곳이 있으면 '(확인할 곳 n)')을 누르면 파트 × 구간 표가 나옵니다(✓ 맞음, 자동 = 자동으로 맞춤, ? = 확인할 곳, 쉼 = 쉬는 구간). 칸을 누르면 그 구간을 파트마다 <b>원본 조각으로 위아래 나란히</b> 보여 주고(세로로 같은 칸이 같은 마디, ◀ 앞으로·뒤로 ▶), 어긋난 곳은 조각을 눌러 고른 뒤 [이 마디 앞에 쉬는 마디 넣기]·[이 쉬는 마디 빼기]로 맞춥니다. 손으로 고친 것은 이 기기에만 기억되고, [이 파트 손으로 고친 것 지우기]로 되돌립니다. ④ <b>MusicXML</b>: [저장] 칸 [MusicXML 저장] — 켠 파트가 올린 순서대로 들어가고 줄·쪽 나눔은 뮤즈스코어·피날레가 총보에 맞게 다시 나눕니다(곡 제목은 파트보에 적힌 제목, 곡 제목 칸에서 바꿀 수 있음). ⑤ <b>총보 PDF</b>: 악보 칸 [인식 악보]에서 '보기'를 '총보 전체'로 두고 '보기' 창 맨 위 [📄 총보 PDF로 만들기] → 위 '인쇄 모양' 줄에서 '단 사이'·'오선 크기'를 맞추고 [PDF로 저장](A4, 파일 이름 '곡_총보.pdf', 켠 파트 모두).</dd>
     </dl>
@@ -3456,7 +3498,9 @@ body.lib-cur #tbState { display: none; }   /* 보관함 곡은 위 막대 보관
 
 <template id="histTpl">
   <section class="hday"><h3>12월 28일</h3>
-      <h4>기능 업데이트 <small>7</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>9</small></h4><ul class="hlist">
+        <li><details><summary>악보 보관함: 액세스 토큰 넣는 화면</summary><p>토큰이 없는 기기는 첫 화면 위 작은 <b>[관리자 · 악보 보관함]</b>을 누르면 <b>토큰 입력창</b>이 나와요. GitHub 액세스 토큰(github_pat_…)을 붙여 넣고 [저장]하면 바로 보관함이 열려요. 토큰이 저장된 기기는 보관함 위에 <b>‘액세스 토큰 저장됨’</b> 줄(가린 토큰·연결 상태)이 보이고, [바꾸기]·[지우기]로 다른 토큰을 넣거나 지울 수 있어요. 토큰이 맞지 않거나 보관함 저장소를 열 수 없으면 그 줄이 빨갛게 이유를 알려 줘요.</p></details></li>
+        <li><details><summary>악보 보관함: ⬇는 곡 폴더째 .zip</summary><p>보관함 카드·목록의 <b>⬇</b>를 누르면 그 곡의 <b>총보와 파트보를 모두</b> .zip 하나로 받아요(곡 폴더·파트보 폴더 모양 그대로). 파일 하나만 받으려면 곡 페이지의 ‘내려받기’ 칸에서 고르세요.</p></details></li>
         <li><details><summary>악보 보관함: 목록으로 보기</summary><p>보관함 ‘전체 곡’ 줄 오른쪽 끝의 <b>[카드 | 목록]</b>에서 <b>목록</b>을 고르면 곡마다 한 줄(곡 이름·총보/파트보 수·음 수정·공유 전·마지막 저장·⬇·▶)로 보여요. 곡이 많을 때 한눈에 볼 수 있고, 줄을 누르면 곡 페이지가 열려요. 고른 보기는 기기마다 기억해요.</p></details></li>
         <li><details><summary>악보 보관함: [새 곡 넣기] 단추는 잠시 뺌</summary><p>보관함 홈 위의 <b>[새 곡 넣기]</b> 단추를 잠시 뺐어요. 새 곡은 GitHub 보관함 저장소에 곡 이름 폴더째 올려 주세요(PC 크롬: 저장소 화면 Add file → Upload files에 곡 폴더를 끌어 놓기). 있는 곡에 파일을 더하는 곡 페이지의 <b>[총보·파트보 더하기]</b>는 그대로예요.</p></details></li>
         <li><details><summary>사용설명서에 '악보 보관함' 장</summary><p>사용설명서 18장(81쪽~)에 악보 보관함을 그림과 함께 넣었어요 — 준비(토큰에 보관함 저장소 더하기), 보관함 홈, 곡 페이지(함께 열 파트보·내려받기), 곡 올리기·파일 더하기, 저절로 저장과 저장 표시, 단원에게 공유, 되돌리기, 두 기기가 같은 곳을 고쳤을 때. [? 사용법] 창의 '악보 보관함' 항목 옆 [설명서 81쪽]으로 바로 열 수 있어요.</p></details></li>
@@ -19570,7 +19614,7 @@ function libLoad(force) {
       LIB.songs = libParse(tree);
       const ix = tree.find(t => t.path === LIB_INDEX);
       LIB.idx = null; if (ix) { try { const J = await libJson(ix.sha); if (J && J.format === 'scoreworks-library') LIB.idx = J; } catch (e) {} }
-      LIB.at = Date.now(); LIB.err = ''; LIB.code = 0; LIB.offline = false; libLs('bad', null);
+      LIB.at = LIB.listAt = Date.now(); LIB.err = ''; LIB.code = 0; LIB.offline = false; libLs('bad', null);   // listAt: 404번 — 받은 때(못 받았을 때 '지난번 …' 알림에 씀)
       try { libLs('list', JSON.stringify({ repo: LIB.repo, at: LIB.at, branch: LIB.branch, url: LIB.url, priv: LIB.priv, songs: libSlim(), idx: LIB.idx })); } catch (e) {}
     } catch (e) {
       LIB.err = e && e.message && !/fetch|network|load failed/i.test(e.message) ? e.message : '인터넷에 연결하지 못했습니다.';
@@ -19606,9 +19650,15 @@ function libCard(s, n) {
     if (ch.childNodes.length) info.append(ch);
     if (sum.saved) info.append(tipNode('span', 'lib-saved', libWhen(sum.saved) + (sum.by ? ' · ' + sum.by : '')));
   }
-  const dl = tipNode('button', 'lib-dl'); dl.type = 'button'; dl.innerHTML = IC('download'); dl.title = s.full ? `총보 PDF 내려받기 (${s.full.name})` : `파트보 ${s.parts.length}개 내려받기 (.zip)`; dl.setAttribute('aria-label', t + (s.full ? ' 총보 내려받기' : ' 파트보 모두 내려받기'));
-  dl.addEventListener('click', () => s.full ? libDownload(s, [s.full]) : libDownload(s, s.parts, true));
+  const dl = libDlBtn(s, t);
   const cw = tipNode('div', 'lib-cw'); cw.append(cv, dl, go); li.append(cw, info); return li;
+}
+// 404번: 보관함 메인(카드·목록)의 ⬇ = 곡 폴더째 .zip(총보 + 파트보 모두, 폴더 모양 그대로) — 파일 하나씩은 곡 페이지 '내려받기'에서
+function libDlBtn(s, t) {
+  const all = [s.full].concat(s.parts).filter(Boolean), dl = tipNode('button', 'lib-dl'); dl.type = 'button'; dl.innerHTML = IC('download');
+  dl.title = `곡 폴더째 내려받기 (.zip · ${[s.full ? '총보' : '', s.parts.length ? '파트보 ' + s.parts.length : ''].filter(Boolean).join(' + ')} · ${libMB(all.reduce((a, f) => a + (f.size || 0), 0))})`;
+  dl.setAttribute('aria-label', t + ' 곡 폴더째 내려받기(.zip)');
+  dl.addEventListener('click', () => libDownload(s, all, true)); return dl;
 }
 // 403번: 목록으로 보기 — 한 줄에 곡 이름·파일 수 · 음 수정·공유 전 · 마지막 저장 · ⬇ · ▶ (줄을 누르면 곡 페이지)
 function libRow(s, n) {
@@ -19621,8 +19671,7 @@ function libRow(s, n) {
   if (sum && sum.edits) { const c = tipNode('span', 'lib-chip ed'); c.innerHTML = IC('pencil'); c.append(' 음 수정 ' + sum.edits); ch.append(c); }
   if (sum && sum.sinceShare) ch.append(tipNode('span', 'lib-chip un', '공유 전 ' + sum.sinceShare));
   m.append(ic, tt, ch, tipNode('span', 'lib-saved', sum && sum.saved ? libWhen(sum.saved) + (sum.by ? ' · ' + sum.by : '') : ''));
-  const dl = tipNode('button', 'lib-dl'); dl.type = 'button'; dl.innerHTML = IC('download'); dl.title = s.full ? `총보 PDF 내려받기 (${s.full.name})` : `파트보 ${s.parts.length}개 내려받기 (.zip)`; dl.setAttribute('aria-label', t + (s.full ? ' 총보 내려받기' : ' 파트보 모두 내려받기'));
-  dl.addEventListener('click', () => s.full ? libDownload(s, [s.full]) : libDownload(s, s.parts, true));
+  const dl = libDlBtn(s, t);
   const go = tipNode('button', 'lib-go'); go.type = 'button'; go.innerHTML = IC('play'); go.title = (s.full ? '총보' : '파트보') + ' 바로 열기' + (libPicked(s).length ? ` (고른 파트보 ${libPicked(s).length}개와 함께)` : ''); go.setAttribute('aria-label', t + ' 바로 열기');
   go.addEventListener('click', () => libOpen(s, s.full ? 'auto' : 'parts'));
   li.append(m, dl, go); return li;
@@ -19641,6 +19690,7 @@ function libConcertSongs() {
 function libRender() {
   libTab(LIB.tab);
   if (!libOn() || LIB.tab !== 'lib') return;
+  libTokRender();
   const lv = libIsList(); $('libHome').classList.toggle('lib-listv', lv); for (const b of $('libViewSeg').querySelectorAll('button')) b.setAttribute('aria-pressed', String((b.dataset.v === 'list') === lv));   // 403번
   const songs = LIB.songs, sub = $('libSub'); sub.textContent = '';
   sub.insertAdjacentHTML('beforeend', IC(LIB.priv === false ? 'triangle-alert' : 'lock'));
@@ -20204,15 +20254,49 @@ function libTopbar() { const b = $('tbLib'); if (!b) return; const on = !!(LIB.c
 // 위 탭: [악보 보관함 | 이 기기에서 열기]. 보관함 탭이면 첫 화면·[악보 파일] 창이 보관함 한 쪽(연주회 목록·최근 연 악보·올리기 칸은 숨김)
 function libTab(t) {
   const on = libOn();
-  if (!t) t = libLs('tab') || (libLs('bad') ? 'files' : 'lib');
-  if (!on) t = 'files';
+  if (!t) t = on ? libLs('tab') || (libLs('bad') ? 'files' : 'lib') : 'files';
+  if (!on && !LIB.wantTok) t = 'files';   // 404번: 토큰이 없으면 [관리자 · 악보 보관함]을 누른 때만 보관함(토큰 넣기) 화면
   LIB.tab = t;
-  document.body.classList.toggle('lib-on', on); document.body.classList.toggle('lib-tab', t === 'lib');
+  document.body.classList.toggle('lib-on', on); document.body.classList.toggle('lib-tab', t === 'lib'); document.body.classList.toggle('lib-notok', !on && t === 'lib');
   const tabs = $('lvTabs'); if (!tabs) return;
-  tabs.hidden = !on; $('libView').hidden = t !== 'lib';
+  tabs.hidden = !on && !LIB.wantTok; $('libView').hidden = t !== 'lib'; $('lvLibAdmin').hidden = on || !!LIB.wantTok;
+  libTokRender();
   $('lvTabLib').setAttribute('aria-pressed', String(t === 'lib')); $('lvTabFiles').setAttribute('aria-pressed', String(t !== 'lib'));
 }
-function libGo(t) { libLs('tab', t); libTab(t); if (t === 'lib') libLoad(false); }
+function libGo(t) { if (!libOn()) { LIB.wantTok = t === 'lib'; libTab(t); if (t === 'lib') setTimeout(() => { try { $('libTokIn').focus({ preventScroll: true }); } catch (e) {} }, 0); return; } libLs('tab', t); libTab(t); if (t === 'lib') libLoad(false); }
+// 404번: 보관함 화면의 액세스 토큰 — 저장돼 있으면 상태 줄(가린 토큰·연결 상태·[바꾸기]·[지우기]), 없으면(또는 [바꾸기]) 입력창
+function libTokRender() {
+  const box = $('libTok'); if (!box) return;
+  const tok = ghToken(), edit = !tok || !!LIB.tokEdit;
+  $('libTokSt').hidden = edit; $('libTokForm').hidden = !edit; $('libTokCancel').hidden = !tok;
+  $('libTokH').textContent = tok ? '액세스 토큰 바꾸기' : 'GitHub 액세스 토큰 넣기';
+  for (const e of box.querySelectorAll('.lib-tok-repo')) e.textContent = libRepo();
+  if (edit) return;
+  $('libTokMask').textContent = tok.length > 14 ? tok.slice(0, tok.indexOf('_', 7) > 0 ? tok.indexOf('_', 7) + 1 : 4) + '…' + tok.slice(-4) : '…' + tok.slice(-4);
+  const c = $('libTokConn'), st = LIB.busy ? ['', '보관함 확인 중…'] : LIB.code === 401 ? ['err', '토큰이 맞지 않거나 기간이 끝났어요 — [바꾸기]로 새 토큰을 넣어 주세요.'] : LIB.code === 403 || LIB.code === 404 ? ['err', `이 토큰으로 보관함 저장소(${libRepo()})를 열 수 없어요 — 토큰의 저장소 선택에 보관함을 더하거나 [바꾸기].`] : LIB.err ? ['warn', LIB.offline ? '인터넷에 연결하지 못했어요.' : LIB.err] : LIB.at ? (LIB.canWrite === false ? ['warn', `보관함 연결됨 · 곡 ${LIB.songs.length} · 이 토큰은 읽기만 돼요(Contents: Read and write 필요)`] : ['ok', `보관함 연결됨 · 곡 ${LIB.songs.length}`]) : ['', ''];
+  c.className = 'lib-tok-c' + (st[0] ? ' ' + st[0] : ''); c.textContent = st[1];
+  $('libTokSt').classList.toggle('bad', st[0] === 'err');
+}
+function libTokMsg(t, ok) { const m = $('libTokMsg'); m.textContent = t || ''; m.classList.toggle('ok', !!ok); }
+function libTokSave() {
+  const v = $('libTokIn').value.trim().replace(/^(Bearer|token)\s+/i, '');
+  if (!v) { libTokMsg('토큰을 붙여 넣어 주세요.'); $('libTokIn').focus(); return; }
+  if (/\s/.test(v) || v.length < 20) { libTokMsg('토큰이 아닌 것 같아요. github_pat_로 시작하는 긴 글자를 통째로 붙여 넣어 주세요.'); return; }
+  try { localStorage.setItem(GH_TOKEN_KEY, v); } catch (e) { libTokMsg(storeFailMsg(e, '토큰을')); return; }
+  $('libTokIn').value = ''; libTokMsg(''); LIB.tokEdit = false; LIB.wantTok = false; LIB.at = 0; LIB.err = ''; LIB.code = 0; libLs('bad', null); libLs('tab', 'lib');
+  ghSaveVis(); libGo('lib');   // 탭·[저장] 칸 단추를 맞추고 보관함을 다시 받음 — 결과는 상태 줄에
+  showMsg('액세스 토큰을 이 기기에 저장했습니다. 보관함을 확인합니다.');
+}
+$('lvLibAdminBtn').addEventListener('click', () => libGo('lib'));
+$('libTokSave').addEventListener('click', libTokSave);
+$('libTokIn').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); libTokSave(); } });
+$('libTokChange').addEventListener('click', () => { LIB.tokEdit = true; libTokMsg(''); libTokRender(); try { $('libTokIn').focus(); } catch (e) {} });
+$('libTokCancel').addEventListener('click', () => { LIB.tokEdit = false; $('libTokIn').value = ''; libTokMsg(''); libTokRender(); });
+$('libTokClear').addEventListener('click', () => {
+  if (!confirm('이 기기에 넣어 둔 액세스 토큰을 지울까요?\n지우면 이 기기에서는 토큰을 다시 넣기 전까지 악보 보관함과 공유 저장소 저장을 쓸 수 없습니다. (GitHub의 토큰 자체는 그대로입니다)')) return;
+  try { localStorage.removeItem(GH_TOKEN_KEY); } catch (e) {}
+  LIB.tokEdit = false; LIB.wantTok = true; LIB.at = 0; LIB.err = ''; LIB.code = 0; ghSaveVis(); libTab('lib'); libTokMsg('이 기기의 액세스 토큰을 지웠습니다.', true);
+});
 function libShow(folder) { setFiles(true); libGo('lib'); if (folder) { const go = () => { if (LIB.songs.some(s => s.folder === folder)) libShowSong(folder); }; if (LIB.busy) LIB.busy.then(go); else go(); } }
 $('lvTabLib').addEventListener('click', () => libGo('lib'));
 $('lvTabFiles').addEventListener('click', () => libGo('files'));
@@ -20394,7 +20478,7 @@ window.__libT = {   // 399번 시험용: 보관함 곡 고치기·상태 보기
   conf: () => LIB.conf ? { n: LIB.conf.list.length, by: LIB.conf.by, folder: LIB.conf.folder } : null, take: () => libConfTake(),
   st: () => ({ st: LIB.st, chip: $('libChip').hidden ? '' : $('libChip').textContent, sync: LIB.cur ? libSyncGet(LIB.cur.folder) : null, dirty: !!LIB.dirty, timer: !!LIB.timer, saving: !!LIB.saving, songTitle: state.title })
 };
-window.__lib = () => ({ on: libOn(), tab: LIB.tab, repo: LIB.repo || libRepo(), err: LIB.err, code: LIB.code, songs: LIB.songs.map(s => ({ folder: s.folder, full: s.full ? s.full.name : '', parts: s.parts.map(p => p.inst + '|' + p.fam) })), cur: LIB.cur, song: LIB.song, cached: [...LIB.cached], cards: [...document.querySelectorAll('#libGrid .lib-card .lib-t, #libGrid .lib-row .lib-t')].map(e => e.textContent), view: libIsList() ? 'list' : 'card', cc: [...document.querySelectorAll('#libCcGrid .lib-card .lib-t')].map(e => e.textContent), shown: !$('libView').hidden && $('libView').offsetParent !== null, tbLib: !$('tbLib').hidden, lastDl: LIB.lastDl || '' });
+window.__lib = () => ({ on: libOn(), tab: LIB.tab, repo: LIB.repo || libRepo(), err: LIB.err, code: LIB.code, songs: LIB.songs.map(s => ({ folder: s.folder, full: s.full ? s.full.name : '', parts: s.parts.map(p => p.inst + '|' + p.fam) })), cur: LIB.cur, song: LIB.song, cached: [...LIB.cached], cards: [...document.querySelectorAll('#libGrid .lib-card .lib-t, #libGrid .lib-row .lib-t')].map(e => e.textContent), view: libIsList() ? 'list' : 'card', tok: $('libTokSt').hidden ? ($('libTokForm').hidden ? '' : 'form') : 'saved', admin: !$('lvLibAdmin').hidden, cc: [...document.querySelectorAll('#libCcGrid .lib-card .lib-t')].map(e => e.textContent), shown: !$('libView').hidden && $('libView').offsetParent !== null, tbLib: !$('tbLib').hidden, lastDl: LIB.lastDl || '' });
 
 // ---------- PDF 읽기 ----------
 // 362번: 알림은 악보 위에 겹쳐 뜨고(화면을 밀지 않음) 몇 초 뒤 저절로 사라짐 — 마우스를 올리면 기다림, 누르면 바로 닫힘.
@@ -23593,7 +23677,7 @@ document.querySelectorAll('#fullHelp .hp-go').forEach(b => b.addEventListener('c
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-28 12:15';
+const APP_VERSION = '2026-12-28 12:26';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();

@@ -34,10 +34,10 @@ const otherDevice = (fn, msg) => { const files = new Map(headFiles()), p = SONG 
   F.set('_보관함.json', Buffer.from(JSON.stringify(I, null, 1)));
   G.head = newCommit(newTree(F), null, '악보 보관함 시작 · PC', ago(200)); }
 const CONCERT = { format: 'hapju-concert', v: 1, saved: ago(30), title: '2027 정기연주회', date: '2027-03-14', note: '', songs: [{ title: '아름다운 나라', file: '', note: '' }, { title: '월광', file: '', note: '' }, { title: '홀로아리랑', file: '', note: '' }] };
-async function setup(b, w, h, mobile) {
+async function setup(b, w, h, mobile, noTok) {
   const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: !!mobile, hasTouch: !!mobile, colorScheme: 'light', acceptDownloads: true, locale: 'ko-KR' });
   const p = await ctx.newPage(); p.on('dialog', d => d.accept()); p.on('pageerror', e => console.log('PAGEERR', e.message));
-  await p.addInitScript(() => { try { localStorage.setItem('hapju-tips-edit', '1'); localStorage.setItem('hapju-gh-token', 'manual-token'); } catch (e) {} });
+  await p.addInitScript(t => { try { localStorage.setItem('hapju-tips-edit', '1'); if (t) localStorage.setItem('hapju-gh-token', t); } catch (e) {} }, noTok ? '' : 'github_pat_11MANUAL0000_manualmanualmanual7f3K');
   await p.route(/^https:\/\/(?!cdn\.jsdelivr|fonts\.)/, r => r.abort());
   await p.route('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/**', r => { const f = r.request().url().split('pdfjs-dist@4.10.38/')[1].replace('.min.mjs', '.mjs'); r.fulfill({ path: __SWR + '/web/node_modules/pdfjs-dist/' + f, contentType: 'text/javascript' }); });
   await p.route('https://fonts.googleapis.com/**', r => r.fulfill({ contentType: 'text/css', body: "@font-face{font-family:'Outfit';font-weight:100 900;font-display:swap;src:url(https://fonts.gstatic.com/outfit.woff2) format('woff2')}" }));
@@ -128,5 +128,11 @@ const pdf = (name, pre) => ({ name, mimeType: 'application/pdf', buffer: S(pre) 
   await p.evaluate(() => document.getElementById('libNew').scrollIntoView({ block: 'center' })); await p.waitForTimeout(400); await msgOff(p);
   await el(p, '#libNew', '68_lib_new', 8);
   await p.close();
+  if (want('75_lib_token')) {   // 404번: 토큰 없는 기기 — [관리자 · 악보 보관함] → 토큰 입력창
+    const q = await setup(b, 1280, 800, false, true);
+    await q.click('#lvLibAdminBtn'); await q.waitForSelector('#libTokForm:not([hidden])'); await q.evaluate(() => document.getElementById('libTokIn').blur()); await q.waitForTimeout(300);
+    await clip(q, '75_lib_token', ['#lvTabs', '#libTokForm'], 12);
+    await q.close();
+  }
   await b.close();
 })();

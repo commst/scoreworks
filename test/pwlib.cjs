@@ -120,9 +120,9 @@ const CORS = { 'access-control-allow-origin': '*' };
   ok((await L(q)).lastDl === '아름다운나라.zip' && z[0] === 'OK' && z[1].split('|').sort().join() === Object.keys(FILES).filter(k => k.startsWith('아름다운나라/')).sort().join(), '[모두 받기]: zip(곡 폴더·파트보/ 그대로, CRC 맞음) ' + z.join(' '));
   await q.click('.lib-crumb .lib-back');
   [dw] = await Promise.all([q.waitForEvent('download'), q.click('#libGrid .lib-card:has-text("연습곡") .lib-dl')]); await dw.saveAs('/tmp/pwlib-dl2.zip'); z = zipOk('/tmp/pwlib-dl2.zip');
-  ok(z[0] === 'OK' && z[1].split('|').length === 2, '카드 ⬇(파트보만 있는 곡): 파트보 zip ' + z.join(' '));
+  ok(z[0] === 'OK' && z[1].split('|').length === 2, '카드 ⬇(파트보만 있는 곡): 곡 폴더째 zip(파트보 둘) ' + z.join(' '));
   [dw] = await Promise.all([q.waitForEvent('download'), q.click('#libGrid .lib-card:has-text("아름다운나라") .lib-dl')]);
-  ok((await L(q)).lastDl === '아름다운나라_총보.pdf', '카드 ⬇: 총보 PDF');
+  ok((await L(q)).lastDl === '아름다운나라.zip', '카드 ⬇: 곡 폴더째 zip(404번 — 총보 + 파트보)');
   await q.screenshot({ path: '/tmp/pwlib-dl.png' });
   // 9. 인터넷 없음: 지난 목록 + 받아 둔 곡만
   mode = 'off'; const o = await newPage(); await o.waitForTimeout(800); s = await L(o);
