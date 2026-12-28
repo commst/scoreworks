@@ -7,6 +7,11 @@ function readWav(p) { const b = fs.readFileSync(p), dv = new DataView(b.buffer, 
 const T0 = Date.now();
 const REFP = process.env.REF || (process.env.PFEVAL || '/tmp/pfeval') + '/ref'; const ref = readWav(REFP + '.wav'), refJ = JSON.parse(fs.readFileSync(REFP + '.json'));
 const R = F.pfRefFeatures(F.pfResampler(ref.sr).push(ref.y));
+// 411번: 타악만 나오는 칸(R.weak) — 앱은 악보에서 만들고(pfWeakFrames), 여기서는 render.cjs INFO=1이 만든 <기준>.info.json으로
+const INFO = process.env.REFINFO || (fs.existsSync(REFP + '.info.json') ? REFP + '.info.json' : '');
+if (INFO) { const inf = JSON.parse(fs.readFileSync(INFO)), w = new Uint8Array(R.n);
+  for (let j = 0; j < R.n; j++) { const { i } = F.pfBarAt(refJ.barTimes, refJ.total, j * F.PF_DT + F.PF_N / 2 / F.PF_FS), b = inf.bars[refJ.barTimes[i].idx]; w[j] = b && b.lines.every(l => inf.roles[l] === 'perc') ? 1 : 0; }
+  R.weak = w; }
 const tRef = Date.now() - T0;
 let live = livePath.endsWith('.f32') ? { y: new Float32Array(fs.readFileSync(livePath).buffer.slice(0)), sr: 48000 } : readWav(livePath);
 const liveBT = liveJson !== '-' ? JSON.parse(fs.readFileSync(liveJson)) : null;
@@ -20,7 +25,7 @@ if (P.length) { let parts = [], last = 0, sr = live.sr; for (const [t, d] of P) 
 const unpause = t => { let s = 0; for (const [pt, d] of P) { if (t >= pt + s + d) s += d; else if (t >= pt + s) return { t: pt, paused: true }; } return { t: t - s, paused: false }; };
 if (noiseDb !== 'none') { let rms = 0; for (let i = 0; i < live.y.length; i += 7) rms += live.y[i] * live.y[i]; rms = Math.sqrt(rms / (live.y.length / 7)); const a = rms * Math.pow(10, +noiseDb / 20) * 1.7; let s = 12345; for (let i = 0; i < live.y.length; i++) { s = (s * 1103515245 + 12345) & 0x7fffffff; live.y[i] += a * ((s / 0x7fffffff) * 2 - 1); } }
 // 흘려 넣기(마이크처럼 2048 표본씩)
-const rs = F.pfResampler(live.sr), L = F.pfLive(), tr = F.pfTracker(R);
+const rs = F.pfResampler(live.sr), L = F.pfLive(), tr = F.pfTracker(R, JSON.parse(process.env.TOPT || '{}'));
 const refI = n => { const i = refJ.barTimes.findIndex(b => b.number === n); return Math.max(0, i); };
 const j0 = Math.max(0, Math.round((refJ.barTimes[refI(+startBar)].abs - F.PF_N / 2 / F.PF_FS) / F.PF_DT));
 tr.start(j0);

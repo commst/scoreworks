@@ -8,3 +8,13 @@
 2. `node test/pffollow/eval.mjs <연주.wav> <연주.json> [잡음 dB] ["멈춤시각:초,…"]` — 마디 오차(반 마디·한 마디 안 %). `REF=<접두어>`로 기준 바꿈, `SEG="0-120,100-400"`(앞으로 되돌아가 다시 연주)
 3. 실제 음원: `ffmpeg -i <샘플 저장소>/audio/frontier-voices-from-the-east.mp3 -ac 1 -ar 48000 -f f32le $PFEVAL/rec48.f32` → `node test/pffollow/eval.mjs $PFEVAL/rec48.f32 -` → `cp $PFEVAL/last.out.json $PFEVAL/rec.online.json` → `node --max-old-space-size=4000 test/pffollow/offline.mjs`(끝까지 듣고 맞춘 길과 견줌)
 4. 앱 화면(가짜 마이크): `node test/pwperform.cjs 9203ad49 $PFEVAL/s100.wav pc all /tmp/pf_pc 40`
+
+## 늘봄 실제 녹음 시험 (411번, 12-28)
+
+사용자가 준 늘봄 합주 녹음(2026-12-19 프론티어 4:59·미락흘 9:08 — 저장소에 넣지 않음, 프로젝트 파일에 있음)으로 잼. 정답 자리는 사람이 찍은 것이 아니라 `offline.mjs`(끝까지 다 듣고 맞춘 길).
+
+1. 기준: `NOALL=1 INFO=1 node test/pffollow/render.cjs <총보 접두어> $PFEVAL/ref '{}' '{"sReverb":"0","sStereo":false}'` — `INFO=1`이 만든 `ref.info.json`이 있으면 `eval.mjs`가 타악만 칸(`R.weak`)을 만들어 줌(앱은 `pfWeakFrames`)
+2. 녹음: `ffmpeg -i 녹음.m4a -ac 1 -ar 48000 -f f32le $PFEVAL/rec48.f32` → 3번(실제 음원)과 같게 `eval.mjs … -` → `rec.online.json` → `offline.mjs`
+3. `TOPT='{"need":2,"margin":0.1,"hold":0}'`처럼 따라가기 값을 바꿔 견줄 수 있음(far 400·free 200·need 4·margin 0.15·hold 60 칸)
+
+결과(1마디 안 / 태블릿 세로 맞는 쪽 시간): 409판 프론티어 82% / 88% · 미락흘 88% / 89%(시작 4초 만에 126마디로 건너뛰어 47초) → 411판 86% / 94% · 98% / 99%. 앱이 만든 소리(100%·70%·빠르기 바꿈 100%, 잡음+멈춤 97.4 → 98.8%, 되돌아가기 99%, 쉼 없이 140초 되돌아가기 98.9 → 98.2%)와 프론티어 음반 녹음(91.3% / 96.4%)은 그대로.

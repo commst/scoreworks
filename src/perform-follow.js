@@ -152,11 +152,16 @@ export function pfSearch(R, W, L0 = 0.12, L2 = 0.12) {
 //   연주가 쉬는 동안: 기준도 쉬는 곳(쉼표·내 악기가 쉬는 마디)이면 방금 잰 빠르기로 세며 나아가고, 기준이 소리 나는 곳이면 멈춰 기다림
 //   쉬다가 다시 소리가 나면: 기준의 쉼 구간 끝(들어가는 마디)으로 바로 건너뛸 수 있음 — 쉬는 마디를 세지 않고 들어와도 맞춤
 //   빠르기(rate): 최근 8초 동안 자신 있게 맞춘 칸으로 잰 '기준 칸 / 연주 칸'. 처음 값은 opt.rate(연습 빠르기 비율, 기본 1)
+//   411번 먼 건너뜀 막기(늘봄 실제 녹음 미락흘·프론티어 12-28): 끊김 없이 이어 연주하는 동안 20초(opt.far 칸) 넘게 떨어진 곳으로는
+//     ① 지금 자리가 타악만·쉼(R.weak·R.sil — 음 높이로 자리를 잡을 수 없는 곳)이면 건너뛰지 않고(빠르기대로 이어 감)
+//     ② 그 밖에는 더 잘 맞아야(0.1 → 0.15) 하고 네 번(약 4초) 이어 나와야 건너뜀 + 건너뛴 뒤 3초는 '자신 없음'(쪽을 바로 넘기지 않게)
+//     2.5초 넘게 조용했던 뒤 10초(지휘자가 멈췄다가 다른 마디부터) · 자리를 놓쳤을 때(칸당 값 0.62 넘음)는 예전처럼 두 번이면 건너뜀
 export function pfTracker(R, opt = {}) {
   const n = R.n, L0 = opt.stay ?? 0.12, L2 = opt.skip ?? 0.12, WB = opt.back ?? 60, WF = opt.fwd ?? 600, LS = opt.restJump ?? 0.3;
   let A = new Float64Array(n).fill(Infinity), B = new Float64Array(n).fill(Infinity), lo = 0, hi = -1, best = 0, cost = 0.5, steps = 0;
   let rate = opt.rate || 1, acc = 0, silN = 0, qzN = 0, wake = 0, rel = 0, relCand = -1; const hist = [], ring = [], own = [];
-  const RW = 60; let jumpN = 0, fr = 0;
+  const RW = 60, WK = R.weak || null; let jumpN = 0, fr = 0, relN = 0, quiet = 0, free = 0, hold = 0; const ownJ = [];
+  const FAR = opt.far ?? 400, FREE = opt.free ?? 200, NEED = opt.need ?? 4, MARGIN = opt.margin ?? 0.15, HOLD = opt.hold ?? 60;
   const near = j => { const e = Math.min(n - 1, j + 8); for (let x = j; x <= e; x++) if (R.sil[x]) return true; return false; };   // 0.4초 안에 기준이 쉬는가(소리 끝 울림만 지나가게 — 길게 보면 다음 숨 쉬는 쉼표까지 앞질러 감)
   const self = {
     get pos() { return best; }, get cost() { return cost; }, get steps() { return steps; }, get rate() { return rate; }, get jumps() { return jumpN; },
@@ -165,10 +170,11 @@ export function pfTracker(R, opt = {}) {
       for (let j = lo; j <= hi; j++) A[j] = Infinity;
       j0 = Math.max(0, Math.min(n - 1, j0 | 0)); lo = Math.max(0, j0 - 4); hi = Math.min(n - 1, j0 + spread);
       for (let j = lo; j <= hi; j++) A[j] = Math.abs(j - j0) * 0.01;
-      best = j0; cost = 0.5; steps = 0; acc = 0; silN = 99; qzN = 0; wake = 0; hist.length = 0; ring.length = 0; own.length = 0; rel = 0; relCand = -1;
+      best = j0; cost = 0.5; steps = 0; acc = 0; silN = 99; qzN = 0; wake = 0; hist.length = 0; ring.length = 0; own.length = 0; ownJ.length = 0; rel = 0; relCand = -1; relN = 0; quiet = 0;
     },
     step(q) {
       fr++; if (hi < lo) self.start(0);
+      if (q.sil) { if (++quiet >= 50) free = FREE; } else { quiet = 0; if (free > 0) free--; }   // 2.5초 넘게 조용했으면 그 뒤 10초는 멀리도 쉽게 다시 찾음
       if (q.sil) {
         silN++;
         if (R.sil[best]) {   // 둘 다 쉼: 잰 빠르기로 셈(줄 전체를 s칸 밂)
@@ -201,12 +207,19 @@ export function pfTracker(R, opt = {}) {
       const T = A; A = B; B = T; lo = nlo; hi = nhi;
       for (let j = lo; j <= hi; j++) A[j] -= mn;
       const dd = pfDist(R, bj, q); cost = cost * 0.95 + dd * 0.05; best = bj; steps++;
+      if (hold > 0) { hold--; if (cost < 0.51) cost = 0.51; }   // 멀리 건너뛴 직후 3초: '자신 없음'으로 보여 쪽을 바로 넘기지 않음
       // 다시 찾기(1초마다): 방금 3초의 연주를 기준 전체와 견줘, 지금 길보다 훨씬 잘 맞는 곳이 두 번 이어 나오면 그리로(앞 마디로 되돌아가 다시 연주·건너뜀·놓침)
-      if (!q.sil) { ring.push(q); own.push(dd); if (ring.length > RW) { ring.shift(); own.shift(); } }
+      if (!q.sil) { ring.push(q); own.push(dd); ownJ.push(bj); if (ring.length > RW) { ring.shift(); own.shift(); ownJ.shift(); } }
       const ownC = ring.length === RW ? own.reduce((a, x) => a + x, 0) / RW : 0;
       if (opt.reloc !== false && ++rel >= 20 && ring.length === RW) {
         rel = 0; const f = pfSearch(R, ring, L0, L2);
-        if (f && f.c < ownC - 0.1 && Math.abs(f.j - bj) > 40) { if (relCand >= 0 && Math.abs(f.j - relCand) < 30) { self.start(f.j, 6); relCand = -1; jumpN++; return best; } relCand = f.j; } else relCand = -1;
+        const far = !!f && Math.abs(f.j - bj) > FAR && free <= 0;
+        let weak = 0; if (far) { for (const x of ownJ) if (R.sil[x] || WK && WK[x]) weak++; weak /= ownJ.length; }
+        const strict = far && ownC <= 0.62;
+        if (f && !(far && weak > 0.5) && f.c < ownC - (strict ? MARGIN : 0.1) && Math.abs(f.j - bj) > 40) {
+          relN = relCand >= 0 && Math.abs(f.j - relCand) < 30 ? relN + 1 : 1; relCand = f.j;
+          if (relN >= (strict ? NEED : 2)) { self.start(f.j, 6); relCand = -1; relN = 0; jumpN++; if (strict) { hold = HOLD; cost = Math.max(cost, 0.51); } return best; }
+        } else { relCand = -1; relN = 0; }
       }
       // 빠르기 재기: 소리 나는 칸에서 잘 맞는 동안의 기울기
       if (!q.sil && !R.sil[bj] && dd < 0.45) { hist.push([fr, bj]); while (hist.length && fr - hist[0][0] > 160) hist.shift(); if (hist.length > 40 && fr - hist[0][0] > 60) { const r = (bj - hist[0][1]) / (fr - hist[0][0]); rate = Math.max(0.3, Math.min(2.5, rate * 0.9 + r * 0.1)); } }

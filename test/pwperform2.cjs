@@ -35,10 +35,14 @@ const enter = async p => { const vis = await p.evaluate(() => { const b = docume
   ok(await p.evaluate(() => JSON.parse(localStorage.getItem('hapju-perform')).src === 'hand'), '설정 저장');
   const top = await p.evaluate(() => { const r = document.getElementById('pfTop').getBoundingClientRect(); return { h: r.height }; });
   ok(top.h <= 64, `위 막대 한 줄(높이 ${Math.round(top.h)}px)`);
-  // 지금 마디: 회색, 선·꼬리표 없음
+  // 지금 마디(410번): 마디는 칠하지 않고 마디 위 가운데 작은 쪽빛 ▼ 마커만(사용자 12-28), 자신 없음이면 흐리게
   await p.evaluate(() => { const P = window.__pf.PF; P.src = 'beat'; window.__pf.setPos(3, 0.5); });
-  const hl = await p.evaluate(() => { const e = document.getElementById('pfHl'), cs = getComputedStyle(e); return { hid: e.hidden, bg: cs.backgroundColor, kids: e.children.length, ol: cs.outlineStyle }; });
-  ok(!hl.hid && /rgba\(0, 0, 0, 0\.08\)/.test(hl.bg) && hl.kids === 0 && hl.ol === 'none', `지금 마디 = 회색만(${hl.bg}, 자식 ${hl.kids})`);
+  const hl = await p.evaluate(() => { const e = document.getElementById('pfHl'), cs = getComputedStyle(e), m = getComputedStyle(e, '::before'), a = e.getBoundingClientRect();
+    return { hid: e.hidden, bg: cs.backgroundColor, kids: e.children.length, ol: cs.outlineStyle, mc: m.borderTopColor, mw: parseFloat(m.borderLeftWidth) + parseFloat(m.borderRightWidth), mh: parseFloat(m.borderTopWidth), op: m.opacity, bw: a.width }; });
+  ok(!hl.hid && /rgba\(0, 0, 0, 0\)|transparent/.test(hl.bg) && hl.kids === 0 && hl.ol === 'none', `지금 마디 = 칠하지 않음(${hl.bg}, 자식 ${hl.kids})`);
+  ok(/rgb\(52, 70, 168\)/.test(hl.mc) && hl.mw <= 16 && hl.mh <= 12 && hl.op === '1', `마디 위 작은 마커(${hl.mc} ${hl.mw}×${hl.mh}px, 마디 폭 ${Math.round(hl.bw)}px)`);
+  const shy = await p.evaluate(() => { const pf = document.getElementById('pf'), o = pf.dataset.st; pf.dataset.st = 'unsure'; const v = getComputedStyle(document.getElementById('pfHl'), '::before').opacity; pf.dataset.st = o; return v; });
+  ok(+shy < 0.5, `자신 없음이면 마커 흐리게(${shy})`);
   ok(await p.evaluate(() => /^\d+마디$/.test(document.getElementById('pfChipBar').textContent)), '상태 칩에 지금 마디');
   // 막대 숨기면 구석 점
   await p.waitForTimeout(3900);
