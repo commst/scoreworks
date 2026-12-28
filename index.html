@@ -2361,6 +2361,14 @@ body.pf-on { overflow: hidden; }
 .ink-svg .ink-hl { mix-blend-mode: multiply; }
 .pf.dark .ink-svg { filter: brightness(.9); }
 .pf.pf-memo.pf-ink .pf-pg { cursor: crosshair; touch-action: none; }
+.ink-svg.ink-clip { overflow: hidden; }
+body.sv-ink #svWrap .sv-page { cursor: crosshair; } body.sv-ink-er #svWrap .sv-page { cursor: cell; }
+.memo-modebar.has-ink { flex-wrap: wrap; } .memo-modebar .memo-mode-h { flex: 1 1 260px; }
+.sv-inkbar.pf-mb-tools { flex-basis: 100%; order: 3; } .sv-inkbar.pf-ink-syms { flex-basis: 100%; order: 4; }
+.sv-inkbar .pf-ink-seg { background: #F4EEC6; } .sv-inkbar .pf-ink-seg button { color: #3B3420; min-height: 36px; } .sv-inkbar .pf-ink-seg button[aria-pressed="true"] { background: #7446C8; color: #fff; }
+.sv-inkbar .pf-ink-cols button { width: 30px; height: 30px; border-color: rgba(0, 0, 0, .18); } .sv-inkbar .pf-ink-cols button[aria-pressed="true"] { border-color: #fff; }
+.sv-inkbar .pf-ink-ws button { width: 34px; height: 34px; border-color: rgba(0, 0, 0, .2); } .sv-inkbar .pf-ink-ws button i { background: #3B3420; } .sv-inkbar .pf-ink-ws button[aria-pressed="true"] { background: #fff; border-color: #7446C8; }
+.sv-inkbar .pf-ink-undo { min-height: 34px; min-width: 40px; } .sv-inkbar.pf-ink-syms button { border-color: rgba(0, 0, 0, .2); width: 42px; height: 38px; }
 .pf.pf-memo.pf-ink-er .pf-pg { cursor: cell; }
 .pf-mb-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .pf-ink-seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 12px; background: rgba(255, 255, 255, .08); }
@@ -2961,7 +2969,7 @@ body.lib-notok #libTok { margin-top: 8px; } body.lib-notok .lib-tok-form { margi
         [연주] 칸의 <b>반복할 때마다 빠르게</b>를 켜면 70%에서 시작해 한 바퀴마다 5%씩 빨라집니다.
         <span class="eg">빠른 대목 연습 → 구간 고르기로 41~48마디 → 반복할 때마다 빠르게 켜기 → 재생</span></dd>
       <dt>마디 메모 <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=37" target="_blank" rel="noopener" title="사용설명서 37쪽 열기">설명서 37쪽</a></dt>
-      <dd>마디마다 글을 남길 수 있습니다(예: 조금 빠르게, 홍길동, 이 마디는 무시). 원본·인식 악보 위에서 마우스를 잠깐 멈추면 옆에 <b>[메모 입력]</b>이 뜨고, 누르면 <b>그 자리에 바로</b> 씁니다(Enter로 마침, Shift+Enter 줄바꿈). 새 메모의 글자 색·크기·<b>글꼴</b>(기본·손글씨·붓글씨·명조·굵은 글씨)은 악보 칸 도구줄 <b>[📝 메모 ▾]</b>의 <b>메모 설정</b>에서 정하고, 쓰는 중 서식 줄의 <b>[가 기본 ▾]</b>로 메모마다 바꿉니다(글꼴은 처음 쓸 때 한 번 받음). 써 둔 메모(노란 쪽지)의 글을 누르면 그 자리에서 고치고, 글을 끌어 고른 뒤 위에 뜨는 서식 줄에서 색·크기를 누르면 <b>고른 부분만</b> 바뀝니다(안 고르면 메모 전체). 쪽지 왼쪽 <b>📝 손잡이</b>를 끌면 옮기고, 서식 줄의 ↺ 자리로 처음 자리, 🗑로 지웁니다. 휴대폰·태블릿은 [📝 메모 ▾] → <b>[✏️ 메모 쓰기]</b>를 켠 동안 악보를 누르는 곳에 메모가 써집니다. 같은 메뉴의 [메모 목록]에서 모아 보고(가기·고치기·▶ 여기부터), 마디 번호로 새로 쓸 수도 있습니다. 📝를 누를 때마다 새 메모가 생기므로 한 마디에 여러 개를 쓸 수 있고(정보 줄의 [📝 메모]도 누를 때마다 새 메모), 📝 손잡이로 끌어 다른 마디에 놓으면 그 마디의 메모가 됩니다. 메모는 이 기기에 저절로 저장되어 같은 악보를 다시 열면 그대로 있으며, 설정 파일·공유 설정에도 함께 들어가 단원들과 나눌 수 있습니다. <b>[💾 PDF에 메모 저장]</b>(같은 메뉴)은 연 PDF 파일 전체(모든 쪽·모든 악기)에 메모를 바로 저장하고(컴퓨터 크롬·엣지 — 처음 한 번 파일을 고쳐도 되는지 묻습니다. 휴대폰·사파리·파이어폭스는 새 파일 이름_메모.pdf로 내려받음), <b>[다른 이름으로 저장]</b>은 원래 PDF를 그대로 두고 새 PDF로 저장합니다. 그 PDF를 다시 열면 다른 기기에서도 메모를 고치고 지울 수 있습니다(다시 저장하면 지운 메모는 PDF에서도 빠짐). 재생에는 영향을 주지 않습니다. 고른 악기 PDF(인쇄 모양)에는 <b>[메모 넣기]</b>로 넣고 빼며(처음엔 넣음), MusicXML에는 내보내기 칸의 <b>[MusicXML에 마디 메모도 넣기]</b>를 켜면 마디 위 글로 들어갑니다.</dd>
+      <dd>마디마다 글을 남길 수 있습니다(예: 조금 빠르게, 홍길동, 이 마디는 무시). 원본·인식 악보 위에서 마우스를 잠깐 멈추면 옆에 <b>[메모 입력]</b>이 뜨고, 누르면 <b>그 자리에 바로</b> 씁니다(Enter로 마침, Shift+Enter 줄바꿈). 새 메모의 글자 색·크기·<b>글꼴</b>(기본·손글씨·붓글씨·명조·굵은 글씨)은 악보 칸 도구줄 <b>[📝 메모 ▾]</b>의 <b>메모 설정</b>에서 정하고, 쓰는 중 서식 줄의 <b>[가 기본 ▾]</b>로 메모마다 바꿉니다(글꼴은 처음 쓸 때 한 번 받음). 써 둔 메모(노란 쪽지)의 글을 누르면 그 자리에서 고치고, 글을 끌어 고른 뒤 위에 뜨는 서식 줄에서 색·크기를 누르면 <b>고른 부분만</b> 바뀝니다(안 고르면 메모 전체). 쪽지 왼쪽 <b>📝 손잡이</b>를 끌면 옮기고, 서식 줄의 ↺ 자리로 처음 자리, 🗑로 지웁니다. 휴대폰·태블릿은 [📝 메모 ▾] → <b>[✏️ 메모 쓰기]</b>를 켠 동안 악보를 누르는 곳에 메모가 써집니다. 같은 메뉴의 [메모 목록]에서 모아 보고(가기·고치기·▶ 여기부터), 마디 번호로 새로 쓸 수도 있습니다. 📝를 누를 때마다 새 메모가 생기므로 한 마디에 여러 개를 쓸 수 있고(정보 줄의 [📝 메모]도 누를 때마다 새 메모), 📝 손잡이로 끌어 다른 마디에 놓으면 그 마디의 메모가 됩니다. 메모는 이 기기에 저절로 저장되어 같은 악보를 다시 열면 그대로 있으며, 설정 파일·공유 설정에도 함께 들어가 단원들과 나눌 수 있습니다. <b>[💾 PDF에 메모 저장]</b>(같은 메뉴)은 연 PDF 파일 전체(모든 쪽·모든 악기)에 메모를 바로 저장하고(컴퓨터 크롬·엣지 — 처음 한 번 파일을 고쳐도 되는지 묻습니다. 휴대폰·사파리·파이어폭스는 새 파일 이름_메모.pdf로 내려받음), <b>[다른 이름으로 저장]</b>은 원래 PDF를 그대로 두고 새 PDF로 저장합니다. 그 PDF를 다시 열면 다른 기기에서도 메모를 고치고 지울 수 있습니다(다시 저장하면 지운 메모는 PDF에서도 빠짐). 재생에는 영향을 주지 않습니다. 고른 악기 PDF(인쇄 모양)에는 <b>[메모 넣기]</b>로 넣고 빼며(처음엔 넣음), MusicXML에는 내보내기 칸의 <b>[MusicXML에 마디 메모도 넣기]</b>를 켜면 마디 위 글로 들어갑니다. <b>펜으로 쓰기</b>: [✏️ 메모 쓰기]를 켜면 원본 악보 위 줄에 [글 · 펜 · 형광펜 · 기호 · 지우개]가 나와요 — 펜·형광펜으로 그리고, 숨표 V·늘임표·&lt; &gt;·pp~ff 같은 기호를 누른 곳에 찍고, 지우개·↶로 지우거나 되돌립니다(연주모드 [메모]와 같은 필기 — 어느 쪽에서 그려도 둘 다에 보여요).</dd>
     </dl>
     <h4 class="hp-h" id="hp-edit">④ 편집</h4>
     <dl>
@@ -3608,7 +3616,8 @@ body.lib-notok #libTok { margin-top: 8px; } body.lib-notok .lib-tok-form { margi
 
 <template id="histTpl">
   <section class="hday"><h3>12월 28일</h3>
-      <h4>기능 업데이트 <small>15</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>16</small></h4><ul class="hlist">
+        <li><details><summary>원본 악보 보기에서도 펜으로 쓰기</summary><p><b>[📝 메모 ▾] → [✏️ 메모 쓰기]</b>를 켜면 원본 악보 위 줄에 연주모드와 같은 <b>[글 · 펜 · 형광펜 · 기호 · 지우개]</b>가 나와요. 원본 악보 위에 그리고 기호를 찍으면 연주모드에서도 같은 자리에 보이고, 연주모드에서 그린 것도 여기 보여요. 악기 하나만 보기(오선 띠)에서는 그 오선 둘레에 그린 것만 보여요.</p></details></li>
         <li><details><summary>연주모드: 펜으로 쓰기 · 기호 찍기</summary><p>연주모드 <b>[메모]</b> 줄에 <b>[글 · 펜 · 형광펜 · 기호 · 지우개]</b>가 생겼어요. 펜·형광펜은 색과 굵기를 골라 악보 위에 그대로 그리고, 기호는 <b>숨표 V · 숨 · 늘임표 · 악센트 · &lt; &gt; · pp~ff · rit. · a tempo · 안경 · 동그라미 · ↑↓</b> 중에서 골라 누른 곳에 찍어요(오선 크기에 맞춰). 지우개는 누르거나 문지른 것을 지우고, <b>↶</b>로 되돌려요. 아이패드는 펜슬로 한 번 그리면 그 뒤 손가락으로는 그리지 않고 화면만 옮겨요. 그린 것은 악보 쪽 그 자리에 남아서 총보에 그린 것이 뽑은 내 파트에도 보이고, 글 메모처럼 이 기기·보관함에 저절로 저장되고 [단원에게 공유]에 함께 들어가요.</p></details></li>
         <li><details><summary>연주모드: 마커를 악기마다 · 마디 가운데에</summary><p>총보로 연주모드를 쓰면 지금 마디의 ▼를 <b>악기 오선마다</b> 하나씩, 그 마디의 <b>가운데 바로 위</b>에 찍어요. 어느 악기 줄을 보고 있어도 바로 옆에서 지금 마디를 찾을 수 있어요. 줄 첫 마디는 음자리표·조표 자리를 빼고 음표가 놓인 곳의 가운데에, 오선 바로 위에 음표가 있으면 그 위에 찍어요. 마커 크기는 오선 크기에 맞춰져요. 보기에서 고른 악기만 볼 때는 고른 악기마다, 들어갈 마디 ▽는 <b>내 악기 오선 위</b>에만 보여요.</p></details></li>
         <li><details><summary>연주모드: 지금 마디는 마디 위 작은 마커로</summary><p>연주모드에서 지금 마디를 회색으로 칠하지 않고, 마디 위 가운데에 <b>작은 쪽빛 ▼</b>만 보여 줘요. 마디를 칠하면 앱이 마디를 잘못 읽었을 때도 눈이 그리로 가서예요. 앱이 자리를 확신하지 못할 때(‘자신 없음’·‘놓침’)는 마커가 <b>흐려져요</b>. 내 악기가 쉬다가 들어갈 마디는 <b>속이 빈 ▽</b>로 보여요.</p></details></li>
@@ -13147,7 +13156,7 @@ function pfMemoSet(on) {
   on = !!on; if (on === PF.memo) return;
   if (!on) memoEndEdit(true);
   PF.memo = on; $('pf').classList.toggle('pf-memo', on); $('pfMemoBar').hidden = !on; $('pfMemoBtn').setAttribute('aria-pressed', String(on));
-  if (!on) { if (INK.live) pfInkCancel(); INK.pan = null; INK.undo = []; } pfInkUI();   // 413번 펜 필기 도구
+  if (!on) { if (INK.live) inkCancel(); INK.pan = null; INK.undo = []; } else inkBarTo('pf'); inkUI();   // 413번 펜 필기 도구
   if (on) {
     const k = pfMemoK(); pfT('pfMemoT', `메모 쓰는 중${state.bars[k] ? ' · ' + state.bars[k].number + '마디' : ''}`);
     const box = $('pfMemoChips'); box.textContent = '';
@@ -13226,71 +13235,84 @@ function pfInkPaint(force) {
 }
 function pfInkAt(host, cx, cy) { const p = +host.dataset.page, vp = PF.vps.get(p), bb = host.getBoundingClientRect(); if (!vp || !bb.width) return null; return { p, x: (cx - bb.left) / bb.width * vp.w, y: (cy - bb.top) / bb.height * vp.h, k: bb.width / vp.w }; }
 function pfInkMapAt(p, y) { const ms = pfInkMaps(p); if (ms.length === 1 && !ms[0].clip) return ms[0]; return ms.find(m => y >= m.clip.y0 && y <= m.clip.y1) || null; }
-// 기호 크기: 누른 곳에서 가까운 오선 높이(그 PDF 쪽 pt)
-function pfInkSymZ(m, x, y) {
-  const sc = PF.V && PF.V.sc, L = sc && sc.layouts && sc.layouts[m.page]; let best = null, bd = Infinity;
+// 그리기 엔진(연주모드·원본 악보 보기 함께): ctx = { src, page, scr(쪽 pt → 화면 px), conv(cx, cy) → 쪽 pt, svg() → 그릴 SVG, tf(쪽 → SVG 좌표 transform | ''), symZ(x, y), paint() }
+function inkLivePath() {
+  const L = INK.live; if (!L || !L.d) return; const NS = 'http://www.w3.org/2000/svg';
+  if (!L.el) { const svg = L.ctx.svg(), g = document.createElementNS(NS, 'g'); if (L.ctx.tf) g.setAttribute('transform', L.ctx.tf); svg.appendChild(g); L.el = inkEl({ t: L.tool, c: L.c, w: L.w, d: L.d }); g.appendChild(L.el); L.g = g; }
+  L.el.setAttribute('d', inkPathD(L.d));
+}
+function inkErase(x, y) {
+  const L = INK.live, v = inkHit(inkList(L.ctx.src, L.ctx.page), x, y, 9 / L.ctx.scr); if (!v) return;
+  const { id, ...o } = v; L.gone.push([id, o]); inkPut(id, null); INK.ver++; L.ctx.paint();
+}
+function inkStart(ev, ctx) {
+  ev.preventDefault(); try { ev.target.setPointerCapture(ev.pointerId); } catch (e) {}
+  const q = ctx.conv(ev.clientX, ev.clientY); if (!q) return; const base = { ctx, id: ev.pointerId, touch: ev.pointerType === 'touch', x0: ev.clientX, y0: ev.clientY };
+  if (INK.tool === 'sym') { INK.live = { ...base, tool: 'sym' }; return; }
+  if (INK.tool === 'er') { INK.live = { ...base, tool: 'er', gone: [] }; inkErase(q.x, q.y); return; }
+  INK.live = { ...base, tool: INK.tool, d: [Math.round(q.x * 10) / 10, Math.round(q.y * 10) / 10], c: INK.tool === 'hl' ? INK.hc : INK.c, w: INK.tool === 'hl' ? INK.hw[INK.w] : INK.pw[INK.w], el: null };
+  inkLivePath();
+}
+function inkMove(ev) {
+  const L = INK.live; if (!L || L.id !== ev.pointerId) return false; ev.preventDefault();
+  const evs = ev.getCoalescedEvents ? ev.getCoalescedEvents() : [];
+  for (const e of evs.length ? evs : [ev]) {
+    const q = L.ctx.conv(e.clientX, e.clientY); if (!q) continue;
+    if (L.tool === 'er') { inkErase(q.x, q.y); continue; }
+    if (!L.d) continue; const n = L.d.length; if (Math.hypot(q.x - L.d[n - 2], q.y - L.d[n - 1]) * L.ctx.scr < 1.5) continue;
+    if (n < 8000) L.d.push(Math.round(q.x * 10) / 10, Math.round(q.y * 10) / 10);
+  }
+  if (L.d && !L.raf) L.raf = requestAnimationFrame(() => { L.raf = 0; inkLivePath(); });
+  return true;
+}
+function inkCancel() { const L = INK.live; INK.live = null; if (!L) return; if (L.raf) cancelAnimationFrame(L.raf); if (L.g) L.g.remove(); if (L.gone && L.gone.length) { for (const [id, o] of L.gone) inkPut(id, o); INK.ver++; L.ctx.paint(); } }
+function inkEnd(ev) {
+  const L = INK.live; if (!L || L.id !== ev.pointerId) return false; INK.live = null; if (L.raf) cancelAnimationFrame(L.raf);
+  if (ev.type === 'pointercancel') { INK.live = L; inkCancel(); return true; }
+  const done = () => { INK.sess++; inkChanged(); inkUI(); };
+  if (L.tool === 'er') { if (L.gone.length) { INK.undo.push({ del: L.gone }); inkChanged(); inkUI(); } return true; }
+  if (L.tool === 'sym') {
+    if (Math.hypot(ev.clientX - L.x0, ev.clientY - L.y0) > 24) return true;   // 끌면 찍지 않음
+    const q = L.ctx.conv(ev.clientX, ev.clientY); if (!q) return true;
+    const id = inkNewId(); inkPut(id, { s: L.ctx.src, p: L.ctx.page, t: 'sym', g: INK.g, x: Math.round(q.x * 10) / 10, y: Math.round(q.y * 10) / 10, z: Math.round(L.ctx.symZ(q.x, q.y) * 10) / 10, c: INK.c });
+    INK.undo.push({ add: id }); done(); return true;
+  }
+  if (L.g) L.g.remove();
+  const d = inkSimplify(L.d, 0.6 / L.ctx.scr).map(v => Math.round(v * 10) / 10); if (d.length < 2) return true;
+  const id = inkNewId(); inkPut(id, { s: L.ctx.src, p: L.ctx.page, t: L.tool, c: L.c, w: L.w, d }); INK.undo.push({ add: id }); done(); return true;
+}
+// 기호 크기: 누른 곳에서 가까운 오선 높이 × 0.9(그 PDF 쪽 pt, 6~30)
+function inkSymZ(sc, page, y) {
+  const L = sc && sc.layouts && sc.layouts[page]; let best = null, bd = Infinity;
   for (const st of (L && L.staves) || []) { const h = st.bottom - st.top; if (!(h > 2)) continue; const dd = y < st.top ? st.top - y : y > st.bottom ? y - st.bottom : 0; if (dd < bd) { bd = dd; best = h; } }
   return Math.max(6, Math.min(30, best ? best * 0.9 : 12));
 }
-function pfInkLivePath() {
-  const L = INK.live; if (!L || !L.d) return; const NS = 'http://www.w3.org/2000/svg';
-  if (!L.el) { let svg = L.host.querySelector(':scope > svg.ink-svg'); const vp = PF.vps.get(+L.host.dataset.page);
-    if (!svg) { svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'ink-svg'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('viewBox', `0 0 ${vp.w} ${vp.h}`); svg._k = ''; L.host.appendChild(svg); }
-    const g = document.createElementNS(NS, 'g'); g.setAttribute('transform', `matrix(${L.m.a} 0 0 ${L.m.d} ${L.m.e} ${L.m.f})`); svg.appendChild(g);
-    L.el = inkEl({ t: L.tool, c: L.c, w: L.w, d: L.d }); g.appendChild(L.el); L.g = g; }
-  L.el.setAttribute('d', inkPathD(L.d));
+function inkSvgIn(host, vb, clip) {
+  let svg = host.querySelector(':scope > svg.ink-svg'); if (svg) return svg; const NS = 'http://www.w3.org/2000/svg';
+  svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'ink-svg' + (clip ? ' ink-clip' : '')); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('viewBox', vb); svg._k = ''; host.appendChild(svg); return svg;
 }
-function pfInkErase(x, y) {
-  const L = INK.live; const v = inkHit(inkList(L.m.src, L.m.page), x, y, 9 / L.scr); if (!v) return;
-  const { id, ...o } = v; L.gone.push([id, o]); inkPut(id, null); INK.ver++; pfInkPaint();
-}
+// 연주모드 쪽 칸(.pf-pg)에서 시작
 function pfInkDown(ev) {
   if (!PF.on || !PF.memo || INK.tool === 'text') return;
   const host = ev.target.closest && ev.target.closest('.pf-pg'); if (!host) return;
   if (ev.pointerType === 'pen') INK.penSeen = true;
-  if (INK.live) { if (ev.pointerType === 'touch' && INK.live.touch) { pfInkCancel(); INK.pan = null; } return; }   // 두 번째 손가락 = 그리기 멈춤(확대·옮기기)
+  if (INK.live) { if (ev.pointerType === 'touch' && INK.live.touch) { inkCancel(); INK.pan = null; } return; }   // 두 번째 손가락 = 그리기 멈춤
   if (ev.pointerType === 'touch' && INK.penSeen) { INK.pan = { id: ev.pointerId, x: ev.clientX, y: ev.clientY }; return; }   // 펜슬을 쓰면 손가락은 화면 옮기기만
   if (ev.button > 0) return;
-  const q = pfInkAt(host, ev.clientX, ev.clientY), m = q && pfInkMapAt(q.p, q.y); if (!m) return;
-  ev.preventDefault(); try { host.setPointerCapture(ev.pointerId); } catch (e) {}
-  const sx = (q.x - m.e) / m.a, sy = (q.y - m.f) / m.d, scr = q.k * m.a, base = { host, m, id: ev.pointerId, scr, touch: ev.pointerType === 'touch', x0: ev.clientX, y0: ev.clientY };
-  if (INK.tool === 'sym') { INK.live = { ...base, tool: 'sym' }; return; }
-  if (INK.tool === 'er') { INK.live = { ...base, tool: 'er', gone: [] }; pfInkErase(sx, sy); return; }
-  INK.live = { ...base, tool: INK.tool, d: [Math.round(sx * 10) / 10, Math.round(sy * 10) / 10], c: INK.tool === 'hl' ? INK.hc : INK.c, w: INK.tool === 'hl' ? INK.hw[INK.w] : INK.pw[INK.w], el: null };
-  pfInkLivePath();
+  const q = pfInkAt(host, ev.clientX, ev.clientY), m = q && pfInkMapAt(q.p, q.y); if (!m) return; const vp = PF.vps.get(q.p);
+  inkStart(ev, { src: m.src, page: m.page, scr: q.k * m.a, tf: `matrix(${m.a} 0 0 ${m.d} ${m.e} ${m.f})`, paint: () => pfInkPaint(),
+    conv: (cx, cy) => { const r = pfInkAt(host, cx, cy); return r && { x: (r.x - m.e) / m.a, y: (r.y - m.f) / m.d }; },
+    svg: () => inkSvgIn(host, `0 0 ${vp.w} ${vp.h}`), symZ: (x, y) => inkSymZ(PF.V && PF.V.sc, m.page, y) });
 }
 function pfInkMove(ev) {
   const P = INK.pan; if (P && P.id === ev.pointerId) { const st = $('pfStage'); st.scrollLeft -= ev.clientX - P.x; st.scrollTop -= ev.clientY - P.y; P.x = ev.clientX; P.y = ev.clientY; return; }
-  const L = INK.live; if (!L || L.id !== ev.pointerId) return; ev.preventDefault();
-  const evs = ev.getCoalescedEvents ? ev.getCoalescedEvents() : [ev];
-  for (const e of evs.length ? evs : [ev]) {
-    const q = pfInkAt(L.host, e.clientX, e.clientY); if (!q) continue; const x = (q.x - L.m.e) / L.m.a, y = (q.y - L.m.f) / L.m.d;
-    if (L.tool === 'er') { pfInkErase(x, y); continue; }
-    if (!L.d) continue; const n = L.d.length; if (Math.hypot(x - L.d[n - 2], y - L.d[n - 1]) * L.scr < 1.5) continue;
-    if (n < 8000) L.d.push(Math.round(x * 10) / 10, Math.round(y * 10) / 10);
-  }
-  if (L.d && !L.raf) L.raf = requestAnimationFrame(() => { L.raf = 0; pfInkLivePath(); });
+  inkMove(ev);
 }
-function pfInkCancel() { const L = INK.live; INK.live = null; if (L && L.g) L.g.remove(); if (L && L.gone && L.gone.length) { for (const [id, o] of L.gone) inkPut(id, o); INK.ver++; pfInkPaint(); } }
-function pfInkUp(ev) {
-  if (INK.pan && INK.pan.id === ev.pointerId) { INK.pan = null; return; }
-  const L = INK.live; if (!L || L.id !== ev.pointerId) return; INK.live = null; if (L.raf) cancelAnimationFrame(L.raf);
-  if (ev.type === 'pointercancel') { INK.live = L; pfInkCancel(); return; }
-  if (L.tool === 'er') { if (L.gone.length) { INK.undo.push({ del: L.gone }); inkChanged(); pfInkUI(); } return; }
-  if (L.tool === 'sym') {
-    if (Math.hypot(ev.clientX - L.x0, ev.clientY - L.y0) > 24) return;   // 끌면 찍지 않음
-    const q = pfInkAt(L.host, ev.clientX, ev.clientY); if (!q) return; const x = (q.x - L.m.e) / L.m.a, y = (q.y - L.m.f) / L.m.d;
-    const id = inkNewId(); inkPut(id, { s: L.m.src, p: L.m.page, t: 'sym', g: INK.g, x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, z: Math.round(pfInkSymZ(L.m, x, y) * 10) / 10, c: INK.c });
-    INK.undo.push({ add: id }); INK.sess++; inkChanged(); pfInkUI(); return;
-  }
-  if (L.g) L.g.remove();
-  const d = inkSimplify(L.d, 0.6 / L.scr).map(v => Math.round(v * 10) / 10); if (d.length < 2) return;
-  const id = inkNewId(); inkPut(id, { s: L.m.src, p: L.m.page, t: L.tool, c: L.c, w: L.w, d }); INK.undo.push({ add: id }); INK.sess++; inkChanged(); pfInkUI();
-}
+function pfInkUp(ev) { if (INK.pan && INK.pan.id === ev.pointerId) { INK.pan = null; return; } inkEnd(ev); }
 function inkUndo() {
   const u = INK.undo.pop(); if (!u) return;
   if (u.add) inkPut(u.add, null); else if (u.del) for (const [id, o] of u.del) inkPut(id, o);
-  inkChanged(); pfInkUI();
+  inkChanged(); inkUI();
 }
 function inkPrefLoad() { try { const o = JSON.parse(localStorage.getItem(INK.key) || 'null'); if (o) { if (INK.colors.some(c => c[0] === o.c)) INK.c = o.c; if (INK.hls.some(c => c[0] === o.hc)) INK.hc = o.hc; if (o.w >= 0 && o.w <= 2) INK.w = o.w | 0; if (INK.syms.some(q => q[0] === o.g)) INK.g = o.g; } } catch (e) {} }
 function inkPrefSave() { try { localStorage.setItem(INK.key, JSON.stringify({ c: INK.c, hc: INK.hc, w: INK.w, g: INK.g })); } catch (e) {} }
@@ -13300,7 +13322,7 @@ function inkSymBtn(g, nm) {
   const NS = 'http://www.w3.org/2000/svg', b = document.createElement('button'); b.type = 'button'; b.dataset.g = g; b.title = nm; b.setAttribute('aria-label', nm);
   const sv = document.createElementNS(NS, 'svg'); sv.setAttribute('viewBox', '-1.3 -0.75 2.6 1.5'); sv.setAttribute('aria-hidden', 'true'); sv.appendChild(inkSymEl({ g, x: 0, y: 0, z: g === 'at' ? 0.75 : g === 'cr' || g === 'dc' ? 1 : 1.15, c: '#1b1f2a' })); b.appendChild(sv); return b;
 }
-function pfInkUI() {
+function inkUI() {
   const t = INK.tool, pf = $('pf'), on = !!PF.memo;
   for (const b of $('pfInkTool').children) b.setAttribute('aria-pressed', String(b.dataset.t === t));
   const cols = $('pfInkCols'), ws = $('pfInkWs'), syms = $('pfInkSyms');
@@ -13312,15 +13334,24 @@ function pfInkUI() {
   if (!syms.children.length) for (const [g, nm] of INK.syms) syms.appendChild(inkSymBtn(g, nm));
   for (const b of syms.children) b.setAttribute('aria-pressed', String(b.dataset.g === INK.g));
   pf.classList.toggle('pf-ink', on && t !== 'text'); pf.classList.toggle('pf-ink-er', on && t === 'er');
-  pfT('pfMemoHint', PF_INK_HINT[t] || ''); $('pfInkUndo').disabled = !INK.undo.length;
+  const sv = !on && MEMO.mode; document.body.classList.toggle('sv-ink', sv && t !== 'text'); document.body.classList.toggle('sv-ink-er', sv && t === 'er');
+  if (on) pfT('pfMemoHint', PF_INK_HINT[t] || ''); else if ($('memoModeHint')) $('memoModeHint').textContent = t === 'text' ? '✏️ 메모 쓰기 중 — 악보에서 메모를 쓸 곳을 누르세요' : '✏️ ' + (PF_INK_HINT[t] || '');
+  $('pfInkUndo').disabled = !INK.undo.length;
 }
-$('pfInkTool').addEventListener('click', ev => { const b = ev.target.closest('button[data-t]'); if (!b) return; if (INK.tool === 'text' && b.dataset.t !== 'text') memoEndEdit(true); INK.tool = b.dataset.t; pfInkUI(); });
-$('pfInkCols').addEventListener('click', ev => { const b = ev.target.closest('button[data-c]'); if (!b) return; if (INK.tool === 'hl') INK.hc = b.dataset.c; else INK.c = b.dataset.c; inkPrefSave(); pfInkUI(); });
-$('pfInkWs').addEventListener('click', ev => { const b = ev.target.closest('button[data-w]'); if (!b) return; INK.w = +b.dataset.w; inkPrefSave(); pfInkUI(); });
-$('pfInkSyms').addEventListener('click', ev => { const b = ev.target.closest('button[data-g]'); if (!b) return; INK.g = b.dataset.g; inkPrefSave(); pfInkUI(); });
+// 도구 줄은 하나 — 연주모드 메모 줄과 원본 악보 보기의 메모 쓰기 줄 사이를 옮겨 다님
+function inkBarTo(where) {
+  const bar = $('pfInkBar'), sy = $('pfInkSyms');
+  bar.hidden = false;
+  if (where === 'pf') { const ch = $('pfMemoChips'); if (bar.parentNode !== ch.parentNode || bar.nextSibling !== sy) { ch.parentNode.insertBefore(bar, ch); ch.parentNode.insertBefore(sy, ch); } bar.classList.remove('sv-inkbar'); sy.classList.remove('sv-inkbar'); }
+  else { const mb = $('memoModeBar'); if (!mb) return; if (bar.parentNode !== mb) { mb.appendChild(bar); mb.appendChild(sy); } bar.classList.add('sv-inkbar'); sy.classList.add('sv-inkbar'); }
+}
+$('pfInkTool').addEventListener('click', ev => { const b = ev.target.closest('button[data-t]'); if (!b) return; if (INK.tool === 'text' && b.dataset.t !== 'text') memoEndEdit(true); INK.tool = b.dataset.t; inkUI(); });
+$('pfInkCols').addEventListener('click', ev => { const b = ev.target.closest('button[data-c]'); if (!b) return; if (INK.tool === 'hl') INK.hc = b.dataset.c; else INK.c = b.dataset.c; inkPrefSave(); inkUI(); });
+$('pfInkWs').addEventListener('click', ev => { const b = ev.target.closest('button[data-w]'); if (!b) return; INK.w = +b.dataset.w; inkPrefSave(); inkUI(); });
+$('pfInkSyms').addEventListener('click', ev => { const b = ev.target.closest('button[data-g]'); if (!b) return; INK.g = b.dataset.g; inkPrefSave(); inkUI(); });
 $('pfInkUndo').addEventListener('click', inkUndo);
 inkPrefLoad();
-window.__ink = { INK, all: () => state.inks, tool: t => { INK.tool = t; pfInkUI(); }, undo: inkUndo, clean: inkClean, paint: () => pfInkPaint(true), settings: () => collectSettings() };   // 시험용
+window.__ink = { INK, all: () => state.inks, tool: t => { INK.tool = t; inkUI(); }, undo: inkUndo, clean: inkClean, paint: () => pfInkPaint(true), svPaint: () => svInkPaint(), settings: () => collectSettings() };   // 시험용
 $('pfStage').addEventListener('pointerdown', pfInkDown, true);
 $('pfStage').addEventListener('pointermove', pfInkMove, true);
 $('pfStage').addEventListener('pointerup', pfInkUp, true);
@@ -16961,6 +16992,7 @@ for (const id of ['svWrap', 'recWrap']) $(id).addEventListener('scroll', () => {
 // 고친 마디에 ✎ 표시 (마디맵의 번호 옆 ✎와 같은 뜻)
 function svMarks() {
   if (viewMode !== 'score' || !state.scoreGeo) return;
+  svInkPaint();   // 413번 필기
   for (const m of document.querySelectorAll('#svWrap .sv-mark')) m.remove();
   state.bars.forEach((b, k) => {
     if (!b.events.some(e => e.edited)) return;
@@ -17447,10 +17479,47 @@ for (const [id, where] of [['svWrap', 'pdf'], ['recWrap', 'rec']]) {
   w.addEventListener('click', ev => {
     if (!MEMO.mode || ev.target.closest('.sv-memo')) return;
     ev.stopPropagation(); ev.preventDefault();
+    if (where === 'pdf' && INK.tool !== 'text') return;   // 413번: 펜·기호·지우개 중에는 글 메모를 만들지 않음
     if (MEMO.justEnded && Date.now() - MEMO.justEnded < 500) return;   // 쓰던 메모를 마치려고 누른 것
     const host = where === 'rec' ? ev.target.closest('.rec-chunk') : ev.target.closest('.sv-page:not(.sv-prn-head)');
     if (host) memoNewAt(where, host, ev.clientX, ev.clientY);
   }, true);
+}
+// ── 413번 2단계: 원본 악보 보기(svWrap 쪽·띠 칸 svPages)의 필기 — 칸마다 svg.ink-svg(viewBox = 그 칸이 보이는 원본 쪽 부분 ox oy w h, 쪽 pt 그대로)
+function svInkSrc() { const G = svGeo(); if (!G) return null; return !state.scoreGeo || G.sc === state.scoreGeo.sc ? 'S' : svPart ? 'L:' + svPart : 'S'; }
+function svInkPaint() {
+  if (viewMode !== 'score' || svSrcEff() !== 'pdf') return; const src = svInkSrc(); if (!src) return;
+  for (const P of svPages.values()) {
+    if (!P.el || !P.w || !P.h || P.el.classList.contains('sv-prn-head')) continue;
+    let svg = P.el.querySelector(':scope > svg.ink-svg'); const key = INK.ver + '|' + src + '|' + [P.ox, P.oy, P.w, P.h].join(',');
+    if (svg && svg._k === key) continue;
+    const y0 = P.oy, y1 = P.oy + P.h, list = inkList(src, P.page).filter(v => v.t === 'sym' ? v.y >= y0 - v.z && v.y <= y1 + v.z : v.d.some((q, i) => i % 2 === 1 && q >= y0 - 4 && q <= y1 + 4));
+    if (!list.length) { if (svg) svg.remove(); continue; }
+    svg = inkSvgIn(P.el, `${P.ox} ${P.oy} ${P.w} ${P.h}`, true); svg._k = key; svg.setAttribute('viewBox', `${P.ox} ${P.oy} ${P.w} ${P.h}`); while (svg.firstChild) svg.firstChild.remove();
+    for (const v of list) { const e = inkEl(v); e.setAttribute('data-ink', v.id); svg.appendChild(e); }
+  }
+}
+function svInkOn() { return MEMO.mode && INK.tool !== 'text' && viewMode === 'score' && svSrcEff() === 'pdf'; }
+function svInkPanel(t) { for (const P of svPages.values()) if (P.el && P.el.contains(t) && !P.el.classList.contains('sv-prn-head')) return P; return null; }
+function svInkAt(P, cx, cy) { const bb = P.el.getBoundingClientRect(); if (!bb.width) return null; return { x: P.ox + (cx - bb.left) / bb.width * P.w, y: P.oy + (cy - bb.top) / bb.height * P.h, k: bb.width / P.w }; }
+function svInkDown(ev) {
+  INK.lastPT = ev.pointerType; if (!svInkOn() || ev.target.closest('.sv-memo')) return;
+  const P = svInkPanel(ev.target); if (!P) return; ev.stopPropagation();
+  if (ev.pointerType === 'pen') INK.penSeen = true;
+  if (INK.live) { if (ev.pointerType === 'touch' && INK.live.touch) inkCancel(); return; }
+  if ((ev.pointerType === 'touch' && INK.penSeen) || ev.button > 0) return;   // 펜슬을 쓰면 손가락은 화면 굴리기(브라우저 그대로)
+  const q = svInkAt(P, ev.clientX, ev.clientY), src = svInkSrc(); if (!q || !src) return; const G = svGeo();
+  inkStart(ev, { src, page: P.page, scr: q.k, tf: '', paint: () => svInkPaint(), conv: (cx, cy) => svInkAt(P, cx, cy),
+    svg: () => inkSvgIn(P.el, `${P.ox} ${P.oy} ${P.w} ${P.h}`, true), symZ: (x, y) => inkSymZ(G && G.sc, P.page, y) });
+}
+{ const w = $('svWrap');
+  w.addEventListener('pointerdown', svInkDown, true);
+  w.addEventListener('pointermove', ev => { if (INK.live && inkMove(ev)) ev.stopPropagation(); }, true);
+  w.addEventListener('pointerup', ev => { if (INK.live && inkEnd(ev)) ev.stopPropagation(); }, true);
+  w.addEventListener('pointercancel', ev => { if (INK.live && inkEnd(ev)) ev.stopPropagation(); }, true);
+  // 터치 화면: 그리는 동안 화면이 굴러가지 않게(펜슬을 쓴 뒤 손가락은 굴리기 그대로)
+  w.addEventListener('touchstart', ev => { if (svInkOn() && !(INK.penSeen && INK.lastPT === 'touch') && svInkPanel(ev.target)) ev.preventDefault(); }, { passive: false, capture: true });
+  w.addEventListener('touchmove', ev => { if (INK.live) ev.preventDefault(); }, { passive: false, capture: true });
 }
 function memoModeSet(on) {
   MEMO.mode = !!on; memoHoverHide(); if (!on) memoEndEdit(true);
@@ -17458,10 +17527,15 @@ function memoModeSet(on) {
   let bar = $('memoModeBar');
   if (!bar) {
     bar = tipNode('div', 'memo-modebar'); bar.id = 'memoModeBar'; bar.hidden = true; bar.setAttribute('role', 'status');
-    bar.append(tipNode('span', '', '✏️ 메모 쓰기 중 — 악보에서 메모를 쓸 곳을 누르세요')); const x = tipNode('button', 'btn', '끝내기'); x.type = 'button'; x.addEventListener('click', () => memoModeSet(false)); bar.append(x);
+    const h = tipNode('span', 'memo-mode-h', '✏️ 메모 쓰기 중 — 악보에서 메모를 쓸 곳을 누르세요'); h.id = 'memoModeHint'; bar.append(h); const x = tipNode('button', 'btn', '끝내기'); x.type = 'button'; x.addEventListener('click', () => memoModeSet(false)); bar.append(x);
     $('svInfo').parentNode.insertBefore(bar, $('svInfo'));
   }
   bar.hidden = !MEMO.mode; memoPopSync();
+  // 413번 2단계: 원본 악보 보기(PDF)에서는 같은 줄에 펜·형광펜·기호·지우개
+  const pdf = viewMode === 'score' && svSrcEff() === 'pdf';
+  if (MEMO.mode && pdf) inkBarTo('sv'); else if (!MEMO.mode) { if (INK.live) inkCancel(); INK.undo = []; if (!PF.memo) INK.tool = 'text'; }
+  bar.classList.toggle('has-ink', MEMO.mode && pdf); if ($('pfInkBar').parentNode === bar) { $('pfInkBar').hidden = !pdf; if (!pdf) { INK.tool = 'text'; $('pfInkSyms').hidden = true; } }
+  inkUI();
 }
 // ---- 도구줄 [📝 메모 ▾] 메뉴: 메모 설정(기본 색·크기)·마우스 아이콘·메모 쓰기·목록 ----
 function memoPopSet(on) {
@@ -24143,7 +24217,7 @@ document.querySelectorAll('#fullHelp .hp-go').forEach(b => b.addEventListener('c
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-28 22:24';
+const APP_VERSION = '2026-12-28 22:35';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();
