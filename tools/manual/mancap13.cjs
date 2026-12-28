@@ -1,7 +1,7 @@
 const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리(샘플·pdf.js·Verovio·저장소) — 맥 등은 SW_ROOT로 바꿈
 // 사용설명서 18장 '악보 보관함' 그림(400번 뒤). 가짜 GitHub 보관함(메모리 git — test/pwlib3.cjs와 같은 꼴)에 곡 폴더 여섯 개를 두고 찍음
 // NODE_PATH=/opt/npm-tools/node_modules node tools/manual/mancap13.cjs          모두
-// ONLY=66_lib_home,68_lib_new node tools/manual/mancap13.cjs                      일부만
+// ONLY=66_lib_home,74_lib_list node tools/manual/mancap13.cjs                      일부만
 //   글꼴: $SW_ROOT/work/fonts에서 npm i pretendard@1.3.9 @fontsource-variable/outfit
 //   샘플: 아름다운나라 총보 1aeefe07 + 파트보 6, 월광 2bc31eef, 홀로아리랑 440699f9, 방황 20983efb, Fly to the sky 40c156c7, 연변목가 52271c34(+ 파트보)
 const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path'); const crypto = require('crypto');
@@ -88,6 +88,11 @@ const pdf = (name, pre) => ({ name, mimeType: 'application/pdf', buffer: S(pre) 
   await p.waitForFunction(() => window.__lib().cc.length >= 3, null, { timeout: 8000 }).catch(() => console.log('  연주회 줄 없음'));
   await p.waitForTimeout(800); await msgOff(p);
   await shot(p, '66_lib_home');
+  if (want('74_lib_list')) {   // 403번: 목록으로 보기
+    await p.click('#libViewSeg button[data-v="list"]'); await p.waitForTimeout(500); await msgOff(p);
+    await shot(p, '74_lib_list');
+    await p.click('#libViewSeg button[data-v="card"]'); await p.waitForTimeout(300);
+  }
   // 곡 페이지: 대금·거문고를 함께 열 파트보로
   await p.click('#libGrid .lib-card:has-text("아름다운나라") .lib-cv'); await p.waitForSelector('#libSong .lib-act');
   for (const n of ['대금', '거문고']) await p.click(`#libSong .lib-pt button:has-text("${n}")`).catch(() => console.log('  타일 없음', n));
@@ -123,12 +128,5 @@ const pdf = (name, pre) => ({ name, mimeType: 'application/pdf', buffer: S(pre) 
   await p.evaluate(() => document.getElementById('libNew').scrollIntoView({ block: 'center' })); await p.waitForTimeout(400); await msgOff(p);
   await el(p, '#libNew', '68_lib_new', 8);
   await p.close();
-  // ── 휴대폰 ──
-  if (want('73_lib_phone')) {
-    const q = await setup(b, 390, 844, true);
-    await q.waitForFunction(() => window.__lib().cards.length >= 6, null, { timeout: 20000 }); await q.waitForTimeout(1200); await msgOff(q);
-    await shot(q, '73_lib_phone');
-    await q.close();
-  }
   await b.close();
 })();
