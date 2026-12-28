@@ -36,6 +36,8 @@ const pubPuts = [];
       const q = r.request(), u = new URL(q.url()), path = decodeURIComponent(u.pathname.slice('/repos/commst/scoreworks-library'.length)), M = q.method();
       if (M === 'OPTIONS') return r.fulfill({ status: 204, headers: { ...CORS, 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET,PUT,POST,PATCH' } });
       if (mode === 'off') return r.abort();
+      if (mode === 'ro' && M !== 'GET') return r.fulfill({ status: 403, headers: CORS, contentType: 'application/json', body: '{"message":"Resource not accessible by personal access token"}' });   // 406번: 읽기만 되는 토큰
+      if (mode === 'nf' && path === '') return r.fulfill({ status: 404, headers: CORS, contentType: 'application/json', body: '{"message":"Not Found"}' });
       const J = (o, st) => r.fulfill({ status: st || 200, headers: CORS, contentType: 'application/json', body: JSON.stringify(o) }), NF = () => J({ message: 'Not Found' }, 404);
       const body = M === 'GET' ? null : JSON.parse(q.postData() || '{}');
       if (path === '') return J({ default_branch: 'dev', private: true, html_url: 'https://github.com/commst/scoreworks-library', permissions: { push: true } });
@@ -128,6 +130,18 @@ const pubPuts = [];
   await q.click('#libGrid .lib-card:has-text("아름다운나라") .lib-go'); await loaded(q, '아름다운나라'); await q.waitForTimeout(1500); await settle(q);
   ln = await T(q, 'lines'); st = await T(q, 'st');
   ok(ln.zz && ln.zz['15'] && ln.zz['13'] && st.songTitle === '다른 기기 제목', '다시 열면 보관함 것(다른 기기가 고친 마디·제목)을 입힘 ' + st.songTitle);
+  // 12. (406번) 읽기만 되는 토큰이면 '저장할 수 없습니다(쓰기 권한)' · 지난번 실패 번호가 남아 '인터넷 없음'을 잘못 알리지 않음
+  mode = 'ro'; await T(q, 'ms', 800); await T(q, 'edit', 'zz', '17', { n: 17 });
+  await q.waitForFunction(() => window.__libT.st().st === 'err', null, { timeout: 15000 }).catch(() => {});
+  st = await T(q, 'st'); const tip = await q.getAttribute('#libChip', 'title');
+  ok(st.st === 'err' && /저장할 수 없습니다/.test(tip) && /Read and write/.test(tip) && !/읽을 수 없습니다/.test(tip), '읽기만 되는 토큰: 쓰기 권한 알림 ' + tip);
+  mode = 'nf'; await q.evaluate(() => { document.getElementById('filesBtn').click(); }); await q.waitForTimeout(300);
+  await q.click('#libReload'); await q.waitForFunction(() => window.__lib().code === 404, null, { timeout: 10000 }).catch(() => {});
+  ok((await q.evaluate(() => window.__lib().code)) === 404, '저장소를 못 찾으면 404');
+  mode = 'off'; await q.click('#libReload'); await q.waitForFunction(() => !document.getElementById('libMsg').classList.contains('busy'), null, { timeout: 10000 }).catch(() => {}); await q.waitForTimeout(300);
+  const lm = await q.textContent('#libMsg'), lc = await q.evaluate(() => window.__lib().code);
+  ok(lc === 0 && /인터넷/.test(lm) && !/찾지 못했습니다/.test(lm), '그 뒤 인터넷이 끊기면 인터넷 알림(지난 404 이유가 남지 않음) ' + lm.slice(0, 60));
+  mode = 'ok';
   ok(!errs.length, '페이지 오류 0 ' + errs.slice(0, 3).join(' | '));
   await b.close(); console.log(fails ? 'FAILS ' + fails : 'ALL OK'); process.exit(fails ? 1 : 0);
 })();
