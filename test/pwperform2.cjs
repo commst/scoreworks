@@ -1,5 +1,5 @@
 const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리(샘플·pdf.js·Verovio·저장소) — 맥 등은 SW_ROOT로 바꿈
-// 388번: 연주모드 화면 시험(마이크 없이) — 처음 쓰는 기기는 설정 창부터, 위 막대 한 줄, 회색 지금 마디, 상태 칩·구석 점, 어두운 무대, 손 잠금, 자신 없으면 넘기지 않기, 페달 키 맞추기, 늦게 들어올 때 카드
+// 388번: 연주모드 화면 시험(마이크 없이) — 처음 쓰는 기기는 설정 창부터, 위 막대 한 줄, 지금 마디 마커(악기마다), 상태 칩·구석 점, 어두운 무대, 손 잠금, 자신 없으면 넘기지 않기, 페달 키 맞추기, 늦게 들어올 때 카드
 // node test/pwperform2.cjs [총보 접두어=9203ad49] [파트보 접두어=52f7f3f4] [그림 접두어]
 const { chromium, devices } = require('playwright'); const fs = require('fs'), path = require('path');
 const [preS = '9203ad49', preP = '52f7f3f4', shot = ''] = process.argv.slice(2), SM = __SWR + '/samples/';
@@ -35,13 +35,19 @@ const enter = async p => { const vis = await p.evaluate(() => { const b = docume
   ok(await p.evaluate(() => JSON.parse(localStorage.getItem('hapju-perform')).src === 'hand'), '설정 저장');
   const top = await p.evaluate(() => { const r = document.getElementById('pfTop').getBoundingClientRect(); return { h: r.height }; });
   ok(top.h <= 64, `위 막대 한 줄(높이 ${Math.round(top.h)}px)`);
-  // 지금 마디(410번): 마디는 칠하지 않고 마디 위 가운데 작은 쪽빛 ▼ 마커만(사용자 12-28), 자신 없음이면 흐리게
+  // 지금 마디(410번): 마디는 칠하지 않고 작은 쪽빛 ▼ 마커만(사용자 12-28), 자신 없음이면 흐리게
+  // 412번(사용자 12-28 '마커는 마디 중앙, 총보는 각 악기마다'): 총보는 악기 오선마다 그 마디 가운데 바로 위에 하나씩
   await p.evaluate(() => { const P = window.__pf.PF; P.src = 'beat'; window.__pf.setPos(3, 0.5); });
-  const hl = await p.evaluate(() => { const e = document.getElementById('pfHl'), cs = getComputedStyle(e), m = getComputedStyle(e, '::before'), a = e.getBoundingClientRect();
-    return { hid: e.hidden, bg: cs.backgroundColor, kids: e.children.length, ol: cs.outlineStyle, mc: m.borderTopColor, mw: parseFloat(m.borderLeftWidth) + parseFloat(m.borderRightWidth), mh: parseFloat(m.borderTopWidth), op: m.opacity, bw: a.width }; });
-  ok(!hl.hid && /rgba\(0, 0, 0, 0\)|transparent/.test(hl.bg) && hl.kids === 0 && hl.ol === 'none', `지금 마디 = 칠하지 않음(${hl.bg}, 자식 ${hl.kids})`);
-  ok(/rgb\(52, 70, 168\)/.test(hl.mc) && hl.mw <= 16 && hl.mh <= 12 && hl.op === '1', `마디 위 작은 마커(${hl.mc} ${hl.mw}×${hl.mh}px, 마디 폭 ${Math.round(hl.bw)}px)`);
-  const shy = await p.evaluate(() => { const pf = document.getElementById('pf'), o = pf.dataset.st; pf.dataset.st = 'unsure'; const v = getComputedStyle(document.getElementById('pfHl'), '::before').opacity; pf.dataset.st = o; return v; });
+  const hl = await p.evaluate(() => { const e = document.getElementById('pfHl'), cs = getComputedStyle(e), a = e.getBoundingClientRect(), P = window.__pf.PF, k = window.__pf.order()[P.pos.i], r = P.V.rects[k];
+    const ms = [...e.querySelectorAll('.pf-mk')].map(x => { const b = x.getBoundingClientRect(), m = getComputedStyle(x); return { cx: b.left + b.width / 2, bot: b.bottom, w: b.width, h: b.height, c: m.borderTopColor, op: m.opacity }; });
+    const keys = new Set(); for (const id of window.__st.lineIds) keys.add(id);
+    return { hid: e.hidden, bg: cs.backgroundColor, ol: cs.outlineStyle, bw: a.width, cx: a.left + a.width / 2, ms, mk: r.mk.length, staves: new Set(r.mk.map(m => m.y)).size, lines: window.__st.lineIds.length }; });
+  ok(!hl.hid && /rgba\(0, 0, 0, 0\)|transparent/.test(hl.bg) && hl.ol === 'none', `지금 마디 = 칠하지 않음(${hl.bg})`);
+  ok(hl.ms.length >= 10 && hl.ms.length === hl.mk && hl.staves === hl.mk, `총보: 악기 오선마다 마커(${hl.ms.length}개, 줄 ${hl.lines})`);
+  ok(hl.ms.every(m => /rgb\(52, 70, 168\)/.test(m.c) && m.w <= 14.5 && m.h <= 10.5 && m.op === '1'), `작은 쪽빛 마커(${hl.ms[0] && hl.ms[0].w.toFixed(1)}×${hl.ms[0] && hl.ms[0].h.toFixed(1)}px)`);
+  ok(hl.ms.every(m => Math.abs(m.cx - hl.cx) < 6), `마커가 마디 가운데(어긋남 최대 ${Math.max(...hl.ms.map(m => Math.abs(m.cx - hl.cx))).toFixed(1)}px, 마디 폭 ${Math.round(hl.bw)}px)`);
+  ok(hl.ms.every((m, i) => !i || m.bot - hl.ms[i - 1].bot > 4), '마커가 위에서 아래로 오선마다 따로');
+  const shy = await p.evaluate(() => { const pf = document.getElementById('pf'), o = pf.dataset.st; pf.dataset.st = 'unsure'; const v = getComputedStyle(document.querySelector('#pfHl .pf-mk')).opacity; pf.dataset.st = o; return v; });
   ok(+shy < 0.5, `자신 없음이면 마커 흐리게(${shy})`);
   ok(await p.evaluate(() => /^\d+마디$/.test(document.getElementById('pfChipBar').textContent)), '상태 칩에 지금 마디');
   // 막대 숨기면 구석 점
