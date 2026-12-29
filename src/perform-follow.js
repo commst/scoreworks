@@ -47,34 +47,41 @@ function pfFFT(N) {
 }
 
 // 창 하나(N 표본) → 칸 하나 { c: 크로마 12(길이 1), o: 어택 12(길이 1), e: 세기 dB, f: 어택 크기 }. 앞 칸을 기억(어택 = 오른 만큼)
-function pfFrameFn() {
+// 439번 tunes(센트 목록, 첫 것은 0): 주면 q.tv = 조율이 그만큼 높다고 보고 음이름을 나눈 칸들 { c, o, f } — FFT는 한 번만(pfTuner가 고름)
+function pfFrameFn(tunes) {
   const N = PF_N, fft = pfFFT(N), win = new Float64Array(N), P = new Float64Array(N / 2 + 1), x = new Float64Array(N);
   for (let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N);
-  const np = PF_PMAX - PF_PMIN + 1, binP = new Int16Array(N / 2 + 1).fill(-1);
-  for (let i = 1; i <= N / 2; i++) { const f = i * PF_FS / N, p = Math.round(69 + 12 * Math.log2(f / 440)); if (p >= PF_PMIN && p <= PF_PMAX) binP[i] = p - PF_PMIN; }
-  const S = new Float64Array(np), A0 = new Float64Array(np);
-  let peak = 1e-12, first = true;
+  const np = PF_PMAX - PF_PMIN + 1, S = new Float64Array(np);
+  const binning = cents => {
+    const binP = new Int16Array(N / 2 + 1).fill(-1), A0 = new Float64Array(np); let peak = 1e-12, first = true;
+    for (let i = 1; i <= N / 2; i++) { const f = i * PF_FS / N, p = Math.round(69 + 12 * Math.log2(f / 440) - cents / 100); if (p >= PF_PMIN && p <= PF_PMAX) binP[i] = p - PF_PMIN; }
+    return () => {
+      S.fill(0); for (let i = 1; i <= N / 2; i++) if (binP[i] >= 0) S[binP[i]] += P[i];
+      let mx = 0; for (let p = 0; p < np; p++) if (S[p] > mx) mx = S[p];
+      peak = Math.max(mx, peak * 0.995);   // 최근 약 10초에서 가장 센 칸 — 어택을 셀 때 그보다 아주 작은 소리(잡음)는 무시
+      const c = new Float32Array(12), o = new Float32Array(12); let f = 0;
+      for (let p = 0; p < np; p++) {
+        const pc = (p + PF_PMIN) % 12;
+        c[pc] += Math.log(1 + 100 * S[p] / (mx + 1e-12));
+        const a = Math.log(S[p] + 1e-4 * peak);
+        if (!first) { const d = a - A0[p]; if (d > 0) { o[pc] += d; f += d; } }
+        A0[p] = a;
+      }
+      first = false;
+      // 크로마는 평균을 빼고 길이 1로: 고르게 퍼진 칸(심벌·잡음)은 0 벡터 = 어느 칸과도 '모름'(거리 1) — 예전처럼 아무 칸과 그럭저럭 맞아 그 자리에 붙어 버리지 않게
+      let mc = 0, nc0 = 0; for (let k = 0; k < 12; k++) { mc += c[k] / 12; nc0 += c[k] * c[k]; }
+      let nc = 0, no = 0; for (let k = 0; k < 12; k++) { c[k] -= mc; nc += c[k] * c[k]; no += o[k] * o[k]; }
+      nc = Math.sqrt(nc); const flat = !(nc > 0.12 * Math.sqrt(nc0)); no = Math.sqrt(no) || 1;
+      for (let k = 0; k < 12; k++) { c[k] = flat ? 0 : c[k] / nc; o[k] /= no; }
+      return { c, o, f };
+    };
+  };
+  const bs = (tunes || [0]).map(binning);
   return (seg, off = 0) => {
     for (let i = 0; i < N; i++) x[i] = seg[off + i] * win[i];
-    fft(x, P); S.fill(0); let tot = 0;
-    for (let i = 1; i <= N / 2; i++) { tot += P[i]; if (binP[i] >= 0) S[binP[i]] += P[i]; }
-    let mx = 0; for (let p = 0; p < np; p++) if (S[p] > mx) mx = S[p];
-    peak = Math.max(mx, peak * 0.995);   // 최근 약 10초에서 가장 센 칸 — 어택을 셀 때 그보다 아주 작은 소리(잡음)는 무시
-    const c = new Float32Array(12), o = new Float32Array(12); let f = 0;
-    for (let p = 0; p < np; p++) {
-      const pc = (p + PF_PMIN) % 12;
-      c[pc] += Math.log(1 + 100 * S[p] / (mx + 1e-12));
-      const a = Math.log(S[p] + 1e-4 * peak);
-      if (!first) { const d = a - A0[p]; if (d > 0) { o[pc] += d; f += d; } }
-      A0[p] = a;
-    }
-    first = false;
-    // 크로마는 평균을 빼고 길이 1로: 고르게 퍼진 칸(심벌·잡음)은 0 벡터 = 어느 칸과도 '모름'(거리 1) — 예전처럼 아무 칸과 그럭저럭 맞아 그 자리에 붙어 버리지 않게
-    let mc = 0, nc0 = 0; for (let k = 0; k < 12; k++) { mc += c[k] / 12; nc0 += c[k] * c[k]; }
-    let nc = 0, no = 0; for (let k = 0; k < 12; k++) { c[k] -= mc; nc += c[k] * c[k]; no += o[k] * o[k]; }
-    nc = Math.sqrt(nc); const flat = !(nc > 0.12 * Math.sqrt(nc0)); no = Math.sqrt(no) || 1;
-    for (let k = 0; k < 12; k++) { c[k] = flat ? 0 : c[k] / nc; o[k] /= no; }
-    return { c, o, e: 10 * Math.log10(tot / N + 1e-12), f };
+    fft(x, P); let tot = 0; for (let i = 1; i <= N / 2; i++) tot += P[i];
+    const v = bs.map(b => b()), q = { c: v[0].c, o: v[0].o, e: 10 * Math.log10(tot / N + 1e-12), f: v[0].f }; if (tunes) q.tv = v;
+    return q;
   };
 }
 
@@ -96,8 +103,8 @@ function pfPack(list) {
 }
 
 // 마이크 쪽: push(16kHz 덩어리) → 새 칸들(조용함 sil·어택 fn까지 붙임). 바닥 잡음은 가장 조용했던 세기에서 천천히 오름
-export function pfLive() {
-  const fr = pfFrameFn(), N = PF_N; let ring = new Float32Array(N * 2), fill = 0, since = 0, floor = 0, fm = 0, nf = 0, top = -200, cnt = 0;
+export function pfLive(tunes) {
+  const fr = pfFrameFn(tunes), N = PF_N; let ring = new Float32Array(N * 2), fill = 0, since = 0, floor = 0, fm = 0, nf = 0, top = -200, cnt = 0;
   return {
     get floor() { return floor; }, get top() { return top; },
     push(y) {
@@ -112,6 +119,7 @@ export function pfLive() {
           q.qz = q.sil ? 1 : Math.max(0, Math.min(1, (top - q.e - 12) / 18));   // 얼마나 잦아들었나(0 = 센 소리 ~ 1 = 30dB 넘게 작음) — 기준이 쉬는 곳과 견줄 때
           if (!q.sil) { fm = nf < 200 ? (fm * nf + q.f) / (nf + 1) : fm * 0.995 + q.f * 0.005; nf++; }
           q.fn = Math.min(1, q.f / ((fm || q.f || 1) * 2.5));
+          if (q.tv) for (const v of q.tv) { v.e = q.e; v.sil = q.sil; v.qz = q.qz; v.fn = v === q.tv[0] ? q.fn : Math.min(1, v.f / ((fm || v.f || 1) * 2.5)); }
           out.push(q);
         }
       }
@@ -122,7 +130,9 @@ export function pfLive() {
 
 // 칸 사이 거리: 0(같음) ~ 약 1.5
 export const PF_BETA = 0.5;
-export function pfDist(R, j, q) {
+// 439번 R.alt: '내 악기가 크게 들리는 기준 소리'의 특징(보면대 태블릿에는 제 악기가 합주보다 크게 들림) — 있으면 두 기준 가운데 가까운 쪽
+export function pfDist(R, j, q) { const a = pfDist1(R, j, q), T = R.alt; if (!T || j >= T.n) return a; const b = pfDist1(T, j, q); return b < a ? b : a; }
+function pfDist1(R, j, q) {
   const rs = R.sil[j], ls = q.sil;
   if (rs && ls) return 0;
   if (rs) return 1.1 * (1 - (q.qz || 0));   // 기준은 쉼: 연주 쪽 소리가 잦아들수록(잔향·방 소리) 가깝게
@@ -136,18 +146,38 @@ export function pfDist(R, j, q) {
 // 짧은 연주 조각(칸 목록 W)을 기준 전체와 견줘(부분 DTW, 아무 데서나 시작) 가장 잘 맞는 끝 칸과 칸당 값
 //   434번 jmin: 이 칸보다 앞에서 끝나는 것은 고르지 않음(마커보다 멀리 뒤)
 //   423번 near·HP·HS: 같은 소리가 여러 곳(도돌이 앞·뒤 차례)이면 near(마커 자리) 가까운 곳을 고름 — near에서 HS칸(20초) 멀어질수록 칸당 값에 HP(0.03)까지 더해 견줌(돌려주는 c는 더하지 않은 값)
-export function pfSearch(R, W, L0 = 0.12, L2 = 0.12, near = -1, HP = 0, HS = 400, jmin = 0) {
-  const n = R.n; let A = new Float32Array(n), B = new Float32Array(n);
-  for (let j = 0; j < n; j++) A[j] = pfDist(R, j, W[0]);
-  for (let i = 1; i < W.length; i++) {
+//   439번 jmax: 이 칸보다 앞(마커보다 60초 넘게 앞)도 고르지 않음. 볼 칸만 셈(길 하나는 뒤로 창 길이의 2배까지) — 곡 전체를 세던 때보다 5배쯤 빠름
+export function pfSearch(R, W, L0 = 0.12, L2 = 0.12, near = -1, HP = 0, HS = 400, jmin = 0, jmax = Infinity) {
+  const m = W.length, a0 = Math.max(0, Math.min(R.n - 3, (jmin | 0) - 2 * m - 2)), n = Math.min(R.n, Math.max(a0 + 3, Math.floor(Math.min(R.n, jmax + 1)))) - a0; let A = new Float32Array(n), B = new Float32Array(n);
+  for (let j = 0; j < n; j++) A[j] = pfDist(R, a0 + j, W[0]);
+  for (let i = 1; i < m; i++) {
     const q = W[i];
-    B[0] = A[0] + L0 + pfDist(R, 0, q); B[1] = Math.min(A[1] + L0, A[0]) + pfDist(R, 1, q);
-    for (let j = 2; j < n; j++) { let m = A[j - 1]; const a = A[j] + L0, c = A[j - 2] + L2; if (a < m) m = a; if (c < m) m = c; B[j] = m + pfDist(R, j, q); }
+    B[0] = A[0] + L0 + pfDist(R, a0, q); B[1] = Math.min(A[1] + L0, A[0]) + pfDist(R, a0 + 1, q);
+    for (let j = 2; j < n; j++) { let v = A[j - 1]; const a = A[j] + L0, c = A[j - 2] + L2; if (a < v) v = a; if (c < v) v = c; B[j] = v + pfDist(R, a0 + j, q); }
     const T = A; A = B; B = T;
   }
-  const m = W.length, hp = near >= 0 ? HP : 0; let bj = -1, bv = Infinity, bs = Infinity;
-  for (let j = Math.max(0, jmin | 0); j < n; j++) { const sc = A[j] / m + (hp > 0 ? hp * Math.min(1, Math.abs(j - near) / HS) : 0); if (sc < bs) { bs = sc; bv = A[j]; bj = j; } }
-  return bj < 0 ? null : { j: bj, c: bv / m };
+  const hp = near >= 0 ? HP : 0; let bj = -1, bv = Infinity, bs = Infinity;
+  for (let j = Math.max(0, (jmin | 0) - a0); j < n; j++) {
+    if (R.sil[a0 + j]) continue;   // 439번: 소리가 나는데 악보가 쉬는 곳(곡 끝의 조용함)은 고르지 않음 — 큰 북소리 뒤 여린 합주를 곡 끝으로 잘못 알던 것
+    const sc = A[j] / m + (hp > 0 ? hp * Math.min(1, Math.abs(a0 + j - near) / HS) : 0); if (sc < bs) { bs = sc; bv = A[j]; bj = j; }
+  }
+  return bj < 0 ? null : { j: a0 + bj, c: bv / m };
+}
+
+// 439번 조율 맞추기: 국악기 조율은 연주마다 A440에서 조금씩(대개 높게) 다름. A=449쯤(35센트)을 넘으면 음이 옆 음이름으로 새어 자리를 못 잡음
+//   pick(q) → 지금 고른 조율로 본 칸, learn(q, j) → 따라가기가 있는 자리 j에서 조율마다 악보와의 거리를 천천히(ea) 견줘, hy만큼 더 잘 맞는 조율이 있으면 1초마다 바꿈
+export const PF_TUNES = [0, -40, -20, 20, 40, 60];
+export function pfTuner(R, opt = {}) {
+  const EA = opt.ea ?? 0.001, N0 = opt.n0 ?? 100, HY = opt.hy ?? 0.02, H0 = opt.h0 ?? 0.15; let ts = 0, nn = 0, em = [];
+  return {
+    get i() { return ts; }, get cents() { return PF_TUNES[ts]; }, get em() { return em; },
+    pick(q) { return q.tv && ts ? q.tv[ts] : q; },
+    learn(q, j) {
+      if (!q.tv || q.sil || R.sil[j] || R.weak && R.weak[j]) return; if (!nn) em = q.tv.map(() => 0); nn++; const a = Math.max(EA, 1 / nn);
+      for (let k = 0; k < em.length; k++) em[k] += (pfDist(R, j, q.tv[k]) - em[k]) * a;
+      if (nn < N0 || nn % 20) return; let b = ts; for (let k = 0; k < em.length; k++) if (em[k] < em[b] - (b === ts ? ts ? HY : H0 : 0)) b = k; ts = b;
+    },
+  };
 }
 
 // 따라가기(438번에서 새로 만듦 — 그 전은 온라인 DTW, git 이력 df79475). start(j0) → step(마이크 칸 q, 마커 자리 h) → 지금 기준 칸 번호
@@ -167,7 +197,7 @@ export function pfTracker(R, opt = {}) {
   const n = R.n, BASE = opt.rate || 1, LAM = opt.lam ?? 0.8, TC = opt.tc ?? 0.025, KP = opt.kp ?? 3, CL = opt.cl ?? 0.02, CLIM = opt.clim ?? 0.35, SG = opt.sg ?? 0.12, INJ = opt.inj ?? 0.005;
   const PZF = opt.pzf ?? 0.01, PZO = opt.pzo ?? 0.05, PG = Math.exp(-LAM * (opt.pp ?? 0.3)), WB = opt.back ?? 60, WF = opt.fwd ?? 600, LS = opt.restJump ?? 0.3;
   const MUL = opt.mul || [0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.22, 1.37, 1.55, 1.8], V = MUL.length, NV = V + 1, sp = MUL.map(m => m * BASE), lg = MUL.map(m => Math.log(m));
-  const FAR = opt.far ?? 400, FREE = opt.free ?? 200, NEED = opt.need ?? 4, MARGIN = opt.margin ?? 0.15, HOLD = opt.hold ?? 60, HP = opt.hintP ?? 0.06, HS = opt.hintS ?? 400, FWF = opt.fwdFar ?? 40, BMX = opt.backMax ?? 400, LOST = opt.lost ?? 0.5, AG = opt.agree ?? 80, MA = opt.marginA ?? 0.3, NA = opt.needA ?? 5, AD = opt.agreeD ?? 200, L0 = opt.stay ?? 0.3, L2 = opt.skip ?? 0.2, RW = 60, WK = R.weak || null;
+  const FAR = opt.far ?? 400, FREE = opt.free ?? 200, NEED = opt.need ?? 4, MARGIN = opt.margin ?? 0.15, HOLD = opt.hold ?? 60, HP = opt.hintP ?? 0.06, HS = opt.hintS ?? 400, FWF = opt.fwdFar ?? 40, BMX = opt.backMax ?? 400, FMX = opt.fwdMax ?? 1200, FCM = opt.fcMax ?? 0.57, FCB = opt.fcBack ?? 0.65, LOST = opt.lost ?? 0.5, AG = opt.agree ?? 80, MA = opt.marginA ?? 0.3, NA = opt.needA ?? 5, AD = opt.agreeD ?? 200, L0 = opt.stay ?? 0.3, L2 = opt.skip ?? 0.2, RW = 60, WK = R.weak || null;
   const grid = () => Array.from({ length: NV }, () => new Float64Array(n + 4)), clampR = r => Math.max(-CLIM, Math.min(CLIM, Math.log(r / BASE)));
   let A = grid(), B = grid(), lo = 0, hi = -1, best = 0, cost = 0.5, steps = 0, rate = opt.tempo || BASE, ctr = rate, sprd = 0;
   let silN = 0, qzN = 0, wake = 0, quiet = 0, free = 0, hold = 0, rel = 0, relCand = -1, relN = 0, jumpN = 0;
@@ -192,7 +222,8 @@ export function pfTracker(R, opt = {}) {
       const nlo = Math.max(0, best - WB); let nhi = Math.min(n - 1, best + WF, hi + 4);
       if (wake > 0) {   // 쉬다 다시 소리가 나면 기준의 쉼 구간 끝으로 건너뛸 수 있게
         wake--; const g = Math.exp(-LS * LAM) * 0.3, h0 = hi;
-        for (let x = lo; x <= h0; x++) if (R.sil[x]) { const J = R.nx[x]; if (J === x) continue; for (let v = 0; v < V; v++) { const p = A[v][x]; if (p > 0) { A[v][J] += p * g; A[v][x] = p * (1 - g); } } if (J + 4 > nhi) nhi = Math.min(n - 1, J + 4); if (J > hi) hi = J; }
+        for (let x = lo; x <= h0; x++) if (R.sil[x]) { const J = R.nx[x]; if (J === x) continue; if (J > hi) { for (let v = 0; v < NV; v++) A[v].fill(0, hi + 1, J + 1); hi = J; }   // 439번: 넓힌 칸에 남은 예전 값을 지움
+          for (let v = 0; v < V; v++) { const p = A[v][x]; if (p > 0) { A[v][J] += p * g; A[v][x] = p * (1 - g); } } if (J + 4 > nhi) nhi = Math.min(n - 1, J + 4); }
       }
       const f0 = Math.max(0, Math.min(lo, nlo) - 2), f1 = Math.min(n, Math.max(hi, nhi) + 5); for (let v = 0; v < NV; v++) B[v].fill(0, f0, f1);
       const cr = clampR(ctr), X = B[V], Y = A[V];
@@ -226,12 +257,12 @@ export function pfTracker(R, opt = {}) {
       if (!q.sil) { ring.push(q); own.push(dd); ownJ.push(bj); if (ring.length > RW) { ring.shift(); own.shift(); ownJ.shift(); } }
       if (opt.reloc === false || ++rel < 20 || ring.length < RW) return best;
       rel = 0; const ownC = own.reduce((a, x) => a + x, 0) / RW; if (ownC <= LOST) { relCand = -1; relN = 0; return best; }
-      const f = pfSearch(R, ring, L0, L2, hint, HP, HS, hint >= 0 && BMX > 0 ? hint - BMX : 0); if (!f) return best;
+      const f = pfSearch(R, ring, L0, L2, hint, HP, HS, hint >= 0 && BMX > 0 ? hint - BMX : 0, hint >= 0 && FMX > 0 && free <= 0 ? hint + FMX : Infinity); if (!f) return best;
       const far = Math.abs(f.j - bj) > FAR && free <= 0 && !(hint >= 0 && Math.abs(f.j - hint) <= FAR), off = hint >= 0 && Math.abs(f.j - hint) > FAR;
       let weak = 0; if (far) { for (const x of ownJ) if (R.sil[x] || WK && WK[x]) weak++; weak /= ownJ.length; }
       const strict = far && (ownC <= 0.62 || off) || FWF > 0 && hint >= 0 && f.j > hint + FWF && f.j > bj;
       const same = AG > 0 && hint >= 0 && Math.abs(bj - hint) <= AG && Math.abs(f.j - bj) > AD;
-      if (!(far && weak > 0.5) && f.c < ownC - (same ? MA : strict ? MARGIN : 0.1) && Math.abs(f.j - bj) > 40) {
+      if (!(far && weak > 0.5) && f.c < (f.j > bj ? FCM : FCB) && f.c < ownC - (same ? MA : strict ? MARGIN : 0.1) && Math.abs(f.j - bj) > 40) {
         relN = relCand >= 0 && Math.abs(f.j - relCand) < 30 ? relN + 1 : 1; relCand = f.j;
         if (relN >= (same ? NA : strict ? NEED : 2)) { self.start(f.j, 6); jumpN++; if (strict) { hold = HOLD; cost = 0.51; } }
       } else { relCand = -1; relN = 0; }
