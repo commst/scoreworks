@@ -3668,7 +3668,8 @@ body.lib-notok #libTok { margin-top: 8px; } body.lib-notok .lib-tok-form { margi
 
 <template id="histTpl">
   <section class="hday"><h3>12월 29일</h3>
-      <h4>기능 업데이트 <small>8</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>9</small></h4><ul class="hlist">
+        <li><details><summary>연주모드: ▼ 마커가 가는 빠르기가 고르게 — 급히 빨라지거나 멈칫하지 않아요</summary><p>소리를 들으며 따라갈 때 마커 빠르기가 조금씩만 바뀌게 했어요. 그동안은 소리가 살짝 어긋날 때마다 마커가 빨라졌다 섰다 했어요. 공연 음원 9곡으로 재 보니 멈칫은 절반, 급히 빨라지는 것은 1/3쯤 줄었고 맞는 정도는 그대로예요. 많이 늦어 따라잡을 때와 연주가 멈춰 조용해질 때는 예전처럼 빨리 반응해요.</p></details></li>
         <li><details><summary>연주모드: 설정 창 맨 위에서 '소리 듣고 따라가기 / 악보만 보기'를 크게 골라요</summary><p>설정 창 맨 위에 큰 칸 두 개가 생겼어요. <b>소리 듣고 따라가기</b>는 마이크로 연주를 듣고 ▼ 마커와 쪽 넘기기를 저절로 하고, <b>악보만 보기</b>는 마이크를 쓰지 않고 악보를 화면 가득 띄워 밀기·양옆 누르기·넘김 페달로 넘겨요(확대·메모·펜도 그대로). 마이크를 쓰기 어려운 곳이나 비상시에 악보 보기로 쓰세요. 악보만 보기에서는 소리에 쓰는 칸(듣는 기준·처음 빠르기·마이크 눈금 등)이 숨고 단추는 [악보 보기]예요. 연습할 때 쓰던 '앱 연주'·'빠르기대로'는 그 아래 작은 단추로 옮겼어요.</p></details></li>
         <li><details><summary>연주모드: 들어가면 마이크가 저절로 켜지고, 나가면 꺼져요</summary><p>소리 듣고 따라가기로 쓰면 연주모드에 들어가는 순간 마이크가 켜지고(처음 쓰는 기기에서 설정 창이 떠 있어도) 나가면 꺼져요. 마이크를 써도 되는지 묻는 창은 브라우저가 띄우는 것이라 앱이 없앨 수 없어요 — 처음 한 번 <b>[방문할 때마다 허용]</b>을 누르면 다음부터는 묻지 않아요('이번만 허용'은 창을 닫으면 다시 물어요).</p></details></li>
         <li><details><summary>연주모드: ▼ 마커가 마디 안을 박자대로 이어서 지나가요</summary><p>지금 자리 ▼가 마디 가운데에 서 있다가 다음 마디로 훌쩍 옮겨 가지 않고, <b>마디 첫 박 자리에서 마디선 앞까지 시간대로 고르게 미끄러지듯</b> 지나가요(총보는 악기 오선마다 함께). 다음 마디로 넘어갈 때는 그 마디 첫 박 자리로 바로 가요. 직접 넘기기에서는 예전처럼 마디 가운데예요.</p></details></li>
@@ -5801,9 +5802,12 @@ function pfVis() {
 function pfFirstI() { const ord = pfOrder(), p0 = PF.view ? PF.view.slots[0].page : null; const i = ord.findIndex(k => { const r = pfRect(k); return r && r.page === p0; }); return Math.max(0, i); }
 // 417번 how: 'tap' = 시작할 마디 짚기를 기다림(안내 카드 — 소리는 듣지 않음) · 'go' = 지금 그 마디에서 시작(짚은 순간부터 빠르기대로) · 'snd' = 소리가 나면 시작(예전 방식)
 // 419번 at·rate: 마이크가 돌아와 이어 갈 때 — 그 마디 처음(i) 대신 가던 기준 칸(at)과 잰 빠르기(rate)에서
+// 430번(사용자 12-29 '마커를 휙휙 움직이지 말고 템포에 맞춰 천천히, 끊어지지 않게'): 마커 빠르기는 한 칸(0.05초)에 5%까지만 바뀌고(멈춤은 4배 빨리 줄임)
+//   소리로 본 어긋남은 10%씩 따라감 — 따라잡기(③·⑥)만 4배 빨리. 공연 음원 9개: 1마디 안 평균 그대로(-0.8~+3.4점), 멈칫 절반·휙 1/3 줄어듦(test/pffollow/README)
+const PF_SD = { band: 0.2, smooth: 0.05, ef: 0.1, fa: 4 };
 function pfTrkStart(i, how, at, rate) {
   if (!PF.ref) return;
-  const j = at != null ? Math.max(0, Math.min(PF.ref.R.n - 1, at)) : pfI2J(i); PF.trk = pfTracker(PF.ref.R, { rate: rate || PF.rate0 }); PF.trk.start(j, how === 'go' ? 6 : undefined); PF.sd = pfSteady(PF.ref.R, { band: 0.2, base: PF.rate0, rate }); PF.sd.start(j);   // 418번: 마커의 바탕 빠르기는 곡 설정 빠르기 × 연습 빠르기의 ±20% 안(그 밖의 차이는 소리로 조금씩 따라잡음) · 422번: 15초 넘게 늦어도 소리 자리가 10초 고르면 미끄러지듯 따라잡음(⑥ — perform-follow.js 기본값) · 423번: 마커는 소리와 맞을 때 잰 빠르기를 지킴(이어 갈 때는 rate부터), 따라가기는 마커 자리를 받아 도돌이 같은 소리면 마커 쪽을 고름(pfOnFrame)
+  const j = at != null ? Math.max(0, Math.min(PF.ref.R.n - 1, at)) : pfI2J(i); PF.trk = pfTracker(PF.ref.R, { rate: rate || PF.rate0 }); PF.trk.start(j, how === 'go' ? 6 : undefined); PF.sd = pfSteady(PF.ref.R, { ...PF_SD, base: PF.rate0, rate }); PF.sd.start(j);   // 418번: 마커의 바탕 빠르기는 곡 설정 빠르기 × 연습 빠르기의 ±20% 안(그 밖의 차이는 소리로 조금씩 따라잡음) · 422번: 15초 넘게 늦어도 소리 자리가 10초 고르면 미끄러지듯 따라잡음(⑥ — perform-follow.js 기본값) · 423번: 마커는 소리와 맞을 때 잰 빠르기를 지킴(이어 갈 때는 rate부터), 따라가기는 마커 자리를 받아 도돌이 같은 소리면 마커 쪽을 고름(pfOnFrame)
   PF.lostT = 0; PF.silF = 0; PF.far = 0; PF.posI0 = i; PF.count = PF.countDef; PF.hp = false; PF.wLoud = 0;
   pfOd(); if (how === 'go' || how === 'tap' || PF.count) PF.od.disarm(); else PF.od.arm(j, PF.rate0);   // 424번: 기다릴 때만 '악기 소리가 들어오면 출발'을 찾음(쉬는 마디 세기는 예전처럼 바로 셈)
   if (at != null) { const b = pfBarAt(PF.ref.plan.barTimes, PF.ref.plan.total, pfJ2T(j)); pfSetPos(b.i, b.f); } else pfSetPos(i, 0);
@@ -5813,7 +5817,7 @@ function pfTrkStart(i, how, at, rate) {
 function pfOd() { if (!PF.od || PF.odR !== PF.ref.R) { PF.od = pfOnset(PF.ref.R); PF.odR = PF.ref.R; } return PF.od; }
 // 들어온 칸부터 지금까지를 따라가기에 다시 넣어 지금 자리로(알아채는 데 2.5초쯤 걸려도 그만큼 앞으로 — 뒤로 가지 않음)
 function pfOnsetGo(h) {
-  const R = PF.ref.R; PF.trk = pfTracker(R, { rate: PF.rate0 }); PF.trk.start(h.j, 6); PF.sd = pfSteady(R, { band: 0.2, base: PF.rate0 }); PF.sd.start(h.j);
+  const R = PF.ref.R; PF.trk = pfTracker(R, { rate: PF.rate0 }); PF.trk.start(h.j, 6); PF.sd = pfSteady(R, { ...PF_SD, base: PF.rate0 }); PF.sd.start(h.j);
   PF.lostT = 0; PF.silF = 0; PF.far = 0; let d = h.j;
   for (const f of h.frames) { const j = PF.trk.step(f, PF.sd.pos); d = PF.sd.step(j, PF.trk.cost, f.sil, PF.trk.rate); }   // 423번처럼 마커 자리를 함께
   const { i, f } = pfBarAt(PF.ref.plan.barTimes, PF.ref.plan.total, pfJ2T(d)); pfStatus('follow'); pfSetPos(i, f);

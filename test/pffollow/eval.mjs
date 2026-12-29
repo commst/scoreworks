@@ -31,7 +31,12 @@ if (noiseDb !== 'none') { let rms = 0; for (let i = 0; i < live.y.length; i += 7
 const rs = F.pfResampler(live.sr), L = F.pfLive(), tr = F.pfTracker(R, JSON.parse(process.env.TOPT || '{}'));
 const refI = n => { const i = refJ.barTimes.findIndex(b => b.number === n); return Math.max(0, i); };
 const j0 = Math.max(0, Math.round((refJ.barTimes[refI(+startBar)].abs - F.PF_N / 2 / F.PF_FS) / F.PF_DT));
-tr.start(j0); const sd = F.pfSteady(R, JSON.parse(process.env.SOPT || '{}')); sd.start(j0);   // 417번 보여 줄 자리(템포대로 + 소리로 보정, 소리로는 뒤로·건너뛰기 없음)
+// 빠르기 지도 시험: MAPFROM=<다른 녹음의 정답 truth.json>(bars[i].dur = 그 녹음에서 i번째 마디 길이) → 기준 칸마다 기대 빠르기(이 기준 소리의 마디 길이 ÷ 그 녹음 마디 길이, 앞뒤 마디와 가운데 값)
+const SO = JSON.parse(process.env.SOPT || '{}');
+if (process.env.MAPFROM) { const tb = JSON.parse(fs.readFileSync(process.env.MAPFROM)).bars, bt = refJ.barTimes, sp = bt.map((b, i) => { const x = tb.find(z => z.i === i); const rd = (i + 1 < bt.length ? bt[i + 1].abs : refJ.total) - b.abs; return x && x.dur > 0.05 ? Math.max(0.4, Math.min(2, rd / x.dur)) : null; });
+  const med = sp.map((v, i) => { const a = [sp[i - 1], v, sp[i + 1]].filter(z => z != null).sort((x, y) => x - y); return a.length ? a[a.length >> 1] : 1; });
+  const M = new Float32Array(R.n); for (let j = 0; j < R.n; j++) M[j] = med[F.pfBarAt(bt, refJ.total, j * F.PF_DT + F.PF_N / 2 / F.PF_FS).i] || 1; SO.map = M; }
+tr.start(j0); const sd = F.pfSteady(R, SO); sd.start(j0);   // 417번 보여 줄 자리(템포대로 + 소리로 보정, 소리로는 뒤로·건너뛰기 없음)
 let frame = 0, waiting = true, silF = 0; const out = []; const TAP = process.env.TAP != null ? +process.env.TAP : null;
 // 424번 ONSET=1: 앱처럼 '악기 소리가 들어오면 출발'(pfOnset) — 시작을 누른 때 = 녹음 처음(PRE 포함). 찾은 칸부터 다시 넣어 지금 자리로
 const OD = process.env.ONSET ? F.pfOnset(R, JSON.parse(process.env.OOPT || '{}')) : null; if (OD) OD.arm(j0, (JSON.parse(process.env.SOPT || '{}').base) || 1); let onsetAt = null;
