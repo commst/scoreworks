@@ -33,3 +33,12 @@
 - `SOPT='{"band":0.2}'`(앱 값, `base` = 연습 빠르기): pfSteady의 바탕 빠르기를 곡 설정 × 연습 빠르기의 ±band 안으로. ±10·15·20·30% 모두 맞는 쪽 프론티어 98.0~98.1%·미락흘 98.9%·음반 97.0~97.3%, 합성 100/100/100/98 — 거의 같음
 - 곡 설정 빠르기 vs 늘봄 녹음(8마디 묶음): 프론티어 90~116%(전체 102%), 미락흘 ♩.=48 구간 83~90% · 그 밖 93~112%(전체 95%)
 - 틀린 쪽을 보인 때·반쪽 넘기기로 못 보는 시간을 재는 방법은 CHANGELOG 418(보이는 자리 표는 연주모드에서 setPos(i, f)마다 PF.view를 받아 냄)
+
+## 15초 넘게 늦어도 고르면 따라잡기 (422번, 12-29 — 달빛항해 유튜브 공연)
+- 소리: 프로젝트 파일 `연주모드/달빛항해_유튜브_목멱2024.mp3`(저장소에 넣지 않음 — 목멱한마당 2024 '달빛항해' 공연 영상 소리, 11:16 — 음악은 0:56~10:23). 악보는 `6a8c363c`(달빛항해 Score)
+  1. 기준: `NOALL=1 INFO=1 node test/pffollow/render.cjs 6a8c363c $PFEVAL/ref '{}' '{"sReverb":"0","sStereo":false}'`
+  2. 녹음: `ffmpeg -ss 55.5 -to 625 -i <mp3> -ac 1 -ar 48000 -f f32le $PFEVAL/rec48.f32`(첫 음 = 1.1초) → `TAP=1.05 SOPT='{"band":0.2,"base":1}' node test/pffollow/eval.mjs $PFEVAL/rec48.f32 -` → `cp $PFEVAL/last.out.json $PFEVAL/rec.online.json` → `node --max-old-space-size=6000 test/pffollow/offline.mjs`
+  3. 마커(d) 늦음: `rec.online.json` 줄 [시각, j, cost, d, 조용함]의 d를 `pfBarAt`으로 연주 순서 자리로 바꿔 `rec.offline.json`(정답)과 견줌(CHANGELOG 422 — 스크립트는 저장소에 넣지 않음)
+- 공연은 9~12 도돌이를 안 함 — 정답(offline)에서 연주 순서 12~15번째가 0.05초씩. 그 도돌이를 뺀 기준은 렌더 전에 `window.__st.manualOrder`에 연주 순서(마디 인덱스 배열)를 넣어 만듦
+- `SOPT`의 `sw`(기본 200칸, 0이면 ⑥ 끔)·`sc`(평균 cost 기준 0.5)로 견줌. 결과(1마디 안): sw 0 1.8% → **200칸 67.7%** → 300칸 61.3% → 400칸 49.1%. 늘봄 프론티어 90.1·미락흘 98.9·음반 88.8%는 모두 같음
+

@@ -239,23 +239,36 @@ export function pfTracker(R, opt = {}) {
 //   ③ 따라가기가 3초 넘게 앞서 있고(far칸 = 15초 안) 0.5초 넘게 웬만큼 자신 있으면(cost < 0.62) 빠르기의 fast배까지 빨리 따라잡음(건너뛰지 않고 미끄러지듯)
 //   ④ 따라가기가 3초 넘게 뒤에 있고 자신 있으면 기다림(wait칸 = 10초까지) — 그 뒤엔 다시 빠르기대로
 //   ⑤ 연주가 조용한데 악보는 소리 나는 곳이면 기다림(멈춤·늘임표), 악보도 쉬는 곳이면 빠르기대로 셈
+//   ⑥ 422번(달빛항해 유튜브 공연 — 처음 1분에 자리를 잘못 잡아 15초 넘게 늦은 뒤 끝까지 못 따라잡음): 따라가기가 15초(far) 넘게 앞서 있어도
+//      지난 sw칸(10초) 동안 끊김 없이 고르게 나아가고(1초마다 -10~+50칸, 평균 0.6~1.6배) 평균 cost < sc(0.5)이면 fast배로 미끄러지듯 따라잡음
+//      — 멀리 건너뛴 직후(다시 찾기)의 자리는 10초가 지나야 믿음. 뒤로는 그대로 안 감
 export function pfSteady(R, opt = {}) {
   const PULL = opt.pull ?? 40, LIM = opt.lim ?? 60, BOOST = opt.boost ?? 1, FAR = opt.far ?? 300, FAST = opt.fast ?? 3, FN = opt.farN ?? 10, WAIT = opt.wait ?? 200, C1 = opt.c1 ?? 0.5, C2 = opt.c2 ?? 0.62, FD = opt.fd ?? 1, BAND = opt.band ?? 0, BASE = opt.base ?? 1;
+  const SW = opt.sw ?? 200, SC = opt.sc ?? 0.5, hj = [], hc = [];
   let d = null, fn = 0, wn = 0, quiet = 0;
+  // ⑥ 소리 자리가 sw칸 동안 끊김 없이 고르게 나아갔는가
+  const steadyNow = () => {
+    if (hj.length < SW) return false;
+    for (let k = 20; k < SW; k += 20) { const dj = hj[k] - hj[k - 20]; if (dj < -10 || dj > 50) return false; }
+    const sp = (hj[SW - 1] - hj[0]) / SW; let mc = 0; for (const c of hc) mc += c; mc /= SW;
+    return sp > 0.6 && sp < 1.6 && mc < SC;
+  };
   const self = {
     get pos() { return d == null ? 0 : Math.round(d); },
-    start(j) { d = Math.max(0, Math.min(R.n - 1, j)); fn = 0; wn = 0; quiet = 0; },
+    start(j) { d = Math.max(0, Math.min(R.n - 1, j)); fn = 0; wn = 0; quiet = 0; hj.length = 0; hc.length = 0; },
     step(j, cost, sil, rate) {
       if (d == null) d = j;
       const e = j - d, conf = cost < C1; rate = rate || 1;
       if (BAND > 0) rate = Math.max(BASE * (1 - BAND), Math.min(BASE * (1 + BAND), rate));   // 418번: 바탕 빠르기는 곡 설정 빠르기(× 연습 빠르기 BASE)의 ±BAND 안 — 앱은 0.2(늘봄 녹음 셋에서 ±10~30% 모두 결과 같음, 엉뚱하게 빨라지거나 느려지지 않게)
       quiet = sil ? quiet + 1 : 0;
+      if (SW > 0 && !sil) { hj.push(j); hc.push(cost); if (hj.length > SW) { hj.shift(); hc.shift(); } }
       fn = e > LIM && e <= FAR ? (cost < C2 ? fn + 1 : Math.max(0, fn - FD)) : 0;
       wn = conf && e < -LIM ? wn + 1 : (e < -LIM ? wn : 0);
       let v = rate;
       if (sil && quiet > 6 && !R.sil[Math.min(R.n - 1, Math.round(d))]) v = 0;   // ⑤
       else if (conf && Math.abs(e) <= LIM) v = rate + Math.max(-rate, Math.min(rate * BOOST, e / PULL));   // ②
       else if (fn >= FN) v = Math.min(rate * FAST, rate + e / PULL);   // ③
+      else if (e > FAR && SW > 0 && steadyNow()) v = rate * FAST;   // ⑥ 422번
       else if (e < -LIM && wn > 0 && wn <= WAIT) v = 0;   // ④
       else if (!conf && e < -rate * 20 && e >= -LIM) v = rate * 0.5;   // 자신 없고 1초 넘게 앞섬: 천천히
       d = Math.min(R.n - 1, d + Math.max(0, v));
