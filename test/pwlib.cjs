@@ -98,6 +98,9 @@ const CORS = { 'access-control-allow-origin': '*' };
   await p.click('#lvTabFiles'); ok(await p.isHidden('#libView') && await p.isVisible('#drop'), '[이 기기에서 열기] 탭: 올리기 칸');
   await p.click('#lvTabLib'); ok(await p.isVisible('#libView'), '[악보 보관함] 탭으로 돌아옴');
   await p.click('#filesClose');
+  // 6-1. 433번 [악보 닫기]: 보관함 곡을 닫으면 보관함 첫 화면(곡 페이지 아님), 보관함 곡 표시 없음
+  await p.click('#closeBtn'); await p.waitForTimeout(500); s = await L(p);
+  ok(await p.evaluate(() => document.body.classList.contains('welcome')) && s.shown && !s.cur && !s.song && !s.tbLib && s.cards.length === 2, '[악보 닫기] → 보관함 첫 화면 ' + JSON.stringify([s.shown, s.cur, s.song, s.tbLib, s.cards]));
   // 7. 새 탭: 같은 곡 다시 열기 = 받지 않음
   const q = await newPage(); await q.waitForFunction(() => window.__lib().cards.length > 0, null, { timeout: 10000 }).catch(() => {});
   const n1 = blobs.filter(x => x !== 'sha-idx').length;

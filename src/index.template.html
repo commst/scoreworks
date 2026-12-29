@@ -1349,7 +1349,7 @@ body.sv-mode .stage .bars-panel { row-gap: 10px; }
 .lv-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .lv-title { font: 700 19px/1.2 var(--font-display); }
 .lv-demo { display: none; }
-body.welcome .shell, body.welcome .dock, body.welcome .tb-song, body.welcome #filesBtn { display: none; }
+body.welcome .shell, body.welcome .dock, body.welcome .tb-song, body.welcome #filesBtn, body.welcome #closeBtn { display: none; }
 body.welcome { padding-bottom: 24px; }
 body.welcome .load-view { display: block; padding: 20px max(16px, env(safe-area-inset-right)) 40px max(16px, env(safe-area-inset-left)); }
 body.welcome .lv-inner { max-width: 1120px; margin: 0 auto; display: grid; gap: 18px; }
@@ -1743,6 +1743,12 @@ body, button, input, select, textarea { font-family: var(--font-body); }
 }
 @media (max-width: 370px) { .topbar .tb-logo .wm { display: none; } }
 @media (max-width: 560px) { body:not(.welcome) .topbar .tb-logo .wm, body:not(.welcome) .topbar .tb-logo .wm-studio { display: none; } }   /* 294번: 악보를 연 휴대폰은 로고 그림만 — 곡 이름이 더 보이게 */
+/* 433번: [악보 닫기]가 들어온 자리 — 악보를 연 동안 가운데 이름이 단추와 겹치지 않게(좁으면 로고 그림만, 휴대폰은 로고도 빼고 곡 이름에) */
+@media (min-width: 901px) and (max-width: 1180px) { .topbar #filesBtn, .topbar #closeBtn { width: 96px; } .topbar #helpBtn { width: 136px; } }
+@media (min-width: 901px) and (max-width: 1060px), (min-width: 561px) and (max-width: 840px) { body:not(.welcome) .topbar .tb-logo .wm, body:not(.welcome) .topbar .tb-logo .wm-studio { display: none; } }
+@media (max-width: 640px) { .tb-right { gap: 6px; } }
+@media (max-width: 440px) { body:not(.welcome) .topbar { grid-template-columns: minmax(0, 1fr) auto; } body:not(.welcome) .topbar .tb-logo { display: none; } body:not(.welcome) .tb-left { gap: 6px; } }
+@media (max-width: 370px) { .topbar .tb-btn { padding: 6px 7px; } }
 /* Studio 표시(ScoreWorks Studio의 제목 디자인 — 11-25) */
 .wm-studio { margin-left: 2px; padding: 4px 9px 5px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); font: 600 13px/1 var(--font-logo); letter-spacing: .02em; -webkit-text-fill-color: currentColor; }
 .load-view .hero h1.wm .wm-studio { display: inline-block; vertical-align: middle; margin-left: 10px; padding: 6px 14px 7px; font-size: clamp(15px, 1.9vw, 20px); letter-spacing: .02em; position: relative; top: -0.12em; }
@@ -2781,6 +2787,7 @@ body.lib-notok #libTok { margin-top: 8px; } body.lib-notok .lib-tok-form { margi
     <h1 class="tb-logo"><svg class="sw-mark" aria-hidden="true"><use href="#swMark"/></svg><span class="wm"><span class="wm-a">Score</span><span class="wm-b">Works</span></span><span class="wm-studio">Studio</span></h1>
     <div class="tb-right">
       <button class="btn tb-btn" id="filesBtn" type="button"><span class="ll">악보 파일</span><span class="ls">악보</span></button>
+      <button class="btn tb-btn" id="closeBtn" type="button" title="지금 연 악보를 닫고 첫 화면으로 — 곡 설정·음 수정·메모는 이 기기에 남아요" aria-label="악보 닫기"><span class="ll">악보 닫기</span><span class="ls">닫기</span></button>
       <button class="btn tb-ic" id="themeBtn" type="button" title="화면 색 테마" aria-label="화면 색 테마" aria-haspopup="dialog" aria-expanded="false" aria-controls="themePop"><svg class="ic" aria-hidden="true"><use href="#i-palette"/></svg></button>
       <button class="btn tb-btn" id="helpBtn" type="button" title="프로그램 사용법 · 사용설명서 받기 · 업데이트 이력 · 문제점 신고"><span class="tb-q" aria-hidden="true">?</span><span class="ll">프로그램 사용법</span><span class="ls">사용법</span></button>
     </div>
@@ -2984,6 +2991,8 @@ body.lib-notok #libTok { margin-top: 8px; } body.lib-notok .lib-tok-form { margi
       <dd>PDF 말고 <b>MusicXML</b>(.musicxml, .xml, 압축된 .mxl) 파일도 총보·파트보·악보 추가 칸에 그대로 올릴 수 있습니다. 뮤즈스코어·도리코·시벨리우스·피날레에서 '내보내기 → MusicXML'로 만든 파일입니다. 음 높이·길이·빠르기·셈여림·도돌이표·연습 번호가 파일에 그대로 들어 있어 PDF처럼 잘못 읽는 일이 없습니다. 파트(악기)마다 한 줄이고, 피아노처럼 오선이 둘인 파트는 윗줄·아랫줄로 나뉩니다. 쪽 그림이 없어 원본 PDF로는 볼 수 없고 인식 악보(오선보)로 봅니다. PDF와 섞어 올려도 됩니다.</dd>
       <dt>곡 제목 · 악보 파일</dt>
       <dd>위 막대의 곡 이름(또는 [악보])을 누르면 악보 파일 창이 열립니다. 창 위쪽 <b>최근 연 악보</b>(첫 화면에도)에서 전에 연 곡을 파일을 찾지 않고 바로 엽니다(이 기기에 최근 8개, ✕는 목록에서만 뺌). 올린 파일을 보고 ✕로 빼거나 더 올리고, 맨 위 <b>곡 제목</b> 칸에서 제목을 고칩니다(위 막대·음원·MusicXML·MIDI 파일 이름에 쓰임, 비우면 악보에서 읽은 제목). 휴대폰이 메모리 때문에 페이지를 다시 열어 악보가 사라지면 저절로 다시 불러오고, 새로 연 화면에서는 첫 화면의 <b>지난번 악보 다시 열기</b>를 누르세요.</dd>
+      <dt>악보 닫기</dt>
+      <dd>위 막대 [악보 파일] 옆 <b>[악보 닫기]</b>(좁은 화면은 [닫기])를 누르면 지금 연 악보를 닫고 첫 화면으로 돌아갑니다. 곡 설정·음 수정·메모는 이 기기에 남아, 첫 화면의 <b>최근 연 악보</b>에서 다시 열면 그대로 나옵니다. 보관함에서 연 곡은 보관함 첫 화면으로 돌아갑니다. [저장] 칸의 자동 저장을 꺼 두었으면 닫기 전에 한 번 묻습니다.</dd>
       <dt>이번 연주회 곡</dt>
       <dd>관리자가 올린 연주회 곡 목록·연습 메모가 첫 화면과 [악보 파일] 창 맨 위에 보입니다(날짜·D-n). 악보 PDF는 저작권 때문에 각자 받은 파일로 열고, 이 기기에서 한 번 연 곡은 [열기]로 바로 열립니다. 목록에 있는 곡을 열면 위 막대에 <b>[다음 곡 ▶]</b>이 생겨 목록 순서대로 다음 곡을 바로 엽니다. 인터넷이 없어도 마지막에 받은 목록이 보입니다. 관리자(저장 토큰을 넣은 기기)는 [저장] 칸의 <b>[📋 연주회 곡 목록]</b>이나 목록의 [✎ 고치기]로 제목·날짜·메모·곡(이름·파일 이름·메모)을 고쳐 올립니다.</dd>
       <dt>악보 보관함 (관리자 · GitHub) <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=81" target="_blank" rel="noopener" title="사용설명서 81쪽 열기">설명서 81쪽</a></dt>
@@ -3668,7 +3677,8 @@ body.lib-notok #libTok { margin-top: 8px; } body.lib-notok .lib-tok-form { margi
 
 <template id="histTpl">
   <section class="hday"><h3>12월 29일</h3>
-      <h4>기능 업데이트 <small>10</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>11</small></h4><ul class="hlist">
+        <li><details><summary>위 막대에 [악보 닫기] 단추</summary><p><b>[악보 파일]</b> 바로 옆 <b>[악보 닫기]</b>(휴대폰·태블릿 세로는 <b>[닫기]</b>)를 누르면 지금 연 악보를 닫고 첫 화면으로 돌아가요. 곡 설정·고친 음·메모는 이 기기에 남아 있어, 첫 화면의 <b>최근 연 악보</b>에서 다시 열면 그대로 나와요. 악보 보관함에서 연 곡은 보관함 첫 화면으로 돌아가요. 악보를 읽는 동안에는 누를 수 없어요.</p></details></li>
         <li><details><summary>펜·형광펜·지우개·기호를 고르면 마우스 커서가 그 모양으로</summary><p>메모 줄(원본 악보 보기 <b>[✏️ 메모 쓰기]</b>, 연주모드 <b>[메모]</b>)에서 도구를 고르면 마우스 커서가 <b>펜</b>, <b>두꺼운 형광펜</b>, <b>지우개</b>, 고른 <b>기호</b> 모양으로 바뀌어요. 커서 그림은 고른 색과 상관없이 회색·검정(무채색)이에요. 커서의 끝이 실제로 그려지는 자리예요 — 펜·형광펜은 펜 끝, 지우개는 닿는 면, 기호는 기호 가운데에 찍혀요.</p></details></li>
         <li><details><summary>연주모드: ▼ 마커가 가는 빠르기가 고르게 — 급히 빨라지거나 멈칫하지 않아요</summary><p>소리를 들으며 따라갈 때 마커 빠르기가 조금씩만 바뀌게 했어요. 그동안은 소리가 살짝 어긋날 때마다 마커가 빨라졌다 섰다 했어요. 공연 음원 9곡으로 재 보니 멈칫은 절반, 급히 빨라지는 것은 1/3쯤 줄었고 맞는 정도는 그대로예요. 많이 늦어 따라잡을 때와 연주가 멈춰 조용해질 때는 예전처럼 빨리 반응해요.</p></details></li>
         <li><details><summary>연주모드: 설정 창 맨 위에서 '소리 듣고 따라가기 / 악보만 보기'를 크게 골라요</summary><p>설정 창 맨 위에 큰 칸 두 개가 생겼어요. <b>소리 듣고 따라가기</b>는 마이크로 연주를 듣고 ▼ 마커와 쪽 넘기기를 저절로 하고, <b>악보만 보기</b>는 마이크를 쓰지 않고 악보를 화면 가득 띄워 밀기·양옆 누르기·넘김 페달로 넘겨요(확대·메모·펜도 그대로). 마이크를 쓰기 어려운 곳이나 비상시에 악보 보기로 쓰세요. 악보만 보기에서는 소리에 쓰는 칸(듣는 기준·처음 빠르기·마이크 눈금 등)이 숨고 단추는 [악보 보기]예요. 연습할 때 쓰던 '앱 연주'·'빠르기대로'는 그 아래 작은 단추로 옮겼어요.</p></details></li>
@@ -14042,7 +14052,7 @@ async function libReattach(cur) {
   try { await libApplyRemote(s); } catch (e) { console.warn('보관함 다시 잇기', e); }
   libTopbar();
 }
-function libTopbar() { const b = $('tbLib'); if (!b) return; const on = !!(LIB.cur && libOn() && state.score); b.hidden = !on; if (on) b.title = `악보 보관함으로 — ${LIB.cur.title}`; libChip(); }
+function libTopbar() { const b = $('tbLib'); if (!b) return; const on = !!(LIB.cur && libOn() && state.score); b.hidden = !on; if (on) b.title = `악보 보관함으로 — ${LIB.cur.title}`; libChip(); closeBtnSync(); }
 // 위 탭: [악보 보관함 | 이 기기에서 열기]. 보관함 탭이면 첫 화면·[악보 파일] 창이 보관함 한 쪽(연주회 목록·최근 연 악보·올리기 칸은 숨김)
 function libTab(t) {
   const on = libOn();
@@ -14336,7 +14346,7 @@ function loadProg(f, t) {
   $('loadProgFill').style.width = pc + '%'; $('loadProgPct').textContent = pc + '%'; el.setAttribute('aria-valuenow', pc);
   if (t) $('loadProgText').textContent = t;
 }
-function loadProgEnd() { const el = $('loadProg'); if (el) el.hidden = true; loadProgF = 0; }
+function loadProgEnd() { const el = $('loadProg'); if (el) el.hidden = true; loadProgF = 0; closeBtnSync(); }
 const paintTick = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));   // 막대를 화면에 그린 뒤 무거운 일을 하게
 let loadSeq = 0;   // 악보를 읽는 중에 다른 악보를 또 올렸을 때 앞의 것을 버리기 위한 번호
 // 새 악보를 열거나 모두 뺄 때: 앞 악보의 화면 상태도 모두 지운다(190번 — 다른 악보·같은 악보를 다시 열면 '○○만' 보기·겹쳐 보기·음 고치기 상태·되돌리기·스크롤이 남았음)
@@ -14384,6 +14394,22 @@ function failToStart(msg) {
   updateTopbar(); showMsg(msg);
   try { scrollTo(0, 0); } catch (e) {}
 }
+// 433번: 위 막대 [악보 닫기] — 악보를 모두 빼고 첫 화면으로(파일은 '최근 연 악보'에, 곡 설정·음 수정·메모는 이 기기에 남음)
+function closeBusy() { return !!(loadingNew || sessBusy || (typeof LIB !== 'undefined' && LIB && LIB.opening)); }   // 읽는 중에 닫으면 최근 목록·보관함 잇기가 어긋날 수 있어 다 읽은 뒤에만
+function closeBtnSync() { try { const b = $('closeBtn'); if (b) b.disabled = closeBusy(); } catch (e) {} }
+function closeScore() {
+  if (closeBusy() || !hasRealScore()) return;
+  if (!prefs.autoSave && !confirm('곡 설정 자동 저장이 꺼져 있어, 저장하지 않은 곡 설정은 사라집니다.\n악보를 닫을까요?')) return;
+  themePop(false); libPop(false); if (MEMO.mode || MEMO.ed) memoModeSet(false);   // 쓰던 메모는 저장하고 끝냄
+  resetEmpty(); demoChosen = false;
+  document.body.classList.remove('files-open', 'sheet-open', 'help-open'); dlgOpener = null;
+  updateTopbar();
+  libTab(LIB.tab); if (LIB.tab === 'lib') { if (LIB.song) libShowSong(null); libLoad(false); }   // 관리자 기기: 곡 페이지가 아니라 보관함 첫 화면
+  concertFetch(false);
+  showMsg('악보를 닫았습니다. 다시 열면 곡 설정·고친 음·메모가 그대로 나옵니다.');
+  try { document.activeElement && document.activeElement.blur(); scrollTo(0, 0); } catch (e) {}
+}
+$('closeBtn').addEventListener('click', closeScore);
 function fileRow(text, sub, onRemove, what) {
   const li = document.createElement('li');
   const fn = document.createElement('span'); fn.className = 'fn'; fn.textContent = text;
@@ -17598,7 +17624,7 @@ async function sessOpen(v, auto, key) {
   sessBusy = true; sessSig = v.mode + '|' + files.map(f => f.name + ':' + f.size).join('|');
   try { if (v.mode === 'parts') await loadPartPdfs(files); else await loadFullPdf(files); }
   catch (e) { console.warn('지난 악보 다시 열기', e); }
-  finally { sessBusy = false; }
+  finally { sessBusy = false; closeBtnSync(); }
   if (!state.score) { sessClear(key); return; }   // 다시 읽지 못한 파일은 다음에 또 시도하지 않게
   if (state.score) { sessFlag(true); if (key) recentMeta(sessSig); else { sessSig = ''; sessSave(); } /* 354번: 예전 방식으로 기억한 것은 최근 목록으로 옮겨 다시 기억 */ if (auto) showMsg('화면이 다시 열려 보던 악보(' + (v.title || files[0].name) + ')를 다시 불러왔습니다. 설정은 저장한 대로입니다.'); }
 }
