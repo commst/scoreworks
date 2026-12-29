@@ -56,9 +56,9 @@ const settle = p => p.waitForTimeout(900);
   await p.mouse.wheel(0, -1500); await p.waitForTimeout(300); ok((await Z(p)).back, '다시 옮김 → 돌아가기 단추');
   await p.waitForTimeout(5600); z = await Z(p); h = await hl(p);
   ok(!z.back && h.on && h.top >= -0.05 && h.top < 0.3, `손을 떼고 5초 뒤 저절로 돌아감(회색 ${h.top.toFixed(2)})`);
-  // 양옆 누르기 = 한 화면씩
-  const sA = (await Z(p)).st; await p.mouse.click(1100, 400); await settle(p); const sB = (await Z(p)).st;
-  ok(sB - sA > 600 && (await Z(p)).back, `오른쪽 누르기 → 한 화면 아래로(${Math.round(sA)} → ${Math.round(sB)}) + 돌아가기 단추`);
+  // → 키(페달) = 한 화면씩(435번: 마커가 있을 때 양옆 누르기는 그 마디로 옮기기)
+  const sA = (await Z(p)).st; await p.keyboard.press('ArrowRight'); await settle(p); const sB = (await Z(p)).st;
+  ok(sB - sA > 600 && (await Z(p)).back, `→ 키(페달) → 한 화면 아래로(${Math.round(sA)} → ${Math.round(sB)}) + 돌아가기 단추`);
   await p.keyboard.press('ArrowLeft'); await settle(p); ok((await Z(p)).st < sB - 500, '← 키(페달) → 한 화면 위로');
   await p.click('#pfZBackBtn'); await settle(p);
   // − + / 직접

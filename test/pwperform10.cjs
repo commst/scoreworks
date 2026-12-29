@@ -108,10 +108,19 @@ const barsHidden = p => p.evaluate(() => !document.getElementById('pf').classLis
   xy = await barXY(p, tb); if (xy) { console.log('  누름', tb, Math.round(xy.x), Math.round(xy.y), await p.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return e ? (e.id || e.className) + ' < ' + (e.parentElement && (e.parentElement.id || e.parentElement.className)) : '-'; }, [xy.x, xy.y])); await p.touchscreen.tap(xy.x, xy.y); await p.waitForTimeout(150); }
   s = await snap(p); ok(s.st === 'wait' && s.bar === tb, `멈춘 동안 ${tb}마디를 누르면 ${tb}마디에서 소리를 기다림(${s.st}, ${s.bar}마디)`);
   if (xy) { await p.touchscreen.tap(xy.x, xy.y); await p.waitForTimeout(250); } s = await snap(p); ok(['follow', 'unsure'].includes(s.st) && s.bar === tb, `기다리는 마디를 한 번 더 누르면 바로 출발(${s.st}, ${s.bar}마디)`);
-  // 따라가는 중 짧게 누르기는 옮기지 않음(실수로 닿아도) — 가운데 = 막대
-  await p.waitForTimeout(600); const bf = (await snap(p)).bar; vb = await visBars(p); const far = vb.filter(n => Math.abs(n - bf) >= 3).pop();
-  xy = far != null ? await barXY(p, far) : null; if (xy) { await p.touchscreen.tap(Math.min(Math.max(xy.x, 150), 240), xy.y); await p.waitForTimeout(200); }
-  s = await snap(p); ok(!!xy && Math.abs(s.bar - bf) <= 1, `따라가는 중 다른 마디(${far})에 짧게 닿아도 마커를 옮기지 않음(${bf} → ${s.bar}마디)`);
+  // 435번: 따라가는 중 마디를 짧게 누르면 바로 그 마디로(마디 가운데에서 이어 따라감) · 화면 끝 쪽 마디도 넘기지 않고 옮김
+  await p.waitForTimeout(600); const bf = (await snap(p)).bar; vb = await visBars(p); const far = vb.filter(n => Math.abs(n - bf) >= 3).pop(), pgB = (await snap(p)).page;
+  xy = far != null ? await barXY(p, far) : null; if (xy) await p.touchscreen.tap(xy.x, xy.y); await p.waitForTimeout(60);
+  s = await snap(p); ok(!!xy && s.bar === far && s.i % 1 > 0.35 && s.i % 1 < 0.95 && ['follow', 'unsure'].includes(s.st), `따라가는 중 ${far}마디를 짧게 누르면 바로 그 마디 가운데로(${bf} → ${s.bar}마디 ${(s.i % 1).toFixed(2)}, ${s.st})`);
+  const i1 = s.i; await p.touchscreen.tap(xy.x, xy.y); await p.waitForTimeout(60); s = await snap(p); ok(s.i >= i1 && s.i < i1 + 1, `두 번 눌러도(쪽이 넘어간 순간이어도) 엉뚱한 곳·처음으로 가지 않음(${i1.toFixed(2)} → ${s.i.toFixed(2)})`);
+  await p.waitForTimeout(700); vb = await visBars(p); xy = await barXY(p, vb[0]); await p.touchscreen.tap(xy.x, xy.y); await p.waitForTimeout(60); s = await snap(p); ok(s.bar === vb[0], `앞 마디를 누르면 뒤로도(${far} → ${s.bar}마디)`);
+  { const bb = vb.map(n => n), side = await Promise.all(bb.map(n => barXY(p, n))), W = await p.evaluate(() => document.getElementById('pfStage').clientWidth), ix = side.findIndex((q, i) => i > 0 && i < side.length - 3 && q && q.x > W * 0.76);
+    if (ix >= 0) { await p.waitForTimeout(700); await p.touchscreen.tap(side[ix].x, side[ix].y); await p.waitForTimeout(60); s = await snap(p); ok(s.bar === bb[ix], `오른쪽 끝 마디(${bb[ix]})를 눌러도 쪽이 넘어가지 않고 그 마디로(${s.bar}마디)`); } }
+  // 마디 없는 곳 = 위 막대, 손 잠금 = 옮기지 않음
+  await p.waitForTimeout(4200); const mg = await p.evaluate(() => { const P = window.__pf.PF, st = document.getElementById('pfStage').getBoundingClientRect(); for (let y = st.bottom - 12; y > st.top; y -= 12) for (const x of [st.left + st.width / 2, st.left + 8]) { const e = document.elementFromPoint(x, y); if (!e || e.closest('button')) continue; const h = e.closest('.pf-pg'); if (!h) { if (e.closest('#pfStage')) return { x, y }; continue; } const b = h.getBoundingClientRect(), vp = P.vps.get(+h.dataset.page), py = (y - b.top) / b.height * vp.h; if (!P.V.rects.some(r => r && r.page === +h.dataset.page && py > r.y0 - 40 && py < r.y1 + 40)) return { x, y }; } return null; });
+  { const h0 = await barsHidden(p), b0 = (await snap(p)).bar; await p.touchscreen.tap(mg.x, mg.y); await p.waitForTimeout(200); s = await snap(p); ok(h0 && !(await barsHidden(p)) && Math.abs(s.bar - b0) <= 1, `마디 없는 곳을 누르면 위 막대(${b0} → ${s.bar}마디)`); }
+  { await p.evaluate(() => { const c = document.getElementById('pfLockOn'); c.checked = true; c.dispatchEvent(new Event('change')); }); vb = await visBars(p); const b0 = (await snap(p)).bar, t = vb.filter(n => Math.abs(n - b0) >= 3).pop(); xy = await barXY(p, t); await p.touchscreen.tap(Math.min(Math.max(xy.x, 150), 240), xy.y); await p.waitForTimeout(200); s = await snap(p);
+    ok(Math.abs(s.bar - b0) <= 1, `손 잠금이면 마디(${t})를 눌러도 옮기지 않음(${b0} → ${s.bar}마디)`); await p.evaluate(() => { const c = document.getElementById('pfLockOn'); c.checked = false; c.dispatchEvent(new Event('change')); }); }
   // ── 아래 막대 [설정] → 듣기 멈춤 → [연주 시작] → 시작할 마디 안내
   await p.evaluate(() => window.__pf.setOpen(true)); await p.waitForTimeout(150); await p.evaluate(() => window.__pf.setOpen(false)); await p.waitForTimeout(150);
   s = await snap(p); ok(s.st === 'tap' && s.tap, `설정을 닫으면 다시 '시작할 마디를 누르세요'(${s.st})`);
