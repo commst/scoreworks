@@ -319,7 +319,7 @@ const stop = p => p.evaluate(() => { const s = window.__st; if (s && s.playing) 
     await p.waitForFunction(() => /읽었습니다/.test(document.getElementById('fileInfo').textContent), null, { timeout: 200000 }); await p.waitForTimeout(1200); await msgOff(p);
     const bars = () => p.evaluate(() => { document.getElementById('pf').classList.add('pf-bars'); clearTimeout(window.__pf.PF.hideT); });
     const at = n => p.evaluate(n => { const o = window.__pf.order(), i = o.findIndex(k => window.__st.bars[k].number === n); window.__pf.setPos(i, 0.3); }, n);
-    const live = () => p.evaluate(() => { const P = window.__pf.PF; P.src = 'mic'; P.trk = P.trk || { pos: 0 }; P.hp = false; window.__pf.status('follow'); document.getElementById('pfRateTxt').textContent = '실제 빠르기 96%'; });
+    const live = () => p.evaluate(() => { const P = window.__pf.PF; P.src = 'mic'; P.trk = P.trk || { pos: 0, rate: 0.96 }; P.hp = false; window.__pf.status('follow'); });
     await p.evaluate(() => window.__pf.enter()); await p.waitForFunction(() => window.__pf.PF.on && !document.getElementById('pfSet').hidden && document.querySelector('#pfStage .pf-pg canvas'), null, { timeout: 90000 }); await p.waitForTimeout(1200);
     await shot(p, '56_pf_set');
     await p.evaluate(() => document.querySelector('#pfSrc button[data-src="hand"]').click()); await p.click('#pfGo'); await p.waitForTimeout(600);
@@ -350,20 +350,20 @@ const stop = p => p.evaluate(() => { const s = window.__st; if (s && s.playing) 
     await p.setInputFiles('#pdfInput', pick('9203ad49', 'FRONTIER'));
     await p.waitForFunction(() => /읽었습니다/.test(document.getElementById('fileInfo').textContent), null, { timeout: 200000 }); await p.waitForTimeout(1200); await msgOff(p);
     const bars = () => p.evaluate(() => { document.getElementById('pf').classList.add('pf-bars'); clearTimeout(window.__pf.PF.hideT); });
-    const live = () => p.evaluate(() => { const P = window.__pf.PF; P.src = 'mic'; P.trk = P.trk || { pos: 0 }; P.hp = false; window.__pf.status('follow'); document.getElementById('pfRateTxt').textContent = '실제 빠르기 96%'; });
+    const live = () => p.evaluate(() => { const P = window.__pf.PF; P.src = 'mic'; P.trk = P.trk || { pos: 0, rate: 0.96 }; P.hp = false; window.__pf.status('follow'); });
     await p.evaluate(() => window.__pf.enter()); await p.waitForFunction(() => window.__pf.PF.on && window.__pf.PF.V && document.querySelector('#pfStage .pf-pg canvas'), null, { timeout: 90000 }); await p.waitForTimeout(800);
     if (want('62_pf_wait')) {
       await p.evaluate(() => window.__pf.look('prn:대금')); await p.waitForFunction(() => window.__pf.PF.V && window.__pf.PF.V.kind === 'prn' && document.querySelector('#pfStage .pf-pg canvas'), null, { timeout: 120000 }); await p.waitForTimeout(800);
-      // 417번: 시작할 마디 안내(뽑은 대금 — 내 악기는 13마디부터) + 막대가 숨어도 보이는 작은 [설정]·[끝내기]
+      // 417번: 시작할 마디 안내(뽑은 대금 — 내 악기는 13마디부터) + 늘 보이는 아래 막대(421번)
       await p.evaluate(() => { const P = window.__pf.PF; P.src = 'mic'; P.count = 0; P.trk = P.trk || { pos: 0 }; window.__pf.setPos(0, 0); window.__pf.status('tap'); }); await p.waitForTimeout(400);
-      await p.evaluate(() => { clearTimeout(window.__pf.PF.hideT); document.getElementById('pf').classList.remove('pf-bars'); document.getElementById('pfDot').hidden = false; document.getElementById('pfMini').hidden = false; }); await p.waitForTimeout(300);
+      await p.evaluate(() => { clearTimeout(window.__pf.PF.hideT); document.getElementById('pf').classList.remove('pf-bars'); }); await p.waitForTimeout(300);   // 421번: 아래 막대는 늘
       await shot(p, '62_pf_wait');
       await p.evaluate(() => { window.__pf.PF.trk = null; window.__pf.status('off'); window.__pf.look('score'); }); await p.waitForFunction(() => window.__pf.PF.V && window.__pf.PF.V.kind === 'score' && document.querySelector('#pfStage .pf-pg canvas'), null, { timeout: 120000 }); await p.waitForTimeout(800);
     }
     if (want('63_pf_dark')) {
       await p.evaluate(() => { document.getElementById('pfDark').click(); document.getElementById('pfLockOn').click(); }); await p.waitForTimeout(300);
       await live(); await p.evaluate(() => { const o = window.__pf.order(), i = o.findIndex(k => window.__st.bars[k].number === 52); window.__pf.setPos(i, 0.3); }); await p.waitForTimeout(1500); await live();
-      await p.evaluate(() => { document.getElementById('pf').classList.remove('pf-bars'); document.getElementById('pfDot').hidden = false; }); await p.waitForTimeout(400);
+      await p.evaluate(() => { document.getElementById('pf').classList.remove('pf-bars'); }); await p.waitForTimeout(400);
       await shot(p, '63_pf_dark');
       await p.evaluate(() => { document.getElementById('pfDark').click(); document.getElementById('pfLockOn').click(); });   // 설정 원래대로
     }
@@ -383,7 +383,7 @@ const stop = p => p.evaluate(() => { const s = window.__st; if (s && s.playing) 
     await p.selectOption('#pfMy', dk); await p.waitForTimeout(400);
     await shot(p, '65_pf_my');
     await p.evaluate(() => document.querySelector('#pfSrc button[data-src="hand"]').click()); await p.click('#pfGo'); await p.waitForTimeout(600);
-    const live = () => p.evaluate(() => { const P = window.__pf.PF; P.src = 'mic'; P.trk = P.trk || { pos: 0 }; P.hp = false; window.__pf.status('follow'); document.getElementById('pfRateTxt').textContent = '실제 빠르기 96%'; });
+    const live = () => p.evaluate(() => { const P = window.__pf.PF; P.src = 'mic'; P.trk = P.trk || { pos: 0, rate: 0.96 }; P.hp = false; window.__pf.status('follow'); });
     await p.evaluate(() => { window.__pf.PF.half = false; window.__pf.PF.vkey = ''; });   // 그림은 반쪽 넘기기 없이 한 쪽 그대로
     await live(); await p.evaluate(() => { const o = window.__pf.order(), i = o.findIndex(k => window.__st.bars[k].number === 30); window.__pf.setPos(i, 0.3); }); await p.waitForTimeout(1500); await live();
     await p.evaluate(() => { document.getElementById('pf').classList.add('pf-bars'); clearTimeout(window.__pf.PF.hideT); }); await p.waitForTimeout(400);

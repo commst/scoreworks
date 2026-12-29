@@ -5611,7 +5611,7 @@ function pfTempo() {
   const u = UNIT_LABEL[row.unit] ? UNIT_LABEL[row.unit].split(' ')[0] : '♩';
   let r = null;
   if (PF.src === 'play' || PF.src === 'beat') r = (+$('speed').value || 100) / 100;
-  else if (PF.trk && PF_RUN.includes(PF.mst) && PF.mst !== 'lost') r = Math.max(PF.rate0 * 0.8, Math.min(PF.rate0 * 1.2, PF.trk.rate));   // 마커와 같게 처음 빠르기 ±20% 안(418번 pfSteady band)
+  else if (PF.trk && PF.trk.rate > 0 && PF_RUN.includes(PF.mst) && PF.mst !== 'lost') r = Math.max(PF.rate0 * 0.8, Math.min(PF.rate0 * 1.2, PF.trk.rate));   // 마커와 같게 처음 빠르기 ±20% 안(418번 pfSteady band)
   else if (PF.src === 'mic') r = PF.rate0;
   const now = r ? Math.round(row.bpm * r) : row.bpm, t = now !== row.bpm ? `${u}=${row.bpm} → ${now}` : `${u}=${row.bpm}`;
   el.hidden = false; if (el.dataset.t !== t) { el.dataset.t = t; el.textContent = ''; el.append(tipNode('i', 'pf-u', u), document.createTextNode(`=${row.bpm}`)); if (now !== row.bpm) el.append(document.createTextNode(' → '), tipNode('em', '', String(now))); }
