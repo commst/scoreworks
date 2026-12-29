@@ -161,12 +161,14 @@ export function pfSearch(R, W, L0 = 0.12, L2 = 0.12, near = -1, HP = 0, HS = 400
 //   423번 step(q, h) — h = 화면 마커 자리(pfSteady, 템포대로 + 소리로 보정)를 주면(달빛항해 유튜브 공연: 1~4 도돌이 뒤 차례를 앞 차례로 잘못 골라 4마디 늦게 붙고, 마커보다 24마디 뒤로 갔다가 마커를 20초 붙잡음)
 //     ① 다시 찾기에서 같은 소리가 여러 곳이면 마커 가까운 곳(pfSearch near) ② 마커 둘레(far 안)로 오는 것은 멀리 건너뛰기로 보지 않음(돌아오기는 쉽게)
 //     ③ 마커보다 far 넘게 뒤로 가는 것은 자리를 놓쳤어도(0.62 넘음) 까다롭게(네 번·더 잘 맞아야). h를 안 주면 예전과 같음
+//   425번 ④ 마커보다 far 넘게 앞으로 가는 다시 찾기도 늘 까다롭게(opt.fwdStrict — 미락흘 늘봄 공연에 방 잡음 −20dB를 섞으면 잡음 속 엉뚱한 곳(250마디쯤)으로
+//     두 번 만에 건너뛰고, 마커가 그 빠르기로 15마디 앞서 나갔음). 0이면 예전과 같음
 export function pfTracker(R, opt = {}) {
   const n = R.n, L0 = opt.stay ?? 0.12, L2 = opt.skip ?? 0.12, WB = opt.back ?? 60, WF = opt.fwd ?? 600, LS = opt.restJump ?? 0.3;
   let A = new Float64Array(n).fill(Infinity), B = new Float64Array(n).fill(Infinity), lo = 0, hi = -1, best = 0, cost = 0.5, steps = 0;
   let rate = opt.rate || 1, acc = 0, silN = 0, qzN = 0, wake = 0, rel = 0, relCand = -1; const hist = [], ring = [], own = [];
   const RW = 60, WK = R.weak || null; let jumpN = 0, fr = 0, relN = 0, quiet = 0, free = 0, hold = 0; const ownJ = [];
-  const FAR = opt.far ?? 400, FREE = opt.free ?? 200, NEED = opt.need ?? 4, MARGIN = opt.margin ?? 0.15, HOLD = opt.hold ?? 60, HP = opt.hintP ?? 0.03, HS = opt.hintS ?? 400;
+  const FAR = opt.far ?? 400, FREE = opt.free ?? 200, NEED = opt.need ?? 4, MARGIN = opt.margin ?? 0.15, HOLD = opt.hold ?? 60, HP = opt.hintP ?? 0.03, HS = opt.hintS ?? 400, FS = opt.fwdStrict ?? 1;
   let hint = -1;
   const near = j => { const e = Math.min(n - 1, j + 8); for (let x = j; x <= e; x++) if (R.sil[x]) return true; return false; };   // 0.4초 안에 기준이 쉬는가(소리 끝 울림만 지나가게 — 길게 보면 다음 숨 쉬는 쉼표까지 앞질러 감)
   const self = {
@@ -222,7 +224,7 @@ export function pfTracker(R, opt = {}) {
         const toD = hint >= 0 && !!f && Math.abs(f.j - hint) <= FAR, back = hint >= 0 && !!f && f.j < hint - FAR;   // 423번 ②·③
         const far = !!f && Math.abs(f.j - bj) > FAR && free <= 0 && !toD;
         let weak = 0; if (far) { for (const x of ownJ) if (R.sil[x] || WK && WK[x]) weak++; weak /= ownJ.length; }
-        const strict = far && (ownC <= 0.62 || back);
+        const fwd = FS && hint >= 0 && !!f && f.j > hint + FAR, strict = far && (ownC <= 0.62 || back || fwd);
         if (f && !(far && weak > 0.5) && f.c < ownC - (strict ? MARGIN : 0.1) && Math.abs(f.j - bj) > 40) {
           relN = relCand >= 0 && Math.abs(f.j - relCand) < 30 ? relN + 1 : 1; relCand = f.j;
           if (relN >= (strict ? NEED : 2)) { self.start(f.j, 6); relCand = -1; relN = 0; jumpN++; if (strict) { hold = HOLD; cost = Math.max(cost, 0.51); } return best; }
@@ -251,17 +253,21 @@ export function pfTracker(R, opt = {}) {
 //      — 멀리 건너뛴 직후(다시 찾기)의 자리는 10초가 지나야 믿음. 뒤로는 그대로 안 감
 //   423번 빠르기: 따라가기가 마커와 맞을 때(자신 있고 lim칸 안)만 따라가기가 잰 빠르기를 쓰고, 아닐 때는 마지막으로 맞을 때의 빠르기(처음은 opt.rate, 없으면 곡 설정 빠르기 base)
 //      — 엉뚱한 곳(85마디쯤)에서 잰 빠르기로 마커가 0.8배로 느려지지 않게. opt.keep === false면 예전처럼 늘 따라가기 빠르기
+//   425번(공연 음원 9개 — 되풀이가 많은 곳에서 마커가 10~20마디씩 길게 늦던 것):
+//      · 늦을 때(따라가기가 lim칸 넘게 앞섬, far2칸 = 60초 안) 빠르기는 마지막으로 맞을 때 값과 곡 설정 빠르기 중 큰 것(opt.up) — 느린 데서 잰 빠르기로 더 늦지 않게
+//      · ⑥ 미끄러지듯 따라잡기는 60초(far2) 안이면 평균 cost < sc2(0.6)로 조금 너그럽게(그 너머는 예전처럼 sc 0.5)
+//      · ④ 기다리기는 따라가기가 wmax칸(7초) 안쪽 뒤일 때만 — 그보다 멀리 뒤면 따라가기가 앞 차례에 잘못 붙은 것이라 기다리지 않고 빠르기대로
 export function pfSteady(R, opt = {}) {
   const PULL = opt.pull ?? 40, LIM = opt.lim ?? 60, BOOST = opt.boost ?? 1, FAR = opt.far ?? 300, FAST = opt.fast ?? 3, FN = opt.farN ?? 10, WAIT = opt.wait ?? 200, C1 = opt.c1 ?? 0.5, C2 = opt.c2 ?? 0.62, FD = opt.fd ?? 1, BAND = opt.band ?? 0, BASE = opt.base ?? 1;
-  const SW = opt.sw ?? 200, SC = opt.sc ?? 0.5, hj = [], hc = [], KEEP = opt.keep !== false;
+  const SW = opt.sw ?? 200, SC = opt.sc ?? 0.5, SC2 = opt.sc2 ?? 0.6, F2 = opt.far2 ?? 1200, UP = opt.up ?? 1, WMAX = opt.wmax ?? 140, hj = [], hc = [], KEEP = opt.keep !== false;
   const band = r => BAND > 0 ? Math.max(BASE * (1 - BAND), Math.min(BASE * (1 + BAND), r)) : r;
   let d = null, fn = 0, wn = 0, quiet = 0, rk = null, ru = BASE;
   // ⑥ 소리 자리가 sw칸 동안 끊김 없이 고르게 나아갔는가
-  const steadyNow = () => {
+  const steadyNow = e => {
     if (hj.length < SW) return false;
     for (let k = 20; k < SW; k += 20) { const dj = hj[k] - hj[k - 20]; if (dj < -10 || dj > 50) return false; }
     const sp = (hj[SW - 1] - hj[0]) / SW; let mc = 0; for (const c of hc) mc += c; mc /= SW;
-    return sp > 0.6 && sp < 1.6 && mc < SC;
+    return sp > 0.6 && sp < 1.6 && mc < (F2 > 0 && e <= F2 ? SC2 : SC);
   };
   const self = {
     get pos() { return d == null ? 0 : Math.round(d); },
@@ -271,7 +277,7 @@ export function pfSteady(R, opt = {}) {
       if (d == null) d = j;
       const e = j - d, conf = cost < C1; rate = rate || 1;
       rate = band(rate);   // 418번: 바탕 빠르기는 곡 설정 빠르기(× 연습 빠르기 BASE)의 ±BAND 안 — 앱은 0.2(늘봄 녹음 셋에서 ±10~30% 모두 결과 같음, 엉뚱하게 빨라지거나 느려지지 않게)
-      if (KEEP) { if (conf && Math.abs(e) <= LIM && !sil) rk = rate; else rate = rk ?? BASE; }   // 423번
+      if (KEEP) { if (conf && Math.abs(e) <= LIM && !sil) rk = rate; else rate = UP && e > LIM && e <= F2 ? Math.max(rk ?? BASE, BASE) : rk ?? BASE; }   // 423번
       ru = rate; quiet = sil ? quiet + 1 : 0;
       if (SW > 0 && !sil) { hj.push(j); hc.push(cost); if (hj.length > SW) { hj.shift(); hc.shift(); } }
       fn = e > LIM && e <= FAR ? (cost < C2 ? fn + 1 : Math.max(0, fn - FD)) : 0;
@@ -280,8 +286,8 @@ export function pfSteady(R, opt = {}) {
       if (sil && quiet > 6 && !R.sil[Math.min(R.n - 1, Math.round(d))]) v = 0;   // ⑤
       else if (conf && Math.abs(e) <= LIM) v = rate + Math.max(-rate, Math.min(rate * BOOST, e / PULL));   // ②
       else if (fn >= FN) v = Math.min(rate * FAST, rate + e / PULL);   // ③
-      else if (e > FAR && SW > 0 && steadyNow()) v = rate * FAST;   // ⑥ 422번
-      else if (e < -LIM && wn > 0 && wn <= WAIT) v = 0;   // ④
+      else if (e > FAR && SW > 0 && steadyNow(e)) v = rate * FAST;   // ⑥ 422번
+      else if (e < -LIM && (!WMAX || e >= -WMAX) && wn > 0 && wn <= WAIT) v = 0;   // ④
       else if (!conf && e < -rate * 20 && e >= -LIM) v = rate * 0.5;   // 자신 없고 1초 넘게 앞섬: 천천히
       d = Math.min(R.n - 1, d + Math.max(0, v));
       return Math.round(d);
@@ -304,39 +310,42 @@ export function pfBarAt(barTimes, total, t) {
 //   ① 세기: 들어온 뒤 2초의 가운데가 그 앞 3초 방 소리(아래 30%)보다 12dB, 아래 20%도 5dB 넘게 크고, 잡음처럼 고른 칸(박수)이 30% 아래
 //   ② 고른 소리: 크로마가 칸에서 칸으로 이어짐(평균 0.64 넘게 — 말소리는 음 높이가 늘 미끄러져 0.6 안팎)
 //   ③ 악보와 맞음: 어택 모양이 기준 소리의 그 마디 첫머리(빠르기 ±20%)와 0.6 넘게 닮음(타악으로 시작해도 장단으로 맞춤) 또는 음 높이가 0.6 넘게 맞음
+//   425번: 그 마디 첫머리가 타악만(음 높이로 못 봄)이고 2초로는 장단이 0.6에 못 미치면 4초(W2칸)를 보고 0.4 넘게 닮으면 출발 — 실제 공연(미락흘 늘봄·달달한콘서트)은
+//          사람이 치는 장단이 앱 소리와 조금씩 달라 2초 닮음이 0.41~0.50(박수 0.48까지)이라 못 떠났음. 4초로 보면 연주 0.42~0.64, 박수·말소리·방 소리 0.37 아래
 // push(마이크 칸)마다 → null 또는 { j: 들어온 칸에 맞는 기준 칸, frames: 들어온 칸부터 지금까지의 칸들 } — 앱은 그 칸들로 따라가기를 돌려 지금 자리로(알아채는 데 2초 남짓 걸려도 늦지 않게)
 export function pfOnset(R, opt = {}) {
-  const W = opt.win || 40, O = opt.o || 0.6, P = opt.p || 0.6, ST = opt.stab || 0.64, KEEP = 60 + W + 20;
-  const buf = []; let n = 0, armed = false, armN = 0, js = 0, rate = 1, pend = [], pass = [];
+  const W = opt.win || 40, W2 = opt.win2 || 80, O = opt.o || 0.6, OL = opt.ol || 0.4, P = opt.p || 0.6, ST = opt.stab || 0.64, KEEP = 60 + W2 + 20;
+  const buf = []; let n = 0, armed = false, armN = 0, js = 0, rate = 1, pend = [], late = [], pass = [];
   const at = t => buf[t - (n - buf.length)];
   const flat = q => { let s = 0; for (let k = 0; k < 12; k++) s += q.c[k] * q.c[k]; return s < 0.5; };
   const pear = (a, b) => { const m = a.length; if (m < 8) return 0; let ma = 0, mb = 0; for (let i = 0; i < m; i++) { ma += a[i]; mb += b[i]; } ma /= m; mb /= m; let ab = 0, aa = 0, bb = 0; for (let i = 0; i < m; i++) { const x = a[i] - ma, z = b[i] - mb; ab += x * z; aa += x * x; bb += z * z; } return aa > 1e-9 && bb > 1e-9 ? ab / Math.sqrt(aa * bb) : 0; };
-  // 들어온 칸 후보 c(그때의 방 소리 amb) 뒤 W칸을 봄 → 점수(맞지 않으면 null)
-  const judge = (c, amb) => {
-    const F = []; for (let t = c; t < c + W; t++) F.push(at(t));
+  // 들어온 칸 후보 c(그때의 방 소리 amb) 뒤 w칸을 봄 → 점수(맞지 않으면 null, 타악만이라 4초를 더 볼 것이면 { late: true })
+  const judge = (c, amb, w) => {
+    const F = []; for (let t = c; t < c + w; t++) F.push(at(t));
     const es = F.map(q => q.e).sort((a, b) => a - b);
-    if (es[W >> 1] - amb < 12 || es[Math.floor(W * 0.2)] - amb < 5) return null;   // ①
+    if (es[w >> 1] - amb < 12 || es[Math.floor(w * 0.2)] - amb < 5) return null;   // ①
     let fl = 0, st = 0, sn = 0;
-    for (let k = 0; k < W; k++) { if (flat(F[k])) { fl++; continue; } if (k && !flat(F[k - 1])) { let d = 0; for (let x = 0; x < 12; x++) d += F[k].c[x] * F[k - 1].c[x]; st += d; sn++; } }
-    if (fl > W * 0.3 || sn < 6 || st / sn < ST) return null;   // ① 박수 · ② 말소리
-    const lo = F.map(q => Math.log(1 + q.f)); let best = null;
+    for (let k = 0; k < w; k++) { if (flat(F[k])) { fl++; continue; } if (k && !flat(F[k - 1])) { let d = 0; for (let x = 0; x < 12; x++) d += F[k].c[x] * F[k - 1].c[x]; st += d; sn++; } }
+    if (fl > w * 0.3 || sn < 6 || st / sn < ST) return null;   // ① 박수 · ② 말소리
+    const lo = F.map(q => Math.log(1 + q.f)), ob = w > W ? OL : O; let best = null, pitch = false;
     for (let r = 0.8; r <= 1.2001; r += 0.05) for (let dl = -3; dl <= 3; dl++) {
       const a = [], b = []; let cs = 0, cn = 0;
-      for (let k = 0; k < W; k++) {
+      for (let k = 0; k < w; k++) {
         const j = js + dl + Math.round(k * r * rate); if (j < 0 || j >= R.n) break;
         if (k >= 2) { a.push(lo[k]); b.push(R.fn[j]); }
         if (!R.sil[j] && !(R.weak && R.weak[j])) { let rn = 0, d = 0; for (let x = 0; x < 12; x++) { const v = R.c[j * 12 + x]; rn += v * v; d += v * F[k].c[x]; } if (rn > 0.5) { cn++; cs += d; } }
       }
-      const o = pear(a, b), p = cn >= W / 3 ? cs / cn : 0, s = Math.max(o / O, p / P);   // ③
+      if (cn >= w / 3) pitch = true;
+      const o = pear(a, b), p = cn >= w / 3 ? cs / cn : 0, s = Math.max(o / ob, p / P);   // ③
       if (s >= 1 && (!best || s > best.s)) best = { s, j: js + dl };
     }
-    return best;
+    return best || (w === W && !pitch && W2 > W ? { late: true } : null);
   };
   return {
     get armed() { return armed; },
     // j0 = 시작할 마디의 기준 칸, r = 처음 빠르기(연습 빠르기 비율)
-    arm(j0, r) { armed = true; armN = n; js = R.nx[Math.max(0, Math.min(R.n - 1, j0))]; rate = r || 1; pend = []; pass = []; },
-    disarm() { armed = false; pend = []; pass = []; },
+    arm(j0, r) { armed = true; armN = n; js = R.nx[Math.max(0, Math.min(R.n - 1, j0))]; rate = r || 1; pend = []; late = []; pass = []; },
+    disarm() { armed = false; pend = []; late = []; pass = []; },
     push(q) {
       buf.push(q); n++; if (buf.length > KEEP) buf.shift();
       if (!armed) return null;
@@ -347,11 +356,13 @@ export function pfOnset(R, opt = {}) {
         pre.sort((a, b) => a - b); const amb = pre[Math.floor(pre.length * 0.3)], lo3 = Math.min(at(t - 1).e, at(t - 2).e, at(t - 3).e);
         if (q.e - lo3 >= 6 && q.e >= amb + 10) pend.push({ c: t, amb });
       }
-      while (pend.length && pend[0].c + W - 1 <= t) { const h = pend.shift(), s = h.c >= n - buf.length ? judge(h.c, h.amb) : null; if (s) pass.push({ c: h.c, s: s.s, j: s.j }); }
+      while (pend.length && pend[0].c + W - 1 <= t) { const h = pend.shift(), s = h.c >= n - buf.length ? judge(h.c, h.amb, W) : null; if (s && s.late) late.push(h); else if (s) pass.push({ c: h.c, s: s.s, j: s.j, w: W }); }
+      while (late.length && late[0].c + W2 - 1 <= t) { const h = late.shift(), s = h.c >= n - buf.length ? judge(h.c, h.amb, W2) : null; if (s && !s.late) pass.push({ c: h.c, s: s.s, j: s.j, w: W2 }); }
       // 처음 맞은 후보 뒤 0.5초 안의 후보까지 보고 가장 잘 맞은 것(첫 음 앞 잡음에 0.4초 일찍 출발하지 않게)
-      if (pass.length && t >= pass[0].c + 10 + W - 1) {
+      if (pass.length > 1) pass.sort((a, b) => a.c - b.c);
+      if (pass.length && t >= pass[0].c + 10 + pass[0].w - 1) {
         const g = pass.filter(x => x.c <= pass[0].c + 10), b = g.reduce((a, x) => x.s > a.s ? x : a, g[0]);
-        armed = false; pend = []; pass = [];
+        armed = false; pend = []; late = []; pass = [];
         const frames = []; for (let x = b.c; x <= t; x++) frames.push(at(x));
         return { j: b.j, frames, back: t - b.c };
       }

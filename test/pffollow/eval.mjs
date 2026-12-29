@@ -34,7 +34,7 @@ const j0 = Math.max(0, Math.round((refJ.barTimes[refI(+startBar)].abs - F.PF_N /
 tr.start(j0); const sd = F.pfSteady(R, JSON.parse(process.env.SOPT || '{}')); sd.start(j0);   // 417번 보여 줄 자리(템포대로 + 소리로 보정, 소리로는 뒤로·건너뛰기 없음)
 let frame = 0, waiting = true, silF = 0; const out = []; const TAP = process.env.TAP != null ? +process.env.TAP : null;
 // 424번 ONSET=1: 앱처럼 '악기 소리가 들어오면 출발'(pfOnset) — 시작을 누른 때 = 녹음 처음(PRE 포함). 찾은 칸부터 다시 넣어 지금 자리로
-const OD = process.env.ONSET ? F.pfOnset(R) : null; if (OD) OD.arm(j0, (JSON.parse(process.env.SOPT || '{}').base) || 1); let onsetAt = null;
+const OD = process.env.ONSET ? F.pfOnset(R, JSON.parse(process.env.OOPT || '{}')) : null; if (OD) OD.arm(j0, (JSON.parse(process.env.SOPT || '{}').base) || 1); let onsetAt = null;
 const T1 = Date.now();
 for (let s = 0; s < live.y.length; s += 2048) {
   for (const q of L.push(rs.push(live.y.subarray(s, s + 2048)))) {
