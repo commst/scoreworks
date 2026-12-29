@@ -43,9 +43,9 @@ const barsHidden = p => p.evaluate(() => !document.getElementById('pf').classLis
   const cdp = await p.context().newCDPSession(p);
   const swipe = async (x0, y0, x1, y1) => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y: y0 }] }); for (let i = 1; i <= 8; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0 + (x1 - x0) * i / 8, y: y0 + (y1 - y0) * i / 8 }] }); await p.waitForTimeout(25); } await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(350); };
   await enter(p); await p.evaluate(() => window.__pf.ensureRef());
-  // ── 막대가 숨어도 왼쪽 아래 작은 단추(직접 넘기기에서도 [설정]·[끝내기])
+  // ── 위 막대가 숨어도 아래 막대(421번 — 직접 넘기기에서도 [설정]·[나가기])
   await p.waitForTimeout(4000);
-  ok(await barsHidden(p) && await vis(p, 'pfMini') && await vis(p, 'pfMiniSet') && await vis(p, 'pfMiniExit') && !(await vis(p, 'pfMiniHold')), '막대가 숨으면 왼쪽 아래 [설정]·[끝내기]가 보임(직접 넘기기는 [멈춤] 없음)');
+  ok(await barsHidden(p) && await vis(p, 'pfBar') && await vis(p, 'pfSetBtn') && await vis(p, 'pfExit') && !(await vis(p, 'pfPlay')), '위 막대가 숨어도 아래 막대에 [설정]·[나가기](직접 넘기기는 [멈춤] 없음)');
   if (shot) await p.screenshot({ path: shot + '_mini.png' });
   // ── 옆으로 밀기 = 쪽 넘김
   let s = await snap(p); const pg0 = s.page;
@@ -75,12 +75,12 @@ const barsHidden = p => p.evaluate(() => !document.getElementById('pf').classLis
   ok(last.bar >= 4, `빠르기대로·소리로 나아감(9초 뒤 ${last.bar}마디, ${last.st})`);
   ok(backs === 0, `마커가 한 번도 뒤로 가지 않음(${backs}번)`);
   console.log(log.filter((x, i) => i % 4 === 0).map(x => `${x.st} ${x.bar}`).join(' | '));
-  // ── 작은 [멈춤] → 멈춤 카드 → [이어서] → 다시 시작할 마디 안내
+  // ── 아래 막대 [멈춤] → 멈춤 카드 → [이어서] → 다시 시작할 마디 안내
   await p.evaluate(() => { const el = document.getElementById('pf'); el.classList.remove('pf-bars'); }); await p.evaluate(() => window.__pf.PF && 0);
   await p.waitForTimeout(4000);
-  ok(await vis(p, 'pfMiniHold') && /멈춤/.test(await p.evaluate(() => document.getElementById('pfMiniHold').textContent)), '막대가 숨어도 작은 [멈춤]이 보임');
-  await p.tap('#pfMiniHold'); await p.waitForTimeout(250); s = await snap(p);
-  ok(s.st === 'pause' && s.hp && s.pause, `작은 [멈춤] 한 번 → 멈춤(${s.st}, 카드 ${s.pause})`);
+  ok(await vis(p, 'pfPlay') && /멈춤/.test(await p.evaluate(() => document.getElementById('pfPlay').textContent)), '위 막대가 숨어도 아래 막대 [멈춤]이 보임');
+  await p.tap('#pfPlay'); await p.waitForTimeout(250); s = await snap(p);
+  ok(s.st === 'pause' && s.hp && s.pause, `아래 막대 [멈춤] 한 번 → 멈춤(${s.st}, 카드 ${s.pause})`);
   await p.tap('#pfResume'); await p.waitForTimeout(250); s = await snap(p);
   ok(s.st === 'tap' && s.tap && !s.pause, `[이어서] → 다시 '시작할 마디를 누르세요'(${s.st})`);
   // 멈춘 동안 마디 누르기(짧게)
@@ -92,16 +92,16 @@ const barsHidden = p => p.evaluate(() => !document.getElementById('pf').classLis
   await p.waitForTimeout(600); const bf = (await snap(p)).bar; vb = await visBars(p); const far = vb.filter(n => Math.abs(n - bf) >= 3).pop();
   xy = far != null ? await barXY(p, far) : null; if (xy) { await p.touchscreen.tap(Math.min(Math.max(xy.x, 150), 240), xy.y); await p.waitForTimeout(200); }
   s = await snap(p); ok(!!xy && Math.abs(s.bar - bf) <= 1, `따라가는 중 다른 마디(${far})에 짧게 닿아도 마커를 옮기지 않음(${bf} → ${s.bar}마디)`);
-  // ── 작은 [설정] → 듣기 멈춤 → [연주 시작] → 시작할 마디 안내
+  // ── 아래 막대 [설정] → 듣기 멈춤 → [연주 시작] → 시작할 마디 안내
   await p.evaluate(() => window.__pf.setOpen(true)); await p.waitForTimeout(150); await p.evaluate(() => window.__pf.setOpen(false)); await p.waitForTimeout(150);
   s = await snap(p); ok(s.st === 'tap' && s.tap, `설정을 닫으면 다시 '시작할 마디를 누르세요'(${s.st})`);
   vb = await visBars(p); xy = await barXY(p, vb[0]); await p.touchscreen.tap(xy.x, xy.y); await p.waitForTimeout(200);
   s = await snap(p); ok(s.st !== 'tap' && s.bar === vb[0], `${vb[0]}마디를 누르면 시작(${s.st}, ${s.bar}마디)`);
   await p.waitForTimeout(4200); ok(await barsHidden(p), '막대 숨음');
-  await p.tap('#pfMiniSet').catch(async () => { await p.evaluate(() => document.getElementById('pfMiniSet').click()); }); await p.waitForTimeout(250);
-  s = await snap(p); ok(await vis(p, 'pfSet') && s.hp, `작은 [설정] 한 번 → 설정 창, 듣기 멈춤(${s.hp})`);
+  await p.tap('#pfSetBtn').catch(async () => { await p.evaluate(() => document.getElementById('pfSetBtn').click()); }); await p.waitForTimeout(250);
+  s = await snap(p); ok(await vis(p, 'pfSet') && s.hp, `아래 막대 [설정] 한 번 → 설정 창, 듣기 멈춤(${s.hp})`);
   const b0 = s.bar; await p.waitForTimeout(1500); s = await snap(p); ok(s.bar === b0, `설정 창이 열린 동안 마커 그대로(${b0} → ${s.bar}마디)`);
-  ok(await vis(p, 'pfSetExit'), '설정 창에 [끝내기]');
+  ok(await vis(p, 'pfSetExit'), '설정 창에 [나가기]');
   await p.click('#pfGo'); await p.waitForTimeout(250); s = await snap(p);
   ok(s.st === 'tap' && s.tap, `설정 [연주 시작] → 다시 '시작할 마디를 누르세요'(${s.st})`);
   // 스페이스 = 보이는 마디부터
@@ -113,12 +113,12 @@ const barsHidden = p => p.evaluate(() => !document.getElementById('pf').classLis
   // ── 설정 창 [연주모드 끝내기] = 한 번에 끝냄
   await p.evaluate(() => window.__pf.setOpen(true)); await p.waitForTimeout(150);
   await p.click('#pfSetExit'); await p.waitForTimeout(400);
-  ok(!(await p.evaluate(() => window.__pf.PF.on)), '설정 창 [끝내기] → 끝남');
+  ok(!(await p.evaluate(() => window.__pf.PF.on)), '설정 창 [나가기] → 끝남');
   // 다시 들어오면 시작할 마디 안내
   await enter(p); await p.waitForFunction(() => window.__pf.PF.mst === 'tap', null, { timeout: 60000 }).catch(() => {});
   s = await snap(p); ok(s.st === 'tap' && s.tap, `연주모드에 다시 들어오면 '시작할 마디를 누르세요'(${s.st})`);
-  await p.waitForTimeout(4000); ok(await vis(p, 'pfMiniExit'), '막대가 숨어도 [끝내기]');
-  await p.tap('#pfMiniExit'); await p.waitForTimeout(400); ok(!(await p.evaluate(() => window.__pf.PF.on)), '작은 [끝내기] 한 번 → 끝남');
+  await p.waitForTimeout(4000); ok(await vis(p, 'pfExit'), '위 막대가 숨어도 [나가기]');
+  await p.tap('#pfExit'); await p.waitForTimeout(400); ok(!(await p.evaluate(() => window.__pf.PF.on)), '시작할 마디 안내 중 [나가기] 한 번 → 끝남');
   ok(p.errs.length === 0, `화면 오류 ${p.errs.length}`);
   await b2.close();
   console.log(bad ? 'FAIL ' + bad : 'ALL OK'); process.exit(bad ? 1 : 0);

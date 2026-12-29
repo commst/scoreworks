@@ -49,16 +49,16 @@ const enter = async p => { const vis = await p.evaluate(() => { const b = docume
   ok(hl.ms.every((m, i) => !i || m.bot - hl.ms[i - 1].bot > 4), '마커가 위에서 아래로 오선마다 따로');
   const shy = await p.evaluate(() => { const pf = document.getElementById('pf'), o = pf.dataset.st; pf.dataset.st = 'unsure'; const v = getComputedStyle(document.querySelector('#pfHl .pf-mk')).opacity; pf.dataset.st = o; return v; });
   ok(+shy < 0.5, `자신 없음이면 마커 흐리게(${shy})`);
-  ok(await p.evaluate(() => /^\d+마디$/.test(document.getElementById('pfChipBar').textContent)), '상태 칩에 지금 마디');
+  ok(await p.evaluate(() => /^\d+ \/ \d+마디$/.test(document.getElementById('pfPos').textContent)), '아래 막대에 지금 마디');   // 421번
   // 막대 숨기면 구석 점
   await p.waitForTimeout(3900);
-  ok(await p.evaluate(() => !document.getElementById('pf').classList.contains('pf-bars') && !document.getElementById('pfDot').hidden), '3.5초 뒤 막대 숨고 구석 점');
+  ok(await p.evaluate(() => !document.getElementById('pf').classList.contains('pf-bars') && !!document.getElementById('pfBar').offsetParent), '3.5초 뒤 위 막대 숨고 아래 막대는 그대로');
   // 417번: 보여 주는 자리가 소리로 뒤로 가거나 건너뛰지 않고 빠르기대로 가므로 자신 없어도 넘김('자신 없으면 넘기지 않기'는 뺌)
   const r1 = await p.evaluate(() => { const P = window.__pf.PF, o = window.__pf.order(); P.src = 'mic'; const v0 = P.vkey; window.__pf.status('unsure'); let far = o.length - 1; window.__pf.setPos(far, 0); const v1 = P.vkey; window.__pf.status('follow'); window.__pf.setPos(far, 0); const v2 = P.vkey; window.__pf.status('off'); P.src = 'hand'; window.__pf.setPos(0, 0); return { v0, v1, v2 }; });
   ok(r1.v1 !== r1.v0 && r1.v2 === r1.v1, `자신 없어도 보여 주는 자리대로 넘김(${r1.v0} → ${r1.v1} → ${r1.v2})`);
   // 상태 칩 색
-  const chip = await p.evaluate(() => { window.__pf.status('follow'); const c = getComputedStyle(document.getElementById('pfMic')).backgroundColor; window.__pf.status('off'); return c; });
-  ok(/rgba\(60, 199, 154/.test(chip), '듣는 중 = 청록 칩');
+  const chip = await p.evaluate(() => { window.__pf.status('follow'); const c = getComputedStyle(document.querySelector('#pfMic .pf-sd')).backgroundColor; window.__pf.status('off'); return c; });
+  ok(/rgb\(60, 199, 154/.test(chip), `듣는 중 = 청록 점(${chip})`);   // 421번: 아래 막대 — 칩 바탕 대신 점 색
   // 페달 키 맞추기: Enter를 다음 쪽으로
   await bars(p); await p.click('#pfSetBtn'); await p.click('#pfKeyLearn'); await p.keyboard.press('Enter'); await p.keyboard.press('Escape');
   ok(await p.evaluate(() => window.__pf.PF.keys.next[0] === 'Enter' && !window.__pf.PF.learn), '페달 키 맞추기(다음 쪽 = Enter)');
@@ -70,7 +70,7 @@ const enter = async p => { const vis = await p.evaluate(() => { const b = docume
   await bars(p); await p.click('#pfSetBtn'); await p.click('label:has(#pfDark)'); await p.click('label:has(#pfLockOn)'); await p.click('#pfSetX'); await p.waitForTimeout(300);
   const dk = await p.evaluate(() => ({ dark: document.getElementById('pf').classList.contains('dark'), f: getComputedStyle(document.querySelector('#pfStage .pf-cv')).filter, lock: !document.getElementById('pfLock').hidden }));
   ok(dk.dark && /sepia/.test(dk.f), '어두운 무대 보기(쪽 그림 sepia)'); ok(dk.lock, '손 잠금 표시');
-  if (shot) { await p.evaluate(() => { document.getElementById('pf').classList.remove('pf-bars'); document.getElementById('pfDot').hidden = false; }); await p.screenshot({ path: shot + '_dark.png' }); }
+  if (shot) { await p.evaluate(() => { document.getElementById('pf').classList.remove('pf-bars'); }); await p.screenshot({ path: shot + '_dark.png' }); }
   // 손 잠금: 가운데 누르기는 막대를 보이지 않음, 양옆은 넘김
   await p.evaluate(() => window.__pf.PF.hideT && clearTimeout(window.__pf.PF.hideT)); await p.evaluate(() => document.getElementById('pf').classList.remove('pf-bars'));
   await p.mouse.click(640, 400); await p.waitForTimeout(150);

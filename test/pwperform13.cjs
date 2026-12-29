@@ -27,12 +27,12 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if
   await p.touchscreen.tap(xy.x, xy.y); await p.waitForTimeout(300);
   let s = await st(); ok(s.mst !== 'tap', `시작할 마디를 누르면 따라감(${s.mst})`);
   await p.waitForTimeout(4200); s = await st();
-  ok(!s.bars && await vis('pfDot') && await vis('pfMini') && await vis('pfMiniSet') && await vis('pfMiniExit'), `막대가 숨으면 오른쪽 아래 점과 왼쪽 아래 [설정]·[끝내기]가 함께 화면 안에(${s.mst})`);
+  ok(!s.bars && await vis('pfBar') && await vis('pfMic') && await vis('pfSetBtn') && await vis('pfExit'), `위 막대가 숨어도 아래 막대(상태·[설정]·[나가기])가 화면 안에(${s.mst})`);   // 421번: 구석 점·작은 단추 → 아래 막대
   if (shot) await p.screenshot({ path: shot + '_hidden.png' });
-  // 구석 점을 손가락으로 → 막대(쪽은 그대로)
-  const d = await p.evaluate(() => { const r = document.getElementById('pfDot').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  // 아래 막대의 상태를 손가락으로 → 위 막대(쪽은 그대로)
+  const d = await p.evaluate(() => { const r = document.getElementById('pfMic').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
   const pg0 = s.page; await p.touchscreen.tap(d.x, d.y); await p.waitForTimeout(300); s = await st();
-  ok(s.bars && s.page === pg0 && await vis('pfExit') && await vis('pfSetBtn'), `구석 점을 누르면 위 막대([끝내기]·[설정]) — 쪽은 그대로(${pg0 + 1} → ${s.page + 1}쪽)`);
+  ok(s.bars && s.page === pg0 && await vis('pfZoomBtn') && await vis('pfMemoBtn'), `상태를 누르면 위 막대(확대·메모) — 쪽은 그대로(${pg0 + 1} → ${s.page + 1}쪽)`);
   if (shot) await p.screenshot({ path: shot + '_bars.png' });
   // 따라가는 중에는 새 판 알림 없음 → 멈춘 뒤 막대가 나오면 한 번(알림 글을 모두 적어 둠)
   await p.evaluate(() => { window.__toasts = []; const t = document.getElementById('pfToast'); new MutationObserver(() => { if (!t.hidden) window.__toasts.push(t.textContent); }).observe(t, { attributes: true, childList: true, characterData: true, subtree: true });
@@ -47,15 +47,17 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if
   await p.waitForTimeout(4200); await p.touchscreen.tap(d.x, d.y); await p.waitForTimeout(900);
   ok(await newT() === 1, `같은 판 알림은 한 번만(${await newT()}번)`);
   await p.waitForTimeout(4200);
-  // 손 잠금: 점은 지나가 오른쪽 누르기 = 다음 쪽
+  // 손 잠금: 상태를 눌러도 위 막대 없음, 오른쪽 누르기 = 다음 쪽
   await p.evaluate(() => { const c = document.getElementById('pfLockOn'); c.checked = true; c.dispatchEvent(new Event('change')); });
-  s = await st(); const pg1 = s.page; await p.touchscreen.tap(d.x, d.y); await p.waitForTimeout(400); s = await st();
-  ok(!s.bars && s.page === pg1 + 1 && await vis('pfLock'), `손 잠금이면 점은 지나감 → 오른쪽 누르기 = 다음 쪽(${pg1 + 1} → ${s.page + 1}쪽), [손 잠금] 보임`);
+  s = await st(); const pg1 = s.page; await p.touchscreen.tap(d.x, d.y); await p.waitForTimeout(400); s = await st(); const lb = s.bars;
+  const rx = await p.evaluate(() => { const r = document.getElementById('pfStage').getBoundingClientRect(); return { x: r.right - 30, y: r.top + r.height / 2 }; });
+  await p.touchscreen.tap(rx.x, rx.y); await p.waitForTimeout(400); s = await st();
+  ok(!lb && !s.bars && s.page === pg1 + 1 && await vis('pfLock'), `손 잠금이면 상태를 눌러도 위 막대 없음 · 오른쪽 누르기 = 다음 쪽(${pg1 + 1} → ${s.page + 1}쪽), [손 잠금] 보임`);
   await p.evaluate(() => { const c = document.getElementById('pfLockOn'); c.checked = false; c.dispatchEvent(new Event('change')); });
-  // 막대 숨은 채 작은 [끝내기] 한 번
-  await p.waitForTimeout(500); ok(await vis('pfMiniExit'), '손 잠금을 끄면 작은 [끝내기] 다시');
-  await p.tap('#pfMiniExit'); await p.waitForTimeout(400);
-  ok(!(await p.evaluate(() => window.__pf.PF.on)) && await p.evaluate(() => !document.getElementById('updateBar').hidden), '작은 [끝내기] 한 번 → 끝남, 첫 화면에 새 판 알림');
+  // 위 막대 숨은 채 아래 막대 [나가기](멈춘 동안이라 한 번)
+  await p.waitForTimeout(500); ok(await vis('pfExit'), '손 잠금을 끄면 [나가기] 다시');
+  await p.tap('#pfExit'); await p.waitForTimeout(400);
+  ok(!(await p.evaluate(() => window.__pf.PF.on)) && await p.evaluate(() => !document.getElementById('updateBar').hidden), '[나가기] 한 번 → 끝남, 첫 화면에 새 판 알림');
   ok(p.errs.length === 0, `화면 오류 ${p.errs.length}`);
   await b.close();
   console.log(bad ? 'FAIL ' + bad : 'ALL OK'); process.exit(bad ? 1 : 0);

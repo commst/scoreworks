@@ -44,7 +44,7 @@ const settle = p => p.waitForTimeout(900);
   await setPos(p, 40); await settle(p); z = await Z(p); h = await hl(p);
   ok(h.on && h.top >= -0.05 && h.top < 0.3 && z.st > 1000 && !z.panned, `40마디(다른 쪽) → 굴려 따라감(위치 ${Math.round(z.st)}, 회색 ${h.top.toFixed(2)}~${h.bot.toFixed(2)})`);
   ok(z.cv <= 8, `그림은 보이는 쪽 근처만(${z.cv}장)`);
-  ok(await p.evaluate(() => /6쪽|7쪽|8쪽|9쪽/.test(document.getElementById('pfPg').textContent)), `쪽 표시: ${await p.evaluate(() => document.getElementById('pfPg').textContent)}`);
+  ok(await p.evaluate(() => /^[6-9](?!\d)/.test(document.getElementById('pfPg').textContent)), `쪽 표시: ${await p.evaluate(() => document.getElementById('pfPg').textContent)}`);
   // 손으로 옮기면 쉼
   const st0 = z.st; await p.mouse.move(600, 400); await p.mouse.wheel(0, 900); await p.waitForTimeout(500);
   z = await Z(p); ok(z.back && /지금 40마디로 돌아가기/.test(z.backT) && z.panned, `손으로 옮기면 [${z.backT}]`);
