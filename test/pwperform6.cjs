@@ -88,11 +88,12 @@ const settle = p => p.waitForTimeout(900);
   ok(await p.evaluate(() => document.querySelectorAll('#pfStage .sv-memo').length >= 1), '쪽지가 확대 화면에 보임');
   await p.click('#pfMemoSave'); await p.waitForTimeout(200);
   // 마디 길게 누르기 → 거기부터
-  await p.evaluate(() => { window.__pf.PF.src = 'hand'; }); 
+  // 437번: 악보만 보기(hand)에는 마커가 없어 길게 누르기도 없음 → 빠르기대로(beat)로
   const lp = await p.evaluate(() => { const r = document.getElementById('pfHl').getBoundingClientRect(); return { x: r.right + 40, y: (Math.max(r.top, 140) + Math.min(r.bottom, 700)) / 2 }; });
-  await p.mouse.move(lp.x, lp.y); await p.mouse.down(); await p.waitForTimeout(800); await p.mouse.up(); await p.waitForTimeout(200);
+  await p.mouse.move(lp.x, lp.y); await p.mouse.down(); await p.waitForTimeout(800); await p.mouse.up(); await p.waitForFunction(() => window.__st.playing, null, { timeout: 60000 }).catch(() => {}); await p.waitForTimeout(500);
   const lb = await p.evaluate(() => { const P = window.__pf.PF; return P.pos ? window.__st.bars[window.__pf.order()[P.pos.i]].number : 0; });
   ok(lb >= 22 && lb <= 24, `확대한 채로 마디 길게 누르기 → 거기부터(${lb}마디)`);
+  await p.evaluate(() => { if (window.__st.playing) document.getElementById('pfPlay').click(); }); await p.waitForTimeout(200);
   // 화면 돌리기(세로)
   await p.evaluate(() => { window.__pf.PF.src = 'beat'; }); await p.setViewportSize({ width: 820, height: 1180 }); await p.waitForTimeout(1200); z = await Z(p); h = await hl(p);
   ok(z.z && Math.abs(z.w0 - 800) < 2 && h.on && h.top >= -0.05 && h.top < 0.3, `세로로 돌리면 다시 배치(쪽 폭 ${Math.round(z.w0)}), 지금 마디 화면 안(${h.top.toFixed(2)})`);

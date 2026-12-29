@@ -78,22 +78,22 @@ const wk = p => p.evaluate(() => window.__pf.wake());
   while (T() < 9) { await p.waitForTimeout(500); log.push(await snap(T())); }
   const b9 = log[log.length - 1]; ok(b9.st === 'follow' && b9.btn === '멈춤', `소리 듣고 따라가는 중: 위 막대 [멈춤](${b9.bar}마디, ${b9.st})`);
   await bars(p); await p.click('#pfPlay'); await p.waitForTimeout(300);
-  let h = await snap(T()); ok(h.st === 'pause' && h.card && h.res && h.btn === '이어서' && /듣기 쉬는 중/.test(await p.evaluate(() => document.getElementById('pfMicTxt').textContent)), `[멈춤] → 멈춤 카드 + [이어서], 칩 '멈춤 · 듣기 쉬는 중'(${h.bar}마디)`);
+  let h = await snap(T()); ok(h.st === 'pause' && h.card && h.res && h.btn === '시작' && /듣기 쉬는 중/.test(await p.evaluate(() => document.getElementById('pfMicTxt').textContent)), `[멈춤] → 멈춤 카드 + [이어서], 칩 '멈춤 · 듣기 쉬는 중'(${h.bar}마디)`);
   if (shot) await p.screenshot({ path: shot + '_hold.png' });
   const hb = h.bar; while (T() < 15) { await p.waitForTimeout(500); log.push(await snap(T())); }
   h = await snap(T()); ok(h.st === 'pause' && h.bar === hb, `멈춘 동안 소리가 계속 나도 자리 그대로(${hb} → ${h.bar}마디, ${h.st})`);
   await p.click('#pfResume'); await p.waitForTimeout(200); h = await snap(T());
-  ok(!h.card && h.st === 'tap' && !(await p.evaluate(() => document.getElementById('pfTap').hidden)) && h.btn === '', `[이어서] → 시작할 마디 안내(417번 — ${h.st})`);
-  await p.evaluate(() => document.getElementById('pfTapSnd').click()); await p.waitForTimeout(200); h = await snap(T());
-  ok((h.st === 'wait' || h.st === 'follow') && h.btn === '멈춤', `[소리가 나면 시작] → 다시 들음(${h.st})`);
+  ok(!h.card && h.st === 'wait' && h.bar === hb && h.btn === '바로 출발', `[이어서] → 그 마디에서 악기 소리를 기다림(424번 — ${h.st}, ${h.bar}마디)`);
+  await p.click('#pfPlay'); await p.waitForTimeout(200); h = await snap(T());
+  ok(['follow', 'unsure'].includes(h.st) && h.btn === '멈춤', `[바로 출발] → 다시 들음(${h.st})`);
   while (T() < 24) { await p.waitForTimeout(500); log.push(await snap(T())); }
   h = await snap(T()); ok(h.st !== 'pause' && h.bar > hb + 2, `다시 소리를 찾아 따라감(${hb} → ${h.bar}마디, ${h.st})`);
   await p.keyboard.press('Space'); await p.waitForTimeout(250); h = await snap(T()); ok(h.st === 'pause' && h.res, '스페이스 → 멈춤');
-  await p.keyboard.press('Space'); await p.waitForTimeout(250); h = await snap(T()); ok(h.st === 'tap', '스페이스 → 이어서(시작할 마디 안내)');
-  await p.keyboard.press('Space'); await p.waitForTimeout(250); h = await snap(T()); ok(h.st !== 'tap' && h.st !== 'pause' && h.btn === '멈춤', `안내 중 스페이스 → 보이는 마디부터(${h.st})`);
+  await p.keyboard.press('Space'); await p.waitForTimeout(250); h = await snap(T()); ok(h.st === 'wait' && h.btn === '바로 출발', `스페이스 → 이어서(악기 소리를 기다림 — ${h.st})`);
+  await p.keyboard.press('Space'); await p.waitForTimeout(250); h = await snap(T()); ok(h.st !== 'wait' && h.st !== 'pause' && h.btn === '멈춤', `기다리는 중 스페이스 → 바로 출발(${h.st})`);
   await p.keyboard.press('Space'); await p.waitForTimeout(250);
   await p.evaluate(() => document.querySelector('#pfJumps button').click()); await p.waitForTimeout(250); h = await snap(T());
-  ok(h.st !== 'pause' && !h.card && h.bar <= 2 && h.btn === '멈춤', `멈춘 뒤 바로 가기 '처음' → 1마디부터 다시 들음(${h.bar}마디, ${h.st})`);
+  ok(h.st === 'wait' && !h.card && h.bar <= 2 && h.btn === '바로 출발', `멈춘 뒤 바로 가기 '처음' → 1마디에서 악기 소리를 기다림(${h.bar}마디, ${h.st})`);
   console.log(log.filter((x, i) => i % 2 === 0).map(x => `${x.t}s ${x.st} ${x.bar}${x.card ? ' [카드]' : ''}`).join(' | '));
   ok(p.errs.length === 0, `화면 오류 ${p.errs.length}`);
   await b2.close();
