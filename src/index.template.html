@@ -2322,7 +2322,8 @@ body.pf-on { overflow: hidden; }
 }
 .pf-jumps button { min-width: 64px; min-height: 48px; padding: 4px 12px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, .1); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; cursor: pointer; font: 700 17px/1.1 var(--font-body); }
 .pf-jumps button small { font: 500 11px/1.2 var(--font-body); color: #AEB4C0; } .pf-jumps button:hover { background: rgba(255, 255, 255, .18); }
-.pf-barno { display: inline-flex; align-items: center; gap: 6px; font: 500 14px/1 var(--font-body); color: #C9CED8; } .pf-barno input { width: 72px; min-height: 44px; box-sizing: border-box; border: 0; border-radius: 10px; padding: 0 10px; font: 600 16px/1 var(--font-body); }
+.pf-resb { display: inline-flex; align-items: center; gap: 8px; flex-wrap: nowrap; } .pf-resb .btn { flex: 0 0 auto; }   /* 426번: [이어서] 바로 옆에 시작 마디 칸 */
+.pf-barno { display: inline-flex; align-items: center; gap: 6px; font: 500 14px/1 var(--font-body); color: #C9CED8; white-space: nowrap; } .pf-barno input { width: 72px; min-height: 44px; box-sizing: border-box; border: 0; border-radius: 10px; padding: 0 10px; font: 600 16px/1 var(--font-body); color: #161B26; background: #fff; }
 .pf-sp { flex: 1; }
 .pf-memobar { position: absolute; z-index: 7; left: 50%; bottom: calc(var(--pfbb) + 8px); transform: translateX(-50%); width: min(920px, calc(100% - 24px)); box-sizing: border-box; padding: 12px 16px; border-radius: 16px; background: rgba(27, 31, 42, .97); color: #fff; box-shadow: 0 12px 36px rgba(0, 0, 0, .45); display: flex; flex-direction: column; gap: 10px; }
 .pf-memobar[hidden] { display: none; }
@@ -3026,7 +3027,7 @@ body.lib-notok #libTok { margin-top: 8px; } body.lib-notok .lib-tok-form { margi
       <dt>연주모드 (시험판) — 무대·합주에서 <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=69" target="_blank" rel="noopener" title="사용설명서 69쪽 열기">설명서 69쪽</a></dt>
       <dd>원본 악보 칸 위 <b>[연주모드]</b>(휴대폰·태블릿 세로는 [원본 · 인식 · 나란히 · 정간보] 줄 오른쪽)를 누르면 보면대 위 태블릿에 종이 악보처럼 쪽을 화면 가득 보여 줍니다(가로 두 쪽·세로 한 쪽). 처음에는 설정 창에서 <b>쪽 넘기는 방법</b>(소리 듣고 — 마이크로 연주를 듣고 따라감 / 앱 연주 / 빠르기대로 / 직접)과 <b>무엇을 듣고 따라갈지</b>(총보는 합주, 혼자 연습이면 그 악기)를 고르고 <b>[연주 시작]</b>을 누르세요. 소리 듣고는 <b>'시작할 마디를 누르세요'</b>가 뜨면 연주 전에 아래 막대 <b>동그란 ▶ [시작]</b>(보이는 쪽에 마커가 있으면 그 마디, 없으면 보이는 쪽 첫 마디)이나 시작할 마디를 누릅니다 — 그 마디에서 기다리다가 <b>악기 소리가 들어오면 출발</b>해(말소리·박수·조율 소리에는 출발하지 않음, 알아채는 2~3초만큼은 출발할 때 앞으로) <b>악보 빠르기대로</b> 나아가며 연주 소리를 듣고 빠르기를 맞추고, 소리가 그치면 기다립니다. 기다리는 동안 동그란 단추는 <b>[바로 출발]</b> — 이미 연주 중이거나 아주 작게 시작해 출발하지 않으면 이것(또는 같은 마디 한 번 더)을 누르세요. [설정]의 '쉬는 마디 세기'를 켜 두면 예전처럼 누른 순간부터 빠르기대로 셉니다. 많이 늦어졌어도 소리가 10초 넘게 고르게 맞으면 미끄러지듯 따라잡습니다(건너뛰거나 뒤로 가지는 않음). 도돌이처럼 같은 음악이 두 번 나오면 마커 가까운 쪽으로 봅니다. <b>소리 때문에 마커가 뒤로 가거나 건너뛰지 않습니다</b>(다른 자리로 옮기는 것은 마디를 누를 때만). [멈춤] 뒤 ▶·[이어서]는 멈춘 마디에서 소리를 기다리고, 설정 닫기·처음부터·연주모드에 다시 들어올 때는 늘 같은 안내가 뜹니다. 지금 마디는 악기 오선마다 그 마디 가운데 위 작은 쪽빛 ▼(앱이 확신하지 못하면 흐리게), 내 악기가 들어갈 마디는 내 악기 오선 위 속이 빈 ▽로 보이고, 화면 아래에는 <b>얇은 막대</b>가 늘 있어 동그란 <b>▶ [시작]</b>(기다리는 동안 [바로 출발], 따라가는 중 [멈춤])·상태(색 점·마이크 소리 눈금)·지금 마디·쪽·빠르기(곡 설정 → 지금 따라가는 빠르기)·내 악기가 쉬면 '쉼 · n마디부터'·<b>[설정]</b>·<b>[나가기]</b>를 보여 줍니다(따라가는 중에는 [나가기]를 한 번 더 눌러야 나감 — 잘못 누르기 막기). 쪽 보기·확대·메모·처음부터는 위 막대에 있고, 가운데나 아래 막대의 상태를 누르면 나왔다가 3.5초 뒤 숨습니다. <b>옆으로 밀거나</b> 양옆을 누르면 앞·다음 쪽(메모·펜 쓰는 중과 옆으로 굴릴 수 있게 확대한 때는 밀어도 넘기지 않음), 연주 중에 마디를 <b>길게</b> 누르면 거기부터 바로 따라갑니다(짧게 닿으면 옮기지 않음 — 멈춘 동안·기다리는 동안은 짧게 눌러도 되고, 그 마디에서 소리를 기다림). 설정 창 아래 <b>[나가기]</b>로도 나갑니다. 무대에서는 <b>어두운 무대 보기</b>·<b>손 잠금</b>(양옆·페달만 받음 — 아래 막대 [손 잠금]을 누르면 5초 동안 단추)을 켜 두세요. 블루투스 넘김 페달은 [키 맞추기]를 누르고 페달을 밟으면 됩니다(아이패드는 페달을 연결하면 화면 자판이 숨을 수 있음). 마이크 소리는 기기 밖으로 보내지 않습니다. 연주모드 동안은 '화면 켜 두기' 설정과 상관없이 화면이 꺼지거나 잠기지 않게 합니다(전원 단추로 직접 잠그거나 다른 앱으로 가면 풀림 — 돌아오면 다시). <b>공연 중 고장이 나도 악보는 그대로 보이고 페달·옆으로 밀기로 넘길 수 있습니다</b>: 마이크가 끊기면(빼기·전화·다른 앱) 아래 막대 상태가 '마이크 끊김 · 빠르기대로'가 되고 마커는 악보 빠르기대로 계속 가며, 아래 막대 [마이크 다시]로 다시 켭니다(가던 자리부터 이어 따라감 — 아직 마이크를 쓸 수 없으면 빠르기대로 계속). 화면이 꺼졌다 켜져 그동안 소리를 못 들었으면 '시작할 마디를 누르세요'가 뜹니다. 쪽 그림이 메모리 부족으로 실패하면 작게 다시 그립니다.
         <b>합주에서 내 파트(또는 몇 악기)만 보려면</b> 총보를 열고 악보 칸 위 <b>[보기 ▾]</b>에서 악기를 고른 뒤(여럿도 됨) [연주모드]를 누르세요. 고른 악기만 인쇄 모양으로 보이고, 소리는 총보로 맞춰 잘 따라갑니다('총보 전체'면 총보). 연주모드 [설정]의 <b>보는 악보</b>에서도 바꿀 수 있습니다(총보 · 고른 악기만 · 악기 하나만). <b>내 악기</b>는 [설정]에서 따로 고릅니다 — 고르면 내 악기가 쉬는 마디에 '쉼 · n마디부터'를 보여 주고, 고르지 않아도 연주모드는 그대로 씁니다(악기 하나만 보면 그 악기). 내 파트보 PDF가 있으면 [악보 추가]로 함께 올린 뒤 '내 파트보'를 고르면 그 쪽 그대로 보입니다(파트보만 열면 합주 소리와 맞추기 어려움).
-        <b>합주 중 멈추면</b>(소리가 2.5초 넘게 그치거나 아래 막대 <b>[멈춤]</b>·스페이스) '멈춤' 카드에서 연습 번호·마디 번호나 악보의 마디를 눌러 거기부터, <b>[이어서]</b>(아래 막대 ▶)를 누르면 멈춘 마디에서 악기 소리가 들어오기를 기다렸다 출발하고(저절로 멈춘 때는 같은 자리에서 이어 연주하면 그냥 두어도 따라감), <b>[메모]</b>를 누르면 소리 듣기를 쉬고 악보를 누르는 곳에 메모를 씁니다(자주 쓰는 말은 한 번에). 메모 줄의 <b>[펜]·[형광펜]</b>으로 악보 위에 그리고, <b>[기호]</b>로 숨표 V·늘임표·&lt; &gt;·pp~ff·rit. 같은 기호를 누른 곳에 찍고, <b>[지우개]</b>·<b>[↶]</b>로 지우거나 되돌립니다(펜슬로 한 번 그리면 손가락은 화면 옮기기만). <b>[저장]</b>을 누르면 이 기기에 저장하고 다시 듣습니다. [PDF에도 저장]은 [📝 메모 ▾]의 PDF 저장과 같습니다(펜 필기도 함께, 함께 올린 내 파트보를 보고 있으면 그 파트보 PDF에).
+        <b>합주 중 멈추면</b>(소리가 2.5초 넘게 그치거나 아래 막대 <b>[멈춤]</b>·스페이스) '멈춤' 카드에서 연습 번호·마디 번호나 악보의 마디를 눌러 거기부터, <b>[이어서]</b>(아래 막대 ▶)를 누르면 멈춘 마디에서(바로 옆 칸에 다른 마디 번호를 넣으면 그 마디에서) 악기 소리가 들어오기를 기다렸다 출발하고(저절로 멈춘 때는 같은 자리에서 이어 연주하면 그냥 두어도 따라감), <b>[메모]</b>를 누르면 소리 듣기를 쉬고 악보를 누르는 곳에 메모를 씁니다(자주 쓰는 말은 한 번에). 메모 줄의 <b>[펜]·[형광펜]</b>으로 악보 위에 그리고, <b>[기호]</b>로 숨표 V·늘임표·&lt; &gt;·pp~ff·rit. 같은 기호를 누른 곳에 찍고, <b>[지우개]</b>·<b>[↶]</b>로 지우거나 되돌립니다(펜슬로 한 번 그리면 손가락은 화면 옮기기만). <b>[저장]</b>을 누르면 이 기기에 저장하고 다시 듣습니다. [PDF에도 저장]은 [📝 메모 ▾]의 PDF 저장과 같습니다(펜 필기도 함께, 함께 올린 내 파트보를 보고 있으면 그 파트보 PDF에).
         <b>악보를 크게 보려면</b> 위 막대 <b>[확대]</b>에서 폭 맞춤(쪽 폭을 화면 폭에)·크게(단을 나눠 화면 폭에 맞춰 이어 붙임)·− +를 고르거나 두 손가락으로 벌리세요(컴퓨터는 + − 키·Ctrl+휠, 0 = 쪽 맞춤). 확대하면 쪽을 넘기지 않고 악보를 굴려서 지금 마디를 화면 위쪽에 둡니다. 손으로 옮기면 화면만 잠깐 멈추고 [지금 n마디로 돌아가기]가 뜹니다(손을 떼고 5초 뒤 저절로). 확대는 악보마다 기억합니다.
         <span class="eg">합주 연습 → 총보 열기 → [보기 ▾]에서 대금 → [연주모드] → 소리 듣고 · 합주 → [연주 시작] → 연주 전에 ▶ [시작](1마디) → 악기 소리가 들어오면 출발, 대금 파트가 저절로 넘어감 / 관악 셋을 함께 → [보기 ▾]에서 대금·피리·해금 → [연주모드](내 악기는 [설정]에서 대금) / 대금 혼자 연습 → 무엇을 듣고: 내 악기(대금)</span></dd>
       <dt>연주모드 — 이럴 때 이렇게 <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=79" target="_blank" rel="noopener" title="사용설명서 79쪽 열기">설명서 79쪽</a></dt>
@@ -3039,7 +3040,7 @@ body.lib-notok #libTok { margin-top: 8px; } body.lib-notok .lib-tok-form { margi
         <b>지휘자가 멈춤</b> → 그냥 두면 2.5초 뒤 멈춤 카드. 같은 자리에서 다시 연주하면 이어서 따라가고, 다른 마디부터면 그 마디를 누르세요(소리로는 뒤로 가지 않음)<br>
         <b>내가 바로 멈추기</b> → 아래 막대 [멈춤](스페이스) → 다시 ▶(멈춘 마디) 또는 다른 마디 누르기 — 소리가 들어오면 출발. 멈춘 동안 말소리에 자리가 움직이지 않습니다<br>
         <b>멈추고 메모</b> → [메모] → 악보에서 적을 곳을 누르고 쓰기(자주 쓰는 말 한 번에) → [저장]. 다른 기기에서도 보려면 [PDF에도 저장]<br>
-        <b>원하는 마디부터 다시</b> → 멈춤 카드 바로 가기(처음·A·B…)·마디 번호 [가기], 악보에서 마디 길게 누르기, 곡 처음은 ↺<br>
+        <b>원하는 마디부터 다시</b> → 멈춤 카드 바로 가기(처음·A·B…)·[이어서] 옆 칸에 마디 번호(저절로 멈춘 때는 [가기]), 악보에서 마디 길게 누르기, 곡 처음은 ↺<br>
         <b>공연장에서 시작</b> → 리허설 때 [설정] '무대에서'(어두운 무대·손 잠금)·마이크·페달 맞추기 → 무대에서 첫 쪽을 펴 두고 [연주 시작] → ▶ [시작]을 미리 눌러 두기(사회·박수·조율에는 출발하지 않고 첫 소리에 출발)<br>
         <b>소리가 들어왔는데 출발하지 않음</b> → 동그란 [바로 출발](또는 같은 마디 한 번 더). 이미 울리던 소리 한가운데서 누르거나 아주 작게 시작하면 못 알아챌 수 있어요. 타악기로만 시작하는 곡은 알아채는 데 4~5초 걸려요(출발하면 그만큼 앞으로 가요)<br>
         <b>자리를 놓침</b> → 페달·옆으로 밀기로 넘기고, 여유가 있으면 지금 마디 길게 누르기(아래 막대에 '자리가 달라 보여요'가 뜨면 그때도)<br>
@@ -3651,7 +3652,8 @@ body.lib-notok #libTok { margin-top: 8px; } body.lib-notok .lib-tok-form { margi
 
 <template id="histTpl">
   <section class="hday"><h3>12월 29일</h3>
-      <h4>기능 업데이트 <small>4</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>5</small></h4><ul class="hlist">
+        <li><details><summary>연주모드: 멈춘 뒤 [이어서] 바로 옆에 시작 마디 칸</summary><p>[멈춤]을 누른 뒤 뜨는 카드에서 <b>[이어서] 바로 옆 칸</b>에 시작할 마디 번호를 넣을 수 있어요. 처음에는 멈춘 마디 번호가 들어 있고, 다른 번호를 넣으면 단추가 <b>'37마디부터'</b>처럼 바뀌어요. 누르면(또는 칸에서 Enter) 그 마디에서 기다리다가 악기 소리가 들어오면 출발해요. 바로 가기(처음·A·B…)와 악보의 마디 누르기도 그대로예요.</p></details></li>
         <li><details><summary>연주모드: 동그란 ▶ [시작] 단추 · 악기 소리가 들어오면 출발</summary><p>아래 막대 왼쪽에 <b>동그란 ▶ [시작]</b>이 생겼어요(스페이스도 같음). 마디를 누르는 것도 그대로 돼요. 이제 누른 순간부터 빠르기를 세지 않고, 그 마디에서 <b>기다리다가 악기 소리가 들어오면 출발</b>해요 — 사회자 말·박수·조율 소리·'하나 둘 셋 넷' 세는 소리에는 출발하지 않고, 타악만으로 시작하는 곡도 알아채요. 알아채는 데 2~3초 걸리면 출발할 때 그만큼 앞으로 가요(뒤로는 안 감). 기다리는 동안 단추는 노랗게 깜빡이는 <b>[바로 출발]</b> — 출발하지 않으면 이것(또는 같은 마디 한 번 더)을 누르세요. 따라가는 중에는 [멈춤], 멈춘 뒤 ▶를 누르면 멈춘 마디에서 다시 기다려요. 늘봄 녹음·음반·달빛항해 공연으로 재 보니 첫 음에 맞춰 누를 때와 정확도가 같았고(1마디 안 프론티어 89% · 미락흘 99% · 달빛항해 93%), 달빛항해 공연 영상을 박수·사회부터 틀어도 첫 음(56초)에 출발했어요. 앱 연주·빠르기대로는 마이크를 쓰지 않으니 ▶를 누르면 바로 시작해요.</p></details></li>
         <li><details><summary>연주모드: 늘 보이는 얇은 아래 막대</summary><p>연주모드 화면 아래에 얇은 막대가 늘 있어요(위 막대가 숨어도). 왼쪽부터 <b>[멈춤]</b>(멈춘 뒤엔 [이어서]) · <b>지금 상태</b>(색 점 + 듣는 중·자신 없음·마이크 끊김 등 + 마이크 소리 눈금) · <b>지금 마디</b>(23 / 152마디) · 쪽(19 / 38쪽) · <b>빠르기</b>(곡 설정 → 지금 따라가는 빠르기, ♩=80 → 78) · 내 악기가 쉬면 <b>'쉼 · 45마디부터'</b> · <b>[설정]</b> · <b>[나가기]</b>. 악보는 막대 위까지만 그려 가리지 않아요. 따라가는 중에는 [나가기]를 <b>한 번 더</b> 눌러야 나가요(공연 중 잘못 누르기 막기). 상태를 누르면 위 막대(쪽 보기·확대·메모·처음부터)가 나와요. 손 잠금이면 [손 잠금]만 보이고, 누르면 5초 동안 단추를 써요. 왼쪽 아래 작은 단추와 오른쪽 아래 마디 번호 점은 이 막대로 합쳤어요.</p></details></li>
         <li><details><summary>연주모드: 공연 중 고장이 나도 악보는 그대로, 손으로 넘기기는 언제나</summary><p>마이크가 끊기면(빼기·전화·다른 앱·권한 거둠·소리가 0만 8초) 칩이 <b>'마이크 끊김 · 빠르기대로'</b>로 바뀌고, 따라가던 중이면 마커는 <b>악보 빠르기대로 계속</b> 가며 쪽도 넘겨요. 왼쪽 아래 <b>[마이크 다시]</b>(또는 칩)를 누르면 다시 켜고 지금 마디부터 이어 따라가요. 화면이 꺼졌다 켜지거나 다른 앱에 갔다 와서 그동안 소리를 못 들었으면 자리를 모르니 <b>'시작할 마디를 누르세요'</b>가 떠요(그동안에도 들었으면 그대로). 쪽 그림이 메모리 부족으로 실패하면 다른 쪽 그림을 비우고 작게 다시 그리고, 그래도 안 되면 '누르면 다시'를 보여 줘요. 어느 때든 악보는 보이고 페달·옆으로 밀기·양옆 누르기로 넘길 수 있어요.</p></details></li>
@@ -4490,7 +4492,7 @@ body.lib-notok #libTok { margin-top: 8px; } body.lib-notok .lib-tok-form { margi
     <div class="pf-wait-h"><b>멈춤</b><span id="pfPauseT"></span></div>
     <p id="pfPauseP">같은 자리에서 이어 하면 그대로 따라가요. 다른 마디부터 하면 그 마디나 바로 가기를 누르세요.</p>
     <div class="pf-jumps" id="pfJumps" role="group" aria-label="바로 가기"></div>
-    <div class="pf-wait-b"><button type="button" class="btn pf-pri" id="pfResume" hidden><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span> 이어서</span></button><button type="button" class="btn pf-pri" id="pfMemoGo"><svg class="ic" aria-hidden="true"><use href="#i-sticky-note"/></svg><span> 메모 쓰기</span></button><span class="pf-sp"></span><label class="pf-barno">마디 <input type="number" id="pfBarNo" inputmode="numeric" min="1" aria-label="가고 싶은 마디 번호"></label><button type="button" class="btn" id="pfBarGo">가기</button></div>
+    <div class="pf-wait-b"><span class="pf-resb"><button type="button" class="btn pf-pri" id="pfResume" hidden title="멈춘 마디에서(옆 칸에 다른 마디 번호를 넣으면 그 마디에서) 악기 소리가 들어오면 출발해요"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span id="pfResumeT"> 이어서</span></button><label class="pf-barno"><input type="number" id="pfBarNo" inputmode="numeric" min="1" aria-label="시작할 마디 번호"><span id="pfBarNoT">마디부터</span></label><button type="button" class="btn" id="pfBarGo">가기</button></span><span class="pf-sp"></span><button type="button" class="btn pf-pri" id="pfMemoGo"><svg class="ic" aria-hidden="true"><use href="#i-sticky-note"/></svg><span> 메모 쓰기</span></button></div>
   </div>
   <div class="pf-memobar" id="pfMemoBar" hidden data-memo-keep>
     <div class="pf-mb-h"><b id="pfMemoT">메모 쓰는 중</b><span id="pfMemoHint">악보를 누르면 그 자리에 써요. 쓰는 동안은 소리를 듣지 않아요.</span></div>
@@ -6172,9 +6174,10 @@ function pfFrom(k) {
 // ---------- 390번: 합주 중 멈춤 · 바로 가기 · 메모 쓰기([저장] = 이 기기, [PDF에도 저장] = 332번) ----------
 function pfPauseCard() {
   const c = $('pfPause'), on = PF.on && PF.mst === 'pause' && !PF.memo && $('pfSet').hidden && $('pfEnd').hidden;
-  $('pfResume').hidden = !PF.hp; $('pfMemoGo').classList.toggle('pf-pri', !PF.hp); pfT('pfPauseP', PF.hp ? '듣기를 쉬고 있어요. [이어서](아래 막대 ▶)를 누르면 이 마디에서, 다른 마디나 바로 가기를 누르면 거기서 기다리다가 악기 소리가 들어오면 출발해요.' : '같은 자리에서 이어 하면 그대로 따라가요. 다른 마디부터 하면 그 마디나 바로 가기를 누르세요 — 거기서 악기 소리가 들어오면 출발해요.');   // 417번: 소리로는 마커가 뒤로 가지 않음   // 391번: [멈춤]으로 멈췄을 때
+  $('pfResume').hidden = !PF.hp; $('pfBarGo').hidden = !!PF.hp; pfT('pfBarNoT', PF.hp ? '마디부터' : '마디'); $('pfMemoGo').classList.toggle('pf-pri', !PF.hp); pfT('pfPauseP', PF.hp ? '듣기를 쉬고 있어요. [이어서](아래 막대 ▶)를 누르면 이 마디에서, 옆 칸에 다른 마디 번호를 넣거나 악보의 마디·바로 가기를 누르면 거기서 기다리다가 악기 소리가 들어오면 출발해요.' : '같은 자리에서 이어 하면 그대로 따라가요. 다른 마디부터 하면 그 마디나 바로 가기를 누르세요 — 거기서 악기 소리가 들어오면 출발해요.');   // 417번: 소리로는 마커가 뒤로 가지 않음   // 391번: [멈춤]으로 멈췄을 때
   if (c.hidden === !on) return; c.hidden = !on; if (!on) return;
   const k = PF.pos ? pfOrder()[PF.pos.i] : null; pfT('pfPauseT', k != null && state.bars[k] ? `${state.bars[k].number}마디에서 멈췄어요` : '멈췄어요');
+  $('pfBarNo').value = k != null && state.bars[k] ? state.bars[k].number : ''; pfResumeLbl();   // 426번: 칸에는 멈춘 마디 — 다른 번호를 넣으면 [이어서]가 'n마디부터'
   const box = $('pfJumps'); box.textContent = '';
   const add = (t, n) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.n = n; b.append(tipNode('b', '', t), tipNode('small', '', `${n}마디`)); box.appendChild(b); };
   add('처음', state.bars[0] ? state.bars[0].number : 1);
@@ -6199,13 +6202,25 @@ function pfStartSnd(i) {
 }
 function pfGoNow() { if (PF.src !== 'mic' || !PF.trk) return; const i = PF.pos ? PF.pos.i : pfStartI(), k = pfOrder()[i]; pfTrkStart(i, 'go'); if (k != null) pfToast(`${state.bars[k].number}마디부터 바로 출발`); }
 function pfRound() {
-  if (PF.src === 'mic') { if (!PF.trk || PF.memo) return; if (PF.mst === 'wait' && !PF.count) pfGoNow(); else if (PF.mst === 'tap' || PF.hp) pfStartSnd(); else pfHold(true); return; }
+  if (PF.src === 'mic') { if (!PF.trk || PF.memo) return; if (PF.mst === 'wait' && !PF.count) pfGoNow(); else if (PF.hp && !$('pfPause').hidden && pfResumeNo()) pfResumeGo(); else if (PF.mst === 'tap' || PF.hp) pfStartSnd(); else pfHold(true); return; }
   if (!state.playing) { const k = pfOrder()[pfStartI()]; if (k != null && (!PF.pos || pfOrder()[PF.pos.i] !== k || !state.rendered || !fresh())) { playFromBar(state.bars[k].number); return; } }   // 앱 연주·빠르기대로: 보이는 쪽에서(마이크가 없어 누르는 순간부터)
   togglePlay();
 }
 function pfJumpTo(n) {
   const k = state.bars.findIndex(b => b.number === n); if (k < 0) { pfToast(`${n}마디가 없어요`); return; }
   pfFrom(k);
+}
+// 426번(사용자 12-29 '중단했다가 다시 시작할 때 [이어서] 옆에 시작 마디 입력칸'): 멈춤 카드 칸의 번호 = 멈춘 마디(처음 값). 다른 번호를 넣으면 [이어서] → 'n마디부터'
+function pfResumeNo() {
+  const n = Math.round(+$('pfBarNo').value), k = PF.pos ? pfOrder()[PF.pos.i] : null, cur = k != null && state.bars[k] ? state.bars[k].number : null;
+  return n > 0 && n !== cur ? n : null;
+}
+function pfResumeLbl() { const n = pfResumeNo(); pfT('pfResumeT', n ? ` ${n}마디부터` : ' 이어서'); }
+function pfResumeGo() {
+  if (!PF.hp && PF.src === 'mic') return;
+  const n = !$('pfPause').hidden ? pfResumeNo() : null;
+  if (n) { if (!state.bars.some(b => b.number === n)) { pfToast(`${n}마디가 없어요`); return; } pfJumpTo(n); return; }
+  pfStartSnd(PF.pos ? PF.pos.i : null);
 }
 function pfMemoK() { const o = pfOrder(); if (PF.pos && o[PF.pos.i] != null) return o[PF.pos.i]; const p = PF.view ? PF.view.slots[0].page : null; const k = (PF.V ? PF.V.rects : []).findIndex(r => r && r.page === p); return k >= 0 ? k : 0; }
 function pfMemoSet(on) {
@@ -6439,14 +6454,15 @@ function pfEndAsk() {
 }
 $('pfMemoBtn').addEventListener('click', () => pfMemoSet(!PF.memo));
 $('pfMemoGo').addEventListener('click', () => pfMemoSet(true));
-$('pfResume').addEventListener('click', () => pfStartSnd(PF.pos ? PF.pos.i : null));   // 424번: 멈춘 마디에서 악기 소리를 기다렸다 이어서(다른 마디는 그 마디를 누름)
+$('pfResume').addEventListener('click', pfResumeGo);   // 424번: 멈춘 마디에서 악기 소리를 기다렸다 이어서(다른 마디는 그 마디를 누름) · 426번: 옆 칸 마디 번호부터
 $('pfMemoSave').addEventListener('click', () => { const n = PF.memoNew.size + INK.sess; INK.sess = 0; pfMemoSet(false); pfToast(n ? '메모를 이 기기에 저장했어요 · 다시 소리를 들어요' : '다시 소리를 들어요', 2400); });
 $('pfMemoPdf').addEventListener('click', () => pfMemoPdf($('pfMemoPdf')));
 $('pfMemoPrev').addEventListener('click', () => { memoEndEdit(true); pfTurn(-1); });
 $('pfMemoNext').addEventListener('click', () => { memoEndEdit(true); pfTurn(1); });
 $('pfJumps').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) pfJumpTo(+b.dataset.n); });
 $('pfBarGo').addEventListener('click', () => { const n = Math.round(+$('pfBarNo').value); if (n > 0) pfJumpTo(n); else pfToast('마디 번호를 넣어 주세요'); });
-$('pfBarNo').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); $('pfBarGo').click(); } });
+$('pfBarNo').addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); $('pfBarNo').blur(); if (PF.hp) pfResumeGo(); else $('pfBarGo').click(); } });
+$('pfBarNo').addEventListener('input', pfResumeLbl);
 $('pfEndLater').addEventListener('click', () => pfExit(true));
 $('pfEndPdf').addEventListener('click', async () => { if (await pfMemoPdf($('pfEndPdf'))) pfExit(true); });
 $('pfEnd').addEventListener('pointerdown', ev => { if (ev.target === $('pfEnd')) pfExit(true); });

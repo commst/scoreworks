@@ -87,6 +87,21 @@ const barsHidden = p => p.evaluate(() => !document.getElementById('pf').classLis
   ok(s.st === 'pause' && s.hp && s.pause, `아래 막대 [멈춤] 한 번 → 멈춤(${s.st}, 카드 ${s.pause})`);
   const rb = s.bar; await p.tap('#pfResume'); await p.waitForTimeout(250); s = await snap(p);
   ok(s.st === 'wait' && !s.pause && s.bar === rb, `[이어서] → 멈춘 마디(${rb})에서 악기 소리를 기다림(${s.st}, ${s.bar}마디) — 424번`);
+  // 426번(사용자 12-29): [이어서] 바로 옆 칸에 시작 마디 번호 — 처음 값 = 멈춘 마디, 다른 번호면 단추가 'n마디부터' → 그 마디에서 기다림
+  const rsb = () => p.evaluate(() => { const a = document.getElementById('pfResume').getBoundingClientRect(), b = document.getElementById('pfBarNo').getBoundingClientRect(); return { t: document.getElementById('pfResume').textContent.trim(), v: document.getElementById('pfBarNo').value, gap: Math.round(b.left - a.right), dy: Math.round(Math.abs((a.top + a.bottom) / 2 - (b.top + b.bottom) / 2)), go: !document.getElementById('pfBarGo').hidden }; });
+  await p.evaluate(() => window.__pf.hold(true)); await p.waitForTimeout(250); s = await snap(p);
+  let rs = await rsb(); ok(s.st === 'pause' && +rs.v === s.bar && rs.t === '이어서' && !rs.go, `멈춤 카드: [이어서] 옆 칸 = 멈춘 마디(${rs.v}), 단추 '${rs.t}', [가기] 숨김`);
+  ok(rs.gap >= 0 && rs.gap < 24 && rs.dy < 6, `칸이 [이어서] 바로 옆 같은 줄(사이 ${rs.gap}px, 높이 차 ${rs.dy}px)`);
+  const nb = s.bar + 6; await p.fill('#pfBarNo', String(nb)); await p.waitForTimeout(100); rs = await rsb();
+  ok(rs.t === `${nb}마디부터`, `다른 번호(${nb})를 넣으면 단추 '${rs.t}'`);
+  if (shot) await p.screenshot({ path: shot + '_resno.png' });
+  await p.tap('#pfResume'); await p.waitForTimeout(250); s = await snap(p);
+  ok(s.st === 'wait' && !s.pause && s.bar === nb, `['${nb}마디부터'] → ${nb}마디에서 악기 소리를 기다림(${s.st}, ${s.bar}마디)`);
+  await p.evaluate(() => window.__pf.hold(true)); await p.waitForTimeout(250);
+  await p.fill('#pfBarNo', '9999'); await p.tap('#pfResume'); await p.waitForTimeout(250); s = await snap(p);
+  ok(s.st === 'pause' && s.bar === nb, `없는 마디(9999)면 움직이지 않음(${s.st}, ${s.bar}마디)`);
+  await p.fill('#pfBarNo', String(nb + 2)); await p.press('#pfBarNo', 'Enter'); await p.waitForTimeout(250); s = await snap(p);
+  ok(s.st === 'wait' && s.bar === nb + 2, `칸에서 Enter = 그 마디부터(${s.st}, ${s.bar}마디)`);
   // 멈춘 동안 마디 누르기(짧게)
   await p.evaluate(() => window.__pf.hold(true)); await p.waitForTimeout(200); if (shot) await p.screenshot({ path: shot + '_pause.png' });
   let vb = await visBars(p), tb = vb.find(n => n !== s.bar) || vb[0];
