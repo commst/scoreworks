@@ -25,7 +25,7 @@ const enter = async p => { const vis = await p.evaluate(() => { const b = docume
   let p = await open(b, { viewport: { width: 1280, height: 800 } }, preS);
   await enter(p);
   ok(await p.evaluate(() => !document.getElementById('pfSet').hidden), '처음 쓰는 기기는 설정 창부터');
-  ok(await p.evaluate(() => !window.__pf.PF.mic && !window.__pf.PF.started), '설정 창에서는 마이크를 아직 켜지 않음');
+  ok(await p.evaluate(() => window.__pf.PF.started && window.__pf.PF.src === 'mic' && ['ask', 'err', 'prep', 'tap'].includes(window.__pf.PF.mst)), '428번: 설정 창이 떠도 소리 듣고면 마이크를 들어갈 때 켬(사용자 12-29 — 이 시험은 마이크 없음)');
   ok(await p.evaluate(() => [...document.querySelectorAll('#pfHear input')].map(i => i.value)[0] === 'all' && document.querySelector('#pfHear .pf-rad.on input').value === 'all'), '총보: 듣기 기본 = 합주');
   ok(await p.evaluate(() => !!document.getElementById('pfHearOther') && document.getElementById('pfHearOther').options.length > 3), '총보: 다른 악기 혼자 연습 고르기 칸');
   if (shot) await p.screenshot({ path: shot + '_set.png' });

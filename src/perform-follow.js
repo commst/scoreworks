@@ -260,7 +260,7 @@ export function pfTracker(R, opt = {}) {
 export function pfSteady(R, opt = {}) {
   const PULL = opt.pull ?? 40, LIM = opt.lim ?? 60, BOOST = opt.boost ?? 1, FAR = opt.far ?? 300, FAST = opt.fast ?? 3, FN = opt.farN ?? 10, WAIT = opt.wait ?? 200, C1 = opt.c1 ?? 0.5, C2 = opt.c2 ?? 0.62, FD = opt.fd ?? 1, BAND = opt.band ?? 0, BASE = opt.base ?? 1;
   const SW = opt.sw ?? 200, SC = opt.sc ?? 0.5, SC2 = opt.sc2 ?? 0.6, F2 = opt.far2 ?? 1200, UP = opt.up ?? 1, WMAX = opt.wmax ?? 140, hj = [], hc = [], KEEP = opt.keep !== false;
-  const SM = opt.smooth ?? 0, EF = opt.ef ?? 0, VMAX = opt.vmax ?? 0, VMIN = opt.vmin ?? 0;
+  const SM = opt.smooth ?? 0, DEC = opt.dec ?? 0, EF = opt.ef ?? 0, VMAX = opt.vmax ?? 0, VMIN = opt.vmin ?? 0;
   const band = r => BAND > 0 ? Math.max(BASE * (1 - BAND), Math.min(BASE * (1 + BAND), r)) : r;
   let d = null, fn = 0, wn = 0, quiet = 0, rk = null, ru = BASE, vp = null, es = null;
   // ⑥ 소리 자리가 sw칸 동안 끊김 없이 고르게 나아갔는가
@@ -294,7 +294,7 @@ export function pfSteady(R, opt = {}) {
       if (SM > 0) {   // 시험: 고르게 — 빠르기는 한 칸에 rate×SM까지만 바뀜(멈춤 ⑤는 4배 빨리 줄임), VMIN~VMAX배 안
         if (VMAX > 0) v = Math.min(v, rate * VMAX);
         if (VMIN > 0 && !hold) v = Math.max(v, rate * VMIN);
-        if (vp != null) { const A = rate * SM; v = vp + Math.max(-A * (hold ? 4 : 1), Math.min(A, v - vp)); }
+        if (vp != null) { const A = rate * SM, Dc = rate * (DEC || SM); v = vp + Math.max(-Dc * (hold ? 4 : 1), Math.min(A, v - vp)); }
         vp = v = Math.max(0, v);
       }
       d = Math.min(R.n - 1, d + Math.max(0, v));

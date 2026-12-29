@@ -13,7 +13,7 @@ const VRV = process.env.VRV || __SWR + '/work/vrv/node_modules/verovio/dist/', F
 const SCORE = '52271c34';   // 연변목가 총보
 const ONLY = (process.env.ONLY || '').split(',').filter(Boolean), want = (...n) => !ONLY.length || n.some(x => ONLY.includes(x));
 async function setup(b, w, h, mobile) {
-  const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: !!mobile, hasTouch: !!mobile, colorScheme: 'light', acceptDownloads: true, locale: 'ko-KR' });
+  const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: !!mobile, hasTouch: !!mobile, colorScheme: 'light', acceptDownloads: true, locale: 'ko-KR', permissions: ['microphone'] });
   const p = await ctx.newPage(); p.on('dialog', d => d.accept()); p.on('pageerror', e => console.log('PAGEERR', e.message, (e.stack || '').split('\n').slice(1, 4).join(' | ')));
   await p.addInitScript(() => { try { localStorage.setItem('hapju-tips-edit', '1'); } catch (e) {} });   // 편집 처음 안내 창은 따로 찍음
   await p.route('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/**', r => { const f = r.request().url().split('pdfjs-dist@4.10.38/')[1].replace('.min.mjs', '.mjs'); r.fulfill({ path: __SWR + '/web/node_modules/pdfjs-dist/' + f, contentType: 'text/javascript' }); });
@@ -44,7 +44,7 @@ const sideClose = async p => { if (await p.evaluate(() => !document.body.classLi
 const stop = p => p.evaluate(() => { const s = window.__st; if (s && s.playing) document.getElementById('playBtn').click(); });
 
 (async () => {
-  const b = await chromium.launch();
+  const b = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });   // 428번: 연주모드는 들어갈 때 마이크를 켬
   let p;
   // ── 1. 연변목가 총보(PC) ──
   if (want('01_welcome', '03_main', '02_files', '53_memo', '55_inst_map', '06_inst_tab', '04_card_melody', '05_card_perc', '04b_rename', '07_solo', '08_tempo_tab', '08b_tempo_pick', '10_play_tab', '11_save_tab', '11b_save_tab2', '11c_share', '16a_map_top', '16d_bar_tip', '16c_map_detail', '15_edit', '12_score_play', '13_dock', '29_full', '14_mypart', '31_rec', '32_side', '18_dock_ramp', '19_history', '27_tone_tab', '28_report', '34_edit', '40_review', '42_pal', '43_insert', '45_undo')) {
