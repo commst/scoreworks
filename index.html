@@ -3685,7 +3685,8 @@ body.lib-notok #libTok { margin-top: 8px; } body.lib-notok .lib-tok-form { margi
 
 <template id="histTpl">
   <section class="hday"><h3>12월 29일</h3>
-      <h4>기능 업데이트 <small>11</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>12</small></h4><ul class="hlist">
+        <li><details><summary>연주모드: 소리 듣고 따라가기가 훨씬 정확해졌어요</summary><p>공연 음원 12개(달빛항해·미락흘·월광·프론티어)에 잡음까지 섞어 96번 재 보니, 마커가 연주하는 마디에서 한 마디 안에 있던 때가 <b>평균 80%에서 96%</b>로 올랐어요. 비슷한 음악이 이어지는 곳에서 멈춰 있던 일이 크게 줄었고, 연주가 곡 설정 빠르기보다 느려도 마커가 앞서 달아나지 않고 기다려요. 늘임표 뒤에서도 기다리고, 타악으로 시작하는 곡도 시작을 더 잘 알아채요.</p><p>곡 설정의 빠르기가 실제 연주와 비슷할수록 더 잘 맞아요(월광 16마디부터는 실제가 더 느려 90%쯤).</p></details></li>
         <li><details><summary>위 막대에 [악보 닫기] 단추</summary><p><b>[악보 파일]</b> 바로 옆 <b>[악보 닫기]</b>(휴대폰·태블릿 세로는 <b>[닫기]</b>)를 누르면 지금 연 악보를 닫고 첫 화면으로 돌아가요. 곡 설정·고친 음·메모는 이 기기에 남아 있어, 첫 화면의 <b>최근 연 악보</b>에서 다시 열면 그대로 나와요. 악보 보관함에서 연 곡은 보관함 첫 화면으로 돌아가요. 악보를 읽는 동안에는 누를 수 없어요.</p></details></li>
         <li><details><summary>펜·형광펜·지우개·기호를 고르면 마우스 커서가 그 모양으로</summary><p>메모 줄(원본 악보 보기 <b>[✏️ 메모 쓰기]</b>, 연주모드 <b>[메모]</b>)에서 도구를 고르면 마우스 커서가 <b>펜</b>, <b>두꺼운 형광펜</b>, <b>지우개</b>, 고른 <b>기호</b> 모양으로 바뀌어요. 커서 그림은 고른 색과 상관없이 회색·검정(무채색)이에요. 커서의 끝이 실제로 그려지는 자리예요 — 펜·형광펜은 펜 끝, 지우개는 닿는 면, 기호는 기호 가운데에 찍혀요.</p></details></li>
         <li><details><summary>연주모드: ▼ 마커가 가는 빠르기가 고르게 — 급히 빨라지거나 멈칫하지 않아요</summary><p>소리를 들으며 따라갈 때 마커 빠르기가 조금씩만 바뀌게 했어요. 그동안은 소리가 살짝 어긋날 때마다 마커가 빨라졌다 섰다 했어요. 공연 음원 9곡으로 재 보니 멈칫은 절반, 급히 빨라지는 것은 1/3쯤 줄었고 맞는 정도는 그대로예요. 많이 늦어 따라잡을 때와 연주가 멈춰 조용해질 때는 예전처럼 빨리 반응해요.</p></details></li>
@@ -11677,7 +11678,7 @@ function pfFrameFn() {
     // 크로마는 평균을 빼고 길이 1로: 고르게 퍼진 칸(심벌·잡음)은 0 벡터 = 어느 칸과도 '모름'(거리 1) — 예전처럼 아무 칸과 그럭저럭 맞아 그 자리에 붙어 버리지 않게
     let mc = 0, nc0 = 0; for (let k = 0; k < 12; k++) { mc += c[k] / 12; nc0 += c[k] * c[k]; }
     let nc = 0, no = 0; for (let k = 0; k < 12; k++) { c[k] -= mc; nc += c[k] * c[k]; no += o[k] * o[k]; }
-    nc = Math.sqrt(nc); const flat = nc < 0.12 * Math.sqrt(nc0); no = Math.sqrt(no) || 1;
+    nc = Math.sqrt(nc); const flat = !(nc > 0.12 * Math.sqrt(nc0)); no = Math.sqrt(no) || 1;
     for (let k = 0; k < 12; k++) { c[k] = flat ? 0 : c[k] / nc; o[k] /= no; }
     return { c, o, e: 10 * Math.log10(tot / N + 1e-12), f };
   };
@@ -11739,8 +11740,9 @@ function pfDist(R, j, q) {
 }
 
 // 짧은 연주 조각(칸 목록 W)을 기준 전체와 견줘(부분 DTW, 아무 데서나 시작) 가장 잘 맞는 끝 칸과 칸당 값
+//   434번 jmin: 이 칸보다 앞에서 끝나는 것은 고르지 않음(마커보다 멀리 뒤)
 //   423번 near·HP·HS: 같은 소리가 여러 곳(도돌이 앞·뒤 차례)이면 near(마커 자리) 가까운 곳을 고름 — near에서 HS칸(20초) 멀어질수록 칸당 값에 HP(0.03)까지 더해 견줌(돌려주는 c는 더하지 않은 값)
-function pfSearch(R, W, L0 = 0.12, L2 = 0.12, near = -1, HP = 0, HS = 400) {
+function pfSearch(R, W, L0 = 0.12, L2 = 0.12, near = -1, HP = 0, HS = 400, jmin = 0) {
   const n = R.n; let A = new Float32Array(n), B = new Float32Array(n);
   for (let j = 0; j < n; j++) A[j] = pfDist(R, j, W[0]);
   for (let i = 1; i < W.length; i++) {
@@ -11750,7 +11752,7 @@ function pfSearch(R, W, L0 = 0.12, L2 = 0.12, near = -1, HP = 0, HS = 400) {
     const T = A; A = B; B = T;
   }
   const m = W.length, hp = near >= 0 ? HP : 0; let bj = -1, bv = Infinity, bs = Infinity;
-  for (let j = 0; j < n; j++) { const sc = A[j] / m + (hp > 0 ? hp * Math.min(1, Math.abs(j - near) / HS) : 0); if (sc < bs) { bs = sc; bv = A[j]; bj = j; } }
+  for (let j = Math.max(0, jmin | 0); j < n; j++) { const sc = A[j] / m + (hp > 0 ? hp * Math.min(1, Math.abs(j - near) / HS) : 0); if (sc < bs) { bs = sc; bv = A[j]; bj = j; } }
   return bj < 0 ? null : { j: bj, c: bv / m };
 }
 
@@ -11768,8 +11770,11 @@ function pfSearch(R, W, L0 = 0.12, L2 = 0.12, near = -1, HP = 0, HS = 400) {
 //     ③ 마커보다 far 넘게 뒤로 가는 것은 자리를 놓쳤어도(0.62 넘음) 까다롭게(네 번·더 잘 맞아야). h를 안 주면 예전과 같음
 //   425번 ④ 마커보다 far 넘게 앞으로 가는 다시 찾기도 늘 까다롭게(opt.fwdStrict — 미락흘 늘봄 공연에 방 잡음 −20dB를 섞으면 잡음 속 엉뚱한 곳(250마디쯤)으로
 //     두 번 만에 건너뛰고, 마커가 그 빠르기로 15마디 앞서 나갔음). 0이면 예전과 같음
+//   434번(공연 음원 12개): 머물기·건너뛰기 값 0.12/0.12 → 0.3/0.2 — 비슷한 소리가 이어지는 곳에서 기준이 멈춰 있던 것(마커가 길게 늦음)을 줄임. 대신 앞서 달아나지 않게
+//     ⑤ 마커보다 fwdFar칸(2초) 넘게 앞으로 가는 다시 찾기는 늘 까다롭게 ⑥ 마커보다 backMax칸(20초) 넘게 뒤로는 다시 찾기로 가지 않음(되돌아가 다시 할 때는 마디를 짚음)
+//     ⑦ 늘임표 다음 마디(R.free)에서는 머물기를 예전처럼 싸게(stayF) — 지휘자가 늘인 만큼 기다리게
 function pfTracker(R, opt = {}) {
-  const n = R.n, L0 = opt.stay ?? 0.12, L2 = opt.skip ?? 0.12, WB = opt.back ?? 60, WF = opt.fwd ?? 600, LS = opt.restJump ?? 0.3;
+  const n = R.n, L0 = opt.stay ?? 0.3, L2 = opt.skip ?? 0.2, LF = opt.stayF ?? 0.12, FWF = opt.fwdFar ?? 40, BMX = opt.backMax ?? 400, WB = opt.back ?? 60, WF = opt.fwd ?? 600, LS = opt.restJump ?? 0.3;
   let A = new Float64Array(n).fill(Infinity), B = new Float64Array(n).fill(Infinity), lo = 0, hi = -1, best = 0, cost = 0.5, steps = 0;
   let rate = opt.rate || 1, acc = 0, silN = 0, qzN = 0, wake = 0, rel = 0, relCand = -1; const hist = [], ring = [], own = [];
   const RW = 60, WK = R.weak || null; let jumpN = 0, fr = 0, relN = 0, quiet = 0, free = 0, hold = 0; const ownJ = [];
@@ -11806,10 +11811,10 @@ function pfTracker(R, opt = {}) {
         for (let x = lo; x <= hi; x++) if (R.sil[x] && A[x] < Infinity) { const J = R.nx[x]; const v = jumps.get(J); if (v == null || A[x] < v) jumps.set(J, A[x]); }
         for (const J of jumps.keys()) if (J + 2 > nhi) nhi = Math.min(n - 1, J + 2);
       }
-      let mn = Infinity, bj = best;
+      let mn = Infinity, bj = best; const Ls = R.free && R.free[best] ? LF : L0;
       for (let j = nlo; j <= nhi; j++) {
         let m = Infinity;
-        if (j >= lo && j <= hi) m = A[j] + L0;
+        if (j >= lo && j <= hi) m = A[j] + Ls;
         if (j - 1 >= lo && j - 1 <= hi && A[j - 1] < m) m = A[j - 1];
         if (j - 2 >= lo && j - 2 <= hi && A[j - 2] + L2 < m) m = A[j - 2] + L2;
         if (jumps) for (let d = 0; d <= 2; d++) { const v = jumps.get(j - d); if (v != null && v + LS + d * 0.05 < m) m = v + LS + d * 0.05; }
@@ -11825,11 +11830,11 @@ function pfTracker(R, opt = {}) {
       if (!q.sil) { ring.push(q); own.push(dd); ownJ.push(bj); if (ring.length > RW) { ring.shift(); own.shift(); ownJ.shift(); } }
       const ownC = ring.length === RW ? own.reduce((a, x) => a + x, 0) / RW : 0;
       if (opt.reloc !== false && ++rel >= 20 && ring.length === RW) {
-        rel = 0; const f = pfSearch(R, ring, L0, L2, hint, HP, HS);
+        rel = 0; const f = pfSearch(R, ring, L0, L2, hint, HP, HS, hint >= 0 && BMX > 0 ? hint - BMX : 0);
         const toD = hint >= 0 && !!f && Math.abs(f.j - hint) <= FAR, back = hint >= 0 && !!f && f.j < hint - FAR;   // 423번 ②·③
         const far = !!f && Math.abs(f.j - bj) > FAR && free <= 0 && !toD;
         let weak = 0; if (far) { for (const x of ownJ) if (R.sil[x] || WK && WK[x]) weak++; weak /= ownJ.length; }
-        const fwd = FS && hint >= 0 && !!f && f.j > hint + FAR, strict = far && (ownC <= 0.62 || back || fwd);
+        const fwd = FS && hint >= 0 && !!f && f.j > hint + FAR, strict = far && (ownC <= 0.62 || back || fwd) || FWF > 0 && hint >= 0 && !!f && f.j > hint + FWF && f.j > bj;   // 434번 ⑤
         if (f && !(far && weak > 0.5) && f.c < ownC - (strict ? MARGIN : 0.1) && Math.abs(f.j - bj) > 40) {
           relN = relCand >= 0 && Math.abs(f.j - relCand) < 30 ? relN + 1 : 1; relCand = f.j;
           if (relN >= (strict ? NEED : 2)) { self.start(f.j, 6); relCand = -1; relN = 0; jumpN++; if (strict) { hold = HOLD; cost = Math.max(cost, 0.51); } return best; }
@@ -11862,11 +11867,14 @@ function pfTracker(R, opt = {}) {
 //      · 늦을 때(따라가기가 lim칸 넘게 앞섬, far2칸 = 60초 안) 빠르기는 마지막으로 맞을 때 값과 곡 설정 빠르기 중 큰 것(opt.up) — 느린 데서 잰 빠르기로 더 늦지 않게
 //      · ⑥ 미끄러지듯 따라잡기는 60초(far2) 안이면 평균 cost < sc2(0.6)로 조금 너그럽게(그 너머는 예전처럼 sc 0.5)
 //      · ④ 기다리기는 따라가기가 wmax칸(7초) 안쪽 뒤일 때만 — 그보다 멀리 뒤면 따라가기가 앞 차례에 잘못 붙은 것이라 기다리지 않고 빠르기대로
+//   434번 ⑦: 따라가기가 3초 넘게 뒤(bw칸 = 20초 안)에서 10초 동안 고르게 나아가면 마커가 앞서 달아난 것 — 빠르기의 bv배(0.3)로 천천히 가며 기다림
+//      (④는 10초까지만 기다리고 그 뒤 빠르기대로 가서, 연주가 곡 설정 빠르기보다 많이 느리면 점점 더 앞서 나갔음)
 function pfSteady(R, opt = {}) {
   const PULL = opt.pull ?? 40, LIM = opt.lim ?? 60, BOOST = opt.boost ?? 1, FAR = opt.far ?? 300, FAST = opt.fast ?? 3, FN = opt.farN ?? 10, WAIT = opt.wait ?? 200, C1 = opt.c1 ?? 0.5, C2 = opt.c2 ?? 0.62, FD = opt.fd ?? 1, BAND = opt.band ?? 0, BASE = opt.base ?? 1;
   const SW = opt.sw ?? 200, SC = opt.sc ?? 0.5, SC2 = opt.sc2 ?? 0.6, F2 = opt.far2 ?? 1200, UP = opt.up ?? 1, WMAX = opt.wmax ?? 140, hj = [], hc = [], KEEP = opt.keep !== false;
   const SM = opt.smooth ?? 0, DEC = opt.dec ?? 0, EF = opt.ef ?? 0, VMAX = opt.vmax ?? 0, VMIN = opt.vmin ?? 0, FA = opt.fa ?? 1;
   // 시험(빠르기 지도): MAP[j] = 기준 칸 j에서 기대하는 빠르기(기준 소리 대비 — 우리 악단 연습 녹음 등에서). 없으면 1(곡 설정 빠르기대로 = 지금 앱)
+  const BW = opt.bw ?? 400, BV = opt.bv ?? 0.3;
   const MAP = opt.map || null, mAt = x => { if (!MAP || x == null) return 1; const v = MAP[Math.max(0, Math.min(MAP.length - 1, Math.round(x)))]; return v > 0 ? v : 1; };
   const band = (r, m = 1) => BAND > 0 ? Math.max(BASE * m * (1 - BAND), Math.min(BASE * m * (1 + BAND), r)) : r;
   let d = null, fn = 0, wn = 0, quiet = 0, rk = null, ru = BASE, vp = null, es = null;
@@ -11895,8 +11903,9 @@ function pfSteady(R, opt = {}) {
       if (hold) v = 0;   // ⑤
       else if (conf && Math.abs(e) <= LIM) v = rate + Math.max(-rate, Math.min(rate * BOOST, e / PULL));   // ②
       else if (fn >= FN) { v = Math.min(rate * FAST, rate + e / PULL); fast = true; }   // ③
-      else if (e > FAR && SW > 0 && steadyNow(e)) { v = rate * FAST; fast = true; }   // ⑥ 422번
+      else if (e > FAR && SW > 0 && steadyNow(e)) { v = Math.max(rate, e > F2 ? BASE * (1 + BAND) : BASE) * FAST; fast = true; }   // ⑥ 422번 · 434번: 60초 넘게 늦으면 엉뚱한 곳에서 잰 느린 빠르기로 따라잡지 않게
       else if (e < -LIM && (!WMAX || e >= -WMAX) && wn > 0 && wn <= WAIT) v = 0;   // ④
+      else if (BW > 0 && e < -LIM && e >= -BW && steadyNow(e)) v = rate * BV;   // ⑦ 434번
       else if (!conf && e < -rate * 20 && e >= -LIM) v = rate * 0.5;   // 자신 없고 1초 넘게 앞섬: 천천히
       if (SM > 0) {   // 시험: 고르게 — 빠르기는 한 칸에 rate×SM까지만 바뀜(멈춤 ⑤는 4배 빨리 줄임), VMIN~VMAX배 안
         if (VMAX > 0) v = Math.min(v, rate * VMAX);
@@ -11929,7 +11938,7 @@ function pfBarAt(barTimes, total, t) {
 //          사람이 치는 장단이 앱 소리와 조금씩 달라 2초 닮음이 0.41~0.50(박수 0.48까지)이라 못 떠났음. 4초로 보면 연주 0.42~0.64, 박수·말소리·방 소리 0.37 아래
 // push(마이크 칸)마다 → null 또는 { j: 들어온 칸에 맞는 기준 칸, frames: 들어온 칸부터 지금까지의 칸들 } — 앱은 그 칸들로 따라가기를 돌려 지금 자리로(알아채는 데 2초 남짓 걸려도 늦지 않게)
 function pfOnset(R, opt = {}) {
-  const W = opt.win || 40, W2 = opt.win2 || 80, O = opt.o || 0.6, OL = opt.ol || 0.4, P = opt.p || 0.6, ST = opt.stab || 0.64, KEEP = 60 + W2 + 20;
+  const W = opt.win || 40, W2 = opt.win2 || 80, O = opt.o || 0.6, OL = opt.ol || 0.4, P = opt.p || 0.6, ST = opt.stab || 0.64, STW = opt.stabW || 0.55, KEEP = 60 + W2 + 20;
   const buf = []; let n = 0, armed = false, armN = 0, js = 0, rate = 1, pend = [], late = [], pass = [];
   const at = t => buf[t - (n - buf.length)];
   const flat = q => { let s = 0; for (let k = 0; k < 12; k++) s += q.c[k] * q.c[k]; return s < 0.5; };
@@ -11941,7 +11950,8 @@ function pfOnset(R, opt = {}) {
     if (es[w >> 1] - amb < 12 || es[Math.floor(w * 0.2)] - amb < 5) return null;   // ①
     let fl = 0, st = 0, sn = 0;
     for (let k = 0; k < w; k++) { if (flat(F[k])) { fl++; continue; } if (k && !flat(F[k - 1])) { let d = 0; for (let x = 0; x < 12; x++) d += F[k].c[x] * F[k - 1].c[x]; st += d; sn++; } }
-    if (fl > w * 0.3 || sn < 6 || st / sn < ST) return null;   // ① 박수 · ② 말소리
+    let wk = 0; if (R.weak) for (let k = 0; k < w; k++) if (R.weak[Math.min(R.n - 1, js + k)]) wk++;   // 434번: 타악만 나오는 첫머리(장단)는 음 높이가 덜 고름 — 조금 너그럽게(③ 장단이 맞아야 하는 것은 그대로). 미락흘 강원 공연에서 시작을 못 알아채던 것
+    if (fl > w * 0.3 || sn < 6 || !(st / sn >= (wk > w * 0.6 ? STW : ST))) return null;   // ① 박수 · ② 말소리
     const lo = F.map(q => Math.log(1 + q.f)), ob = w > W ? OL : O; let best = null, pitch = false;
     for (let r = 0.8; r <= 1.2001; r += 0.05) for (let dl = -3; dl <= 3; dl++) {
       const a = [], b = []; let cs = 0, cn = 0;
@@ -13050,7 +13060,7 @@ async function pfEnsureRef() {
     const keep = state.solo; if (PF.hear !== 'all') state.solo = new Set([PF.hear]);   // 혼자 연습: 그 줄만(솔로와 같은 길 — 줄 설정은 그대로)
     let r, g; try { r = await buildAudio(p => pfStatus('prep', p * 0.9), o); g = currentGains(); } finally { state.solo = keep; }
     const y = await pfWavMono(r.blob); pfStatus('prep', 0.93); await new Promise(z => setTimeout(z, 0));
-    const R = pfRefFeatures(pfResampler(y.sr).push(y.data)); R.weak = pfWeakFrames(r.plan, g, R.n);
+    const R = pfRefFeatures(pfResampler(y.sr).push(y.data)); R.weak = pfWeakFrames(r.plan, g, R.n); R.free = pfFreeFrames(r.plan, R.n);
     PF.ref = { R, plan: r.plan, ord: r.plan.barTimes.map(b => b.idx), wav: window.__pfKeepWav ? r.blob : null }; PF.refKey = key; return PF.ref;
   })();
   try { return await PF.refBusy; } finally { PF.refBusy = null; }
@@ -13068,6 +13078,12 @@ function pfWeakFrames(plan, gains, n) {
   const bt = plan.barTimes, wb = bt.map(b => { const bar = state.bars[b.idx]; return bar && bar.events.some(e => { const k = cfgKey(e.line), c = state.lineCfg[k]; return c && c.role === 'melody' && (gains[k] || 0) > 0; }) ? 0 : 1; });
   const w = new Uint8Array(n);
   for (let j = 0; j < n; j++) { const { i } = pfBarAt(bt, plan.total, pfJ2T(j)); w[j] = wb[i] == null ? 0 : wb[i]; }
+  return w;
+}
+// 434번: 늘임표가 있는 마디 바로 다음 마디의 칸 = 1. 기준 소리보다 지휘자가 더 길게 늘이면 따라가기가 다음 마디 첫머리에서 기다려야 하므로, 여기서는 머물기를 싸게(pfTracker ⑦)
+function pfFreeFrames(plan, n) {
+  const bt = plan.barTimes, fz = bt.map((b, i) => { const p = i > 0 && state.bars[bt[i - 1].idx]; return p && p.fermata ? 1 : 0; }), w = new Uint8Array(n);
+  for (let j = 0; j < n; j++) w[j] = fz[pfBarAt(bt, plan.total, pfJ2T(j)).i] || 0;
   return w;
 }
 function pfI2J(i) { const bt = PF.ref.plan.barTimes[i]; return bt ? Math.max(0, Math.round((bt.abs - PF_N / 2 / PF_FS) / PF_DT)) : 0; }
@@ -24837,7 +24853,7 @@ document.querySelectorAll('#fullHelp .hp-go').forEach(b => b.addEventListener('c
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-29 17:37';
+const APP_VERSION = '2026-12-29 17:53';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();

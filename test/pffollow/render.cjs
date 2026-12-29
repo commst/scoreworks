@@ -20,7 +20,7 @@ const [pre, out, over = '{}', snd = '{}'] = process.argv.slice(2), SM = __SWR + 
     for (const r of rows) if (!add.some(a => a.start === r.start)) { const prev = add.filter(a => a.start < r.start).pop(); if (prev) r.bpm = Math.round(r.bpm * prev.f); } }, process.env.TEMPO);
   if (process.env.INFO) { const info = await p.evaluate(() => { const st = window.__st; const ev0 = st.bars[0].events[0];
     return { keys: ev0 ? Object.keys(ev0) : [], roles: Object.fromEntries(st.lineIds.map(id => [id, (st.lineCfg[id] || {}).role])), names: st.lineIds.map(id => String(id)),
-      bars: st.bars.map(b => ({ n: b.number, lines: [...new Set(b.events.filter(e => !e.rest && !e.isRest && e.kind !== 'rest').map(e => e.line))] })), tempo: st.tempoRows }; });
+      bars: st.bars.map(b => ({ n: b.number, lines: [...new Set(b.events.filter(e => !e.rest && !e.isRest && e.kind !== 'rest').map(e => e.line))], ...(b.fermata ? { f: 1 } : {}) })), tempo: st.tempoRows }; });
     fs.writeFileSync(out + '.info.json', JSON.stringify(info)); console.log('info keys', info.keys.join(',')); }
   if (process.env.SOLO) await p.evaluate(ix => { const st = window.__st; st.solo = new Set(ix.split(',').map(i => String(st.lineIds[+i]))); console.log('solo', [...st.solo].join(',')); }, process.env.SOLO);
   if (process.env.NAMES) console.log('names', JSON.stringify(await p.evaluate(() => window.__st.lineList.map(l => [l.id, l.name || l.label || l.title || '', Object.keys(l).join('/')]))));

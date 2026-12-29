@@ -11,7 +11,8 @@ const R = F.pfRefFeatures(F.pfResampler(ref.sr).push(ref.y));
 const INFO = process.env.REFINFO || (fs.existsSync(REFP + '.info.json') ? REFP + '.info.json' : '');
 if (INFO) { const inf = JSON.parse(fs.readFileSync(INFO)), w = new Uint8Array(R.n);
   for (let j = 0; j < R.n; j++) { const { i } = F.pfBarAt(refJ.barTimes, refJ.total, j * F.PF_DT + F.PF_N / 2 / F.PF_FS), b = inf.bars[refJ.barTimes[i].idx]; w[j] = b && b.lines.every(l => inf.roles[l] === 'perc') ? 1 : 0; }
-  R.weak = w; }
+  R.weak = w;
+  if (inf.bars.some(b => b.f)) { const fr = new Uint8Array(R.n); for (let j = 0; j < R.n; j++) { const { i } = F.pfBarAt(refJ.barTimes, refJ.total, j * F.PF_DT + F.PF_N / 2 / F.PF_FS), p = i > 0 && inf.bars[refJ.barTimes[i - 1].idx]; fr[j] = p && p.f ? 1 : 0; } R.free = fr; } }   // 434번: 늘임표 다음 마디(앱 pfFreeFrames)
 const tRef = Date.now() - T0;
 let live = livePath.endsWith('.f32') ? { y: new Float32Array(fs.readFileSync(livePath).buffer.slice(0)), sr: 48000 } : readWav(livePath);
 const liveBT = liveJson !== '-' ? JSON.parse(fs.readFileSync(liveJson)) : null;
