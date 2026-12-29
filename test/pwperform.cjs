@@ -31,6 +31,7 @@ const t = '/tmp/pick-' + pre + '.pdf'; fs.copyFileSync(SM + fs.readdirSync(SM).f
   const snap = () => p.evaluate(() => { const P = window.__pf.PF, o = window.__pf.order(), k = P.pos ? o[P.pos.i] : null; return { bar: k != null ? window.__st.bars[k].number : null, f: P.pos ? +P.pos.f.toFixed(2) : null, view: P.vkey, st: P.mst, rest: document.getElementById('pfRest').hidden ? '' : document.getElementById('pfRest').textContent, wait: document.getElementById('pfWait').hidden ? '' : document.getElementById('pfWaitN').textContent + ' · ' + document.getElementById('pfWaitT').textContent, txt: document.getElementById('pfMicTxt').textContent, lvl: +P.lvl.toFixed(2) }; });
   if (wav !== '-') { await p.click('#pfSrc button[data-src="mic"]', { force: true }).catch(() => p.evaluate(() => document.querySelector('#pfSrc button[data-src="mic"]').click())); }
   await p.evaluate(() => { document.getElementById('pf').classList.add('pf-bars'); });
+  if (wav !== '-') { await p.waitForFunction(() => window.__pf.PF.mst === 'tap' && window.__pf.PF.trk, null, { timeout: 60000 }).catch(() => {}); await p.evaluate(() => document.getElementById('pfPlay').click()); }   // 438번: 요즘 흐름(동그란 ▶ → 악기 소리가 들어오면 출발)에 맞춤 — WAV 앞에 조용한 10초쯤을 둘 것
   const log = []; const T = +secs, s0 = Date.now(); let n = 0;
   while ((Date.now() - s0) / 1000 < T) {
     await p.waitForTimeout(1000); const s = await snap(); s.t = Math.round((Date.now() - s0) / 1000); log.push(s); console.log(JSON.stringify(s));
