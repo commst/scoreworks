@@ -31,7 +31,9 @@ const barXY = (p, n, fy = 0.12) => p.evaluate(([n, fy]) => { const P = window.__
   return { x: b.left + (r.x0 + r.x1) / 2 / vp.w * b.width, y: b.top + (r.y0 + (r.y1 - r.y0) * fy) / vp.h * b.height }; }, [n, fy]);
 const visBars = p => p.evaluate(() => { const P = window.__pf.PF, pg = new Set(P.view.slots.map(s => s.page)); return window.__st.bars.map((b, k) => ({ n: b.number, r: P.V.rects[k] })).filter(x => x.r && pg.has(x.r.page)).map(x => x.n); });
 const W = 820, H = 1180;
-const startFollow = async p => { await p.waitForFunction(() => window.__pf.PF.mst === 'tap', null, { timeout: 90000 }); const vb = await visBars(p), xy = await barXY(p, vb[0]); await p.touchscreen.tap(xy.x, xy.y); await p.waitForTimeout(1200); return vb; };
+// 424번: 마디를 누르면 그 마디에서 악기 소리를 기다림 — 가짜 마이크는 처음부터 이어 울리므로(들어오는 순간이 없음) 같은 마디를 한 번 더 눌러 바로 출발
+const goBar = async (p, n) => { const xy = await barXY(p, n); await p.touchscreen.tap(xy.x, xy.y); await p.waitForTimeout(400); const st = await p.evaluate(() => window.__pf.PF.mst); if (st === 'wait') { await p.touchscreen.tap(xy.x, xy.y); } await p.waitForTimeout(800); return st; };
+const startFollow = async p => { await p.waitForFunction(() => window.__pf.PF.mst === 'tap', null, { timeout: 90000 }); const vb = await visBars(p); const st = await goBar(p, vb[0]); ok(st === 'wait', `시작할 마디를 누르면 소리 기다리는 중(${st}) → 한 번 더 누르면 바로 출발`); return vb; };
 const sever = p => p.evaluate(() => { const m = window.__pf.PF.mic; m.sp.disconnect(); });   // 소리 칸이 더 오지 않음(마이크가 멈춤)
 const mend = p => p.evaluate(() => { const m = window.__pf.PF.mic; m.sp.connect(m.mute); });
 (async () => {
@@ -67,8 +69,8 @@ const mend = p => p.evaluate(() => { const m = window.__pf.PF.mic; m.sp.connect(
   ok(Math.abs(s.d - ds) <= 1, `끊긴 채 설정 창을 열면 마커도 멈춤(${ds} → ${s.d}칸)`);
   await p.evaluate(() => window.__pf.setOpen(false)); await p.waitForTimeout(300); s = await snap(p); ok(s.st === 'tap', `설정을 닫으면 시작할 마디 안내(${s.st})`);
   await mend(p); await p.waitForTimeout(800);
-  let vb = await visBars(p), xy = await barXY(p, vb[0]); await p.touchscreen.tap(xy.x, xy.y); await p.waitForTimeout(1200);
-  s = await snap(p); ok(RUN.includes(s.st) && !s.mx, `마디를 누르면 다시 따라감(${s.st})`);
+  let vb = await visBars(p); await goBar(p, vb[0]); await p.waitForTimeout(400);
+  s = await snap(p); ok(RUN.includes(s.st) && !s.mx, `마디를 누르면(기다림 → 한 번 더) 다시 따라감(${s.st})`);
   // ④ 마이크가 빠짐(트랙 끝남) + 다시 켜기 실패 → 빠르기대로·[마이크 다시] 그대로
   await p.evaluate(() => window.__pf.PF.mic.st.getTracks().forEach(t => t.stop())); await p.waitForTimeout(600);
   s = await snap(p); ok(s.st === 'micx' && s.btn, `마이크가 빠지면 '마이크 끊김' + [마이크 다시](${s.st})`);
@@ -106,7 +108,7 @@ const mend = p => p.evaluate(() => { const m = window.__pf.PF.mic; m.sp.connect(
   s = await snap(p); ok(en, `펼치는 동안 보는 악보를 바꿔도 들어가기가 끝나고 마이크가 켜짐(${s.st}, 마이크 ${s.mic})`);
   // ⑨ 마디를 누른 채 천천히 밀기(0.9초) → '거기부터'로 옮기지 않음
   if (en) {
-    await p.waitForTimeout(500); vb = await visBars(p); xy = await barXY(p, vb[0]); await p.touchscreen.tap(xy.x, xy.y); await p.waitForTimeout(1200);
+    await p.waitForTimeout(500); vb = await visBars(p); await goBar(p, vb[0]); await p.waitForTimeout(400);   // 424번: 기다림 → 한 번 더 = 바로 출발(따라가는 중이어야 천천히 밀기를 '거기부터'로 볼 수 있음)
     vb = await visBars(p); const far = vb[vb.length - 1], fx = await barXY(p, far, 0.5); const i0 = (await snap(p)).i0;
     const c = await p.context().newCDPSession(p);
     await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: fx.x, y: fx.y }] });

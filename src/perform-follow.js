@@ -298,3 +298,64 @@ export function pfBarAt(barTimes, total, t) {
   const end = k + 1 < barTimes.length ? barTimes[k + 1].abs : total;
   return { i: k, f: Math.max(0, Math.min(1, (t - barTimes[k].abs) / Math.max(1e-3, end - barTimes[k].abs))) };
 }
+
+// 424번 '악기 소리가 들어오면 출발'(사용자 12-29): 시작할 마디를 고른 뒤 기다리다가 그 마디의 연주가 들어온 칸을 찾음.
+// 말소리·박수·기침·조율 소리·말로 세기에는 출발하지 않게 세 가지를 모두 봄(늘봄 녹음 두 곡·달빛항해 공연·음반·앱 소리 곡 가운데 30곳 = 들어옴 44가지, 아닌 것 53가지로 맞춤 — test/pffollow/onset.mjs):
+//   ① 세기: 들어온 뒤 2초의 가운데가 그 앞 3초 방 소리(아래 30%)보다 12dB, 아래 20%도 5dB 넘게 크고, 잡음처럼 고른 칸(박수)이 30% 아래
+//   ② 고른 소리: 크로마가 칸에서 칸으로 이어짐(평균 0.64 넘게 — 말소리는 음 높이가 늘 미끄러져 0.6 안팎)
+//   ③ 악보와 맞음: 어택 모양이 기준 소리의 그 마디 첫머리(빠르기 ±20%)와 0.6 넘게 닮음(타악으로 시작해도 장단으로 맞춤) 또는 음 높이가 0.6 넘게 맞음
+// push(마이크 칸)마다 → null 또는 { j: 들어온 칸에 맞는 기준 칸, frames: 들어온 칸부터 지금까지의 칸들 } — 앱은 그 칸들로 따라가기를 돌려 지금 자리로(알아채는 데 2초 남짓 걸려도 늦지 않게)
+export function pfOnset(R, opt = {}) {
+  const W = opt.win || 40, O = opt.o || 0.6, P = opt.p || 0.6, ST = opt.stab || 0.64, KEEP = 60 + W + 20;
+  const buf = []; let n = 0, armed = false, armN = 0, js = 0, rate = 1, pend = [], pass = [];
+  const at = t => buf[t - (n - buf.length)];
+  const flat = q => { let s = 0; for (let k = 0; k < 12; k++) s += q.c[k] * q.c[k]; return s < 0.5; };
+  const pear = (a, b) => { const m = a.length; if (m < 8) return 0; let ma = 0, mb = 0; for (let i = 0; i < m; i++) { ma += a[i]; mb += b[i]; } ma /= m; mb /= m; let ab = 0, aa = 0, bb = 0; for (let i = 0; i < m; i++) { const x = a[i] - ma, z = b[i] - mb; ab += x * z; aa += x * x; bb += z * z; } return aa > 1e-9 && bb > 1e-9 ? ab / Math.sqrt(aa * bb) : 0; };
+  // 들어온 칸 후보 c(그때의 방 소리 amb) 뒤 W칸을 봄 → 점수(맞지 않으면 null)
+  const judge = (c, amb) => {
+    const F = []; for (let t = c; t < c + W; t++) F.push(at(t));
+    const es = F.map(q => q.e).sort((a, b) => a - b);
+    if (es[W >> 1] - amb < 12 || es[Math.floor(W * 0.2)] - amb < 5) return null;   // ①
+    let fl = 0, st = 0, sn = 0;
+    for (let k = 0; k < W; k++) { if (flat(F[k])) { fl++; continue; } if (k && !flat(F[k - 1])) { let d = 0; for (let x = 0; x < 12; x++) d += F[k].c[x] * F[k - 1].c[x]; st += d; sn++; } }
+    if (fl > W * 0.3 || sn < 6 || st / sn < ST) return null;   // ① 박수 · ② 말소리
+    const lo = F.map(q => Math.log(1 + q.f)); let best = null;
+    for (let r = 0.8; r <= 1.2001; r += 0.05) for (let dl = -3; dl <= 3; dl++) {
+      const a = [], b = []; let cs = 0, cn = 0;
+      for (let k = 0; k < W; k++) {
+        const j = js + dl + Math.round(k * r * rate); if (j < 0 || j >= R.n) break;
+        if (k >= 2) { a.push(lo[k]); b.push(R.fn[j]); }
+        if (!R.sil[j] && !(R.weak && R.weak[j])) { let rn = 0, d = 0; for (let x = 0; x < 12; x++) { const v = R.c[j * 12 + x]; rn += v * v; d += v * F[k].c[x]; } if (rn > 0.5) { cn++; cs += d; } }
+      }
+      const o = pear(a, b), p = cn >= W / 3 ? cs / cn : 0, s = Math.max(o / O, p / P);   // ③
+      if (s >= 1 && (!best || s > best.s)) best = { s, j: js + dl };
+    }
+    return best;
+  };
+  return {
+    get armed() { return armed; },
+    // j0 = 시작할 마디의 기준 칸, r = 처음 빠르기(연습 빠르기 비율)
+    arm(j0, r) { armed = true; armN = n; js = R.nx[Math.max(0, Math.min(R.n - 1, j0))]; rate = r || 1; pend = []; pass = []; },
+    disarm() { armed = false; pend = []; pass = []; },
+    push(q) {
+      buf.push(q); n++; if (buf.length > KEEP) buf.shift();
+      if (!armed) return null;
+      const t = n - 1;
+      // 후보: 3칸 전보다 6dB 넘게 오르고 그 앞 3초 방 소리보다 10dB 넘게 큼(시작을 누르기 0.5초 전부터 — 첫 음과 함께 누른 때)
+      if (t >= 3 && t >= armN - 10 && buf.length >= 4) {
+        const pre = []; for (let x = Math.max(n - buf.length, t - 60); x < t; x++) pre.push(at(x).e);
+        pre.sort((a, b) => a - b); const amb = pre[Math.floor(pre.length * 0.3)], lo3 = Math.min(at(t - 1).e, at(t - 2).e, at(t - 3).e);
+        if (q.e - lo3 >= 6 && q.e >= amb + 10) pend.push({ c: t, amb });
+      }
+      while (pend.length && pend[0].c + W - 1 <= t) { const h = pend.shift(), s = h.c >= n - buf.length ? judge(h.c, h.amb) : null; if (s) pass.push({ c: h.c, s: s.s, j: s.j }); }
+      // 처음 맞은 후보 뒤 0.5초 안의 후보까지 보고 가장 잘 맞은 것(첫 음 앞 잡음에 0.4초 일찍 출발하지 않게)
+      if (pass.length && t >= pass[0].c + 10 + W - 1) {
+        const g = pass.filter(x => x.c <= pass[0].c + 10), b = g.reduce((a, x) => x.s > a.s ? x : a, g[0]);
+        armed = false; pend = []; pass = [];
+        const frames = []; for (let x = b.c; x <= t; x++) frames.push(at(x));
+        return { j: b.j, frames, back: t - b.c };
+      }
+      return null;
+    },
+  };
+}

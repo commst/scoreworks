@@ -25,7 +25,9 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if
   // 시작할 마디(보이는 첫 마디)를 손가락으로 눌러 따라가기
   const xy = await p.evaluate(() => { const P = window.__pf.PF, pg = P.view.slots[0].page, k = window.__st.bars.findIndex((b, k) => P.V.rects[k] && P.V.rects[k].page === pg), r = P.V.rects[k], host = [...document.querySelectorAll('#pfStage .pf-pg')].find(d => +d.dataset.page === r.page), vp = P.vps.get(r.page), bb = host.getBoundingClientRect(); return { x: bb.left + (r.x0 + r.x1) / 2 / vp.w * bb.width, y: bb.top + (r.y0 + (r.y1 - r.y0) * 0.3) / vp.h * bb.height }; });
   await p.touchscreen.tap(xy.x, xy.y); await p.waitForTimeout(300);
-  let s = await st(); ok(s.mst !== 'tap', `시작할 마디를 누르면 따라감(${s.mst})`);
+  let s = await st(); ok(s.mst === 'wait', `시작할 마디를 누르면 악기 소리를 기다림(${s.mst}) — 424번`);
+  await p.touchscreen.tap(xy.x, xy.y); await p.waitForTimeout(300);   // 가짜 마이크는 처음부터 울려 들어오는 순간이 없음 → 같은 마디 한 번 더 = 바로 출발
+  s = await st(); ok(!['tap', 'wait'].includes(s.mst), `한 번 더 누르면 바로 출발(${s.mst})`);
   await p.waitForTimeout(4200); s = await st();
   ok(!s.bars && await vis('pfBar') && await vis('pfMic') && await vis('pfSetBtn') && await vis('pfExit'), `위 막대가 숨어도 아래 막대(상태·[설정]·[나가기])가 화면 안에(${s.mst})`);   // 421번: 구석 점·작은 단추 → 아래 막대
   if (shot) await p.screenshot({ path: shot + '_hidden.png' });

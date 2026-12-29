@@ -23,6 +23,9 @@ const segT = t => { if (!segMap) return t; for (const [o, a, d] of segMap) if (t
 const P = pauses ? pauses.split(',').map(s => s.split(':').map(Number)) : [];
 if (P.length) { let parts = [], last = 0, sr = live.sr; for (const [t, d] of P) { parts.push(live.y.subarray(last, Math.round(t * sr))); parts.push(new Float32Array(Math.round(d * sr))); last = Math.round(t * sr); } parts.push(live.y.subarray(last)); const n = parts.reduce((a, p) => a + p.length, 0), y = new Float32Array(n); let o = 0; for (const p of parts) { y.set(p, o); o += p.length; } live = { y, sr }; }
 const unpause = t => { let s = 0; for (const [pt, d] of P) { if (t >= pt + s + d) s += d; else if (t >= pt + s) return { t: pt, paused: true }; } return { t: t - s, paused: false }; };
+// 424번 PRE=초: 앞에 방 소리(음악보다 45dB 작은 잡음)를 붙임 — 첫 음부터 녹음된 소리로 '소리가 들어오면 출발'을 잴 때. 결과 줄은 붙인 만큼 빼서 원래 녹음 시각으로
+const PRE = +(process.env.PRE || 0);
+if (PRE > 0) { let r = 0; for (let i = 0; i < live.y.length; i += 7) r += live.y[i] * live.y[i]; r = Math.sqrt(r / (live.y.length / 7)); const a = r * 10 ** (-45 / 20) * 4, n = Math.round(PRE * live.sr), y = new Float32Array(n + live.y.length); let s = 99, lp = 0; for (let i = 0; i < n; i++) { s = (s * 1103515245 + 12345) & 0x7fffffff; lp = lp * 0.9 + ((s / 0x7fffffff) * 2 - 1) * 0.1; y[i] = lp * a; } y.set(live.y, n); live = { y, sr: live.sr }; }
 if (noiseDb !== 'none') { let rms = 0; for (let i = 0; i < live.y.length; i += 7) rms += live.y[i] * live.y[i]; rms = Math.sqrt(rms / (live.y.length / 7)); const a = rms * Math.pow(10, +noiseDb / 20) * 1.7; let s = 12345; for (let i = 0; i < live.y.length; i++) { s = (s * 1103515245 + 12345) & 0x7fffffff; live.y[i] += a * ((s / 0x7fffffff) * 2 - 1); } }
 // 흘려 넣기(마이크처럼 2048 표본씩)
 const rs = F.pfResampler(live.sr), L = F.pfLive(), tr = F.pfTracker(R, JSON.parse(process.env.TOPT || '{}'));
@@ -30,12 +33,15 @@ const refI = n => { const i = refJ.barTimes.findIndex(b => b.number === n); retu
 const j0 = Math.max(0, Math.round((refJ.barTimes[refI(+startBar)].abs - F.PF_N / 2 / F.PF_FS) / F.PF_DT));
 tr.start(j0); const sd = F.pfSteady(R, JSON.parse(process.env.SOPT || '{}')); sd.start(j0);   // 417번 보여 줄 자리(템포대로 + 소리로 보정, 소리로는 뒤로·건너뛰기 없음)
 let frame = 0, waiting = true, silF = 0; const out = []; const TAP = process.env.TAP != null ? +process.env.TAP : null;
+// 424번 ONSET=1: 앱처럼 '악기 소리가 들어오면 출발'(pfOnset) — 시작을 누른 때 = 녹음 처음(PRE 포함). 찾은 칸부터 다시 넣어 지금 자리로
+const OD = process.env.ONSET ? F.pfOnset(R) : null; if (OD) OD.arm(j0, (JSON.parse(process.env.SOPT || '{}').base) || 1); let onsetAt = null;
 const T1 = Date.now();
 for (let s = 0; s < live.y.length; s += 2048) {
   for (const q of L.push(rs.push(live.y.subarray(s, s + 2048)))) {
     frame++; const tl = frame * F.PF_DT + (F.PF_N / 2) / F.PF_FS;   // 칸 가운데 시각(마이크 시각)
     // 417번 TAP=초: 사람이 시작 마디를 짚은 순간부터(소리를 기다리지 않음 — 그 순간 기준 시작)
-    if (TAP != null) { if (tl < TAP) { out.push({ tl, j: null }); continue; } if (waiting) { waiting = false; tr.start(j0, 6); sd.start(j0); } }
+    if (OD) { if (waiting) { const h = OD.push(q); if (!h) { out.push({ tl, j: null }); continue; } waiting = false; onsetAt = +(tl - h.back * F.PF_DT - PRE).toFixed(2); tr.start(h.j, 6); sd.start(h.j); for (const f of h.frames.slice(0, -1)) sd.step(tr.step(f, sd.pos), tr.cost, f.sil, tr.rate); } }
+    else if (TAP != null) { if (tl < TAP) { out.push({ tl, j: null }); continue; } if (waiting) { waiting = false; tr.start(j0, 6); sd.start(j0); } }
     else if (waiting && q.sil) { out.push({ tl, j: null }); continue; } waiting = false;
     silF = q.sil ? silF + 1 : 0;   // 앱과 같게: 2.5초 넘게 조용하고 악보는 소리 나는 곳이면 멈춤(따라가기 쉼)
     const paused = silF > 50 && !R.sil[Math.min(R.n - 1, tr.pos)];
@@ -63,8 +69,8 @@ if (liveBT) {
   const by = []; for (let k = 0; k < rows.length; k += 200) { const sl = rows.slice(k, k + 200); const m = sl.reduce((a, r) => a + Math.abs(r[2] - r[1]), 0) / sl.length; by.push(`${Math.round(sl[0][0])}s:${(+sl[0][1] + 1).toFixed(0)}→${(+sl[0][2] + 1).toFixed(0)}(${m.toFixed(1)})`); }
   res.by10s = by.join(' ');
 } else {
-  fs.writeFileSync((process.env.PFEVAL || '/tmp/pfeval') + '/last.out.json', JSON.stringify(out.map(o => [o.tl, o.j, o.cost, o.d, o.sil ? 1 : 0])));
+  fs.writeFileSync((process.env.PFEVAL || '/tmp/pfeval') + '/last.out.json', JSON.stringify(out.filter(o => o.tl >= PRE + (F.PF_N / 2) / F.PF_FS).map(o => [+(o.tl - PRE).toFixed(3), o.j, o.cost, o.d, o.sil ? 1 : 0])));
   const by = []; for (let k = 0; k < out.length; k += 200) { const o = out[k]; by.push(`${Math.round(o.tl)}s:${o.j == null ? '-' : (pos(refJ.barTimes, refJ.total, J2T(o.j)) + 1).toFixed(1)}(${o.cost ? o.cost.toFixed(2) : ''})`); }
   res.by10s = by.join(' ');
 }
-res.jumps = tr.jumps; console.log(JSON.stringify(res));
+res.jumps = tr.jumps; if (OD) res.onsetAt = onsetAt; console.log(JSON.stringify(res));

@@ -38,7 +38,9 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if
   let g = await geo(); ok(await vis('pfBar') && g.h <= 44, `들어오면 아래 막대(높이 ${g.h}px — ${g.shown})`);
   ok(/시작할 마디/.test(g.st) || g.st === '(점만)', `시작 전 상태: '${g.st}'`);
   await p.touchscreen.tap(xy.x, xy.y); await p.waitForTimeout(300);
-  let s = await st(); ok(s.mst !== 'tap', `시작할 마디를 누르면 따라감(${s.mst})`);
+  let s = await st(); ok(s.mst === 'wait', `시작할 마디를 누르면 악기 소리를 기다림(${s.mst}) — 424번`);
+  await p.touchscreen.tap(xy.x, xy.y); await p.waitForTimeout(300);   // 가짜 마이크는 처음부터 울려 들어오는 순간이 없음 → 같은 마디 한 번 더 = 바로 출발
+  s = await st(); ok(!['tap', 'wait'].includes(s.mst), `한 번 더 누르면 바로 출발(${s.mst})`);
   await p.waitForTimeout(4200); s = await st(); g = await geo();
   ok(!s.bars && await vis('pfBar') && await vis('pfPlay') && await vis('pfExit') && await vis('pfSetBtn'), `위 막대가 숨어도 아래 막대에 [멈춤]·[설정]·[나가기](${s.mst})`);
   ok(/^\d+\s*\/\s*\d+마디$/.test(g.pos) && /쪽$/.test(g.pg), `지금 마디 '${g.pos}' · 쪽 '${g.pg}'`);
@@ -55,7 +57,7 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if
   const pg0 = s.page; await p.touchscreen.tap(c.x, c.y); await p.waitForTimeout(300); s = await st();
   ok(s.bars && s.page === pg0 && await vis('pfZoomBtn') && await vis('pfMemoBtn'), `상태를 누르면 위 막대(확대·메모) — 쪽은 그대로(${pg0 + 1} → ${s.page + 1}쪽)`);
   // [멈춤] → 멈춤·[이어서](노란) — 멈춘 동안은 마이크가 자리를 옮기지 않으니 '쉼'·빠르기를 붙잡아 두고 화면 폭마다 봄
-  await p.tap('#pfPlay'); await p.waitForTimeout(300); s = await st(); ok(s.mst === 'pause' && /이어서/.test(await p.evaluate(() => document.getElementById('pfPlay').textContent)), `[멈춤] → 멈춤·[이어서](${s.mst})`);
+  await p.tap('#pfPlay'); await p.waitForTimeout(300); s = await st(); ok(s.mst === 'pause' && /시작/.test(await p.evaluate(() => document.getElementById('pfPlay').textContent)), `[멈춤] → 멈춤·동그란 ▶ [시작](${s.mst})`);
   const fake = () => p.evaluate(() => { const P = window.__pf.PF; P.rest = { i: (P.pos ? P.pos.i : 0) + 6, n: 6 }; P.rate0 = 0.9; window.__pf.status('pause'); });
   // 화면 폭마다: 넘치지 않음·악보가 막대에 가리지 않음·사용자가 요청한 것([멈춤]·상태·마디·[나가기])은 늘
   for (const [W, H, nm] of [[834, 1194, 'iPad 세로'], [1194, 834, 'iPad 가로'], [1280, 800, 'PC'], [1920, 1080, 'PC 큰 화면'], [768, 1024, '태블릿 세로'], [390, 844, '아이폰'], [360, 740, '작은 폰'], [844, 390, '폰 가로']]) {
@@ -70,7 +72,7 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if
   await p.evaluate(() => { const P = window.__pf.PF; P.rest = null; P.rate0 = 1; window.__pf.status(P.mst); });
   await p.setViewportSize({ width: 834, height: 1194 }); await p.waitForTimeout(600);
   await p.evaluate(() => window.__pf.PF.on && document.getElementById('pf').classList.add('pf-bars')); if (shot) await p.screenshot({ path: shot + '_top.png' });
-  await p.tap('#pfPlay'); await p.waitForTimeout(300); s = await st(); ok(s.mst === 'tap', `[이어서] → 시작할 마디를 누르세요(${s.mst})`);
+  await p.tap('#pfPlay'); await p.waitForTimeout(300); s = await st(); ok(s.mst === 'wait', `▶ [시작] → 멈춘 마디에서 악기 소리를 기다림(${s.mst}) — 424번`);
   // 손 잠금: 단추 숨고 [손 잠금]만 → 누르면 5초 동안 단추
   await p.evaluate(() => { const c = document.getElementById('pfLockOn'); c.checked = true; c.dispatchEvent(new Event('change')); }); await p.waitForTimeout(200);
   ok(await vis('pfLock') && !(await vis('pfExit')) && !(await vis('pfSetBtn')) && !(await vis('pfPlay')), '손 잠금이면 막대 단추는 숨고 [손 잠금]만');
@@ -78,7 +80,9 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if
   if (shot) await p.screenshot({ path: shot + '_lock.png' });
   await p.waitForTimeout(5300); ok(!(await vis('pfExit')) && await vis('pfLock'), '5초 뒤 다시 잠김');
   await p.evaluate(() => { const c = document.getElementById('pfLockOn'); c.checked = false; c.dispatchEvent(new Event('change')); }); await p.waitForTimeout(200);
-  // 시작할 마디를 고르는 동안(따라가지 않음) [나가기] 한 번 → 나감
+  // 424번: 악기 소리를 기다리는 동안(곧 연주가 시작됨)도 [나가기]는 두 번 → 멈추면 한 번
+  await p.tap('#pfExit'); await p.waitForTimeout(400); s = await st(); ok(s.on && /한 번 더/.test(await p.evaluate(() => document.getElementById('pfExit').textContent)), `소리를 기다리는 동안 [나가기] 한 번 → '한 번 더'(${s.mst})`);
+  await p.waitForTimeout(3300); await p.evaluate(() => window.__pf.hold(true)); await p.waitForTimeout(200);
   await p.tap('#pfExit'); await p.waitForTimeout(400); s = await st(); ok(!s.on, '멈춘 동안 [나가기] 한 번 → 나감');
   ok(p.errs.length === 0, `화면 오류 ${p.errs.length}`);
   await b.close();

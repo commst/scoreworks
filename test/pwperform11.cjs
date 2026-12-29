@@ -59,8 +59,10 @@ const swipe = async (p, x0, x1, y = H * 0.5) => { const c = p.__cdp || (p.__cdp 
   s = await snap(p); ok(s.st === 'tap', `연주 시작 → 시작할 마디 안내(${s.st})`);
   const pgT = s.page; await swipe(p, 600, 200); s = await snap(p); ok(s.page === pgT + 1 && s.st === 'tap', `안내 중에도 옆으로 밀어 넘김(${pgT + 1} → ${s.page + 1}쪽, ${s.st})`);
   await sideTap(p, false); s = await snap(p); ok(s.page === pgT && s.st === 'tap', `안내 중에 페달로도 넘김(${s.page + 1}쪽, ${s.st})`);
-  let vb = await visBars(p), xy = await barXY(p, vb[0]); await p.touchscreen.tap(xy.x, xy.y); await p.waitForTimeout(1500);
-  s = await snap(p); ok(['follow', 'unsure', 'lost', 'far'].includes(s.st), `${vb[0]}마디를 누르면 따라감(${s.st}, ${s.bar}마디)`);
+  let vb = await visBars(p), xy = await barXY(p, vb[0]); await p.touchscreen.tap(xy.x, xy.y); await p.waitForTimeout(500);
+  s = await snap(p); ok(s.st === 'wait' && s.bar === vb[0], `${vb[0]}마디를 누르면 그 마디에서 악기 소리를 기다림(${s.st}, ${s.bar}마디) — 424번`);
+  await p.touchscreen.tap(xy.x, xy.y); await p.waitForTimeout(1200);   // 가짜 마이크는 처음부터 이어 울려 들어오는 순간이 없음 → 같은 마디를 한 번 더 = 바로 출발
+  s = await snap(p); ok(['follow', 'unsure', 'lost', 'far'].includes(s.st), `같은 마디를 한 번 더 누르면 바로 출발(${s.st}, ${s.bar}마디)`);
   // ── 마이크 트랙이 끝남(빼기·권한 거둠·다른 앱)
   await p.evaluate(() => window.__pf.PF.mic.st.getTracks().forEach(t => t.stop()));
   await p.waitForTimeout(800); s = await snap(p);
@@ -77,7 +79,7 @@ const swipe = async (p, x0, x1, y = H * 0.5) => { const c = p.__cdp || (p.__cdp 
   await p.evaluate(() => { window.__vs = 'visible'; document.dispatchEvent(new Event('visibilitychange')); }); await p.waitForTimeout(400); s = await snap(p);
   ok(s.st === 'tap' && s.tap, `화면이 꺼진 동안 못 들었으면 돌아와서 '시작할 마디를 누르세요'(${s.st})`);
   ok(s.canv >= 1, '그때도 악보가 보임');
-  vb = await visBars(p); xy = await barXY(p, vb[1] || vb[0]); await p.touchscreen.tap(xy.x, xy.y); await p.waitForTimeout(1500); s = await snap(p);
+  vb = await visBars(p); xy = await barXY(p, vb[1] || vb[0]); await p.touchscreen.tap(xy.x, xy.y); await p.waitForTimeout(400); await p.touchscreen.tap(xy.x, xy.y); await p.waitForTimeout(1100); s = await snap(p);   // 424번: 기다림 → 한 번 더 = 바로 출발
   ok(['follow', 'unsure', 'lost', 'micx'].includes(s.st) && s.bar >= (vb[1] || vb[0]), `마디를 누르면 다시 따라감(누른 손길로 소리 길도 다시 열림 — ${s.st}, ${s.bar}마디)`);
   // ── 숨었다 돌아와도 그동안 소리를 들었으면 그대로
   await p.evaluate(() => { window.__vs = 'hidden'; document.dispatchEvent(new Event('visibilitychange')); }); await p.waitForTimeout(2500);
