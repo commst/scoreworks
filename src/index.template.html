@@ -2337,16 +2337,16 @@ body.pf-on { overflow: hidden; }
 .ink-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: visible; }
 .ink-svg .ink-hl { mix-blend-mode: multiply; }
 .pf.dark .ink-svg { filter: brightness(.9); }
-.pf.pf-memo.pf-ink .pf-pg { cursor: crosshair; touch-action: none; }
+.pf.pf-memo.pf-ink .pf-pg { cursor: var(--ink-cur, crosshair); touch-action: none; }   /* 431번: 도구 모양 커서(inkCursor) */
 .ink-svg.ink-clip { overflow: hidden; }
-body.sv-ink #svWrap .sv-page { cursor: crosshair; } body.sv-ink-er #svWrap .sv-page { cursor: cell; }
+body.sv-ink #svWrap .sv-page { cursor: var(--ink-cur, crosshair); }
 .memo-modebar.has-ink { flex-wrap: wrap; } .memo-modebar .memo-mode-h { flex: 1 1 260px; }
 .sv-inkbar.pf-mb-tools { flex-basis: 100%; order: 3; } .sv-inkbar.pf-ink-syms { flex-basis: 100%; order: 4; }
 .sv-inkbar .pf-ink-seg { background: #F4EEC6; } .sv-inkbar .pf-ink-seg button { color: #3B3420; min-height: 36px; } .sv-inkbar .pf-ink-seg button[aria-pressed="true"] { background: #7446C8; color: #fff; }
 .sv-inkbar .pf-ink-cols button { width: 30px; height: 30px; border-color: rgba(0, 0, 0, .18); } .sv-inkbar .pf-ink-cols button[aria-pressed="true"] { border-color: #fff; }
 .sv-inkbar .pf-ink-ws button { width: 34px; height: 34px; border-color: rgba(0, 0, 0, .2); } .sv-inkbar .pf-ink-ws button i { background: #3B3420; } .sv-inkbar .pf-ink-ws button[aria-pressed="true"] { background: #fff; border-color: #7446C8; }
 .sv-inkbar .pf-ink-undo { min-height: 34px; min-width: 40px; } .sv-inkbar.pf-ink-syms button { border-color: rgba(0, 0, 0, .2); width: 42px; height: 38px; }
-.pf.pf-memo.pf-ink-er .pf-pg { cursor: cell; }
+.pf.pf-memo.pf-ink-er .pf-pg { cursor: var(--ink-cur, cell); }
 .pf-mb-tools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .pf-ink-seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 12px; background: rgba(255, 255, 255, .08); }
 .pf-ink-seg button { min-height: 40px; min-width: 44px; padding: 0 10px; border: 0; border-radius: 9px; background: transparent; color: #D5D9E2; font: 600 14px/1 var(--font-body); display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
@@ -3019,7 +3019,7 @@ body.lib-notok #libTok { margin-top: 8px; } body.lib-notok .lib-tok-form { margi
         [연주] 칸의 <b>반복할 때마다 빠르게</b>를 켜면 70%에서 시작해 한 바퀴마다 5%씩 빨라집니다.
         <span class="eg">빠른 대목 연습 → 구간 고르기로 41~48마디 → 반복할 때마다 빠르게 켜기 → 재생</span></dd>
       <dt>마디 메모 <a class="mpg" href="https://commst.github.io/scoreworks/manual.pdf#page=37" target="_blank" rel="noopener" title="사용설명서 37쪽 열기">설명서 37쪽</a></dt>
-      <dd>마디마다 글을 남길 수 있습니다(예: 조금 빠르게, 홍길동, 이 마디는 무시). 원본·인식 악보 위에서 마우스를 잠깐 멈추면 옆에 <b>[메모 입력]</b>이 뜨고, 누르면 <b>그 자리에 바로</b> 씁니다(Enter로 마침, Shift+Enter 줄바꿈). 새 메모의 글자 색·크기·<b>글꼴</b>(기본·손글씨·또박 손글씨·동글 손글씨·연필 손글씨·붓글씨·명조·굵은 글씨)은 악보 칸 도구줄 <b>[📝 메모 ▾]</b>의 <b>메모 설정</b>에서 정하고, 쓰는 중 서식 줄의 <b>[가 기본 ▾]</b>로 메모마다 바꿉니다(글꼴은 처음 쓸 때 한 번 받음). 써 둔 메모(노란 쪽지)의 글을 누르면 그 자리에서 고치고, 글을 끌어 고른 뒤 위에 뜨는 서식 줄에서 색·크기를 누르면 <b>고른 부분만</b> 바뀝니다(안 고르면 메모 전체). 쪽지 왼쪽 <b>📝 손잡이</b>를 끌면 옮기고, 서식 줄의 ↺ 자리로 처음 자리, 🗑로 지웁니다. 휴대폰·태블릿은 [📝 메모 ▾] → <b>[✏️ 메모 쓰기]</b>를 켠 동안 악보를 누르는 곳에 메모가 써집니다. 같은 메뉴의 [메모 목록]에서 모아 보고(가기·고치기·▶ 여기부터), 마디 번호로 새로 쓸 수도 있습니다. 📝를 누를 때마다 새 메모가 생기므로 한 마디에 여러 개를 쓸 수 있고(정보 줄의 [📝 메모]도 누를 때마다 새 메모), 📝 손잡이로 끌어 다른 마디에 놓으면 그 마디의 메모가 됩니다. 메모는 이 기기에 저절로 저장되어 같은 악보를 다시 열면 그대로 있으며, 설정 파일·공유 설정에도 함께 들어가 단원들과 나눌 수 있습니다. <b>[💾 PDF에 메모 저장]</b>(같은 메뉴)은 연 PDF 파일 전체(모든 쪽·모든 악기)에 메모를 바로 저장하고(컴퓨터 크롬·엣지 — 처음 한 번 파일을 고쳐도 되는지 묻습니다. 휴대폰·사파리·파이어폭스는 새 파일 이름_메모.pdf로 내려받음), <b>[다른 이름으로 저장]</b>은 원래 PDF를 그대로 두고 새 PDF로 저장합니다. 그 PDF를 다시 열면 다른 기기에서도 메모를 고치고 지울 수 있습니다(다시 저장하면 지운 메모는 PDF에서도 빠짐). 재생에는 영향을 주지 않습니다. 고른 악기 PDF(인쇄 모양)에는 <b>[메모 넣기]</b>로 넣고 빼며(처음엔 넣음), MusicXML에는 내보내기 칸의 <b>[MusicXML에 마디 메모도 넣기]</b>를 켜면 마디 위 글로 들어갑니다. <b>펜으로 쓰기</b>: [✏️ 메모 쓰기]를 켜면 원본 악보 위 줄에 [글 · 펜 · 형광펜 · 기호 · 지우개]가 나와요 — 펜·형광펜으로 그리고, 숨표 V·늘임표·&lt; &gt;·pp~ff 같은 기호를 누른 곳에 찍고, 지우개·↶로 지우거나 되돌립니다. 두 손가락으로 끌면 화면을 옮겨요(연주모드 [메모]와 같은 필기 — 어느 쪽에서 그려도 둘 다에 보여요). [💾 PDF에 메모 저장]을 누르면 펜 필기도 PDF에 선 그대로 들어갑니다.</dd>
+      <dd>마디마다 글을 남길 수 있습니다(예: 조금 빠르게, 홍길동, 이 마디는 무시). 원본·인식 악보 위에서 마우스를 잠깐 멈추면 옆에 <b>[메모 입력]</b>이 뜨고, 누르면 <b>그 자리에 바로</b> 씁니다(Enter로 마침, Shift+Enter 줄바꿈). 새 메모의 글자 색·크기·<b>글꼴</b>(기본·손글씨·또박 손글씨·동글 손글씨·연필 손글씨·붓글씨·명조·굵은 글씨)은 악보 칸 도구줄 <b>[📝 메모 ▾]</b>의 <b>메모 설정</b>에서 정하고, 쓰는 중 서식 줄의 <b>[가 기본 ▾]</b>로 메모마다 바꿉니다(글꼴은 처음 쓸 때 한 번 받음). 써 둔 메모(노란 쪽지)의 글을 누르면 그 자리에서 고치고, 글을 끌어 고른 뒤 위에 뜨는 서식 줄에서 색·크기를 누르면 <b>고른 부분만</b> 바뀝니다(안 고르면 메모 전체). 쪽지 왼쪽 <b>📝 손잡이</b>를 끌면 옮기고, 서식 줄의 ↺ 자리로 처음 자리, 🗑로 지웁니다. 휴대폰·태블릿은 [📝 메모 ▾] → <b>[✏️ 메모 쓰기]</b>를 켠 동안 악보를 누르는 곳에 메모가 써집니다. 같은 메뉴의 [메모 목록]에서 모아 보고(가기·고치기·▶ 여기부터), 마디 번호로 새로 쓸 수도 있습니다. 📝를 누를 때마다 새 메모가 생기므로 한 마디에 여러 개를 쓸 수 있고(정보 줄의 [📝 메모]도 누를 때마다 새 메모), 📝 손잡이로 끌어 다른 마디에 놓으면 그 마디의 메모가 됩니다. 메모는 이 기기에 저절로 저장되어 같은 악보를 다시 열면 그대로 있으며, 설정 파일·공유 설정에도 함께 들어가 단원들과 나눌 수 있습니다. <b>[💾 PDF에 메모 저장]</b>(같은 메뉴)은 연 PDF 파일 전체(모든 쪽·모든 악기)에 메모를 바로 저장하고(컴퓨터 크롬·엣지 — 처음 한 번 파일을 고쳐도 되는지 묻습니다. 휴대폰·사파리·파이어폭스는 새 파일 이름_메모.pdf로 내려받음), <b>[다른 이름으로 저장]</b>은 원래 PDF를 그대로 두고 새 PDF로 저장합니다. 그 PDF를 다시 열면 다른 기기에서도 메모를 고치고 지울 수 있습니다(다시 저장하면 지운 메모는 PDF에서도 빠짐). 재생에는 영향을 주지 않습니다. 고른 악기 PDF(인쇄 모양)에는 <b>[메모 넣기]</b>로 넣고 빼며(처음엔 넣음), MusicXML에는 내보내기 칸의 <b>[MusicXML에 마디 메모도 넣기]</b>를 켜면 마디 위 글로 들어갑니다. <b>펜으로 쓰기</b>: [✏️ 메모 쓰기]를 켜면 원본 악보 위 줄에 [글 · 펜 · 형광펜 · 기호 · 지우개]가 나와요 — 펜·형광펜으로 그리고, 숨표 V·늘임표·&lt; &gt;·pp~ff 같은 기호를 누른 곳에 찍고, 지우개·↶로 지우거나 되돌립니다. 마우스로 쓰면 <b>커서가 고른 도구 모양</b>(펜·형광펜·지우개·기호)으로 바뀌고, 그 끝이 그려지는 자리예요. 두 손가락으로 끌면 화면을 옮겨요(연주모드 [메모]와 같은 필기 — 어느 쪽에서 그려도 둘 다에 보여요). [💾 PDF에 메모 저장]을 누르면 펜 필기도 PDF에 선 그대로 들어갑니다.</dd>
     </dl>
     <h4 class="hp-h" id="hp-edit">④ 편집</h4>
     <dl>
@@ -3668,7 +3668,8 @@ body.lib-notok #libTok { margin-top: 8px; } body.lib-notok .lib-tok-form { margi
 
 <template id="histTpl">
   <section class="hday"><h3>12월 29일</h3>
-      <h4>기능 업데이트 <small>9</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>10</small></h4><ul class="hlist">
+        <li><details><summary>펜·형광펜·지우개·기호를 고르면 마우스 커서가 그 모양으로</summary><p>메모 줄(원본 악보 보기 <b>[✏️ 메모 쓰기]</b>, 연주모드 <b>[메모]</b>)에서 도구를 고르면 마우스 커서가 <b>펜</b>, <b>두꺼운 형광펜</b>, <b>지우개</b>, 고른 <b>기호</b> 모양으로 바뀌어요. 펜·형광펜·기호 커서는 고른 색으로 보여요. 커서의 끝이 실제로 그려지는 자리예요 — 펜·형광펜은 펜 끝, 지우개는 닿는 면, 기호는 기호 가운데에 찍혀요.</p></details></li>
         <li><details><summary>연주모드: ▼ 마커가 가는 빠르기가 고르게 — 급히 빨라지거나 멈칫하지 않아요</summary><p>소리를 들으며 따라갈 때 마커 빠르기가 조금씩만 바뀌게 했어요. 그동안은 소리가 살짝 어긋날 때마다 마커가 빨라졌다 섰다 했어요. 공연 음원 9곡으로 재 보니 멈칫은 절반, 급히 빨라지는 것은 1/3쯤 줄었고 맞는 정도는 그대로예요. 많이 늦어 따라잡을 때와 연주가 멈춰 조용해질 때는 예전처럼 빨리 반응해요.</p></details></li>
         <li><details><summary>연주모드: 설정 창 맨 위에서 '소리 듣고 따라가기 / 악보만 보기'를 크게 골라요</summary><p>설정 창 맨 위에 큰 칸 두 개가 생겼어요. <b>소리 듣고 따라가기</b>는 마이크로 연주를 듣고 ▼ 마커와 쪽 넘기기를 저절로 하고, <b>악보만 보기</b>는 마이크를 쓰지 않고 악보를 화면 가득 띄워 밀기·양옆 누르기·넘김 페달로 넘겨요(확대·메모·펜도 그대로). 마이크를 쓰기 어려운 곳이나 비상시에 악보 보기로 쓰세요. 악보만 보기에서는 소리에 쓰는 칸(듣는 기준·처음 빠르기·마이크 눈금 등)이 숨고 단추는 [악보 보기]예요. 연습할 때 쓰던 '앱 연주'·'빠르기대로'는 그 아래 작은 단추로 옮겼어요.</p></details></li>
         <li><details><summary>연주모드: 들어가면 마이크가 저절로 켜지고, 나가면 꺼져요</summary><p>소리 듣고 따라가기로 쓰면 연주모드에 들어가는 순간 마이크가 켜지고(처음 쓰는 기기에서 설정 창이 떠 있어도) 나가면 꺼져요. 마이크를 써도 되는지 묻는 창은 브라우저가 띄우는 것이라 앱이 없앨 수 없어요 — 처음 한 번 <b>[방문할 때마다 허용]</b>을 누르면 다음부터는 묻지 않아요('이번만 허용'은 창을 닫으면 다시 물어요).</p></details></li>
@@ -6479,8 +6480,40 @@ function inkSymBtn(g, nm) {
   const NS = 'http://www.w3.org/2000/svg', b = document.createElement('button'); b.type = 'button'; b.dataset.g = g; b.title = nm; b.setAttribute('aria-label', nm);
   const sv = document.createElementNS(NS, 'svg'); sv.setAttribute('viewBox', '-1.3 -0.75 2.6 1.5'); sv.setAttribute('aria-hidden', 'true'); sv.appendChild(inkSymEl({ g, x: 0, y: 0, z: g === 'at' ? 0.75 : g === 'cr' || g === 'dc' ? 1 : 1.15, c: '#1b1f2a' })); b.appendChild(sv); return b;
 }
+// 431번: 필기 도구 커서 — 펜·두꺼운 형광펜·지우개·고른 기호 모양(고른 색으로). 끝점(hotspot) = 실제로 그려지는 자리:
+// 펜·형광펜은 끝, 지우개는 닿는 면 가운데(지우는 범위 반지름 9화소의 가운데), 기호는 찍히는 가운데. 흰 테두리로 어두운 무대 보기에서도 보이게
+var INK_CUR = null;   // var: 시작 때 불려도 멈추지 않게(113번)
+function inkCursor() {
+  const t = INK.tool; if (!['pen', 'hl', 'er', 'sym'].includes(t)) return '';
+  if (!INK_CUR) INK_CUR = new Map();
+  const c = t === 'hl' ? INK.hc : INK.c, key = t + c + (t === 'sym' ? INK.g : ''); if (INK_CUR.has(key)) return INK_CUR.get(key);
+  const K = '#2a2d35', H = '#fff'; let hx = 16, hy = 16, b = '';
+  if (t === 'pen') {   // 볼펜: 끝(0,0)이 왼쪽 아래 (3,29)
+    hx = 3; hy = 29;
+    b = `<g transform="translate(3 29) rotate(-45)" stroke-linejoin="round"><path d="M0 0L8 -3.6L34 -3.6L34 3.6L8 3.6Z" fill="${H}" stroke="${H}" stroke-width="3"/>`
+      + `<path d="M0 0L8 -3.2L8 3.2Z" fill="#EAD9B0" stroke="${K}" stroke-width="1"/><path d="M0 0L3 -1.2L3 1.2Z" fill="${c}"/>`
+      + `<rect x="8" y="-3.2" width="22" height="6.4" rx="1" fill="${c}" stroke="${K}" stroke-width="1"/><rect x="29" y="-3.2" width="5" height="6.4" rx="1.6" fill="${K}"/></g>`;
+  } else if (t === 'hl') {   // 두꺼운 형광펜: 빗면 끝 가운데가 (5,27)
+    hx = 5; hy = 27;
+    b = `<g transform="translate(5 27) rotate(-45)" stroke-linejoin="round"><path d="M0 -4.6L6 -7.6L28 -7.6L28 7.6L6 7.6L0 4.6Z" fill="${H}" stroke="${H}" stroke-width="3"/>`
+      + `<path d="M0 -4.6L6 -6.6L6 6.6L0 4.6Z" fill="${c}" stroke="${K}" stroke-width="1"/><rect x="6" y="-7.6" width="4" height="15.2" fill="#9AA0AC" stroke="${K}" stroke-width="1"/>`
+      + `<rect x="10" y="-7.6" width="18" height="15.2" rx="2" fill="${c}" stroke="${K}" stroke-width="1"/><rect x="13" y="-7.6" width="3" height="15.2" fill="${K}" opacity=".18"/></g>`;
+  } else if (t === 'er') {   // 지우개: 닿는 면 가운데가 (6,26)
+    hx = 6; hy = 26;
+    b = `<g transform="translate(6 26) rotate(-45)" stroke-linejoin="round"><rect x="0" y="-6.2" width="24" height="12.4" rx="2.4" fill="${H}" stroke="${H}" stroke-width="3"/>`
+      + `<rect x="0" y="-6.2" width="11" height="12.4" rx="2.4" fill="#F4A3B4" stroke="${K}" stroke-width="1"/><rect x="10" y="-6.2" width="14" height="12.4" rx="1.6" fill="#4F7BD9" stroke="${K}" stroke-width="1"/>`
+      + `<path d="M13 -3.2L21 -3.2" stroke="#fff" stroke-width="1.2" opacity=".7"/></g>`;
+  } else {   // 기호: 그 기호를 고른 색으로, 가운데가 찍히는 자리
+    const NS = 'http://www.w3.org/2000/svg', g = INK.g, z = g === 'cr' || g === 'dc' || g === 'at' ? 12 : 16, wrap = document.createElementNS(NS, 'g');
+    const halo = inkSymEl({ g, x: 16, y: 16, z, c: H }); for (const e of halo.children) { e.setAttribute('stroke', H); e.setAttribute('stroke-width', String((+e.getAttribute('stroke-width') || 0) + 0.18)); e.setAttribute('paint-order', 'stroke'); }
+    wrap.appendChild(halo); wrap.appendChild(inkSymEl({ g, x: 16, y: 16, z, c })); b = new XMLSerializer().serializeToString(wrap);
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">${b}</svg>`;
+  const v = `url("data:image/svg+xml,${encodeURIComponent(svg)}") ${hx} ${hy}, ${t === 'er' ? 'cell' : 'crosshair'}`; INK_CUR.set(key, v); return v;
+}
 function inkUI() {
   const t = INK.tool, pf = $('pf'), on = !!PF.memo;
+  { const cv = inkCursor(); if (cv) document.documentElement.style.setProperty('--ink-cur', cv); else document.documentElement.style.removeProperty('--ink-cur'); }   // 431번
   for (const b of $('pfInkTool').children) b.setAttribute('aria-pressed', String(b.dataset.t === t));
   const cols = $('pfInkCols'), ws = $('pfInkWs'), syms = $('pfInkSyms');
   cols.hidden = !(t === 'pen' || t === 'hl' || t === 'sym'); ws.hidden = !(t === 'pen' || t === 'hl'); syms.hidden = t !== 'sym'; $('pfMemoChips').hidden = t !== 'text';
