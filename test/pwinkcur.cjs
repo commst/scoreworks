@@ -1,5 +1,5 @@
 const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리(샘플·pdf.js·Verovio·저장소) — 맥 등은 SW_ROOT로 바꿈
-// 431번 필기 도구 커서 — 펜·두꺼운 형광펜·지우개·고른 기호 모양(고른 색), 끝점(hotspot) = 실제로 그려지는 자리. 원본 악보 보기 [✏️ 메모 쓰기]와 연주모드 [메모] 둘 다
+// 431번 필기 도구 커서 — 펜·두꺼운 형광펜·지우개·고른 기호 모양(432번: 무채색 — 회색·검정만), 끝점(hotspot) = 실제로 그려지는 자리. 원본 악보 보기 [✏️ 메모 쓰기]와 연주모드 [메모] 둘 다
 // node test/pwinkcur.cjs [총보 접두어=9203ad49]
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
 const [preS = '9203ad49'] = process.argv.slice(2), SM = __SWR + '/samples/';
@@ -13,6 +13,9 @@ const tipCheck = (p, c) => p.evaluate(async c => { const im = new Image(); im.sr
   const a = (dx, dy) => x.getImageData(Math.round(c.hx + dx), Math.round(c.hy + dy), 1, 1).data[3];
   let inside = 0; for (let d = 0; d <= 3; d++) inside = Math.max(inside, a(d * 0.7, -d * 0.7)); const out = Math.max(a(-3, 3), a(-3.5, 3.5));
   return { inside, out }; }, c);
+// 커서 그림이 무채색인지(칠한 화소마다 R·G·B 차이 ≤ 10)
+const gray = (p, c) => p.evaluate(async c => { const im = new Image(); im.src = c.url; await im.decode(); const cv = document.createElement('canvas'); cv.width = cv.height = 32; const x = cv.getContext('2d'); x.drawImage(im, 0, 0, 32, 32);
+  const d = x.getImageData(0, 0, 32, 32).data; let worst = 0, n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 40) { n++; worst = Math.max(worst, Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2])); } return { worst, n }; }, c);
 const symMid = (p, c) => p.evaluate(async c => { const im = new Image(); im.src = c.url; await im.decode(); const cv = document.createElement('canvas'); cv.width = cv.height = 32; const x = cv.getContext('2d'); x.drawImage(im, 0, 0, 32, 32);
   const d = x.getImageData(0, 0, 32, 32).data; let x0 = 99, x1 = -1, y0 = 99, y1 = -1; for (let i = 0; i < 1024; i++) if (d[i * 4 + 3] > 60) { const px = i % 32, py = i / 32 | 0; x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py); }
   return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, w: x1 - x0 }; }, c);
@@ -39,24 +42,23 @@ const close = (a, b, tol = 1.6) => a && b && Math.abs(a.x - b.x) <= tol && Math.
   // ── 원본 악보 보기
   let c = await curAt(p, A); ok(!c.url, `글 도구: 그림 커서 아님(${c.raw})`);
   await p.click('#pfInkTool button[data-t="pen"]'); await p.click('#pfInkCols button[data-c="#d63a3a"]'); await p.waitForTimeout(100); await p.mouse.move(A.x, A.y);
-  c = await curAt(p, A); ok(c.url && c.hx === 3 && c.hy === 29 && c.fb === 'crosshair' && /d63a3a/i.test(decodeURIComponent(c.url)), `펜: 펜 모양 커서, 끝점 ${c.hx},${c.hy}, 고른 색(빨강) 반영 — 요소 ${c.el}`);
+  c = await curAt(p, A); let g = await gray(p, c); ok(c.url && c.hx === 3 && c.hy === 29 && c.fb === 'crosshair' && g.n > 80 && g.worst <= 10, `펜: 펜 모양 커서, 끝점 ${c.hx},${c.hy}, 빨강을 골라도 무채색(색 차이 ${g.worst}) — 요소 ${c.el}`);
   let t = await tipCheck(p, c); ok(t.inside > 100 && t.out < 30, `펜: 끝점이 펜촉 끝(안 ${t.inside}, 바깥 ${t.out})`);
   const penUrl = c.url;
   await drag(p, A, { x: A.x + 60, y: A.y + 20 }); let q = await lastPt(p, '#svWrap');
   ok(close(q, A), `펜: 그린 획의 시작 = 커서 끝점(누른 자리 ${A.x},${A.y} → 획 ${q && q.x.toFixed(1)},${q && q.y.toFixed(1)})`);
-  await p.click('#pfInkCols button[data-c="#2f5bd3"]'); await p.waitForTimeout(80); c = await curAt(p, A); ok(c.url && c.url !== penUrl && /2f5bd3/i.test(decodeURIComponent(c.url)), '펜: 색을 바꾸면 커서 색도 바뀜(파랑)');
+  await p.click('#pfInkCols button[data-c="#2f5bd3"]'); await p.waitForTimeout(80); c = await curAt(p, A); ok(c.url === penUrl, '펜: 색을 바꿔도 커서는 그대로(무채색)');
   await p.click('#pfInkTool button[data-t="hl"]'); await p.waitForTimeout(80); c = await curAt(p, A);
-  const hc = await p.evaluate(() => window.__ink.INK.hc);
-  ok(c.url && c.hx === 5 && c.hy === 27 && decodeURIComponent(c.url).toLowerCase().includes(hc.toLowerCase()), `형광펜: 두꺼운 형광펜 커서, 끝점 ${c.hx},${c.hy}, 형광 색 ${hc}`);
+  g = await gray(p, c); ok(c.url && c.hx === 5 && c.hy === 27 && g.worst <= 10, `형광펜: 두꺼운 형광펜 커서, 끝점 ${c.hx},${c.hy}, 무채색(색 차이 ${g.worst})`);
   t = await tipCheck(p, c); ok(t.inside > 100 && t.out < 30, `형광펜: 끝점이 빗면 끝(안 ${t.inside}, 바깥 ${t.out})`);
   const B = { x: A.x, y: A.y + 70 }; await drag(p, B, { x: B.x + 80, y: B.y }); q = await lastPt(p, '#svWrap'); ok(close(q, B), `형광펜: 칠한 줄의 시작 = 커서 끝점(${q && q.x.toFixed(1)},${q && q.y.toFixed(1)})`);
   await p.click('#pfInkTool button[data-t="sym"]'); await p.click('#pfInkSyms button[data-g="fm"]'); await p.waitForTimeout(80); c = await curAt(p, A);
-  ok(c.url && c.hx === 16 && c.hy === 16, `기호(늘임표): 기호 모양 커서, 끝점 가운데 ${c.hx},${c.hy}`);
+  g = await gray(p, c); ok(c.url && c.hx === 16 && c.hy === 16 && g.worst <= 10, `기호(늘임표): 기호 모양 커서, 끝점 가운데 ${c.hx},${c.hy}, 무채색(색 차이 ${g.worst})`);
   let s = await symMid(p, c); ok(Math.abs(s.cx - 16) <= 2 && s.w >= 12, `기호: 그림 가운데가 끝점(가운데 ${s.cx},${s.cy}, 너비 ${s.w})`);
   const fmUrl = c.url; await p.click('#pfInkSyms button[data-g="mf"]'); await p.waitForTimeout(80); c = await curAt(p, A); ok(c.url && c.url !== fmUrl, '기호: 다른 기호(mf)를 고르면 커서도 그 기호');
   const C = { x: A.x + 150, y: A.y + 40 }; await p.mouse.click(C.x, C.y); await p.waitForTimeout(150); q = await lastPt(p, '#svWrap'); ok(close(q, C), `기호: 찍힌 자리 = 커서 끝점(${q && q.x.toFixed(1)},${q && q.y.toFixed(1)} / ${C.x},${C.y})`);
   await p.click('#pfInkTool button[data-t="er"]'); await p.waitForTimeout(80); c = await curAt(p, A);
-  ok(c.url && c.hx === 6 && c.hy === 26 && c.fb === 'cell', `지우개: 지우개 모양 커서, 끝점 ${c.hx},${c.hy}(대신 cell)`);
+  g = await gray(p, c); ok(c.url && c.hx === 6 && c.hy === 26 && c.fb === 'cell' && g.worst <= 10, `지우개: 지우개 모양 커서, 끝점 ${c.hx},${c.hy}(대신 cell), 무채색(색 차이 ${g.worst})`);
   t = await tipCheck(p, c); ok(t.inside > 100 && t.out < 30, `지우개: 끝점이 닿는 면(안 ${t.inside}, 바깥 ${t.out})`);
   // 도구 줄 높이가 바뀌면 악보가 조금 움직이므로 기호 자리를 다시 잼
   const E = await p.evaluate(() => { const id = Object.keys(window.__ink.all()).find(k => window.__ink.all()[k].g === 'mf'), m = document.querySelector(`#svWrap svg.ink-svg [data-ink="${id}"]`).getScreenCTM(); return { x: m.e, y: m.f }; });

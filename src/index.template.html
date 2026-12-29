@@ -3669,7 +3669,7 @@ body.lib-notok #libTok { margin-top: 8px; } body.lib-notok .lib-tok-form { margi
 <template id="histTpl">
   <section class="hday"><h3>12월 29일</h3>
       <h4>기능 업데이트 <small>10</small></h4><ul class="hlist">
-        <li><details><summary>펜·형광펜·지우개·기호를 고르면 마우스 커서가 그 모양으로</summary><p>메모 줄(원본 악보 보기 <b>[✏️ 메모 쓰기]</b>, 연주모드 <b>[메모]</b>)에서 도구를 고르면 마우스 커서가 <b>펜</b>, <b>두꺼운 형광펜</b>, <b>지우개</b>, 고른 <b>기호</b> 모양으로 바뀌어요. 펜·형광펜·기호 커서는 고른 색으로 보여요. 커서의 끝이 실제로 그려지는 자리예요 — 펜·형광펜은 펜 끝, 지우개는 닿는 면, 기호는 기호 가운데에 찍혀요.</p></details></li>
+        <li><details><summary>펜·형광펜·지우개·기호를 고르면 마우스 커서가 그 모양으로</summary><p>메모 줄(원본 악보 보기 <b>[✏️ 메모 쓰기]</b>, 연주모드 <b>[메모]</b>)에서 도구를 고르면 마우스 커서가 <b>펜</b>, <b>두꺼운 형광펜</b>, <b>지우개</b>, 고른 <b>기호</b> 모양으로 바뀌어요. 커서는 회색·검정(무채색)이라 악보를 가리지 않아요. 커서의 끝이 실제로 그려지는 자리예요 — 펜·형광펜은 펜 끝, 지우개는 닿는 면, 기호는 기호 가운데에 찍혀요.</p></details></li>
         <li><details><summary>연주모드: ▼ 마커가 가는 빠르기가 고르게 — 급히 빨라지거나 멈칫하지 않아요</summary><p>소리를 들으며 따라갈 때 마커 빠르기가 조금씩만 바뀌게 했어요. 그동안은 소리가 살짝 어긋날 때마다 마커가 빨라졌다 섰다 했어요. 공연 음원 9곡으로 재 보니 멈칫은 절반, 급히 빨라지는 것은 1/3쯤 줄었고 맞는 정도는 그대로예요. 많이 늦어 따라잡을 때와 연주가 멈춰 조용해질 때는 예전처럼 빨리 반응해요.</p></details></li>
         <li><details><summary>연주모드: 설정 창 맨 위에서 '소리 듣고 따라가기 / 악보만 보기'를 크게 골라요</summary><p>설정 창 맨 위에 큰 칸 두 개가 생겼어요. <b>소리 듣고 따라가기</b>는 마이크로 연주를 듣고 ▼ 마커와 쪽 넘기기를 저절로 하고, <b>악보만 보기</b>는 마이크를 쓰지 않고 악보를 화면 가득 띄워 밀기·양옆 누르기·넘김 페달로 넘겨요(확대·메모·펜도 그대로). 마이크를 쓰기 어려운 곳이나 비상시에 악보 보기로 쓰세요. 악보만 보기에서는 소리에 쓰는 칸(듣는 기준·처음 빠르기·마이크 눈금 등)이 숨고 단추는 [악보 보기]예요. 연습할 때 쓰던 '앱 연주'·'빠르기대로'는 그 아래 작은 단추로 옮겼어요.</p></details></li>
         <li><details><summary>연주모드: 들어가면 마이크가 저절로 켜지고, 나가면 꺼져요</summary><p>소리 듣고 따라가기로 쓰면 연주모드에 들어가는 순간 마이크가 켜지고(처음 쓰는 기기에서 설정 창이 떠 있어도) 나가면 꺼져요. 마이크를 써도 되는지 묻는 창은 브라우저가 띄우는 것이라 앱이 없앨 수 없어요 — 처음 한 번 <b>[방문할 때마다 허용]</b>을 누르면 다음부터는 묻지 않아요('이번만 허용'은 창을 닫으면 다시 물어요).</p></details></li>
@@ -6480,30 +6480,30 @@ function inkSymBtn(g, nm) {
   const NS = 'http://www.w3.org/2000/svg', b = document.createElement('button'); b.type = 'button'; b.dataset.g = g; b.title = nm; b.setAttribute('aria-label', nm);
   const sv = document.createElementNS(NS, 'svg'); sv.setAttribute('viewBox', '-1.3 -0.75 2.6 1.5'); sv.setAttribute('aria-hidden', 'true'); sv.appendChild(inkSymEl({ g, x: 0, y: 0, z: g === 'at' ? 0.75 : g === 'cr' || g === 'dc' ? 1 : 1.15, c: '#1b1f2a' })); b.appendChild(sv); return b;
 }
-// 431번: 필기 도구 커서 — 펜·두꺼운 형광펜·지우개·고른 기호 모양(고른 색으로). 끝점(hotspot) = 실제로 그려지는 자리:
+// 431번: 필기 도구 커서 — 펜·두꺼운 형광펜·지우개·고른 기호 모양(432번: 사용자 '아이콘들은 무채색으로' — 회색·검정만, 고른 색과 상관없이). 끝점(hotspot) = 실제로 그려지는 자리:
 // 펜·형광펜은 끝, 지우개는 닿는 면 가운데(지우는 범위 반지름 9화소의 가운데), 기호는 찍히는 가운데. 흰 테두리로 어두운 무대 보기에서도 보이게
 var INK_CUR = null;   // var: 시작 때 불려도 멈추지 않게(113번)
 function inkCursor() {
   const t = INK.tool; if (!['pen', 'hl', 'er', 'sym'].includes(t)) return '';
   if (!INK_CUR) INK_CUR = new Map();
-  const c = t === 'hl' ? INK.hc : INK.c, key = t + c + (t === 'sym' ? INK.g : ''); if (INK_CUR.has(key)) return INK_CUR.get(key);
-  const K = '#2a2d35', H = '#fff'; let hx = 16, hy = 16, b = '';
+  const key = t + (t === 'sym' ? INK.g : ''); if (INK_CUR.has(key)) return INK_CUR.get(key);
+  const K = '#2b2b2b', H = '#fff', c = K; let hx = 16, hy = 16, b = '';
   if (t === 'pen') {   // 볼펜: 끝(0,0)이 왼쪽 아래 (3,29)
     hx = 3; hy = 29;
     b = `<g transform="translate(3 29) rotate(-45)" stroke-linejoin="round"><path d="M0 0L8 -3.6L34 -3.6L34 3.6L8 3.6Z" fill="${H}" stroke="${H}" stroke-width="3"/>`
-      + `<path d="M0 0L8 -3.2L8 3.2Z" fill="#EAD9B0" stroke="${K}" stroke-width="1"/><path d="M0 0L3 -1.2L3 1.2Z" fill="${c}"/>`
-      + `<rect x="8" y="-3.2" width="22" height="6.4" rx="1" fill="${c}" stroke="${K}" stroke-width="1"/><rect x="29" y="-3.2" width="5" height="6.4" rx="1.6" fill="${K}"/></g>`;
+      + `<path d="M0 0L8 -3.2L8 3.2Z" fill="#E6E6E6" stroke="${K}" stroke-width="1"/><path d="M0 0L3 -1.2L3 1.2Z" fill="${K}"/>`
+      + `<rect x="8" y="-3.2" width="22" height="6.4" rx="1" fill="#6E6E6E" stroke="${K}" stroke-width="1"/><rect x="29" y="-3.2" width="5" height="6.4" rx="1.6" fill="${K}"/></g>`;
   } else if (t === 'hl') {   // 두꺼운 형광펜: 빗면 끝 가운데가 (5,27)
     hx = 5; hy = 27;
     b = `<g transform="translate(5 27) rotate(-45)" stroke-linejoin="round"><path d="M0 -4.6L6 -7.6L28 -7.6L28 7.6L6 7.6L0 4.6Z" fill="${H}" stroke="${H}" stroke-width="3"/>`
-      + `<path d="M0 -4.6L6 -6.6L6 6.6L0 4.6Z" fill="${c}" stroke="${K}" stroke-width="1"/><rect x="6" y="-7.6" width="4" height="15.2" fill="#9AA0AC" stroke="${K}" stroke-width="1"/>`
-      + `<rect x="10" y="-7.6" width="18" height="15.2" rx="2" fill="${c}" stroke="${K}" stroke-width="1"/><rect x="13" y="-7.6" width="3" height="15.2" fill="${K}" opacity=".18"/></g>`;
+      + `<path d="M0 -4.6L6 -6.6L6 6.6L0 4.6Z" fill="#919191" stroke="${K}" stroke-width="1"/><rect x="6" y="-7.6" width="4" height="15.2" fill="#606060" stroke="${K}" stroke-width="1"/>`
+      + `<rect x="10" y="-7.6" width="18" height="15.2" rx="2" fill="#C6C6C6" stroke="${K}" stroke-width="1"/><rect x="13" y="-7.6" width="3" height="15.2" fill="${K}" opacity=".18"/></g>`;
   } else if (t === 'er') {   // 지우개: 닿는 면 가운데가 (6,26)
     hx = 6; hy = 26;
     b = `<g transform="translate(6 26) rotate(-45)" stroke-linejoin="round"><rect x="0" y="-6.2" width="24" height="12.4" rx="2.4" fill="${H}" stroke="${H}" stroke-width="3"/>`
-      + `<rect x="0" y="-6.2" width="11" height="12.4" rx="2.4" fill="#F4A3B4" stroke="${K}" stroke-width="1"/><rect x="10" y="-6.2" width="14" height="12.4" rx="1.6" fill="#4F7BD9" stroke="${K}" stroke-width="1"/>`
+      + `<rect x="0" y="-6.2" width="11" height="12.4" rx="2.4" fill="#EDEDED" stroke="${K}" stroke-width="1"/><rect x="10" y="-6.2" width="14" height="12.4" rx="1.6" fill="#6E6E6E" stroke="${K}" stroke-width="1"/>`
       + `<path d="M13 -3.2L21 -3.2" stroke="#fff" stroke-width="1.2" opacity=".7"/></g>`;
-  } else {   // 기호: 그 기호를 고른 색으로, 가운데가 찍히는 자리
+  } else {   // 기호: 그 기호(먹색), 가운데가 찍히는 자리
     const NS = 'http://www.w3.org/2000/svg', g = INK.g, z = g === 'cr' || g === 'dc' || g === 'at' ? 12 : 16, wrap = document.createElementNS(NS, 'g');
     const halo = inkSymEl({ g, x: 16, y: 16, z, c: H }); for (const e of halo.children) { e.setAttribute('stroke', H); e.setAttribute('stroke-width', String((+e.getAttribute('stroke-width') || 0) + 0.18)); e.setAttribute('paint-order', 'stroke'); }
     wrap.appendChild(halo); wrap.appendChild(inkSymEl({ g, x: 16, y: 16, z, c })); b = new XMLSerializer().serializeToString(wrap);
