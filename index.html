@@ -3677,7 +3677,7 @@ body.lib-notok #libTok { margin-top: 8px; } body.lib-notok .lib-tok-form { margi
 <template id="histTpl">
   <section class="hday"><h3>12월 29일</h3>
       <h4>기능 업데이트 <small>10</small></h4><ul class="hlist">
-        <li><details><summary>펜·형광펜·지우개·기호를 고르면 마우스 커서가 그 모양으로</summary><p>메모 줄(원본 악보 보기 <b>[✏️ 메모 쓰기]</b>, 연주모드 <b>[메모]</b>)에서 도구를 고르면 마우스 커서가 <b>펜</b>, <b>두꺼운 형광펜</b>, <b>지우개</b>, 고른 <b>기호</b> 모양으로 바뀌어요. 커서는 회색·검정(무채색)이라 악보를 가리지 않아요. 커서의 끝이 실제로 그려지는 자리예요 — 펜·형광펜은 펜 끝, 지우개는 닿는 면, 기호는 기호 가운데에 찍혀요.</p></details></li>
+        <li><details><summary>펜·형광펜·지우개·기호를 고르면 마우스 커서가 그 모양으로</summary><p>메모 줄(원본 악보 보기 <b>[✏️ 메모 쓰기]</b>, 연주모드 <b>[메모]</b>)에서 도구를 고르면 마우스 커서가 <b>펜</b>, <b>두꺼운 형광펜</b>, <b>지우개</b>, 고른 <b>기호</b> 모양으로 바뀌어요. 커서 그림은 고른 색과 상관없이 회색·검정(무채색)이에요. 커서의 끝이 실제로 그려지는 자리예요 — 펜·형광펜은 펜 끝, 지우개는 닿는 면, 기호는 기호 가운데에 찍혀요.</p></details></li>
         <li><details><summary>연주모드: ▼ 마커가 가는 빠르기가 고르게 — 급히 빨라지거나 멈칫하지 않아요</summary><p>소리를 들으며 따라갈 때 마커 빠르기가 조금씩만 바뀌게 했어요. 그동안은 소리가 살짝 어긋날 때마다 마커가 빨라졌다 섰다 했어요. 공연 음원 9곡으로 재 보니 멈칫은 절반, 급히 빨라지는 것은 1/3쯤 줄었고 맞는 정도는 그대로예요. 많이 늦어 따라잡을 때와 연주가 멈춰 조용해질 때는 예전처럼 빨리 반응해요.</p></details></li>
         <li><details><summary>연주모드: 설정 창 맨 위에서 '소리 듣고 따라가기 / 악보만 보기'를 크게 골라요</summary><p>설정 창 맨 위에 큰 칸 두 개가 생겼어요. <b>소리 듣고 따라가기</b>는 마이크로 연주를 듣고 ▼ 마커와 쪽 넘기기를 저절로 하고, <b>악보만 보기</b>는 마이크를 쓰지 않고 악보를 화면 가득 띄워 밀기·양옆 누르기·넘김 페달로 넘겨요(확대·메모·펜도 그대로). 마이크를 쓰기 어려운 곳이나 비상시에 악보 보기로 쓰세요. 악보만 보기에서는 소리에 쓰는 칸(듣는 기준·처음 빠르기·마이크 눈금 등)이 숨고 단추는 [악보 보기]예요. 연습할 때 쓰던 '앱 연주'·'빠르기대로'는 그 아래 작은 단추로 옮겼어요.</p></details></li>
         <li><details><summary>연주모드: 들어가면 마이크가 저절로 켜지고, 나가면 꺼져요</summary><p>소리 듣고 따라가기로 쓰면 연주모드에 들어가는 순간 마이크가 켜지고(처음 쓰는 기기에서 설정 창이 떠 있어도) 나가면 꺼져요. 마이크를 써도 되는지 묻는 창은 브라우저가 띄우는 것이라 앱이 없앨 수 없어요 — 처음 한 번 <b>[방문할 때마다 허용]</b>을 누르면 다음부터는 묻지 않아요('이번만 허용'은 창을 닫으면 다시 물어요).</p></details></li>
@@ -24811,7 +24811,7 @@ document.querySelectorAll('#fullHelp .hp-go').forEach(b => b.addEventListener('c
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-29 17:09';
+const APP_VERSION = '2026-12-29 17:12';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();
