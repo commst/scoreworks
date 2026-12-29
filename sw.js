@@ -9,7 +9,7 @@ const BANKS = '02ba5c6d61';
 const C_APP = 'sw-app-1', C_CDN = 'sw-cdn-1', C_BANK = 'sw-banks-' + BANKS, C_FONT = 'sw-fonts-1';   // C_FONT(379번): 메모 글꼴 — 쓴 조각만 기억
 const KEEP = [C_APP, C_CDN, C_BANK, C_FONT];
 const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/';
-const CDN = /^https:\/\/(cdn\.jsdelivr\.net|unpkg\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
+const CDN = /^https:\/\/(cdn\.jsdelivr\.net|unpkg\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|storage\.googleapis\.com\/mediapipe-models)\//;   // 436번: 손짓(MediaPipe 손 찾기) 도구·모델도
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
