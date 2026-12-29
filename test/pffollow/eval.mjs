@@ -39,7 +39,7 @@ for (let s = 0; s < live.y.length; s += 2048) {
     else if (waiting && q.sil) { out.push({ tl, j: null }); continue; } waiting = false;
     silF = q.sil ? silF + 1 : 0;   // 앱과 같게: 2.5초 넘게 조용하고 악보는 소리 나는 곳이면 멈춤(따라가기 쉼)
     const paused = silF > 50 && !R.sil[Math.min(R.n - 1, tr.pos)];
-    const j = paused ? tr.pos : tr.step(q), dj = paused ? sd.pos : sd.step(j, tr.cost, q.sil, tr.rate); out.push({ tl, j, cost: tr.cost, sil: q.sil, d: dj });
+    const j = paused ? tr.pos : tr.step(q, sd.pos), dj = paused ? sd.pos : sd.step(j, tr.cost, q.sil, tr.rate); out.push({ tl, j, cost: tr.cost, sil: q.sil, d: dj });
   }
 }
 const tRun = Date.now() - T1;

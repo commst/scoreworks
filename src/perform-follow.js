@@ -134,7 +134,8 @@ export function pfDist(R, j, q) {
 }
 
 // 짧은 연주 조각(칸 목록 W)을 기준 전체와 견줘(부분 DTW, 아무 데서나 시작) 가장 잘 맞는 끝 칸과 칸당 값
-export function pfSearch(R, W, L0 = 0.12, L2 = 0.12) {
+//   423번 near·HP·HS: 같은 소리가 여러 곳(도돌이 앞·뒤 차례)이면 near(마커 자리) 가까운 곳을 고름 — near에서 HS칸(20초) 멀어질수록 칸당 값에 HP(0.03)까지 더해 견줌(돌려주는 c는 더하지 않은 값)
+export function pfSearch(R, W, L0 = 0.12, L2 = 0.12, near = -1, HP = 0, HS = 400) {
   const n = R.n; let A = new Float32Array(n), B = new Float32Array(n);
   for (let j = 0; j < n; j++) A[j] = pfDist(R, j, W[0]);
   for (let i = 1; i < W.length; i++) {
@@ -143,8 +144,9 @@ export function pfSearch(R, W, L0 = 0.12, L2 = 0.12) {
     for (let j = 2; j < n; j++) { let m = A[j - 1]; const a = A[j] + L0, c = A[j - 2] + L2; if (a < m) m = a; if (c < m) m = c; B[j] = m + pfDist(R, j, q); }
     const T = A; A = B; B = T;
   }
-  let bj = -1, bv = Infinity; for (let j = 0; j < n; j++) if (A[j] < bv) { bv = A[j]; bj = j; }
-  return bj < 0 ? null : { j: bj, c: bv / W.length };
+  const m = W.length, hp = near >= 0 ? HP : 0; let bj = -1, bv = Infinity, bs = Infinity;
+  for (let j = 0; j < n; j++) { const sc = A[j] / m + (hp > 0 ? hp * Math.min(1, Math.abs(j - near) / HS) : 0); if (sc < bs) { bs = sc; bv = A[j]; bj = j; } }
+  return bj < 0 ? null : { j: bj, c: bv / m };
 }
 
 // 온라인 DTW 따라가기. start(j0) → step(마이크 칸) → 지금 기준 칸 번호
@@ -156,12 +158,16 @@ export function pfSearch(R, W, L0 = 0.12, L2 = 0.12) {
 //     ① 지금 자리가 타악만·쉼(R.weak·R.sil — 음 높이로 자리를 잡을 수 없는 곳)이면 건너뛰지 않고(빠르기대로 이어 감)
 //     ② 그 밖에는 더 잘 맞아야(0.1 → 0.15) 하고 네 번(약 4초) 이어 나와야 건너뜀 + 건너뛴 뒤 3초는 '자신 없음'(쪽을 바로 넘기지 않게)
 //     2.5초 넘게 조용했던 뒤 10초(지휘자가 멈췄다가 다른 마디부터) · 자리를 놓쳤을 때(칸당 값 0.62 넘음)는 예전처럼 두 번이면 건너뜀
+//   423번 step(q, h) — h = 화면 마커 자리(pfSteady, 템포대로 + 소리로 보정)를 주면(달빛항해 유튜브 공연: 1~4 도돌이 뒤 차례를 앞 차례로 잘못 골라 4마디 늦게 붙고, 마커보다 24마디 뒤로 갔다가 마커를 20초 붙잡음)
+//     ① 다시 찾기에서 같은 소리가 여러 곳이면 마커 가까운 곳(pfSearch near) ② 마커 둘레(far 안)로 오는 것은 멀리 건너뛰기로 보지 않음(돌아오기는 쉽게)
+//     ③ 마커보다 far 넘게 뒤로 가는 것은 자리를 놓쳤어도(0.62 넘음) 까다롭게(네 번·더 잘 맞아야). h를 안 주면 예전과 같음
 export function pfTracker(R, opt = {}) {
   const n = R.n, L0 = opt.stay ?? 0.12, L2 = opt.skip ?? 0.12, WB = opt.back ?? 60, WF = opt.fwd ?? 600, LS = opt.restJump ?? 0.3;
   let A = new Float64Array(n).fill(Infinity), B = new Float64Array(n).fill(Infinity), lo = 0, hi = -1, best = 0, cost = 0.5, steps = 0;
   let rate = opt.rate || 1, acc = 0, silN = 0, qzN = 0, wake = 0, rel = 0, relCand = -1; const hist = [], ring = [], own = [];
   const RW = 60, WK = R.weak || null; let jumpN = 0, fr = 0, relN = 0, quiet = 0, free = 0, hold = 0; const ownJ = [];
-  const FAR = opt.far ?? 400, FREE = opt.free ?? 200, NEED = opt.need ?? 4, MARGIN = opt.margin ?? 0.15, HOLD = opt.hold ?? 60;
+  const FAR = opt.far ?? 400, FREE = opt.free ?? 200, NEED = opt.need ?? 4, MARGIN = opt.margin ?? 0.15, HOLD = opt.hold ?? 60, HP = opt.hintP ?? 0.03, HS = opt.hintS ?? 400;
+  let hint = -1;
   const near = j => { const e = Math.min(n - 1, j + 8); for (let x = j; x <= e; x++) if (R.sil[x]) return true; return false; };   // 0.4초 안에 기준이 쉬는가(소리 끝 울림만 지나가게 — 길게 보면 다음 숨 쉬는 쉼표까지 앞질러 감)
   const self = {
     get pos() { return best; }, get cost() { return cost; }, get steps() { return steps; }, get rate() { return rate; }, get jumps() { return jumpN; },
@@ -172,8 +178,8 @@ export function pfTracker(R, opt = {}) {
       for (let j = lo; j <= hi; j++) A[j] = Math.abs(j - j0) * 0.01;
       best = j0; cost = 0.5; steps = 0; acc = 0; silN = 99; qzN = 0; wake = 0; hist.length = 0; ring.length = 0; own.length = 0; ownJ.length = 0; rel = 0; relCand = -1; relN = 0; quiet = 0;
     },
-    step(q) {
-      fr++; if (hi < lo) self.start(0);
+    step(q, h) {
+      fr++; hint = h == null || opt.hint === false ? -1 : h; if (hi < lo) self.start(0);
       if (q.sil) { if (++quiet >= 50) free = FREE; } else { quiet = 0; if (free > 0) free--; }   // 2.5초 넘게 조용했으면 그 뒤 10초는 멀리도 쉽게 다시 찾음
       if (q.sil) {
         silN++;
@@ -212,10 +218,11 @@ export function pfTracker(R, opt = {}) {
       if (!q.sil) { ring.push(q); own.push(dd); ownJ.push(bj); if (ring.length > RW) { ring.shift(); own.shift(); ownJ.shift(); } }
       const ownC = ring.length === RW ? own.reduce((a, x) => a + x, 0) / RW : 0;
       if (opt.reloc !== false && ++rel >= 20 && ring.length === RW) {
-        rel = 0; const f = pfSearch(R, ring, L0, L2);
-        const far = !!f && Math.abs(f.j - bj) > FAR && free <= 0;
+        rel = 0; const f = pfSearch(R, ring, L0, L2, hint, HP, HS);
+        const toD = hint >= 0 && !!f && Math.abs(f.j - hint) <= FAR, back = hint >= 0 && !!f && f.j < hint - FAR;   // 423번 ②·③
+        const far = !!f && Math.abs(f.j - bj) > FAR && free <= 0 && !toD;
         let weak = 0; if (far) { for (const x of ownJ) if (R.sil[x] || WK && WK[x]) weak++; weak /= ownJ.length; }
-        const strict = far && ownC <= 0.62;
+        const strict = far && (ownC <= 0.62 || back);
         if (f && !(far && weak > 0.5) && f.c < ownC - (strict ? MARGIN : 0.1) && Math.abs(f.j - bj) > 40) {
           relN = relCand >= 0 && Math.abs(f.j - relCand) < 30 ? relN + 1 : 1; relCand = f.j;
           if (relN >= (strict ? NEED : 2)) { self.start(f.j, 6); relCand = -1; relN = 0; jumpN++; if (strict) { hold = HOLD; cost = Math.max(cost, 0.51); } return best; }
@@ -242,10 +249,13 @@ export function pfTracker(R, opt = {}) {
 //   ⑥ 422번(달빛항해 유튜브 공연 — 처음 1분에 자리를 잘못 잡아 15초 넘게 늦은 뒤 끝까지 못 따라잡음): 따라가기가 15초(far) 넘게 앞서 있어도
 //      지난 sw칸(10초) 동안 끊김 없이 고르게 나아가고(1초마다 -10~+50칸, 평균 0.6~1.6배) 평균 cost < sc(0.5)이면 fast배로 미끄러지듯 따라잡음
 //      — 멀리 건너뛴 직후(다시 찾기)의 자리는 10초가 지나야 믿음. 뒤로는 그대로 안 감
+//   423번 빠르기: 따라가기가 마커와 맞을 때(자신 있고 lim칸 안)만 따라가기가 잰 빠르기를 쓰고, 아닐 때는 마지막으로 맞을 때의 빠르기(처음은 opt.rate, 없으면 곡 설정 빠르기 base)
+//      — 엉뚱한 곳(85마디쯤)에서 잰 빠르기로 마커가 0.8배로 느려지지 않게. opt.keep === false면 예전처럼 늘 따라가기 빠르기
 export function pfSteady(R, opt = {}) {
   const PULL = opt.pull ?? 40, LIM = opt.lim ?? 60, BOOST = opt.boost ?? 1, FAR = opt.far ?? 300, FAST = opt.fast ?? 3, FN = opt.farN ?? 10, WAIT = opt.wait ?? 200, C1 = opt.c1 ?? 0.5, C2 = opt.c2 ?? 0.62, FD = opt.fd ?? 1, BAND = opt.band ?? 0, BASE = opt.base ?? 1;
-  const SW = opt.sw ?? 200, SC = opt.sc ?? 0.5, hj = [], hc = [];
-  let d = null, fn = 0, wn = 0, quiet = 0;
+  const SW = opt.sw ?? 200, SC = opt.sc ?? 0.5, hj = [], hc = [], KEEP = opt.keep !== false;
+  const band = r => BAND > 0 ? Math.max(BASE * (1 - BAND), Math.min(BASE * (1 + BAND), r)) : r;
+  let d = null, fn = 0, wn = 0, quiet = 0, rk = null, ru = BASE;
   // ⑥ 소리 자리가 sw칸 동안 끊김 없이 고르게 나아갔는가
   const steadyNow = () => {
     if (hj.length < SW) return false;
@@ -255,12 +265,14 @@ export function pfSteady(R, opt = {}) {
   };
   const self = {
     get pos() { return d == null ? 0 : Math.round(d); },
-    start(j) { d = Math.max(0, Math.min(R.n - 1, j)); fn = 0; wn = 0; quiet = 0; hj.length = 0; hc.length = 0; },
+    get rate() { return ru; },   // 423번: 마커가 지금 쓰는 바탕 빠르기(아래 막대 빠르기 표시)
+    start(j) { d = Math.max(0, Math.min(R.n - 1, j)); fn = 0; wn = 0; quiet = 0; hj.length = 0; hc.length = 0; rk = opt.rate > 0 ? band(opt.rate) : null; ru = rk ?? BASE; },
     step(j, cost, sil, rate) {
       if (d == null) d = j;
       const e = j - d, conf = cost < C1; rate = rate || 1;
-      if (BAND > 0) rate = Math.max(BASE * (1 - BAND), Math.min(BASE * (1 + BAND), rate));   // 418번: 바탕 빠르기는 곡 설정 빠르기(× 연습 빠르기 BASE)의 ±BAND 안 — 앱은 0.2(늘봄 녹음 셋에서 ±10~30% 모두 결과 같음, 엉뚱하게 빨라지거나 느려지지 않게)
-      quiet = sil ? quiet + 1 : 0;
+      rate = band(rate);   // 418번: 바탕 빠르기는 곡 설정 빠르기(× 연습 빠르기 BASE)의 ±BAND 안 — 앱은 0.2(늘봄 녹음 셋에서 ±10~30% 모두 결과 같음, 엉뚱하게 빨라지거나 느려지지 않게)
+      if (KEEP) { if (conf && Math.abs(e) <= LIM && !sil) rk = rate; else rate = rk ?? BASE; }   // 423번
+      ru = rate; quiet = sil ? quiet + 1 : 0;
       if (SW > 0 && !sil) { hj.push(j); hc.push(cost); if (hj.length > SW) { hj.shift(); hc.shift(); } }
       fn = e > LIM && e <= FAR ? (cost < C2 ? fn + 1 : Math.max(0, fn - FD)) : 0;
       wn = conf && e < -LIM ? wn + 1 : (e < -LIM ? wn : 0);
