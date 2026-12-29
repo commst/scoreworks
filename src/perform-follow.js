@@ -260,8 +260,9 @@ export function pfTracker(R, opt = {}) {
 export function pfSteady(R, opt = {}) {
   const PULL = opt.pull ?? 40, LIM = opt.lim ?? 60, BOOST = opt.boost ?? 1, FAR = opt.far ?? 300, FAST = opt.fast ?? 3, FN = opt.farN ?? 10, WAIT = opt.wait ?? 200, C1 = opt.c1 ?? 0.5, C2 = opt.c2 ?? 0.62, FD = opt.fd ?? 1, BAND = opt.band ?? 0, BASE = opt.base ?? 1;
   const SW = opt.sw ?? 200, SC = opt.sc ?? 0.5, SC2 = opt.sc2 ?? 0.6, F2 = opt.far2 ?? 1200, UP = opt.up ?? 1, WMAX = opt.wmax ?? 140, hj = [], hc = [], KEEP = opt.keep !== false;
+  const SM = opt.smooth ?? 0, EF = opt.ef ?? 0, VMAX = opt.vmax ?? 0, VMIN = opt.vmin ?? 0;
   const band = r => BAND > 0 ? Math.max(BASE * (1 - BAND), Math.min(BASE * (1 + BAND), r)) : r;
-  let d = null, fn = 0, wn = 0, quiet = 0, rk = null, ru = BASE;
+  let d = null, fn = 0, wn = 0, quiet = 0, rk = null, ru = BASE, vp = null, es = null;
   // ⑥ 소리 자리가 sw칸 동안 끊김 없이 고르게 나아갔는가
   const steadyNow = e => {
     if (hj.length < SW) return false;
@@ -272,25 +273,32 @@ export function pfSteady(R, opt = {}) {
   const self = {
     get pos() { return d == null ? 0 : Math.round(d); },
     get rate() { return ru; },   // 423번: 마커가 지금 쓰는 바탕 빠르기(아래 막대 빠르기 표시)
-    start(j) { d = Math.max(0, Math.min(R.n - 1, j)); fn = 0; wn = 0; quiet = 0; hj.length = 0; hc.length = 0; rk = opt.rate > 0 ? band(opt.rate) : null; ru = rk ?? BASE; },
+    start(j) { d = Math.max(0, Math.min(R.n - 1, j)); fn = 0; wn = 0; quiet = 0; hj.length = 0; hc.length = 0; rk = opt.rate > 0 ? band(opt.rate) : null; ru = rk ?? BASE; vp = null; es = null; },
     step(j, cost, sil, rate) {
       if (d == null) d = j;
-      const e = j - d, conf = cost < C1; rate = rate || 1;
+      const e0 = j - d, conf = cost < C1; rate = rate || 1;
+      es = EF > 0 && es != null && Math.abs(e0 - es) < 200 ? es + EF * (e0 - es) : e0; const e = es;
       rate = band(rate);   // 418번: 바탕 빠르기는 곡 설정 빠르기(× 연습 빠르기 BASE)의 ±BAND 안 — 앱은 0.2(늘봄 녹음 셋에서 ±10~30% 모두 결과 같음, 엉뚱하게 빨라지거나 느려지지 않게)
       if (KEEP) { if (conf && Math.abs(e) <= LIM && !sil) rk = rate; else rate = UP && e > LIM && e <= F2 ? Math.max(rk ?? BASE, BASE) : rk ?? BASE; }   // 423번
       ru = rate; quiet = sil ? quiet + 1 : 0;
       if (SW > 0 && !sil) { hj.push(j); hc.push(cost); if (hj.length > SW) { hj.shift(); hc.shift(); } }
       fn = e > LIM && e <= FAR ? (cost < C2 ? fn + 1 : Math.max(0, fn - FD)) : 0;
       wn = conf && e < -LIM ? wn + 1 : (e < -LIM ? wn : 0);
-      let v = rate;
-      if (sil && quiet > 6 && !R.sil[Math.min(R.n - 1, Math.round(d))]) v = 0;   // ⑤
+      let v = rate; const hold = sil && quiet > 6 && !R.sil[Math.min(R.n - 1, Math.round(d))];
+      if (hold) v = 0;   // ⑤
       else if (conf && Math.abs(e) <= LIM) v = rate + Math.max(-rate, Math.min(rate * BOOST, e / PULL));   // ②
       else if (fn >= FN) v = Math.min(rate * FAST, rate + e / PULL);   // ③
       else if (e > FAR && SW > 0 && steadyNow(e)) v = rate * FAST;   // ⑥ 422번
       else if (e < -LIM && (!WMAX || e >= -WMAX) && wn > 0 && wn <= WAIT) v = 0;   // ④
       else if (!conf && e < -rate * 20 && e >= -LIM) v = rate * 0.5;   // 자신 없고 1초 넘게 앞섬: 천천히
+      if (SM > 0) {   // 시험: 고르게 — 빠르기는 한 칸에 rate×SM까지만 바뀜(멈춤 ⑤는 4배 빨리 줄임), VMIN~VMAX배 안
+        if (VMAX > 0) v = Math.min(v, rate * VMAX);
+        if (VMIN > 0 && !hold) v = Math.max(v, rate * VMIN);
+        if (vp != null) { const A = rate * SM; v = vp + Math.max(-A * (hold ? 4 : 1), Math.min(A, v - vp)); }
+        vp = v = Math.max(0, v);
+      }
       d = Math.min(R.n - 1, d + Math.max(0, v));
-      return Math.round(d);
+      return SM > 0 ? d : Math.round(d);
     },
   };
   return self;

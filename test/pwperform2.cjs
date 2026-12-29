@@ -45,7 +45,21 @@ const enter = async p => { const vis = await p.evaluate(() => { const b = docume
   ok(!hl.hid && /rgba\(0, 0, 0, 0\)|transparent/.test(hl.bg) && hl.ol === 'none', `지금 마디 = 칠하지 않음(${hl.bg})`);
   ok(hl.ms.length >= 10 && hl.ms.length === hl.mk && hl.staves === hl.mk, `총보: 악기 오선마다 마커(${hl.ms.length}개, 줄 ${hl.lines})`);
   ok(hl.ms.every(m => /rgb\(52, 70, 168\)/.test(m.c) && m.w <= 14.5 && m.h <= 10.5 && m.op === '1'), `작은 쪽빛 마커(${hl.ms[0] && hl.ms[0].w.toFixed(1)}×${hl.ms[0] && hl.ms[0].h.toFixed(1)}px)`);
-  ok(hl.ms.every(m => Math.abs(m.cx - hl.cx) < 6), `마커가 마디 가운데(어긋남 최대 ${Math.max(...hl.ms.map(m => Math.abs(m.cx - hl.cx))).toFixed(1)}px, 마디 폭 ${Math.round(hl.bw)}px)`);
+  // 427번(사용자 12-29 '마커를 휙휙 움직이지 말고 마디 따라 템포에 맞춰 천천히, 끊어지지 않게'): 마디 안을 시간 비율(f)대로 지나감 — 첫 박 자리 ~ 마디선 앞
+  const mkAt = () => p.evaluate(() => { const e = document.getElementById('pfHl'), a = e.getBoundingClientRect(), P = window.__pf.PF, r = P.V.rects[window.__pf.order()[P.pos.i]], W = r.x1 - r.x0;
+    return [...e.querySelectorAll('.pf-mk')].map((x, j) => { const b = x.getBoundingClientRect(), m = r.mk[j]; return { cx: b.left + b.width / 2, ex: a.left + (m.xa + (m.xb - m.xa) * Math.min(1, P.pos.f) - r.x0) / W * a.width, a: a.left + (m.xa - r.x0) / W * a.width, b: a.left + (m.xb - r.x0) / W * a.width }; }); });
+  await p.waitForTimeout(250); let mk5 = await mkAt();
+  ok(mk5.every(m => Math.abs(m.cx - m.ex) < 2 && m.cx > m.a + 4 && m.cx < m.b - 4), `f 0.5 → 마커가 마디 안 첫 박 ~ 마디선 사이 가운데(어긋남 최대 ${Math.max(...mk5.map(m => Math.abs(m.cx - m.ex))).toFixed(1)}px, 마디 폭 ${Math.round(hl.bw)}px)`);
+  await p.evaluate(() => window.__pf.setPos(3, 0.1)); await p.waitForTimeout(250); const mk1 = await mkAt();
+  await p.evaluate(() => window.__pf.setPos(3, 0.55)); await p.waitForTimeout(40); const mkMid = await mkAt(); await p.waitForTimeout(250); const mk9 = await mkAt();
+  ok(mk1.every((m, j) => mk9[j].cx - m.cx > (m.b - m.a) * 0.35 && Math.abs(m.cx - m.ex) < 2), `f 0.1 → 0.55: 모든 오선 마커가 함께 오른쪽으로(${Math.round(mk1[0].cx)} → ${Math.round(mk9[0].cx)}px)`);
+  ok(mk1.every((m, j) => mkMid[j].cx > m.cx + 1 && mkMid[j].cx < mk9[j].cx - 1), `같은 마디 안에서는 건너뛰지 않고 이어서 움직임(0.04초 뒤 ${Math.round(mkMid[0].cx)}px — 사이)`);
+  await p.evaluate(() => window.__pf.setPos(4, 0)); await p.waitForTimeout(30); const mkN = await mkAt();
+  ok(mkN.every(m => Math.abs(m.cx - m.ex) < 2), '다음 마디로 바뀌면 거꾸로 미끄러지지 않고 바로 그 마디 첫 박 자리');
+  await p.evaluate(() => { const P = window.__pf.PF; P.src = 'hand'; window.__pf.setPos(3, 0.9); }); await p.waitForTimeout(250);
+  const hm = await p.evaluate(() => { const e = document.getElementById('pfHl'), a = e.getBoundingClientRect(), P = window.__pf.PF, r = P.V.rects[window.__pf.order()[P.pos.i]]; return [...e.querySelectorAll('.pf-mk')].map((x, j) => { const b = x.getBoundingClientRect(); return Math.abs(b.left + b.width / 2 - (a.left + (r.mk[j].x - r.x0) / (r.x1 - r.x0) * a.width)); }); });
+  ok(hm.every(d => d < 2), `직접 넘기기는 예전처럼 마디 가운데(412번 — 어긋남 최대 ${Math.max(...hm).toFixed(1)}px)`);
+  await p.evaluate(() => { const P = window.__pf.PF; P.src = 'beat'; window.__pf.setPos(3, 0.5); }); await p.waitForTimeout(250);
   ok(hl.ms.every((m, i) => !i || m.bot - hl.ms[i - 1].bot > 4), '마커가 위에서 아래로 오선마다 따로');
   const shy = await p.evaluate(() => { const pf = document.getElementById('pf'), o = pf.dataset.st; pf.dataset.st = 'unsure'; const v = getComputedStyle(document.querySelector('#pfHl .pf-mk')).opacity; pf.dataset.st = o; return v; });
   ok(+shy < 0.5, `자신 없음이면 마커 흐리게(${shy})`);
