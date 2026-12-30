@@ -30,7 +30,7 @@ let pages = 66; try { const m = /\/Count (\d+)/.exec(fs.readFileSync(__dirname +
     ok(nm + ': 차례가 두 줄 안', st.rows <= 2, 'rows ' + st.rows);
     ok(nm + ': 첫 묶음은 악보 올리기부터', st.dts[0].startsWith('악보 올리기'), st.dts[0]);
     ok(nm + ': 새 항목 구간 고르기·음 고치기', st.dts.some(t => t.startsWith('구간 반복 · 구간 고르기')) && st.dts.some(t => t.startsWith('음 고치기 (편집)')), '');
-    ok(nm + ': 항목 25개', st.dts.length === 25, st.dts.length);   // 367번 21개 + 그 뒤 더한 항목(연주모드·악보 보관함·화면 색 테마 등)
+    ok(nm + ': 항목 26개', st.dts.length === 26, st.dts.length);   // 367번 21개 + 그 뒤 더한 항목(연주모드·악보 보관함·화면 색 테마 등)
     ok(nm + ': 설명서 쪽 링크 ' + st.links.length + '개 — 모두 manual.pdf#page=1~' + pages, st.links.length >= 15 && st.links.every(h => { const m = /manual\.pdf#page=(\d+)$/.exec(h); return m && +m[1] >= 1 && +m[1] <= pages; }), st.links.join(' '));
     ok(nm + ': 옆으로 넘치지 않음', !st.over);
     await p.click('.hp-go[data-hp="hp-edit"]'); await p.waitForFunction(() => { const h = document.getElementById('hp-edit'), t = h.getBoundingClientRect().top; const ok = Math.abs(t - (window.__t367 ?? 1e9)) < 1; window.__t367 = t; return ok; }, null, { polling: 150, timeout: 5000 }).catch(() => {});   // 부드럽게 굴러가는 것이 멈출 때까지
