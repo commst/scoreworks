@@ -192,10 +192,11 @@ export function renderPlan(bars, order, opts) {
   const resets = rows.map(r => { const i = bars.findIndex(b => b.number >= r.start); return i < 0 ? bars.length : i; });
   const ritF = opts.ritF || 0.8, accF = opts.accF || 1.2;
   // 마디 안 시간: rit./accel.이 있으면 마디를 잘게 나눠 적분
-  const clock = (bi, L, s) => {
-    if (!tempoItems) return w => w * s;
+  // 442번: opts.passTempo(마디, 차례) → 그 차례에만 있는 rit.·accel.(연변목가 '반복후 2ND TIME 때 약간 RIT') 또는 null
+  const clock = (bi, L, s, xt) => {
+    if (!tempoItems && !xt) return w => w * s;
     const N = 32, cum = new Float64Array(N + 1);
-    for (let k = 0; k < N; k++) cum[k + 1] = cum[k] + (L / N) * s / tempoFactorAt(tempoItems, bi + (k + 0.5) / N, resets, ritF, accF);
+    for (let k = 0; k < N; k++) cum[k + 1] = cum[k] + (L / N) * s / ((tempoItems ? tempoFactorAt(tempoItems, bi + (k + 0.5) / N, resets, ritF, accF) : 1) * (xt ? tempoFactorAt(xt, bi + (k + 0.5) / N, [], ritF, accF) : 1));
     return w => { const x = Math.max(0, Math.min(N, w / L * N)), k = Math.min(N - 1, Math.floor(x)); return cum[k] + (cum[k + 1] - cum[k]) * (x - k); };
   };
   // 300번(사용자 12-08: 악센트·점점 크게/작게가 이상하게 들림 → 플랫하게): opts.expr이 참일 때만 악센트(>)를 세게·꺾쇠(< >)·cresc.·dim.을 살린다.
@@ -243,8 +244,9 @@ export function renderPlan(bars, order, opts) {
   }
   // passAt: 마디마다 연주 순서에서 몇 번째로 나오는지 (MusicXML time-only 붙임줄: 그 회차에만 이음)
   order.forEach((bi, k) => {
-    const b = bars[bi], s = spw(b.number), L = b.barLen.v, clk0 = clock(bi, L, s);
-    const pass = passAt[k];
+    const b = bars[bi], s = spw(b.number), L = b.barLen.v, pass = passAt[k], clk0 = clock(bi, L, s, opts.passTempo ? opts.passTempo(bi, pass) : null);
+    // 442번: opts.passLvl(줄, 마디, 차례, 자리) — '1st time mf / 2nd time cresc f'처럼 차례마다 다른 셈여림. 없으면 null
+    const passLv = e => opts.useLvl && opts.passLvl ? opts.passLvl(e.line, bi, pass, e.t.v / L) : null;
     const tied = e => !!e.tie && (!e.tieTimes || e.tieTimes.includes(pass));
     // 마디 가운데 음의 늘임표(fermataT): 그 음을 늘이고 뒤 음들을 그만큼 늦춘다 (마디 끝 늘임표는 아래에서 따로)
     const fbeat = opts.fermata == null ? 2 : +opts.fermata;
@@ -297,7 +299,7 @@ export function renderPlan(bars, order, opts) {
             continue;
           }
         }
-        let dl = opts.useLvl && e.lvl != null ? lvlOf(e, bi, L) / 0.75 : dynAt(bi + e.t.v / L);
+        const pl = passLv(e); let dl = pl != null ? pl / 0.75 : opts.useLvl && e.lvl != null ? lvlOf(e, bi, L) / 0.75 : dynAt(bi + e.t.v / L);
         let tsH = ts;
         if (e.ten && opts.stacc !== false) dl *= 1.06;   // 테누토: 조금 무게 있게 (길이는 원래대로 꽉)
         if (opts.human) {   // 세기 ±6%, 박 사이 음은 조금 여리게, 치는 때 ±8ms (첫 음은 그대로 두어 카운트인과 어긋나지 않게)
@@ -335,7 +337,7 @@ export function renderPlan(bars, order, opts) {
       if (!key || key === 'off' || lg <= 0) continue;
       let ts = cur + clk(e.t.v);
       { const pd = (e.sus || e.dur).v; marks.push({ t: ts, e: ts + (e.t.v + pd <= L + 1e-9 ? clk(e.t.v + pd) - clk(e.t.v) : pd * s), bi, line: e.line, x: e.x, ev: e }); }
-      let dl = (opts.useLvl && e.lvl != null ? lvlOf(e, bi, L) / 0.75 : dynAt(bi + e.t.v / L)) * lg;
+      const pl = passLv(e); let dl = (pl != null ? pl / 0.75 : opts.useLvl && e.lvl != null ? lvlOf(e, bi, L) / 0.75 : dynAt(bi + e.t.v / L)) * lg;
       let sh = 0;
       if (e.ten && opts.stacc !== false) dl *= 1.08;   // 타악 테누토: 조금 세게
       if (key === '꽹과리' && e.xh) key = '꽹과리막음';

@@ -9,7 +9,7 @@ for (const f of process.argv.slice(2)) {
   for (const id of ids) {
     const r = B.analyzeLine(s, id), n = k => r.bars[k]?.number;
     if (first) { first = 0; console.log('  순서', (r.order || (B.playbackOrder ? B.playbackOrder(r.bars, { repeats: true }) : [])).map(n).reduce((a, k) => { const l = a[a.length - 1]; if (l && l[1] + 1 === k) l[1] = k; else a.push([k, k]); return a; }, []).map(x => x.join('-')).join(' ')); }
-    for (const w of r.marks?.words || []) if (/time|번째|반복/i.test(w.text)) {
+    for (const w of r.marks?.words || []) if (/time|번째|반복|\b[12]x\b|처음|나중|회째|두번|한번|tacet|ossia/i.test(w.text)) {
       const k = Math.floor(w.p0), bs = []; for (let i = Math.max(0, k - 1); i < k + 7 && r.bars[i]; i++) bs.push(n(i) + (r.bars[i].events.length ? '♪' : '·') + r.bars[i].events.length);
       console.log('  ', id == null ? '-' : id + ' ' + (s.lines[id].name || s.lines[id].label || ''), '|', n(k), (w.p0 - k).toFixed(2), JSON.stringify(w.text), w.ln ? w.ln.map(x => n(Math.floor(x)) + "+" + (x % 1).toFixed(2)).join("~") : "선없음", B.timeWord(w.text), '|', bs.join(' '));
     }

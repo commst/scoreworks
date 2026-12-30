@@ -3085,6 +3085,25 @@ export function timeWord(t) {
   return +(m[1] || m[3]) || { first: 1, second: 2, third: 3, '첫': 1, '두': 2, '세': 3 }[(m[2] || m[3]).toLowerCase()] || 0;
 }
 
+// 442번: 도돌이 차례마다 다르게 하라는 글자 — '1st time----mf /2nd time cresc--f'(월광 86마디)·'*반복후 2ND TIME 때 약간 RIT.....*'(연변목가 118마디)
+//  → [{ n: 차례, from: 처음 셈여림|null, dir: 1 점점 크게·-1 점점 작게·0, to: 끝 셈여림|null, tempo: 'rit'|'accel'|null }]. 어떻게 하라는지 적지 않은 글자('반복시는 f,p 를 조절할것')는 []
+export function timeDirs(t) {
+  const s = t || '', out = [], at = []; if (timeWord(s)) return out;
+  const re = /([1-9])\s*(?:st|nd|rd|th)\s*\.?\s*time|(first|second|third)\s+time|([1-9]|첫|두|세)\s*번째/ig; let m;
+  while ((m = re.exec(s))) at.push([+(m[1] || m[3]) || { first: 1, second: 2, third: 3, '첫': 1, '두': 2, '세': 3 }[(m[2] || m[3]).toLowerCase()], re.lastIndex, m.index]);
+  at.forEach(([n, a], i) => {
+    const seg = s.slice(a, i + 1 < at.length ? at[i + 1][2] : s.length), d = { n, from: null, dir: 0, to: null, tempo: null }, tk = /(cresc|decresc|dim)[a-z]*|(rit|rall|accel)[a-z]*|([a-z]+)|점점\s*(세게|크게|여리게|작게|느리게|빠르게)/ig; let q;
+    while ((q = tk.exec(seg))) {
+      const w = (q[4] || '').trim();
+      if (q[1] || /세게|크게|여리게|작게/.test(w)) d.dir = /^cresc/i.test(q[1] || '') || /세게|크게/.test(w) ? 1 : -1;
+      else if (q[2] || w) d.tempo = /accel/i.test(q[2] || '') || w === '빠르게' ? 'accel' : 'rit';
+      else { const L = DYN_LEVEL[q[3].toLowerCase()]; if (L != null) { if (d.dir) d.to = L; else d.from = L; } }
+    }
+    if (d.from != null || d.dir || d.tempo) out.push(d);
+  });
+  return out;
+}
+
 // 악상기호 위치를 마디 번호 축(0부터, 소수 = 마디 안 위치)으로 바꾼다
 export function resolveMarks(measures, marks) {
   const P = q => {

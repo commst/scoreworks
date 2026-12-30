@@ -10,6 +10,7 @@ const CASES = {
   '5a5e4c8e': ['달빛항해 예전 총보(2nd Time)', [[0, '소금', 1, 4, 0, 1], [1, '대금', 1, 4, 0, 1], [4, '해금', 1, 4, 0, 1], [9, '거문고', 1, 4, 0, 1], [10, '양금', 1, 4, 0, 1], [4, '해금', 9, 12, 0, 1], [6, '대아쟁', 9, 12, 0, 1], [10, '양금', 9, 12, 0, 1], [2, '피리', 9, 12, 1, 1], [4, '해금', 121, 128, 1, 1]]],
   '2bc31eef': ['월광 총보', [[0, '소금', 16, 17, 0, 1], [1, '대금', 16, 17, 0, 1], [5, '해금', 16, 17, 1, 1], [1, '대금', 86, 93, 0, 1], [2, '피리', 86, 93, 0, 1], [0, '소금', 86, 93, 1, 1], [19, '대고', 86, 91, 1, 1], [19, '대고', 92, 93, 0, 1], [5, '해금', 138, 141, 0, 1], [1, '대금', 142, 148, 0, 1], [2, '피리', 143, 148, 0, 1], [4, '태평소', 142, 148, 1, 0], [8, '양금', 142, 148, 0, 1], [5, '해금', 142, 148, 1, 1], [4, '태평소', 179, 194, 0, 1], [8, '양금', 179, 194, 0, 1], [18, '심벌', 179, 194, 0, 1], [0, '소금', 179, 194, 1, 1]]],
   '440699f9': ['홀로아리랑 총보', [[2, '대금', 10, 25, 0, 1], [2, '대금', 26, 41, 1, 1], [2, '대금', 1, 9, 1, null]]],
+  '52271c34': ['연변목가 총보', []],
   '047aeebe': ['월광 대금 파트보', [['p', '대금', 9, 10, 0, 1], ['p', '대금', 79, 86, 0, 1], ['p', '대금', 135, 141, 0, 1]]],
 };
 (async () => {
@@ -37,6 +38,14 @@ const CASES = {
     await play(); let r = await count('play', L);
     L.forEach(([l, n, a, z, w1, w2], i) => { const [c1, c2] = r.rows[i], good = (c, w) => w == null ? true : c != null && (w ? c > 0 : c === 0); ok(good(c1, w1) && good(c2, w2), `${n} ${a}~${z}마디: 첫 번째 ${c1}음(${w1 ? '소리' : '쉼'}), 두 번째 ${c2}음${w2 == null ? '' : w2 ? '(소리)' : '(쉼)'}`); });
     if (pre === '047aeebe') ok(['79/1', '86/1'].every(k => r.rest.includes(k)) && !r.rest.includes('79/2'), '파트보만 열면 첫 번째 차례는 쉬는 마디로 셈(쉬는 마디 박 짚기)');
+    // 442번: 차례마다 다른 셈여림·빠르기
+    const lvl = (l, n, k) => p.evaluate(([l, n, k]) => { const pl = window.__st.rendered.plan, B = pl.barTimes; let c = 0, i = -1; B.forEach((b, j) => { if (b.number === n && ++c === k) i = j; }); if (i < 0) return null; const a = B[i].abs - 0.02, z = i + 1 < B.length ? B[i + 1].abs - 0.02 : Infinity, g = pl.notes.filter(x => x.line === l && x.t >= a && x.t < z).map(x => x.gain); return g.length ? g.reduce((q, w) => q + w, 0) / g.length : null; }, [String(l), n, k]);
+    if (pre === '2bc31eef') for (const [l, nm] of [[0, '소금'], [5, '해금'], [9, '가야금 윗줄'], [10, '가야금 아랫줄'], [11, '거문고']]) {
+      const a = await lvl(l, 86, 1), z = await lvl(l, 93, 1), a2 = await lvl(l, 86, 2), z2 = await lvl(l, 93, 2), nx = await lvl(l, 94, 1), R = x => x == null ? '-' : x.toFixed(2);
+      ok(Math.abs(z / a - 1) < 0.1 && Math.abs(a2 / a - 1) < 0.1 && z2 / z > 1.1 && (nx == null || nx / z > 1.1), `${nm} 86~93마디: 첫 번째 ${R(a)}→${R(z)}(mf 그대로), 두 번째 ${R(a2)}→${R(z2)}(커져서 f), 94마디 ${R(nx)}`);
+    }
+    if (pre === '52271c34') { const d = await p.evaluate(() => { const B = window.__st.rendered.plan.barTimes, o = {}; B.forEach((b, i) => { if ([117, 118].includes(b.number)) (o[b.number] = o[b.number] || []).push(B[i + 1].abs - b.abs); }); return o; });
+      ok(Math.abs(d[117][0] - d[117][1]) < 1e-6 && d[118][1] > d[118][0] * 1.05, `118마디는 두 번째에만 느려짐(${d[118].map(x => x.toFixed(2))}초), 117마디는 그대로(${d[117].map(x => x.toFixed(2))}초)`); }
     if (pre === '6a8c363c') {
       // MIDI: 트랙마다 첫 음(15/8 네 마디 = 15×240×4 = 14400틱)
       const [dl] = await Promise.all([p.waitForEvent('download'), p.evaluate(() => document.getElementById('exportMidiBtn').click())]), mb = fs.readFileSync(await dl.path()), first = {};
