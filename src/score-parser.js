@@ -2416,13 +2416,35 @@ export function parseScore(pages, opts = {}) {
       return dn != null && staves[dn].top - yy <= 45 ? dn : null;
     };
 
+    // 441번: '2nd time only'·'1st time only' 글자에 딸린 선(점선·실선)의 처음과 끝 — 선이 글자 앞(그 앞 마디)에서 시작하는 악보가 많음(월광 총보 17·139·142마디).
+    // 재생이 도돌이의 어느 차례에 쉴지 정할 때 씀(앱 timeOnlySkip). 선이 없으면 null
+    const timeSpan = (r, x0) => {
+      const cy = r.y - (r.size || 10) * 0.3, flat = segs.filter(s => Math.abs(s.y1 - s.y0) < 0.6 && s.x1 - s.x0 > 1.5 && Math.abs((s.y0 + s.y1) / 2 - cy) < 11 && !staves.some(q => (s.y0 + s.y1) / 2 > q.top - 1 && (s.y0 + s.y1) / 2 < q.bottom + 1));
+      const grow = (x, y, dir, gap) => {   // 글자 끝에서 한쪽으로 이어지는 토막을 따라감(토막 길이 3개 넘거나 20pt 넘게 이어질 때만 — 덧줄 하나는 아님)
+        let end = x, n = 0, len = 0;
+        for (;;) {
+          const s = flat.filter(q => (dir > 0 ? q.x1 > end + 0.5 && q.x0 - end < gap : q.x0 < end - 0.5 && end - q.x1 < gap) && (y == null || Math.abs((q.y0 + q.y1) / 2 - y) < 0.8))
+            .sort((p, q) => dir > 0 ? p.x0 - q.x0 : q.x1 - p.x1)[0];
+          if (!s) break;
+          y = (s.y0 + s.y1) / 2; end = dir > 0 ? s.x1 : s.x0; n++; len += s.x1 - s.x0; gap = 14;
+        }
+        return n >= 3 || len > 20 ? end : null;
+      };
+      const l = grow(x0, null, -1, 24), e = grow(r.x1, null, 1, 24);
+      return l == null && e == null ? null : { a: posAt(l == null ? x0 : l + 1), b: posAt(e == null ? r.x1 : e - 1) };
+    };
+
     // 300번: 두 오선 사이 글자 — 가장 가까운 오선이 위 오선(글자가 그 아래)이고 그 마디에 음표 머리가 하나도 없는데(쉼) 바로 아래 오선(같은 단, 45pt 안)에는
     // 있으면 아래 오선 것(연주 지시는 그 악기 오선 위에 적음). 프론티어 121마디 '(꽹가리채의 대 부분으로 연주)'·달빛항해 65마디 '<꽹과리>'가 쉬는 장구 줄로 가던 것
     const HEADS_W = new Set([HEAD_FILLED, HEAD_HALF, HEAD_WHOLE]);
     const restOwnerBelow = (r, yy) => {
       const near = staffOf(yy); if (near == null || !sgOf || yy <= staves[near].bottom) return null;
       let dn = null; staves.forEach((s, i) => { if (s.top > yy && (dn == null || s.top < staves[dn].top)) dn = i; });
-      if (dn == null || dn === near || sysOf(dn) !== sysOf(near) || staves[dn].top - yy > 45) return null;
+      if (dn == null || dn === near || staves[dn].top - yy > 45) return null;
+      if (sysOf(dn) !== sysOf(near)) {   // 441번: 파트보에서 쉬는 단과 다음 단 사이에 적은 'N time only'는 음이 있는 다음 단 것(월광 대금 파트보 135마디)
+        const hd = i => sgOf(i).some(g => HEADS_W.has(g.code) && g.ox >= r.x0 - 60 && g.ox <= r.x1 + 60);
+        return timeWord(r.text) && !hd(near) && hd(dn) ? dn : null;
+      }
       const m = sm.find(q => r.x0 + 1 < q.x1); if (!m) return null;
       // 같은 글자를 오선마다 적은 악보: 글자와 위 오선 사이 간격이 일정하면(오선 아래에 적음 — 월광 8마디 'intro tempo rubato') 위 오선 것,
       // 아래 오선 사이 간격이 일정하면(오선 위에 적음 — 월광 16마디 '서정적으로') 아래 규칙대로
@@ -2480,7 +2502,7 @@ export function parseScore(pages, opts = {}) {
       // (파트보에서 단 아래에 적은 '약간 accel'이 다음 단 첫 마디로 가던 문제)
       // 그 밖의 연주 지시 글자(pizz.·arco·div.·SOLO·빠르게·여유있게 등): 소리에는 쓰지 않고 MusicXML 내보내기에 글자로 옮긴다.
       // 숫자·쪽 번호·연습 번호(대문자 한 글자)·이 줄에서 먼 글자(제목·저작권 등)는 뺀다
-      const isWords = () => ownW && t.length >= 2 && t.length <= 40 && !(r.size > 13) && !/^[\d\s.,:;()~\-–/×x]+$/i.test(t) && !/^[A-Z](-\d+)?$/.test(t) && !/^[가-힣]$/.test(t)
+      const isWords = () => ownW && t.length >= 2 && t.length <= 40 && !(r.size > 13 && !timeWord(t)) && !/^[\d\s.,:;()~\-–/×x]+$/i.test(t) && !/^[A-Z](-\d+)?$/.test(t) && !/^[가-힣]$/.test(t)
         && !/작곡|편곡|작사|채보|composed|arranged|arr\.|\bby\b|lyrics|words|copyright|ⓒ|©/i.test(t) && !/^(cre|cres|sc\.?|esc\.?|resc\.?|dim|im\.?)$/i.test(t)
         && /[A-Za-z가-힣]{2}|[가-힣]/.test(t) && !/曲|^\s*-\s*\d+\s*-|-\s*\d+\s*-\s*$|[\u0080-\u00ff]{2,}|\.(tif|pdf|mus|musx|jpg|png)\b|\(score\)|_\d|관현악단|악단$|orchestra|ensemble|ㅡ/i.test(t)
         && !/^[A-G][#b♯♭]?(m|maj|min|dim|aug|sus)?\d*$/.test(t)   // 코드 이름 && !(typeof pi !== 'undefined' && pi === 0 && sysOf(si) === sysOf(0) && yy < tTop)   // 첫 쪽 첫 단 위(제목·작곡자)는 빼기
@@ -2489,7 +2511,8 @@ export function parseScore(pages, opts = {}) {
         // 굵게 보이려고 같은 글자를 겹쳐 두 번 찍은 PDF('세세'·'징징'): 거의 같은 자리의 같은 글자는 하나로
         let tw = t;
         if (r.g && r.g.length > 1) { const dd = r.g.filter((g, k) => !(k && g.code === r.g[k - 1].code && Math.abs(g.x0 - r.g[k - 1].x0) < Math.max(1.2, (g.x1 - g.x0) * 0.5))); if (dd.length < r.g.length) tw = dd.map(g => String.fromCodePoint(g.code)).join('').replace(/\s+/g, ' ').trim(); }
-        marks.push({ type: 'words', text: tw, a: at(tx + 1), above: yy < (st.top + st.bottom) / 2 });
+        const ln = timeWord(tw) ? timeSpan(r, tx) : null;
+        marks.push({ type: 'words', text: tw, a: at(tx + 1), above: yy < (st.top + st.bottom) / 2, ...(ln ? { ln } : {}) });
       };
       if (wordsOnly) { if (isWords()) pushWords(); else hit = false; }
       else if (/(^|[^A-Za-z])D\.\s?S\.?|^D\.?S\.?$|달\s*세뇨/.test(t)) { const m = mAt(r.x1 - 2); m.ds = true; addLabel(m, 'D.S.'); }
@@ -3054,6 +3077,14 @@ export function resolveBars(measures, systemNumbers = []) {
   return out;
 }
 
+// 441번: 도돌이의 한 차례에만 연주하라는 글자 — '2nd time only'·'2nd. time only'·'1st time only'·'2nd Time'(달빛항해 예전 판은 only 없이)·'양금 2nd Time'·'2번째에만' → 차례 번호, 아니면 0.
+//  '1st time----mf /2nd time cresc--f'(셈여림)·'반복후 2ND TIME 때 약간 RIT'처럼 다른 말이 섞인 글자는 0
+const TIME_ONLY = /^\(?\s*(?:[가-힣]{1,6}\s+)?(?:play\s+)?(?:([1-9])\s*(?:st|nd|rd|th)|(first|second|third))\s*\.?\s*time(?:\s+only)?\s*\.?[\s\-_–]*(?:solo)?\s*\)?$|^\(?\s*([1-9]|첫|두|세)\s*번째\s*(?:에만|만)\s*(?:연주)?\s*\)?$/i;
+export function timeWord(t) {
+  const m = TIME_ONLY.exec((t || '').trim()); if (!m) return 0;
+  return +(m[1] || m[3]) || { first: 1, second: 2, third: 3, '첫': 1, '두': 2, '세': 3 }[(m[2] || m[3]).toLowerCase()] || 0;
+}
+
 // 악상기호 위치를 마디 번호 축(0부터, 소수 = 마디 안 위치)으로 바꾼다
 export function resolveMarks(measures, marks) {
   const P = q => {
@@ -3065,7 +3096,7 @@ export function resolveMarks(measures, marks) {
   for (const k of marks) {
     if (k.type === 'dyn') dyn.push({ kind: 'mark', p0: P(k), level: k.level, label: k.label });
     else if (k.type === 'dramp') dyn.push({ kind: 'ramp', p0: P(k.a), p1: P(k.b), dir: k.dir, dashed: k.dashed, ...(k.hp ? { hp: true, p1d: P(k.b) } : {}) });   // p1d: 그린 꺾쇠의 실제 끝 (소리용 p1은 짧으면 2마디로 늘림)
-    else if (k.type === 'words') words.push({ p0: P(k.a), text: k.text, above: k.above });
+    else if (k.type === 'words') words.push({ p0: P(k.a), text: k.text, above: k.above, ...(k.ln ? { ln: [P(k.ln.a), P(k.ln.b)] } : {}) });   // ln: 'N time only' 글자에 딸린 선의 처음·끝(441번)
     else if (k.type === 'tramp') tempo.push({ kind: k.kind, p0: P(k.a), p1: P(k.b), dashed: k.dashed, gradual: k.gradual });
     else if (k.type === 'atempo') tempo.push({ kind: 'atempo', p0: P(k.a), p1: P(k.a) });
   }

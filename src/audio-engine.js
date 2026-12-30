@@ -229,18 +229,22 @@ export function renderPlan(bars, order, opts) {
   let hum = 12345;   // 사람이 치는 것처럼 세기·때를 조금씩 흔든다 (늘 같은 결과가 나오게 정해진 난수)
   const rnd = () => { hum = (hum * 1664525 + 1013904223) >>> 0; return hum / 4294967296 * 2 - 1; };
   // 쉬는 마디: 칠 음이 없는 마디(롤이 이어지는 마디는 제외). 연주 순서에서 연속된 묶음마다 몇 번째인지
-  const isRest = bi => !bars[bi].events.length && bars[bi].kind !== 'rollext' && bars[bi].note !== '롤 연장';
+  // 441번: opts.skip(줄, 마디, 몇 번째 차례, 마디 안 자리 0~1) — '2nd time only'처럼 그 차례에는 쉬는 음(앱 timeOnlySkip). 그 차례에 칠 음이 하나도 없으면 쉬는 마디로 셈
+  const skipOf = opts.skip || null, passAt = [];
+  { const c = {}; for (const bi of order) passAt.push(c[bi] = (c[bi] || 0) + 1); }
+  const skipEv = (e, bi, pass) => !!skipOf && skipOf(e.line, bi, pass, e.t.v / bars[bi].barLen.v);
+  const isRest = (bi, pass) => bars[bi].events.every(e => skipEv(e, bi, pass)) && bars[bi].kind !== 'rollext' && bars[bi].note !== '롤 연장';
   const restInfo = order.map(() => null);
   for (let k = 0; k < order.length;) {
-    if (!isRest(order[k])) { k++; continue; }
-    let j = k; while (j < order.length && isRest(order[j])) j++;
+    if (!isRest(order[k], passAt[k])) { k++; continue; }
+    let j = k; while (j < order.length && isRest(order[j], passAt[j])) j++;
     for (let q = k; q < j; q++) restInfo[q] = { k: q - k + 1, n: j - k };
     k = j;
   }
-  const passOf = {};   // 마디마다 연주 순서에서 몇 번째로 나오는지 (MusicXML time-only 붙임줄: 그 회차에만 이음)
+  // passAt: 마디마다 연주 순서에서 몇 번째로 나오는지 (MusicXML time-only 붙임줄: 그 회차에만 이음)
   order.forEach((bi, k) => {
     const b = bars[bi], s = spw(b.number), L = b.barLen.v, clk0 = clock(bi, L, s);
-    const pass = passOf[bi] = (passOf[bi] || 0) + 1;
+    const pass = passAt[k];
     const tied = e => !!e.tie && (!e.tieTimes || e.tieTimes.includes(pass));
     // 마디 가운데 음의 늘임표(fermataT): 그 음을 늘이고 뒤 음들을 그만큼 늦춘다 (마디 끝 늘임표는 아래에서 따로)
     const fbeat = opts.fermata == null ? 2 : +opts.fermata;
@@ -267,6 +271,7 @@ export function renderPlan(bars, order, opts) {
       }
     }
     for (const e of b.events) {
+      if (skipEv(e, bi, pass)) continue;   // 441번
       const lg = e.line != null && opts.lineGain && opts.lineGain[e.line] != null ? opts.lineGain[e.line] : 1;
       const mel = e.line != null && opts.melodic ? opts.melodic[e.line] : null;
       if (mel && e.midis) {

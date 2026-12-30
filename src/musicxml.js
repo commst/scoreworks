@@ -1,4 +1,4 @@
-import { Fr, DYN_LEVEL } from './score-parser.js';
+import { Fr, DYN_LEVEL, timeWord } from './score-parser.js';
 // MusicXML(.musicxml·.xml·.mxl) 읽기: 뮤즈스코어·도리코·시벨리우스·피날레에서 내보낸 악보 파일을
 // PDF를 읽은 것과 같은 모양(마디 목록·이벤트·빠르기·셈여림·도돌이표·연습 번호)으로 바꾼다. 음 높이·길이가 파일에 그대로 있어 인식 오류가 없다.
 
@@ -255,7 +255,7 @@ export function analyzeXmlLine(sc, line = null) {
     const f = { ...M.flags, ...Gm.flags };
     const wordsAll = [...Gm.words, ...M.words.filter(w => !Gm.words.some(g => g.text === w.text))];
     // 아쟁 주법 글자(pizz.·arco, 208번): 이 파트 것만 연주 지시 글자로 남긴다 → 앱이 뜯기 구간을 정하고, 다시 내보낼 때도 그대로
-    for (const w of M.words) if (/pizz|arco|피치카토|아르코/i.test(w.text)) words.push({ p0: bi + w.t.v / M.len.v, text: w.text, above: true });
+    for (const w of M.words) if (/pizz|arco|피치카토|아르코|^\(?tutti/i.test(w.text) || timeWord(w.text)) words.push({ p0: bi + w.t.v / M.len.v, text: w.text, above: true });
     for (const w of wordsAll) {
       const t = w.text, p0 = bi + w.t.v / M.len.v;
       if (/^(rit|rall|allarg|slent)|점점\s*느리게/i.test(t)) { tempo.push({ kind: 'rit', p0, p1: p0 + 2, dashed: false }); labels.push('rit.'); }

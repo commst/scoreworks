@@ -3332,7 +3332,7 @@ body.lib-notok #libTok { margin-top: 8px; } body.lib-notok .lib-tok-form { margi
             <dd>그 범위만 연주하고 저장합니다. <b>전 구간</b>을 누르면 처음부터 끝까지로 돌아갑니다(범위가 곡 전체이면 [전 구간]이 노랗게 켜져 보임).
               <span class="eg">어려운 25~32마디만 → 25부터 32까지</span></dd>
             <dt>도돌이표대로 반복</dt>
-            <dd>켜면 악보의 도돌이표, 1·2번 괄호, D.S.·코다를 따라 실제 연주 순서대로 칩니다. 끄면 반복 없이 처음부터 끝까지 한 번씩 지나갑니다(1·2번 괄호는 마지막 괄호만).</dd>
+            <dd>켜면 악보의 도돌이표, 1·2번 괄호, D.S.·코다를 따라 실제 연주 순서대로 칩니다. 끄면 반복 없이 처음부터 끝까지 한 번씩 지나갑니다(1·2번 괄호는 마지막 괄호만). '2nd time only'가 적힌 악기는 도돌이의 두 번째에만, '1st time only'는 첫 번째에만 소리 납니다.</dd>
             <dt>구간 계속 반복</dt>
             <dd>아래 연주 막대의 <b>[구간 고르기]</b>([⟲ 구간 반복] 옆, 휴대폰은 막대 위 손잡이로 여는 서랍 안의 [A–B])를 누르고 악보에서 첫 마디(A, 노란 테두리)와 끝 마디(B)를 차례로 누르면 그 구간이 정해지고 구간 반복이 켜집니다(재생 중이면 A부터 바로, 같은 마디를 두 번 누르면 그 한 마디, 취소는 Esc). PC는 마디를 누른 뒤 Shift를 누른 채 다른 마디를 눌러도 됩니다. 정한 범위를 끝까지 연주하면 처음으로 돌아가 멈출 때까지 계속 반복합니다. 같은 가락을 여러 번 따라 칠 때 씁니다. 재생에만 적용되고 wav 파일은 한 번 분량으로 저장됩니다. 카운트인을 켜 두면 반복할 때마다 카운트인도 다시 나옵니다.</dd>
             <dt>연습 번호</dt>
@@ -3679,7 +3679,8 @@ body.lib-notok #libTok { margin-top: 8px; } body.lib-notok .lib-tok-form { margi
 
 <template id="histTpl">
   <section class="hday"><h3>12월 30일</h3>
-      <h4>기능 업데이트 <small>1</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>2</small></h4><ul class="hlist">
+        <li><details><summary>재생: '2nd time only'가 적힌 악기는 도돌이 두 번째에만 소리 나요</summary><p>악보에 <b>'2nd time only'</b>나 <b>'2nd Time'</b>이 적힌 악기는 도돌이의 첫 번째에는 쉬고 <b>두 번째에만</b> 소리 나요. <b>'1st time only'</b>는 첫 번째에만 나요. 예를 들어 달빛항해 1~4마디는 첫 번째에 타악만, 두 번째에 합주가 함께 나와요. 그 도돌이가 끝날 때까지 이어지고, 중간에 <b>'tutti'</b>가 나오면 거기서부터는 두 번 다 나와요.</p><p>[저장]의 음원 저장과 MIDI도 똑같아요. <b>도돌이표대로 반복</b>을 끄면 한 번만 지나가므로 그 악기도 소리 나요. 연주모드의 따라가기는 그대로예요.</p></details></li>
         <li><details><summary>연주모드: 타악 전주는 지나고 합주가 들리면 출발해요</summary><p>악보가 합주로 시작하는 마디에서 ▶를 누르면, <b>타악만 들리는 동안은 기다리다가 합주 소리가 들리면</b> 출발해요. 달빛항해처럼 1~4마디 도돌이의 첫 번째는 타악만 치고 선율은 두 번째에만 나오는 곡('2nd time only')은 <b>두 번째 1~4마디</b>로 알고 출발해서, 5마디부터 네 마디 늦지 않아요. 미락흘처럼 악보가 타악으로 시작하는 곡은 예전처럼 타악 소리에 출발해요.</p><p>합주가 이미 시작됐는데 출발하지 않으면 깜빡이는 <b>[바로 출발]</b>을 누르세요.</p></details></li>
       </ul>
       <details class="hbug"><summary>버그 수정 <small>1건</small></summary><ul class="hlist">
@@ -5746,21 +5747,31 @@ async function pfAltRef(o, g, own, y, prep) {
   const k = a / b * 2, x = y.data; for (let i = 0, n = Math.min(x.length, z.data.length); i < n; i++) x[i] += k * z.data[i];   // 합주보다 6dB 크게(y는 이미 다 씀)
   return pfRefFeatures(pfResampler(y.sr).push(x));
 }
-// 440번: '2nd time only'·'1st time only'처럼 도돌이의 한 차례에만 연주하라고 적은 줄 — 달빛항해 1~4마디(첫 번째는 타악만 치는 전주)·9~12마디. 출발할 차례를 고르는 데만 씀(pfTuttiI) —
-//   기준 소리에서도 그 줄을 빼 보았으나 녹음마다 좋아지거나 나빠져(연습실 +5, KBS·국악고 -2점) 넣지 않음.
-//   글자가 있는 마디부터 그 도돌이가 끝나는 마디까지. 그 마디가 연주 순서에 그 차례만큼 나오지 않으면(연주 순서를 한 번으로 고침) 그대로 연주. → (줄, 마디, 차례) => 쉬는가. 그런 글자가 없으면 null
-const PF_ONLY = /(?:^|[^\w])(?:([1-9])\s*(?:st|nd|rd|th)|(first|second|third))\s+time\s+only|([1-9])\s*번째\s*(?:에만|만)/i;
-function pfTimeOnly(ord) {
-  const S = new Map(), cnt = new Map(); for (const k of ord) cnt.set(k, (cnt.get(k) || 0) + 1);
-  for (const id of state.lineIds) {
-    const key = cfgKey(id), r = state.lineRes[key], W = r && r.marks && r.marks.words; if (!W || !r.bars || r.bars.length !== state.bars.length) continue;
-    const L = W.map(w => { const m = PF_ONLY.exec(w.text || ''); return m && w.p0 >= 0 ? { k: Math.floor(w.p0 + 1e-6), n: +(m[1] || m[3]) || { first: 1, second: 2, third: 3 }[m[2].toLowerCase()] } : null; }).filter(Boolean).sort((a, b) => a.k - b.k);
-    L.forEach((w, q) => {
-      if ((cnt.get(w.k) || 0) < Math.max(2, w.n)) return; let i = ord.indexOf(w.k); const end = L.find((x, z) => z > q && x.k > w.k);
-      for (; i < ord.length; i++) { const k = ord[i]; if (end && k >= end.k) break; S.set(key + '|' + k, w.n); if (ord[i + 1] !== k + 1) break; }
-    });
-  }
-  return S.size ? (line, k, pass) => { const n = S.get(cfgKey(line) + '|' + k); return n != null && n !== pass; } : null;
+// 440·441번: '2nd time only'·'1st time only'처럼 도돌이의 한 차례에만 연주하라고 적은 줄(글자는 해석기 timeWord가 알아봄 — 달빛항해 1~4·9~12마디, 월광, 홀로아리랑).
+//   441번(사용자 12-30 '재생은 악보대로'): 재생·음원 저장은 그 차례가 아니면 그 줄을 쉼(renderPlan opts.skip). 연주모드 기준 소리에는 쓰지 않고(440번에서 녹음마다 갈림) 출발할 차례를 고르는 데만(pfTuttiI).
+//   범위는 그 도돌이가 끝날 때까지(사용자 카드 12-30 — 월광은 점선이 두 마디에서 끝나도 1·2번 괄호가 전체를 나눔), 처음은 글자에 딸린 선이 시작하는 마디부터. 뒤에 'tutti'나 다른 차례 글자가 나오면 거기까지(홀로아리랑 대금 26마디).
+//   확실하지 않으면 쉬지 않음: 그 도돌이로 돌아오지 않거나(연주 순서를 고침·반복 끔) 돌아오기 전에 다른 도돌이가 끼어 있으면 그대로 연주.
+//   → (줄, 마디, 차례, 마디 안 자리) => 쉬는가. 그런 글자가 없으면 null
+const ONLY_END = /^\(?\s*(?:tutti|both\s+times?|every\s+time|all\s+times?|다\s*같이|모두|함께|전원)(?![가-힣])/i;
+function timeOnlySkip(ord) {
+  const S = new Map(), ids = state.lineIds, info = ids.map(id => { const r = state.lineRes[cfgKey(id)]; return r && r.bars && r.bars.length === state.bars.length ? { bars: r.bars, words: (r.marks && r.marks.words) || [] } : null; });
+  if (!info.some(x => x && x.words.some(w => timeWord(w.text)))) return null;
+  const sounds = (x, a, b) => { for (let k = a; k <= b; k++) if (x.bars[k] && x.bars[k].events.length) return true; return false; };
+  info.forEach((x, li) => {
+    if (!x) return;
+    for (const w of x.words) {
+      const n = timeWord(w.text); if (!n || !(w.p0 >= 0)) continue;
+      const k0 = Math.floor(w.p0 + 1e-6), i0 = ord.indexOf(k0); if (i0 < 0) continue;
+      let i1 = i0; while (i1 + 1 < ord.length && ord[i1 + 1] === ord[i1] + 1) i1++;   // 첫 차례가 끝나는 곳
+      const back = ord[i1 + 1]; if (back == null || back > k0) continue;   // 이 마디로 되돌아오지 않음
+      const from = Math.max(back, w.ln ? Math.min(k0, Math.floor(w.ln[0] + 0.05)) : k0), to = ord[i1];
+      const end = x.words.reduce((m, q) => q.p0 > w.p0 + 1e-6 && Math.floor(q.p0) > k0 && (ONLY_END.test(q.text || '') || timeWord(q.text)) ? Math.min(m, q.p0 - 0.03) : m, to + 1);
+      let own = li;   // 악기 아래에 적은 글자를 해석기가 그 아래 쉬는 줄 것으로 읽었으면 바로 위 줄 것(달빛항해 예전 판 9마디 해금)
+      if (w.above && !sounds(x, from, to) && li > 0 && info[li - 1] && typeof ids[li] === 'number' && ids[li - 1] === ids[li] - 1 && sounds(info[li - 1], k0, k0) && !info[li - 1].words.some(q => timeWord(q.text) && q.p0 >= from && q.p0 < to + 1)) own = li - 1;
+      for (let k = from; k <= to && k < end; k++) S.set(cfgKey(ids[own]) + '|' + k, { n, end });
+    }
+  });
+  return S.size ? (line, k, pass, f = 0) => { const s = S.get(cfgKey(line) + '|' + k); return !!s && k + f < s.end && (s.n === 1 ? pass > 1 : pass < s.n); } : null;
 }
 // 연주 순서마다 그 마디가 몇 번째로 나오는지
 const pfPasses = ord => { const c = new Map(); return ord.map(k => { const n = (c.get(k) || 0) + 1; c.set(k, n); return n; }); };
@@ -5776,14 +5787,14 @@ async function pfEnsureRef(own) {   // own: 내 악기까지 맞춰 봄(처음 �
   while (PF.refBusy) { try { await PF.refBusy; } catch (e) {} }   // 419번: 만드는 중이면 끝난 뒤 열쇠를 다시 봄 — 듣는 기준을 빠르게 두 번 바꾸면 가운데 고른 것의 소리로 따라가던 것
   const key = pfRefKey(), bars = state.bars; if (PF.ref && PF.refKey === key && PF.ref.bars === bars && (!own || PF.ref.own === pfOwnKey())) return PF.ref;   // 437번: 음을 고치거나 다른 악보를 열면(마디 목록이 바뀜) 새로
   PF.refBusy = (async () => {
-    const o = { ...playOpts(), from: state.bars[0].number, to: lastBar(), countIn: false, metronome: false, restCount: 'off', speed: 100 };
+    const o = { ...playOpts(), from: state.bars[0].number, to: lastBar(), countIn: false, metronome: false, restCount: 'off', speed: 100, timeOnly: false };
     const g = o.gains = pfGains(), prep = x => { if (PF.on && PF.src === 'mic' && PF.mic && !PF.memo) pfStatus('prep', x); };   // 437번: 만드는 사이 악보만 보기로 바꾸거나 나갔으면 '준비 중'으로 덮지 않음
     const ok = pfOwnKey(g), r = await buildAudio(p => prep(p * (ok ? 0.6 : 0.9)), o);
     const y = await pfWavMono(r.blob); prep(0.93); await new Promise(z => setTimeout(z, 0));
     const R = pfRefFeatures(pfResampler(y.sr).push(y.data)); R.weak = pfWeakFrames(r.plan, pfWeakBars(r.plan, g), R.n); R.free = pfFreeFrames(r.plan, R.n);
     if (ok) try { R.alt = await pfAltRef(o, g, ok, y, prep); } catch (e) { console.warn('내 악기가 큰 기준 소리를 만들지 못함', e); }   // 439번: 못 만들어도 예전처럼 하나로
     const k0 = PF.on && PF.pos ? pfOrder()[PF.pos.i] : null;
-    const skip = pfTimeOnly(r.plan.barTimes.map(b => b.idx)); PF.ref = { R, wb: skip ? pfWeakBars(r.plan, g, skip) : null, skip, own: ok, bars, plan: r.plan, ord: r.plan.barTimes.map(b => b.idx), wav: window.__pfKeepWav ? r.blob : null }; PF.refKey = key; pfPosTo(k0); return PF.ref;
+    const skip = timeOnlySkip(r.plan.barTimes.map(b => b.idx)); PF.ref = { R, wb: skip ? pfWeakBars(r.plan, g, skip) : null, skip, own: ok, bars, plan: r.plan, ord: r.plan.barTimes.map(b => b.idx), wav: window.__pfKeepWav ? r.blob : null }; PF.refKey = key; pfPosTo(k0); return PF.ref;
   })();
   try { return await PF.refBusy; } finally { PF.refBusy = null; }
 }
@@ -7057,7 +7068,7 @@ function pfNoSleep(on) {
   try { const r = v.play(); if (r && r.catch) r.catch(() => {}); } catch (e) {}
 }
 window.__pf = { PF, GS, goNow: pfGoNow, frame: pfOnFrame, gestOn: pfGestOn, gestOff: pfGestOff, restAt: pfRestAt, myKeys: pfMyKeys, enter: pfEnter, exit: pfExit, ensureRef: pfEnsureRef, refKey: pfRefKey, micRetry: pfMicRetry, from: pfFrom, setPos: pfSetPos, turn: pfTurn, order: pfOrder, hear: pfSetHear, setOpen: pfSetOpen, status: pfStatus, look: pfSetLook, looks: pfLooks, memo: pfMemoSet, jump: pfJumpTo, hold: pfHold, zoom: (m, s) => pfZSet(m, s), zstep: pfZStep, zfollow: () => pfZFollow(true), ztarget: () => pfZTarget(), wake: () => ({ s: !!WAKE.s, fail: WAKE.fail, ns: !!PF.ns, nsOn: !!PF.ns && !PF.ns.paused, need: pfNoSleepNeed() }),   // 시험용(test/pwperform.cjs·test/pffollow.mjs)
-  async build(over) { const o = { ...playOpts(), from: state.bars[0].number, to: lastBar(), countIn: false, metronome: false, restCount: 'off', speed: 100, ...(over || {}) }; const r = await buildAudio(null, o);
+  async build(over) { const o = { ...playOpts(), from: state.bars[0].number, to: lastBar(), countIn: false, metronome: false, restCount: 'off', speed: 100, timeOnly: false, ...(over || {}) }; const r = await buildAudio(null, o);
     const u = new Uint8Array(await r.blob.arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
     return { b64: btoa(s), barTimes: r.plan.barTimes.map(b => ({ abs: b.abs, idx: b.idx, number: b.number })), total: r.plan.total }; } };
 // 휴대폰: 보기 설정(체크 상자·전체화면)을 접어 악보 칸을 넓게(211번)
@@ -11995,6 +12006,7 @@ async function buildAudio(onProgress, o = null, bg = false, abort = null) {
   if (!order.length) order = state.bars.map((b, i) => i).filter(k => state.bars[k].number >= from && state.bars[k].number <= to);
   refreshPercSnd();   // 구간별 소리 표·글자 자동 설정이 바뀌었을 수 있음(210번)
   const plan = renderPlan(state.bars, order, {
+    skip: o.timeOnly === false ? null : timeOnlySkip(full),   // 441번: '2nd time only' 줄은 그 차례에만(고른 범위가 도돌이 중간부터여도 되게 곡 전체 순서로 — 마디의 차례 번호는 같음)
     tempoRows: state.tempoRows, speed: o.speed / 100, sounds: currentSounds(), useLvl: o.dyn,
     melodic: currentMelodic(), lineGain: o.gains || currentGains(),
     countIn: o.countIn, metronome: o.metronome, restCount: o.restCount, metroDiv: $('optMetroDiv').value,   // 메트로놈 치는 단위(209번) — 음원 저장도 재생 설정을 따름
@@ -15436,13 +15448,14 @@ function buildMidi() {
   let tick = 0, lastQ = null, lastTs = null;
   const shift = (soundOpts().transpose || 0), expr = soundOpts().expr;   // 300번: 악센트는 '악센트·점점 살리기'를 켰을 때만 세게
   const open = lines.map(() => new Map());   // 붙임줄로 이을 음: midi → 음
-  order.forEach(bi => {
+  const skip = timeOnlySkip(order), ps = pfPasses(order);   // 441번: '2nd time only' 줄은 재생처럼 그 차례에만
+  order.forEach((bi, oi) => {
     const b = state.bars[bi], L = Math.round(b.barLen.v * W);
     const q = quarterBpm(rowAt(b.number)); if (q !== lastQ) { meta.push([tick, 'tempo', Math.round(60e6 / q)]); lastQ = q; }
     const ts = b.timesig.join('/'); if (ts !== lastTs) { meta.push([tick, 'ts', b.timesig]); lastTs = ts; }
     lines.forEach((ln, li) => {
       for (const e of b.events) {
-        if (e.line !== ln.key) continue;
+        if (e.line !== ln.key || (skip && skip(e.line, bi, ps[oi], e.t.v / b.barLen.v))) continue;
         const t0 = tick + Math.round(e.t.v * W);
         if (ln.c.role === 'melody' && e.midis) {
           const ms = e.midis.map(m => Math.max(0, Math.min(127, Math.round(m + 12 * (ln.c.oct || 0) + shift))));
