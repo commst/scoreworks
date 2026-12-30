@@ -1340,8 +1340,13 @@ export function parseScore(pages, opts = {}) {
       // 이 오선 맨 윗줄에서 시작해 아래 오선 안에서 끝나고, 같은 자리 다른 토막이 아래 오선 맨 아랫줄까지 이어짐
       const gsBar = v => !v[4] && Math.abs(v[1] - st.top) < 0.6 && v[2] > st.bottom + 3 && staves.some((o, oi) => oi !== si && o.top > st.bottom && v[2] >= o.top - 0.5 && v[2] < o.bottom
         && vls.some(w => w !== v && !w[4] && Math.abs(w[0] - v[0]) < 0.3 && w[1] <= v[2] + 0.5 && w[1] > v[1] && Math.abs(w[2] - o.bottom) < 1.5));
+      // 445번: 마디선이 앞 음의 머리에 바짝 붙은 곳(달빛항해 거문고 57마디: 맨 윗줄 음, 틈 0.1pt) — 그 머리에 제 기둥이 따로 있고, 이 오선의 다른 마디선 둘 이상과 위아래 끝이 꼭 같으면 기둥이 아니라 마디선
+      const headsAt = v => stemHeads.filter(g => g.x0 - 0.8 <= v[0] && v[0] <= g.x1 + 0.8 && (Math.abs(g.oy - v[1]) < 2.5 || Math.abs(g.oy - v[2]) < 2.5));
+      const ownStem = (g, v) => vls.some(w => w !== v && !w[4] && Math.abs(w[0] - v[0]) > 2 && g.x0 - 0.8 <= w[0] && w[0] <= g.x1 + 0.8 && w[2] - w[1] > 8 && (Math.abs(g.oy - w[1]) < 2.5 || Math.abs(g.oy - w[2]) < 2.5));
+      const tightBar = v => !v[4] && Math.abs(v[1] - st.top) < 0.6 && Math.abs(v[2] - st.bottom) < 0.6 && touchesHead(v) && headsAt(v).every(g => ownStem(g, v))
+        && vls.filter(w => w !== v && !w[4] && Math.abs(w[0] - v[0]) > 6 && w[0] > st.x0 && w[0] < st.x1 + 1 && Math.abs(w[1] - v[1]) < 0.1 && Math.abs(w[2] - v[2]) < 0.1 && Math.abs((w[3] || 0) - (v[3] || 0)) < 0.1 && !touchesHead(w)).length >= 2;
       // 322번: ScoreWorks가 만든 고른 악기 PDF는 총보의 긴 마디선을 띠 끝에서 자름(v[5]) — 오선을 위아래로 다 덮으면 마디선
-      const isBar = v => gsBar(v) || (v[5] && !v[4] && !touchesHead(v) && v[1] <= st.top + 1.2 && v[2] >= st.bottom - 1.2) || !v[4] && !touchesHead(v) && ((Math.abs(v[1] - st.top) < 0.6 && Math.abs(v[2] - st.bottom) < 0.6) || shortBar(v))
+      const isBar = v => gsBar(v) || tightBar(v) || (v[5] && !v[4] && !touchesHead(v) && v[1] <= st.top + 1.2 && v[2] >= st.bottom - 1.2) || !v[4] && !touchesHead(v) && ((Math.abs(v[1] - st.top) < 0.6 && Math.abs(v[2] - st.bottom) < 0.6) || shortBar(v))
         || (!v[4] && v[1] <= st.top + 1.2 && v[2] >= st.bottom - 1.2 && v[2] - v[1] > (st.bottom - st.top) + 20   // !v[4]: Encore 글자 기둥(두 오선에 걸친 화음)은 마디선이 아니다 (소나기 총보 신디 101마디)
           // 마디선은 어떤 오선의 맨 윗줄에서 시작해 어떤 오선의 맨 아랫줄에서 끝난다 (두 오선에 걸친 화음 기둥은 위·아래로 삐져나옴)
           && staves.some(o => Math.abs(v[1] - o.top) < 1.5 || (o.oneLine && v[1] <= o.mid + 1.5 && v[1] >= o.mid - 9)) && staves.some(o => Math.abs(v[2] - o.bottom) < 1.5 || (o.oneLine && v[2] >= o.mid - 1.5 && v[2] <= o.mid + 9) || vls.some(w => w !== v && Math.abs(w[0] - v[0]) < 0.3 && w[1] <= v[2] + 0.5 && Math.abs(w[2] - o.bottom) < 1.5))
@@ -1925,6 +1930,12 @@ export function parseScore(pages, opts = {}) {
         // 꾸밈음 바로 뒤 곡선은 12pt 미만까지(월광 소금·대금 96·98마디: 꾸밈음 ⌒ 온음표 곡선 7.5pt를 붙임줄로 읽어 꾸밈음·악센트가 빠졌음 — 260번)
         if (end.length && !start.length && c.x1 - c.x0 < 12 &&
           headNotes.some(o => o.grace ? (o.x < c.x0 + 2 && c.x0 - o.x < 10) : (c.x1 - c.x0 < 7 && o.x < c.x0 - 2 && c.x0 - o.x < 60))) end.length = 0;
+        // 445번: 같은 높이 두 음 사이에 꾸밈음이 있고 곡선이 그 꾸밈음에서 시작하면 꾸밈음 ⌒ 본음 — 같은 음마다 앞꾸밈음을 단 곳(달빛항해 거문고 57마디 F♪⌒A♭ 다섯 번)을 붙임줄로 이어 한 번만 치던 것
+        if (pitchedStaff && end.length && start.length) {
+          const e0 = end.reduce((b, n) => n.x < b.x ? n : b), s0 = start.reduce((b, n) => n.x > b.x ? n : b);
+          const g0 = headNotes.filter(o => o.grace && o.x > s0.x + 1 && o.x < e0.x - 1).reduce((b, o) => !b || Math.abs(o.x - c.x0) < Math.abs(b.x - c.x0) ? o : b, null);
+          if (g0 && Math.abs(g0.x - c.x0) < 6 && Math.abs(g0.x - c.x0) < Math.abs(s0.x - c.x0) && Math.abs(g0.y - e0.y) > 1) { end.length = 0; start.length = 0; }
+        }
         const rk = rankTie.get(c);
         if (rk) { end.length = 0; end.push(rk[1]); start.length = 0; start.push(rk[0]); }
         // 299번: 시작 음 없이 끝 음만 잡혔는데 곡선 왼쪽 끝에 다른 높이 머리만 있으면(같은 높이 머리 없음) 붙임줄이 아니라 높이가 다른 음을 잇는 이음줄
