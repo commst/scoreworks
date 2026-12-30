@@ -6,7 +6,7 @@
 <title>ScoreWorks 사용설명서</title>
 <meta name="claude:search" content="ScoreWorks 국악관현악 악보 앱의 사용설명서. 할 일별로 묶은 차례, 검색, 가나다 색인, 그림이 있는 도움말 페이지입니다. 온라인 매뉴얼, 도움말 센터.">
 <!-- 이 파일은 tools/manual/mkweb.cjs가 manual.html에서 만듦 — 직접 고치지 말 것 -->
-<script>(function () { var k = ''; try { k = localStorage.getItem('hapju-theme') || ''; } catch (e) {} var r = document.documentElement; if (k === 'meok' || k === 'nam') { r.setAttribute('data-theme', 'dark'); if (k === 'nam') r.setAttribute('data-pal', 'nam'); } else if (k === 'hanji' || k === 'cheongja' || k === 'hongmae') { r.setAttribute('data-theme', 'light'); if (k !== 'hanji') r.setAttribute('data-pal', k); } })();</script>
+<script>(window.__theme = function () { var k = ''; try { k = localStorage.getItem('hapju-theme') || ''; } catch (e) {} var r = document.documentElement; if (k === 'meok' || k === 'nam') { r.setAttribute('data-theme', 'dark'); if (k === 'nam') r.setAttribute('data-pal', 'nam'); } else if (k === 'hanji' || k === 'cheongja' || k === 'hongmae') { r.setAttribute('data-theme', 'light'); if (k !== 'hanji') r.setAttribute('data-pal', k); } })();</script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root { color-scheme: light; --bg: #FBF8F2; --sf: #FFFFFF; --sf2: #F5F1E8; --ink: #1B1F2A; --ink2: #434A5A; --ink3: #5E6575; --line: #E6E0D3; --line2: #D3CBBA; --pri: #3446A8; --pri-i: #FFFFFF; --soft: #E8EAF7; --soft-i: #2B3A8C; --hi: #F7DC8B; --hi-i: #2A2108; --ok: #E1F0E9; --ok-i: #1D664F; --warn: #FBF0DE; --warn-i: #84500F; --topH: 60px; }
@@ -109,7 +109,6 @@ mark { background: var(--hi); color: var(--hi-i); border-radius: 3px; padding: 0
   <a class="brand" href="#home" aria-label="사용설명서 첫 쪽"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d5a99"/><stop offset=".55" stop-color="#6b5bd2"/><stop offset="1" stop-color="#d4688f"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#g)"/><ellipse cx="19" cy="31" rx="5.2" ry="3.9" transform="rotate(-22 19 31)" fill="#fff"/><path d="M23.6 30V11c5 1.4 8.4 4.4 8 10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>사용설명서</span></a>
   <div class="sbox" role="search"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="설명서에서 찾기" aria-label="설명서에서 찾기" autocomplete="off" enterkeyhint="search"><button class="x" id="qx" type="button" aria-label="검색 지우기" hidden><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <a class="ib idxb" href="#index">색인</a>
-  <button class="ib" id="closeBtn" type="button" hidden>닫기</button>
 </header>
 <div class="wrap">
   <nav class="side" id="side" aria-label="차례"><!--NAV--></nav><div class="dim" id="dim"></div>
@@ -225,9 +224,10 @@ mark { background: var(--hi); color: var(--hi-i); border-radius: 3px; padding: 0
   // ---- 그림 크게
   document.addEventListener('click', e => { const b = e.target.closest('figure button'); if (!b) return; const m = b.querySelector('img'), z = $('zi'); z.src = m.getAttribute('src'); z.alt = m.alt; z.width = m.getAttribute('width'); z.height = m.getAttribute('height'); $('zp').textContent = m.alt; $('zoom').showModal(); $('zoom').scrollTop = 0; });
   $('zx').addEventListener('click', () => $('zoom').close()); $('zoom').addEventListener('click', e => { if (e.target !== $('zi')) $('zoom').close(); });
-  // ---- 앱 안에서 열었을 때(?app=1): [닫기]·Esc → 앱에 알림
-  const inApp = /[?&]app=1/.test(location.search) && parent !== self, bye = () => parent.postMessage({ manual: 'close' }, location.origin);
-  if (inApp) { $('closeBtn').hidden = false; $('closeBtn').addEventListener('click', bye); }
+  // ---- 앱 [? 사용법] 창 안에서 열었을 때(?app=1): 열림·Esc를 앱에 알림(닫기 단추는 앱 창 머리에). 앱에서 화면 색을 바꾸면 따라 바꿈
+  const inApp = /[?&]app=1/.test(location.search) && parent !== self, tell = m => parent.postMessage({ manual: m }, '*'), bye = () => tell('close');
+  if (inApp) tell('ready');
+  addEventListener('storage', e => { if (e.key === 'hapju-theme') { html.removeAttribute('data-theme'); html.removeAttribute('data-pal'); window.__theme(); } });
   document.addEventListener('keydown', e => {
     if ($('zoom').open) return;
     if (e.key === '/' && e.target.tagName !== 'INPUT') { e.preventDefault(); $('q').focus(); $('q').select(); }

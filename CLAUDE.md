@@ -6,10 +6,10 @@
 ## 먼저 읽을 것
 - `HANDOFF.md` — 작업 규칙·작업 환경·샘플 목록·검사 순서·남은 과제·**사용자 할 일 목록**(맨 위 ★ 절). 새 세션은 이것부터
 - `README.md` — 사용법·구조·빌드·도구·시험 목록
-- `CHANGELOG.md` — 고친 내용(번호 순, 지금 447번까지 — 322~324는 파트보 보완). 새 항목은 `## YYYY-MM-DD (번호) · 제목` + 원인·고친 것·시험
+- `CHANGELOG.md` — 고친 내용(번호 순, 지금 448번까지 — 322~324는 파트보 보완). 새 항목은 `## YYYY-MM-DD (번호) · 제목` + 원인·고친 것·시험
 
 ## 작업 규칙 (사용자 요구 — 꼭 지킬 것)
-1. **고칠 때마다 함께 갱신**: CHANGELOG.md(날짜+번호), README.md(사용법·구조가 바뀌면), HANDOFF.md(진행 메모), 앱 안 업데이트 이력(`src/index.template.html`의 `<template id="histTpl">` — 날짜 section, 기능은 `<h4>기능 업데이트 <small>n</small>`, 버그는 접힌 묶음 `<details class="hbug"><summary>버그 수정 <small>n건</small>…`, 개수 맞출 것), 앱 사용법 글, 화면이 바뀌면 사용설명서(`tools/manual/manual.html` → PDF, README 1-1-1)
+1. **고칠 때마다 함께 갱신**: CHANGELOG.md(날짜+번호), README.md(사용법·구조가 바뀌면), HANDOFF.md(진행 메모), 앱 안 업데이트 이력(`src/index.template.html`의 `<template id="histTpl">` — 날짜 section, 기능은 `<h4>기능 업데이트 <small>n</small>`, 버그는 접힌 묶음 `<details class="hbug"><summary>버그 수정 <small>n건</small>…`, 개수 맞출 것), 사용법이 바뀌면 사용설명서(`tools/manual/manual.html` 한 곳만 고치면 됨 → `mkweb.cjs`로 앱 [사용법]의 HTML 설명서, `mkpdf.cjs`로 PDF — README 1-1-1)
 2. **배포 = main에 올리기**(GitHub Pages). 단위 작업이 끝날 때마다 배포하고 다음으로. 답은 짧게 + 실행 링크
 3. **롤백 브랜치는 더 만들지 않음**(사용자 11-30). 되돌릴 일이 있으면 git 이력의 커밋에서 파일만 되돌림(HANDOFF '롤백')
 4. **올리기 전**: `git fetch origin main && git rebase origin/main` — 앱이 GitHub API로 `settings/`에 바로 커밋하므로. 공통 조상이 잘려 충돌처럼 보이면 `git rebase --abort` 후 `git fetch --deepen=200 origin main`

@@ -48,6 +48,8 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   ok('인터넷 없이 새로 고쳐도 앱이 열림', await p.evaluate(() => window.__appReady === 'ok'), 'tried ' + tried);
   const mo = await p.evaluate(async () => { try { const r = await fetch('manual.pdf', { headers: { Range: 'bytes=0-1023' } }); const b = await r.arrayBuffer(); return { st: r.status, n: b.byteLength, pdf: new TextDecoder().decode(b.slice(0, 5)) }; } catch (e) { return { err: e.message }; } });
   ok('인터넷 없이 사용설명서 열림(기억한 판 통째로)', mo.st === 200 && mo.n === mlen && mo.pdf === '%PDF-', JSON.stringify(mo));
+  await p.evaluate(() => document.getElementById('helpBtn').click()); await p.waitForFunction(() => document.getElementById('hvWait').textContent === '', null, { timeout: 11000 }).catch(() => {});   // 448번: 한 번도 안 연 HTML 설명서도(앱을 처음 열 때 미리 받음)
+  const hf = p.frames().find(f => /\/manual\//.test(f.url())); ok('인터넷 없이 [? 사용법] 설명서 열림', !!hf && await hf.isVisible('#v-home h1').catch(() => false)); await p.evaluate(() => document.getElementById('helpClose').click());
   await p.waitForTimeout(3000);   // 같은 탭이면 열어 둔 악보를 다시 읽음
   await p.evaluate(() => { const m = document.getElementById('msg'); if (m && !m.hidden) m.click(); });
   if (!(await p.evaluate(() => document.body.classList.contains('welcome')))) { await p.click('#filesBtn').catch(() => {}); await p.waitForTimeout(300); }
