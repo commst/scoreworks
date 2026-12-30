@@ -46,6 +46,7 @@ function pfFFT(N) {
   };
 }
 
+// 444번 pv: 음 높이(반음) 76칸의 세기(log10) — 파트보만 열었을 때 '내 악기 음이 둘레보다 솟았나'를 봄(pfPartEar)
 // 창 하나(N 표본) → 칸 하나 { c: 크로마 12(길이 1), o: 어택 12(길이 1), e: 세기 dB, f: 어택 크기 }. 앞 칸을 기억(어택 = 오른 만큼)
 // 439번 tunes(센트 목록, 첫 것은 0): 주면 q.tv = 조율이 그만큼 높다고 보고 음이름을 나눈 칸들 { c, o, f } — FFT는 한 번만(pfTuner가 고름)
 function pfFrameFn(tunes) {
@@ -73,14 +74,16 @@ function pfFrameFn(tunes) {
       let nc = 0, no = 0; for (let k = 0; k < 12; k++) { c[k] -= mc; nc += c[k] * c[k]; no += o[k] * o[k]; }
       nc = Math.sqrt(nc); const flat = !(nc > 0.12 * Math.sqrt(nc0)); no = Math.sqrt(no) || 1;
       for (let k = 0; k < 12; k++) { c[k] = flat ? 0 : c[k] / nc; o[k] /= no; }
-      return { c, o, f };
+      if (!tunes) return { c, o, f };
+      const pv = new Float32Array(np); for (let p = 0; p < np; p++) pv[p] = Math.log10(S[p] + 1e-12);
+      return { c, o, f, pv };
     };
   };
   const bs = (tunes || [0]).map(binning);
   return (seg, off = 0) => {
     for (let i = 0; i < N; i++) x[i] = seg[off + i] * win[i];
     fft(x, P); let tot = 0; for (let i = 1; i <= N / 2; i++) tot += P[i];
-    const v = bs.map(b => b()), q = { c: v[0].c, o: v[0].o, e: 10 * Math.log10(tot / N + 1e-12), f: v[0].f }; if (tunes) q.tv = v;
+    const v = bs.map(b => b()), q = { c: v[0].c, o: v[0].o, e: 10 * Math.log10(tot / N + 1e-12), f: v[0].f }; if (tunes) { q.tv = v; q.pv = v[0].pv; }
     return q;
   };
 }
@@ -131,7 +134,8 @@ export function pfLive(tunes) {
 // 칸 사이 거리: 0(같음) ~ 약 1.5
 export const PF_BETA = 0.5;
 // 439번 R.alt: '내 악기가 크게 들리는 기준 소리'의 특징(보면대 태블릿에는 제 악기가 합주보다 크게 들림) — 있으면 두 기준 가운데 가까운 쪽
-export function pfDist(R, j, q) { const a = pfDist1(R, j, q), T = R.alt; if (!T || j >= T.n) return a; const b = pfDist1(T, j, q); return b < a ? b : a; }
+// 444번 R.df: 파트보만 열고 합주를 들을 때의 거리(pfPartRef) — 총보에는 없음
+export function pfDist(R, j, q) { if (R.df) return R.df(j, q); const a = pfDist1(R, j, q), T = R.alt; if (!T || j >= T.n) return a; const b = pfDist1(T, j, q); return b < a ? b : a; }
 function pfDist1(R, j, q) {
   const rs = R.sil[j], ls = q.sil;
   if (rs && ls) return 0;
@@ -180,6 +184,61 @@ export function pfTuner(R, opt = {}) {
   };
 }
 
+// ---------- 444번: 파트보만 열었을 때(사용자 12-30 '파트원에게는 보통 파트보만 배부', '해금을 골랐으면 해금 소리를 듣고 넘기면 될 것 같아', '혼자 할 수도, 여럿이 할 수도, 끊으면서 할 수도') ----------
+// 기준 소리에 내 악기만 있어 합주 소리와 그대로 견주면 내가 쉬는 곳마다 어긋남(다른 악기 소리가 나는데 악보는 조용) →
+//   · 내 음이 없는 칸은 '모름'(거리 D0 — 맞지도 틀리지도 않음): 그동안은 잰 빠르기대로 지나감
+//   · 내 음이 있는 칸은 둘의 가운데 값: ① 예전 거리(크로마 + 어택) − 0.2 ② 악보의 그 음 높이가 합주 속에서 둘레보다 솟았나(s) · 방금 새로 났나(u) — 내 음들(RG) 평균보다 얼마나 더한지
+//   · 소리를 덜 믿고(lam 0.5) 빠르기를 더 뻣뻣하게(kp 6)
+//   혼자 연습은 스스로 알아챔: 조용한 0.4초(숨·쉼)가 있으면 — 합주에는 거의 없음 — 30초 동안 예전 듣기(악보의 쉼 = 조용함)로. 조용함이 또 있으면 이어 감
+//   여린 합주에서 악보의 쉼을 '조용함'으로 보면 쉼을 건너뛰어 크게 틀리므로, 합주로 들을 때는 R.sil을 모두 0으로 둠(진짜 값은 R.sil0)
+// notes = [시작 초, 길이 초, [MIDI…]] (기준 소리 시각), hits = [시작 초](함께 적힌 타악) → R에 붙임. 음 높이가 하나도 없으면 false(예전대로)
+export const PF_PART = { d0: 0.6, g: 1.2, u: 0.5, sh: 0.2, w: 0.5, lam: 0.5, kp: 6, quiet: 8, solo: 600 };
+export function pfPartRef(R, notes, hits, opt = {}) {
+  const O = { ...PF_PART, ...opt }, n = R.n, NP = PF_PMAX - PF_PMIN + 1, H = PF_N / 2 / PF_FS, D0 = O.d0;
+  const act = Array.from({ length: n }, () => null), on = Array.from({ length: n }, () => null), busy = new Uint8Array(n), rg = new Set();
+  for (const [t, d, ms] of notes) {
+    const a = Math.round((t - H) / PF_DT), b = Math.max(a + 2, Math.round((t + Math.min(d, 9) - H) / PF_DT) - 1), P = ms.map(m => m - PF_PMIN).filter(p => p >= 0 && p < NP - 12); for (const p of P) rg.add(p);
+    for (let j = Math.max(0, a); j <= Math.min(n - 1, b); j++) { busy[j] = 1; if (!P.length) continue; (act[j] = act[j] || []).push(...P); if (j <= a + 2) (on[j] = on[j] || []).push(...P); }
+  }
+  for (const t of hits || []) { const a = Math.round((t - H) / PF_DT); for (let j = Math.max(0, a - 1); j <= Math.min(n - 1, a + 6); j++) busy[j] = 1; }
+  const RG = [...rg]; if (!RG.length) return false;
+  const S0 = R.sil, Z = new Uint8Array(n), lv = (q, p) => 0.6 * q.s[p] + 0.4 * q.s[p + 12];
+  const df = (j, q) => {
+    if (!busy[j]) return q.sil ? D0 + 0.1 * O.w : D0;
+    if (q.sil) return S0[j] ? D0 * O.w + 1.1 * (1 - O.w) : 1.1;
+    let a = D0; if (!S0[j]) { let dc = 0, dz = 0; const b = j * 12; for (let k = 0; k < 12; k++) { dc += R.c[b + k] * q.c[k]; dz += R.o[b + k] * q.o[k]; } a = (1 - dc) + PF_BETA * Math.max(R.fn[j], q.fn) * (1 - dz) - O.sh; }
+    let z = D0; const A = act[j]; if (A && q.s) {
+      if (q._bg == null) { let s = 0, u = 0; for (const p of RG) { s += lv(q, p); u += q.u[p]; } q._bg = s / RG.length; q._bu = u / RG.length; }
+      let s = 0, u = 0; for (const p of A) s += lv(q, p); s = s / A.length - q._bg; const N = on[j]; if (N) { for (const p of N) u += q.u[p]; u = u / N.length - q._bu; }
+      z = Math.max(0, Math.min(1.2, D0 - O.g * s - O.u * u));
+    }
+    return O.w * a + (1 - O.w) * z;
+  };
+  R.part = { df, Z, busy, O }; R.sil0 = S0; pfPartMode(R, false); return true;
+}
+function pfPartMode(R, solo) { const P = R.part; P.solo = solo; R.sil = solo ? R.sil0 : P.Z; R.df = solo ? null : P.df; R.lam = solo ? 0 : P.O.lam; R.kp = solo ? 0 : P.O.kp; }
+// 마이크 칸마다 push(q)(조율을 고르기 전 칸): 음 높이마다 둘레(±5반음)보다 솟은 만큼 s·앞 두 칸보다 오른 만큼 u를 붙이고, 혼자인지 합주인지 바꿈. start() = 출발할 때(그 앞의 조용함은 세지 않음)
+export function pfPartEar(R) {
+  const NP = PF_PMAX - PF_PMIN + 1, O = R.part.O, cs = new Float64Array(NP + 1), h1 = [], h2 = []; let quiet = 0, left = 0;
+  const feel = (t, k) => {
+    const v = t.pv, s = new Float32Array(NP), u = new Float32Array(NP), A = h1[k], B = h2[k]; for (let p = 0; p < NP; p++) cs[p + 1] = cs[p] + v[p];
+    for (let p = 0; p < NP; p++) {
+      const a = p > 5 ? p - 5 : 0, b = p + 6 < NP ? p + 6 : NP; s[p] = Math.max(-0.3, Math.min(1, (v[p] - (cs[b] - cs[a]) / (b - a)) / 1.2));
+      if (B) u[p] = Math.max(0, Math.min(1, (v[p] - Math.max(A[p], B[p])) / 0.6));
+    }
+    t.s = s; t.u = u; h2[k] = A; h1[k] = v;
+  };
+  return {
+    get solo() { return left > 0; },
+    start() { quiet = 0; left = 0; pfPartMode(R, false); },
+    push(q) {
+      if (q.tv) { q.tv.forEach(feel); q.s = q.tv[0].s; q.u = q.tv[0].u; } else if (q.pv) feel(q, 0);
+      quiet = q.sil ? quiet + 1 : 0; const was = left > 0; if (quiet >= O.quiet) left = O.solo; else if (left > 0) left--;
+      if (was !== left > 0) pfPartMode(R, left > 0);
+    },
+  };
+}
+
 // 따라가기(438번에서 새로 만듦 — 그 전은 온라인 DTW, git 이력 df79475). start(j0) → step(마이크 칸 q, 마커 자리 h) → 지금 기준 칸 번호
 //   '기준 칸 자리 × 빠르기' 칸마다 확률을 들고 다님(앞 칸의 확률을 그 빠르기만큼 밀고, 지금 소리와의 거리 pfDist로 다시 매김).
 //   예전 DTW는 자리만 알아서, 비슷한 소리가 이어지는 곳(장단 되풀이·같은 화음)에서 한 자리에 머물거나 앞뒤 차례에 잘못 붙었음 —
@@ -221,13 +280,13 @@ export function pfTracker(R, opt = {}) {
       qzN = (q.qz || 0) > 0.5 ? qzN + 1 : (q.qz || 0) < 0.3 ? 0 : qzN;
       const nlo = Math.max(0, best - WB); let nhi = Math.min(n - 1, best + WF, hi + 4);
       if (wake > 0) {   // 쉬다 다시 소리가 나면 기준의 쉼 구간 끝으로 건너뛸 수 있게
-        wake--; const g = Math.exp(-LS * LAM) * 0.3, h0 = hi;
+        wake--; const g = Math.exp(-LS * (R.lam || LAM)) * 0.3, h0 = hi;
         for (let x = lo; x <= h0; x++) if (R.sil[x]) { const J = R.nx[x]; if (J === x) continue; if (J > hi) { for (let v = 0; v < NV; v++) A[v].fill(0, hi + 1, J + 1); hi = J; }   // 439번: 넓힌 칸에 남은 예전 값을 지움
           for (let v = 0; v < V; v++) { const p = A[v][x]; if (p > 0) { A[v][J] += p * g; A[v][x] = p * (1 - g); } } if (J + 4 > nhi) nhi = Math.min(n - 1, J + 4); }
       }
       const f0 = Math.max(0, Math.min(lo, nlo) - 2), f1 = Math.min(n, Math.max(hi, nhi) + 5); for (let v = 0; v < NV; v++) B[v].fill(0, f0, f1);
       const cr = clampR(ctr), X = B[V], Y = A[V];
-      for (let v = 0; v < V; v++) { const k = Math.max(-0.95, Math.min(0.95, (lg[v] - cr) * KP)); up[v] = v < V - 1 ? TC * 0.5 * (1 - k) : 0; dn[v] = v > 0 ? TC * 0.5 * (1 + k) : 0; }
+      for (let v = 0; v < V; v++) { const k = Math.max(-0.95, Math.min(0.95, (lg[v] - cr) * (R.kp || KP))); up[v] = v < V - 1 ? TC * 0.5 * (1 - k) : 0; dn[v] = v > 0 ? TC * 0.5 * (1 + k) : 0; }
       const w0 = around(cr);
       for (let j = lo; j <= hi; j++) if (Y[j] > 0) X[j] += Y[j] * (1 - PZO);
       for (let v = 0; v < V; v++) {
@@ -239,8 +298,9 @@ export function pfTracker(R, opt = {}) {
         }
       }
       if (INJ > 0 && hint > lo + 12 && hint < hi - 12 && !q.sil) { const hc = Math.round(hint); for (let d = -10; d <= 10; d++) for (let v = 0; v < V; v++) B[v][hc + d] += INJ / 21 * w0[v]; }
+      const lam = R.lam || LAM;   // 444번: 파트보만 열고 합주를 들을 때는 소리를 덜 믿음
       let tot = 0; M.fill(0, Math.max(0, nlo - 6), Math.min(n, nhi + 8));
-      for (let j = nlo; j <= nhi; j++) { const g = Math.exp(-LAM * Math.min(1.2, pfDist(R, j, q))); let m = 0; for (let v = 0; v < NV; v++) m += B[v][j] *= v === V ? g * PG : g; M[j] = m; tot += m; }
+      for (let j = nlo; j <= nhi; j++) { const g = Math.exp(-lam * Math.min(1.2, pfDist(R, j, q))); let m = 0; for (let v = 0; v < NV; v++) m += B[v][j] *= v === V ? g * PG : g; M[j] = m; tot += m; }
       for (let v = 0; v < NV; v++) { B[v].fill(0, f0, nlo); B[v].fill(0, nhi + 1, Math.max(nhi + 1, f1)); }
       if (!(tot > 1e-280)) { self.start(best, 30); return best; }
       // 지금 자리 = 0.6초 폭에 확률이 가장 많이 모인 곳의 평균. sprd = 그 밖에 있는 확률(0 = 한 곳에 모임)
@@ -369,8 +429,8 @@ export function pfBarAt(barTimes, total, t) {
 // push(마이크 칸)마다 → null 또는 { j: 들어온 칸에 맞는 기준 칸, frames: 들어온 칸부터 지금까지의 칸들 } — 앱은 그 칸들로 따라가기를 돌려 지금 자리로(알아채는 데 2초 남짓 걸려도 늦지 않게)
 export function pfOnset(R, opt = {}) {
   const W = opt.win || 40, W2 = opt.win2 || 80, O = opt.o || 0.6, OL = opt.ol || 0.4, PM = opt.pm || 0.5, PC = opt.pc || 0.54, ST2 = opt.stab2 || 0.7, HD = opt.head || 20, P = opt.p || 0.6, ST = opt.stab || 0.64, STW = opt.stabW || 0.55, KEEP = 60 + W2 + 20;
-  const buf = []; let n = 0, armed = false, armN = 0, js = 0, rate = 1, mel = false, pend = [], late = [], pass = [];
-  const at = t => buf[t - (n - buf.length)];
+  const buf = []; let n = 0, armed = false, armN = 0, js = 0, js0 = 0, tut = false, rate = 1, mel = false, pend = [], late = [], pass = [];
+  const SL = R.sil0 || R.sil, PJ = opt.pj || 0.65, at = t => buf[t - (n - buf.length)];
   const flat = q => { let s = 0; for (let k = 0; k < 12; k++) s += q.c[k] * q.c[k]; return s < 0.5; };
   const pear = (a, b) => { const m = a.length; if (m < 8) return 0; let ma = 0, mb = 0; for (let i = 0; i < m; i++) { ma += a[i]; mb += b[i]; } ma /= m; mb /= m; let ab = 0, aa = 0, bb = 0; for (let i = 0; i < m; i++) { const x = a[i] - ma, z = b[i] - mb; ab += x * z; aa += x * x; bb += z * z; } return aa > 1e-9 && bb > 1e-9 ? ab / Math.sqrt(aa * bb) : 0; };
   // 440번: 칸들 F(들어온 칸부터)의 음 높이가 시작 마디 첫머리와 맞는 정도(0~1)와 그때 기준 칸 — 조율은 ±20·+40센트까지, 내 악기가 큰 기준 소리(R.alt)도 봄
@@ -378,7 +438,7 @@ export function pfOnset(R, opt = {}) {
     const w = F.length, T = F[0].tv ? [0, 2, 3, 4] : [-1]; let best = { p: 0, j: js };
     for (const X of R.alt ? [R, R.alt] : [R]) for (const t of T) for (let r = 0.8; r <= 1.2001; r += 0.05) for (let dl = -3; dl <= 3; dl++) {
       let s = 0, m = 0;
-      for (let k = 0; k < w; k++) { const j = js + dl + Math.round(k * r * rate); if (j < 0 || j >= X.n) break; if (X.sil[j] || R.weak && R.weak[j]) continue; const c = t < 0 || !F[k].tv ? F[k].c : F[k].tv[t].c; let d = 0; for (let x = 0; x < 12; x++) d += X.c[j * 12 + x] * c[x]; s += d; m++; }
+      for (let k = 0; k < w; k++) { const j = js + dl + Math.round(k * r * rate); if (j < 0 || j >= X.n) break; if ((X.sil0 || X.sil)[j] || R.weak && R.weak[j]) continue; const c = t < 0 || !F[k].tv ? F[k].c : F[k].tv[t].c; let d = 0; for (let x = 0; x < 12; x++) d += X.c[j * 12 + x] * c[x]; s += d; m++; }
       if (m >= w / 3 && s / m > best.p) best = { p: s / m, j: js + dl };
     }
     return best;
@@ -392,6 +452,8 @@ export function pfOnset(R, opt = {}) {
     for (let k = 0; k < w; k++) { if (flat(F[k])) { fl++; continue; } if (k && !flat(F[k - 1])) { let d = 0; for (let x = 0; x < 12; x++) d += F[k].c[x] * F[k - 1].c[x]; st += d; sn++; } }
     let wk = 0; if (R.weak) for (let k = 0; k < w; k++) if (R.weak[Math.min(R.n - 1, js + k)]) wk++;   // 434번: 타악만 나오는 첫머리(장단)는 음 높이가 덜 고름 — 조금 너그럽게(③ 장단이 맞아야 하는 것은 그대로). 미락흘 강원 공연에서 시작을 못 알아채던 것
     if (fl > w * 0.3 || sn < 6 || !(st / sn >= (wk > w * 0.6 ? STW : ST))) return null;   // ① 박수 · ② 말소리
+    // 444번 파트보만: 합주로 들어오면 내 악기 소리와는 맞지 않으므로(음 있는 마디도 62%만 알아챔) 말소리·박수가 아닌 고른 소리가 들어오면(①·②) 고른 마디에서 출발. 쉬는 마디를 골랐는데 들어올 마디의 음 높이와 아주 잘 맞으면(혼자 연습) 들어올 마디에서
+    if (R.part && amb != null && !tut) { const rest = js - js0 > 20, h = rest ? pitchFit(F) : null; return { s: 1, j: h && h.p >= PJ ? h.j : js0 }; }
     if (mel) { if (amb == null && (st / sn < ST2 || F.slice(0, 4).some(q => q.e < es[Math.floor(w * 0.8)] - HD) || es[Math.floor(w * 0.2)] < es[Math.floor(w * 0.8)] - HD)) return null; const h = pitchFit(F); return h.p >= (amb == null ? PC : PM) ? { s: h.p / PM, j: h.j } : null; }   // 440번: 솟지 않은 후보(타악이 울리는 가운데)는 처음 0.2초부터 소리가 나고 크로마가 더 고르며(0.7) 0.54 넘게 맞을 때만 — 말소리·박수가 겹치면 0.51까지 나옴
     const lo = F.map(q => Math.log(1 + q.f)), ob = w > W ? OL : O; let best = null, pitch = false;
     for (let r = 0.8; r <= 1.2001; r += 0.05) for (let dl = -3; dl <= 3; dl++) {
@@ -399,7 +461,7 @@ export function pfOnset(R, opt = {}) {
       for (let k = 0; k < w; k++) {
         const j = js + dl + Math.round(k * r * rate); if (j < 0 || j >= R.n) break;
         if (k >= 2) { a.push(lo[k]); b.push(R.fn[j]); }
-        if (!R.sil[j] && !(R.weak && R.weak[j])) { let rn = 0, d = 0; for (let x = 0; x < 12; x++) { const v = R.c[j * 12 + x]; rn += v * v; d += v * F[k].c[x]; } if (rn > 0.5) { cn++; cs += d; } }
+        if (!SL[j] && !(R.weak && R.weak[j])) { let rn = 0, d = 0; for (let x = 0; x < 12; x++) { const v = R.c[j * 12 + x]; rn += v * v; d += v * F[k].c[x]; } if (rn > 0.5) { cn++; cs += d; } }
       }
       if (cn >= w / 3) pitch = true;
       const o = pear(a, b), p = cn >= w / 3 ? cs / cn : 0, s = Math.max(o / ob, p / P);   // ③
@@ -409,9 +471,9 @@ export function pfOnset(R, opt = {}) {
   };
   return {
     get armed() { return armed; },
-    // j0 = 시작할 마디의 기준 칸, r = 처음 빠르기(연습 빠르기 비율)
-    arm(j0, r) { armed = true; armN = n; js = R.nx[Math.max(0, Math.min(R.n - 1, j0))]; rate = r || 1; pend = []; late = []; pass = [];
-      let m = 0; for (let k = 0; k < W; k++) { const j = js + k; if (j < R.n && !R.sil[j] && !(R.weak && R.weak[j])) m++; } mel = opt.mel !== false && m >= W * 0.6; },
+    // j0 = 시작할 마디의 기준 칸, r = 처음 빠르기(연습 빠르기 비율), strict = 타악만 치는 전주를 지나야 하는 마디(파트보만 열었어도 내 악기 음과 맞아야 출발)
+    arm(j0, r, strict) { armed = true; tut = !!strict; armN = n; js0 = Math.max(0, Math.min(R.n - 1, j0)); js = R.nx[js0]; rate = r || 1; pend = []; late = []; pass = [];
+      let m = 0; for (let k = 0; k < W; k++) { const j = js + k; if (j < R.n && !SL[j] && !(R.weak && R.weak[j])) m++; } mel = opt.mel !== false && m >= W * 0.6; },
     disarm() { armed = false; pend = []; late = []; pass = []; },
     push(q) {
       buf.push(q); n++; if (buf.length > KEEP) buf.shift();
