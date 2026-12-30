@@ -37,13 +37,14 @@ const S = [];
 S.push({ id: '프론티어 늘봄', d: 'fr', bar: 1, y: seg(FR, 0, 8), on: 0.6 });
 S.push({ id: '미락흘 늘봄', d: 'mr', bar: 1, y: cat(noise(3, nA), seg(MR, 0, 8)), on: 3.0 });
 S.push({ id: '프론티어 음반', d: 'fr', bar: 1, y: cat(noise(3, nA), seg(AL, 0, 8)), on: 3.0 });
-S.push({ id: '달빛항해 공연(박수·사회자 56초 뒤)', d: 'dh', bar: 1, y: seg(YT, 0, 64), on: 56.5 });
+S.push({ id: '달빛항해 공연(박수·사회자·타악 전주 뒤 합주)', d: 'dh', bar: 1, y: seg(YT, 0, 74), on: 67.4 });   // 440번: 56.5초부터 타악만 치는 전주(1~4마디 도돌이 첫 번째 — '2nd time only'), 합주는 67.4초부터
+S.push({ id: '달빛항해 타악 전주만', d: 'dh', bar: 1, y: seg(YT, 50, 67), on: null });
 S.push({ id: '미락흘 늘봄 + 앞에 큰 말소리', d: 'mr', bar: 1, y: cat(noise(1, nA), gain(seg(YT, 34, 50), 30), noise(1.5, nA), seg(MR, 0, 8)), on: 18.5 });
 S.push({ id: '프론티어 늘봄 + 앞에 큰 박수', d: 'fr', bar: 1, y: cat(gain(seg(YT, 8, 30), 25), noise(1.5, nA), seg(FR, 0.3, 8)), on: 23.8 });
 for (const [d, beat] of [['fr', 60 / 172], ['mr', 60 / 64], ['dh', 60 / 105], ['fr', 60 / 86], ['dh', 60 / 70]]) for (const db of [0, -10]) {
   const nm = { fr: '프론티어', mr: '미락흘', dh: '달빛항해' }[d], c = count(beat, mus * 10 ** (db / 20)), cm = count(beat, mus * 0.3 * 10 ** (db / 20));
   S.push({ id: `${nm} 말로 세기만(박 ${beat.toFixed(2)}초, ${db}dB)`, d, bar: 1, y: cat(c, c), on: null });
-  S.push({ id: `${nm} 말로 센 뒤 연주(박 ${beat.toFixed(2)}초, ${db}dB)`, d, bar: 1, y: cat(cm, d === 'fr' ? seg(FR, 0.5, 8) : d === 'mr' ? seg(MR, 0, 8) : seg(YT, 56.4, 64)), on: 1.5 + 4 * beat + (d === 'mr' ? 0 : 0.1) });
+  S.push({ id: `${nm} 말로 센 뒤 연주(박 ${beat.toFixed(2)}초, ${db}dB)`, d, bar: 1, y: cat(cm, d === 'fr' ? seg(FR, 0.5, 8) : d === 'mr' ? seg(MR, 0, 8) : seg(YT, 67.3, 75)), on: 1.5 + 4 * beat + (d === 'mr' ? 0 : 0.1) });
 }
 for (const d of ['fr', 'mr', 'dh']) {
   const nm = { fr: '프론티어', mr: '미락흘', dh: '달빛항해' }[d];
