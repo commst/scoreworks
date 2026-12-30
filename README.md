@@ -549,6 +549,7 @@ python3 tools/gen_outline_templates.py <fonts 폴더> src/outline-templates.js
 | `node test/pwperform17.cjs [총보 접두어=9203ad49]` | 435번 마디 누르기 = 그 마디로(빠르기대로 — 마이크 없이)·마우스 끌기 = 쪽 넘김·길게 눌러도 한 번만·악보만 보기는 양옆 누르기 그대로 |
 | `node test/pwperform18.cjs [총보 접두어=9203ad49] [그림 접두어]` | 436번 손짓으로 쪽 넘기기: 처음엔 꺼짐·켜면 카메라와 손 찾기 도구·설정 창에선 알아보기만·젓는 쪽대로 넘김·화면 만지는 동안과 메모 중엔 안 넘김·나가면 카메라 꺼짐·끊김과 허락 안 함 안내. 준비: `$SW_ROOT/gest/`에 `left_hands.jpg`·`hand.task`·`package/`(주소는 test/pwgest-mkvid.py 머리말) → `python3 test/pwgest-mkvid.py`(가짜 카메라 영상) |
 | `node test/pwperform20.cjs [총보 접두어=9203ad49] [html]` | 439번 내 악기가 큰 기준 소리(고르기·바꾸기·고르지 않음·혼자 연습)와 조율 맞추기가 앱에 이어졌는지(약 30초) |
+| `node test/pw443.cjs [html] [midi,rest,race,grand,tut]` | 443번 버그 다시 나지 않는지(약 1분): MIDI에서 소리 끈 성부, 연주모드 '2nd time only' 쉼 표시·순서 바꾼 뒤·준비 중 내 악기·전주 안내, 큰보표 두 줄 |
 | `node test/pwtimeonly.cjs [접두어,…] [html]` | 441·442번 'N time only' 줄은 재생에서 그 차례에만, 차례마다 다른 셈여림·rit.(달빛항해 새·예전 총보, 월광 총보·대금 파트보, 홀로아리랑), 범위 고르기·반복 끔, 연주모드 기준 소리는 그대로(약 40초). 글자만 살피기: `node test/_only.mjs <PDF…>` |
 | `node test/pwperform21.cjs [총보 접두어=6a8c363c] [html]` | 440번 '2nd time only' 도돌이(달빛항해): ▶ → 두 번째 1마디에서 합주를 기다림, 타악 전주에는 안 떠나고 합주가 들리면 출발·네 마디 늦지 않음(약 20초) |
 | `node test/pwperform19.cjs [총보 접두어=9203ad49] [html] [묶음=1234]` | 437번 연주모드 버그 다시 나지 않는지: ① 기준 소리(솔로·음소거·고친 음·준비 중 바꾸기) ② 이어서·설정 창 ③ 두 손가락·쪽 넘어간 순간·페달 오래 밟기·확대 따라가기 ④ 빠르기대로 + 구간·도돌이표(6a8c363c로). 묶음을 나눠 함께 돌리면 빠름 |

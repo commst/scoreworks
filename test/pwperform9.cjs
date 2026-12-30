@@ -43,7 +43,7 @@ const setPos = (p, n) => p.evaluate(n => { const o = window.__pf.order(), i = o.
   // 1) 총보 전체 → 총보
   await enter(p); let s = await st(p);
   ok(s.kind === 'score' && s.look === 'score', `'보기' 총보 전체 → 연주모드 총보(${s.kind})`);
-  ok(s.myS && s.myV === '' && /고르지 않아도/.test(s.myN) && s.my === null, `내 악기: 고르지 않음(쉼 표시 없음 — ${JSON.stringify(s.my)}) — ${s.myN}`);
+  ok(s.myS && s.myV === '' && /고르면 합주에서/.test(s.myN) && s.my === null, `내 악기: 고르지 않음(쉼 표시 없음 — ${JSON.stringify(s.my)}) — ${s.myN}`);
   await exit(p);
   // 2) 악기 하나(대금)
   let got = await choose(p, ['대금']); console.log('고름', got);
