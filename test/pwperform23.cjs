@@ -1,6 +1,6 @@
 const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리(샘플·pdf.js) — 맥 등은 SW_ROOT로 바꿈
 // 445번: 파트보 연주모드 — 다른 소리에 먼저 출발한 뒤 진짜 시작 다시 잡기 · 혼자 긴 쉼 건너뛰면 바로 옮김 · 장구 파트보는 치는 자리로 · 달빛항해 거문고 파트보 152마디(꾸밈음 뒤 되풀이 음의 이음줄, 음표 머리에 붙은 마디선)
-// node test/pwperform23.cjs — 샘플: 달빛항해 해금 d74e426b·총보 6a8c363c·거문고 0e4db8dc, 미락흘 장구 22dd0425
+// node test/pwperform23.cjs — 샘플: 달빛항해 해금 d74e426b·총보 6a8c363c·거문고 0e4db8dc, 미락흘 장구 22dd0425, 프론티어 장구 eeacfd93·총보 9203ad49
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
 const SM = __SWR + '/samples/', html = process.env.HTML || 'dist/index.html';
 let bad = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) bad++; };
@@ -18,11 +18,11 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if
     await p.evaluate(() => window.__pf.enter()); await p.waitForFunction(() => window.__pf.PF.mst === 'tap' && window.__pf.PF.trk && !window.__pf.PF.refBusy, null, { timeout: 120000 });
     await p.evaluate(() => { const P = window.__pf.PF; P.mic.sp.onaudioprocess = null; P.mic.t = 1e15; }); return p;   // 가짜 마이크 삐 소리는 듣지 않음
   };
-  const [p, s, g, j] = await Promise.all(['d74e426b', '6a8c363c', '0e4db8dc', '22dd0425'].map(x => open(x)));
+  const [p, s, g, j, fj, fs1] = await Promise.all(['d74e426b', '6a8c363c', '0e4db8dc', '22dd0425', 'eeacfd93', '9203ad49'].map(x => open(x)));
   const F = await import(require('url').pathToFileURL(path.resolve('src/perform-follow.js')).href);
   const wav = b64 => { const u = Buffer.from(b64, 'base64'), dv = new DataView(u.buffer, u.byteOffset, u.length), ch = dv.getUint16(22, true), sr = dv.getUint32(24, true), n = (u.length - 44) / 2 / ch | 0, y = new Float32Array(n); for (let i = 0; i < n; i++) { let v = 0; for (let c = 0; c < ch; c++) v += dv.getInt16(44 + 2 * (i * ch + c), true); y[i] = v / 32768 / ch; } return { y, sr }; };
   const build = async q => { const r = await q.evaluate(() => window.__pf.build({ speed: 95 })), W = wav(r.b64); return { ...W, bt: r.barTimes, total: r.total }; };
-  const [S, M, J] = await Promise.all([s, p, j].map(build));
+  const [S, M, J, FS] = await Promise.all([s, p, j, fs1].map(build));
   // 소리 조각 [{ src, bar | t, sec, gain }]을 이어 붙여 들려주고, 0.5초마다 상태·마디를 적음
   const at = (src, n0, last) => { const L = src.bt.filter(x => x.number === n0); return (last ? L[L.length - 1] : L[0]).abs; };
   const feed = async (q, n0, segs) => {
@@ -51,6 +51,8 @@ let bad = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if
   // 4) 장구 파트보: 치는 자리로 듣기
   const pc = await j.evaluate(() => { const P = window.__pf.PF; return { part: !!P.ref.R.part, perc: !!(P.ref.R.part && P.ref.R.part.perc), note: document.getElementById('pfHearNote').textContent }; }); ok(pc.part && pc.perc && /치는 자리/.test(pc.note), '장구 파트보: 치는 자리로 듣는 기준 소리 · 안내 글');
   const jb = J.bt.find(x => x.number >= 20).number, e4 = await feed(j, jb, [{ sec: 2 }, { src: J, bar: jb, sec: 30 }]), c4 = near(e4.log, J, at(J, jb), 2, 6, 32); console.log('장구', jb, JSON.stringify(c4)); ok(c4.ok, '장구 소리에 출발해 1마디 안으로 따라감');
+  // 4-2) 447번: 장구가 오래 쉬는 동안(프론티어 21~44·83~102·117~127마디) 다른 북소리를 장구로 알고 앞으로 건너뛰지 않음(앱 소리로는 446판도 통과 — 실제 녹음에서만 틀렸음, 값은 test/pffollow/README 447절)
+  for (const [n1, sec] of [[37, 34], [96, 34]]) { const e = await feed(fj, n1, [{ sec: 2 }, { src: FS, bar: n1, sec }]), c = near(e.log, FS, at(FS, n1), 2, 6, sec + 1.5); console.log('장구 쉼', n1, JSON.stringify(c)); ok(c.ok, `프론티어 장구: 쉬는 ${n1}마디에서 시작해 다시 들어온 뒤까지 1마디 안`); }
   // 5) 달빛항해 거문고 파트보
   const gb = await g.evaluate(() => { const b = window.__st.bars; return { n: b.length, last: b[b.length - 1].number, ev: [57, 58].map(n => b.find(x => x.number === n).events.length) }; }); ok(gb.n === 152 && gb.ev.every(x => x === 5), `거문고 파트보 ${gb.n}마디 · 57·58마디 음 ${gb.ev.join('·')}개`);
   ok(!errs.length, `화면 오류 ${errs.length}`); await b.close(); console.log(bad ? `== 실패 ${bad}` : '== 모두 통과'); process.exit(bad ? 1 : 0);

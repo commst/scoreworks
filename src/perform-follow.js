@@ -371,7 +371,9 @@ export function pfTracker(R, opt = {}) {
       //   그 사이에 늘임표 다음 마디(R.free)가 있으면 그대로 — 늘임표를 길게 늘여 앞서간 것이면 되돌아가야 함
       let bk = f.j < bj && free <= 0 && calm >= CALM && hint >= 0 && Math.abs(bj - hint) <= AG && bj - f.j <= AD; if (bk && R.free) for (let x = Math.max(0, f.j - 40); x <= bj; x++) if (R.free[x]) { bk = false; break; }
       const same = AG > 0 && hint >= 0 && Math.abs(bj - hint) <= AG && Math.abs(f.j - bj) > AD;
-      if (!(far && weak > 0.5) && f.c < (f.j > bj ? FCM : bk ? FBK : FCB) && f.c < ownC - (same ? MA : bk ? MBK : strict ? MARGIN : 0.1) && Math.abs(f.j - bj) > 40) {
+      // 447번(사용자 12-30 '장구는 왜 떨어졌을까'): 파트보로 합주를 들을 때 방금 3초가 거의 내 쉼이면 다시 찾지 않음 — 쉬는 동안 다른 악기(모둠북 등)의 비슷한 장단을 내 것으로 알고, 들어가기 직전에 3~7마디 앞으로 건너뛰던 것
+      let rest = 0; if (R.part && !R.part.solo) { for (const x of ownJ) if (!R.part.busy[x]) rest++; rest /= ownJ.length; }
+      if (rest <= 0.5 && !(far && weak > 0.5) && f.c < (f.j > bj ? FCM : bk ? FBK : FCB) && f.c < ownC - (same ? MA : bk ? MBK : strict ? MARGIN : 0.1) && Math.abs(f.j - bj) > 40) {
         relN = relCand >= 0 && Math.abs(f.j - relCand) < 30 ? relN + 1 : 1; relCand = f.j;
         if (relN >= (same ? NA : bk ? NBK : strict ? NEED : 2)) { self.start(f.j, 6); calm = 0; jumpN++; if (strict) { hold = HOLD; cost = 0.51; } }
       } else { relCand = -1; relN = 0; }

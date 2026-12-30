@@ -3704,7 +3704,8 @@ body.lib-notok #libTok { margin-top: 8px; } body.lib-notok .lib-tok-form { margi
         <li><details><summary>재생: '2nd time only'가 적힌 악기는 도돌이 두 번째에만 소리 나요</summary><p>악보에 <b>'2nd time only'</b>나 <b>'2nd Time'</b>이 적힌 악기는 도돌이의 첫 번째에는 쉬고 <b>두 번째에만</b> 소리 나요. <b>'1st time only'</b>는 첫 번째에만 나요. 예를 들어 달빛항해 1~4마디는 첫 번째에 타악만, 두 번째에 합주가 함께 나와요. 그 도돌이가 끝날 때까지 이어지고, 중간에 <b>'tutti'</b>가 나오면 거기서부터는 두 번 다 나와요.</p><p>[저장]의 음원 저장과 MIDI도 똑같아요. <b>도돌이표대로 반복</b>을 끄면 한 번만 지나가므로 그 악기도 소리 나요. 연주모드의 따라가기는 그대로예요.</p></details></li>
         <li><details><summary>연주모드: 타악 전주는 지나고 합주가 들리면 출발해요</summary><p>악보가 합주로 시작하는 마디에서 ▶를 누르면, <b>타악만 들리는 동안은 기다리다가 합주 소리가 들리면</b> 출발해요. 달빛항해처럼 1~4마디 도돌이의 첫 번째는 타악만 치고 선율은 두 번째에만 나오는 곡('2nd time only')은 <b>두 번째 1~4마디</b>로 알고 출발해서, 5마디부터 네 마디 늦지 않아요. 미락흘처럼 악보가 타악으로 시작하는 곡은 예전처럼 타악 소리에 출발해요.</p><p>합주가 이미 시작됐는데 출발하지 않으면 깜빡이는 <b>[바로 출발]</b>을 누르세요.</p></details></li>
       </ul>
-      <details class="hbug"><summary>버그 수정 <small>6건</small></summary><ul class="hlist">
+      <details class="hbug"><summary>버그 수정 <small>7건</small></summary><ul class="hlist">
+        <li><details><summary>연주모드: 파트보에서 오래 쉬다 들어갈 때 몇 마디 앞서던 것</summary><p>내 악기가 쉬는 동안 다른 악기의 비슷한 장단을 내 소리로 알아듣고, 들어가기 직전에 마커가 3~7마디 앞으로 건너뛰는 일이 있었어요. 이제 쉬는 마디에서는 건너뛰지 않고 빠르기대로 지나가요. 장구 파트보로 녹음 13개를 재 보니 한 마디 안에 있던 때가 평균 81%에서 87%로, 늘봄 프론티어는 73%에서 92%로 올랐어요.</p></details></li>
         <li><details><summary>달빛항해 거문고 파트보에서 한 마디가 빠지던 것, 꾸밈음 뒤 같은 음이 한 음으로 이어지던 것</summary><p>마디선이 음표 머리에 바짝 붙은 곳을 마디선으로 못 알아봐 57~63마디에서 한 마디가 빠졌어요. 꾸밈음에서 시작하는 이음줄을 붙임줄로 읽어 같은 높이의 두 음이 한 음으로 길게 나던 것도 고쳤어요(달빛항해 거문고, 월광 대금·피리·해금·태평소).</p></details></li>
         <li><details><summary>연주모드: '2nd time only' 악기가 쉬는 첫 번째에도 '쉼' 표시가 나와요</summary><p>재생에서는 쉬는데 연주모드에서는 연주하는 마디처럼 보였어요. 이제 도돌이 첫 번째에는 <b>'쉼 · 되돌아와 9마디부터'</b>처럼 언제 들어가는지 보여 줘요. 타악 전주를 기다리다 멈춘 뒤 다시 시작해도 안내가 그대로 나와요.</p></details></li>
         <li><details><summary>연주모드: 준비 중에 바꾼 '내 악기', 다시 들어왔을 때 연주 순서</summary><p><b>준비 중</b>에 [설정]에서 내 악기를 고르면 그 악기에 맞춘 듣기가 빠진 채 시작하던 것을 고쳤어요. <b>연주 순서</b>나 <b>도돌이표대로 반복</b>을 바꾸고 다시 들어오면 처음부터 새 순서로 보여요.</p></details></li>
@@ -12089,7 +12090,9 @@ function pfTracker(R, opt = {}) {
       //   그 사이에 늘임표 다음 마디(R.free)가 있으면 그대로 — 늘임표를 길게 늘여 앞서간 것이면 되돌아가야 함
       let bk = f.j < bj && free <= 0 && calm >= CALM && hint >= 0 && Math.abs(bj - hint) <= AG && bj - f.j <= AD; if (bk && R.free) for (let x = Math.max(0, f.j - 40); x <= bj; x++) if (R.free[x]) { bk = false; break; }
       const same = AG > 0 && hint >= 0 && Math.abs(bj - hint) <= AG && Math.abs(f.j - bj) > AD;
-      if (!(far && weak > 0.5) && f.c < (f.j > bj ? FCM : bk ? FBK : FCB) && f.c < ownC - (same ? MA : bk ? MBK : strict ? MARGIN : 0.1) && Math.abs(f.j - bj) > 40) {
+      // 447번(사용자 12-30 '장구는 왜 떨어졌을까'): 파트보로 합주를 들을 때 방금 3초가 거의 내 쉼이면 다시 찾지 않음 — 쉬는 동안 다른 악기(모둠북 등)의 비슷한 장단을 내 것으로 알고, 들어가기 직전에 3~7마디 앞으로 건너뛰던 것
+      let rest = 0; if (R.part && !R.part.solo) { for (const x of ownJ) if (!R.part.busy[x]) rest++; rest /= ownJ.length; }
+      if (rest <= 0.5 && !(far && weak > 0.5) && f.c < (f.j > bj ? FCM : bk ? FBK : FCB) && f.c < ownC - (same ? MA : bk ? MBK : strict ? MARGIN : 0.1) && Math.abs(f.j - bj) > 40) {
         relN = relCand >= 0 && Math.abs(f.j - relCand) < 30 ? relN + 1 : 1; relCand = f.j;
         if (relN >= (same ? NA : bk ? NBK : strict ? NEED : 2)) { self.start(f.j, 6); calm = 0; jumpN++; if (strict) { hold = HOLD; cost = 0.51; } }
       } else { relCand = -1; relN = 0; }
@@ -25439,7 +25442,7 @@ document.querySelectorAll('#fullHelp .hp-go').forEach(b => b.addEventListener('c
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2026-12-30 15:37';
+const APP_VERSION = '2026-12-30 15:55';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();
