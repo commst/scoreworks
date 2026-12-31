@@ -16,6 +16,16 @@
 - 악보만 보기(hand)에서는 `PF.pos`가 늘 null이어야 함 — 마디로 갈 때는 `pfShowBar(k)`
 - 시험: test/pwperform25.cjs. 여럿을 함께 돌리면 pwperform6 '길게 누르기'가 가끔 21마디로 실패(시작이 늦음) — 혼자 다시
 
+## ★ 편집·되돌리기 깊은 점검(1-1, 451)
+- **음의 끝은 `evEnd(e)`**(붙임줄로 이은 끝), 다시 쓰기 항목은 `itLen(x)`·자를 때 `cutLen(x, 길이)`. `e.dur`는 첫 조각 길이일 뿐, `e.grace`는 그 음 앞 꾸밈음 '개수'(꾸밈음인지가 아님)
+- 마디 다시 쓰기 기록 `bar.v = 2`(su·pc·rd·nx·dia·x). **v 없는 옛 기록도 읽어야 함**(`applyRewrite`가 보정) — 새 칸을 더하면 `evItem`·`rewriteBar`·`applyRewrite` 세 곳. 기준 음은 늘 `baseBar`(다시 쓰기까지 입힌 마디)
+- 여러 곳을 한 번에 고치면 `rngBatch(() => …)` — 되돌리기 한 칸·다시 그리기 한 번. 되돌리기 수는 `undoStack.length`가 아니라 `undoCount()`
+- 높이를 바꾸는 길은 `setPitch`(이어진 조각까지), 되돌리기는 `revertEdit` — `setEdit(…, {m})`을 바로 부르지 말 것
+- 편집 자판을 새로 더하면 맨 앞에 `if (edKeysOff(ev)) return;`(연주모드·다른 화면·메모·필기·글 칸)
+- 붙이기: 복사한 박 = 붙이는 박이면 마디끼리, 다르면 이어 흘림(`ED.clip.at`). **다시 하기(redo)는 아직 없음** — 사용자에게 권함
+- 시험: `test/pw451.cjs`(15초), `test/fuzz451.cjs [접두어] [씨앗] [횟수]`(1분 안)
+
+
 ## ★ 저장·보관함 깊은 점검(12-31, 450)
 - 코디네이터가 권하고 사용자가 '그렇게 해'(12-31 22:39) → 고친 15가지는 CHANGELOG 450
 - **조심할 것(보관함 코드)**: `LIB.json[sha]`는 글(string) — 읽을 때 늘 `libJson`/`JSON.parse`로 새로 풀 것(나눠 쓰면 '바뀐 것 없음'으로 봄). 바탕(`LIB.base`)은 `libBaseSet`으로만. 받지 못했을 때(`miss`) **맞춘 기록 `sync`·바탕을 지우지 말 것** — `cur.stale`로 두고 `libCatchUp`이 다시 맞춤. 곡 설정은 `libSetMerge`가 칸마다(`LIB_SET_EACH` = 줄·메모·획은 하나하나) 견줌. 새 설정 칸을 더하면 저절로 칸 하나로 합쳐짐, 이 기기만의 것이면 `LIB_SET_SKIP`에

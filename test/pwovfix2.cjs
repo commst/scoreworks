@@ -52,13 +52,15 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   await p.click('.ov-bubble .ov-fix >> nth=1'); await p.waitForTimeout(3500);
   const after = await p.evaluate(pk => { const A = window.__ovDbgApi(), d = A.svOverBuild(), mk = d.marks.get(pk.key).get(pk.k); return { bad: mk.pos.filter(q => !q.ok).length, miss: mk.miss.length }; }, pick);
   ok('[이 마디 모두] 뒤 빨강 없음', after.bad === 0 && after.miss === 0, JSON.stringify(after));
-  // Ctrl+Z 한 번 → 한 음만 다시 빨강 → 음마다 단추 하나
+  // Ctrl+Z 한 번 → 두 음 모두 다시 빨강(451번: 한 번에 고친 것은 한 번에 되돌림) → [이 음] → 남은 한 음은 음마다 단추 하나
+  const bad = () => p.evaluate(pk => { const A = window.__ovDbgApi(), d = A.svOverBuild(), mk = d.marks.get(pk.key).get(pk.k); return mk.pos.filter(q => !q.ok).length; }, pick);
   await p.keyboard.press('Control+z'); await p.waitForTimeout(3500);
-  const b1 = await tapShot('-2-note.png');
-  ok('Ctrl+Z 뒤 단추 1개(이 음)', b1.length === 1, b1.join(' / '));
+  const b2 = await tapShot('-2-note.png'); ok('Ctrl+Z 한 번에 두 음 모두 되돌아감(단추 2개)', b2.length === 2, b2.join(' / '));
   await p.click('.ov-bubble .ov-fix >> nth=0'); await p.waitForTimeout(3500);
-  const a2 = await p.evaluate(pk => { const A = window.__ovDbgApi(), d = A.svOverBuild(), mk = d.marks.get(pk.key).get(pk.k); return mk.pos.filter(q => !q.ok).length; }, pick);
-  ok('[이 음] 뒤 빨강 없음', a2 === 0, 'bad ' + a2);
+  ok('[이 음]은 그 음만', await bad() === 1);
+  const b1 = await tapShot('-2-note.png'); ok('남은 음은 단추 1개(이 음)', b1.length === 1, b1.join(' / '));
+  await p.click('.ov-bubble .ov-fix >> nth=0'); await p.waitForTimeout(3500);
+  const a2 = await bad(); ok('[이 음] 뒤 빨강 없음', a2 === 0, 'bad ' + a2);
   await p.mouse.click(3, 895); await p.waitForTimeout(300); await p.screenshot({ path: out + '-4-after.png', clip: clip1 });
   ok('페이지 오류 없음', !errs.length, errs.join(' | '));
   await b.close(); console.log(fail ? `${fail}개 실패` : 'ALL OK'); process.exit(fail ? 1 : 0); })();
