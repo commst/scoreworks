@@ -3582,7 +3582,22 @@ body.lib-notok #libTok { margin-top: 8px; } body.lib-notok .lib-tok-form { margi
 
 <template id="histTpl">
   <section class="hday"><h3>12월 31일</h3>
-      <details class="hbug"><summary>버그 수정 <small>14건</small></summary><ul class="hlist">
+      <details class="hbug"><summary>버그 수정 <small>29건</small></summary><ul class="hlist">
+        <li><details><summary>보관함: 다른 기기에서 받은 마디를 이어 고치면 사라지던 것</summary><p>어떤 기기에서 곡을 <b>처음 열어</b> 이미 고쳐진 마디를 더 고치면, 바뀐 것이 없다고 보고 보관함에 올리지 않았어요. 다음에 열면 고친 음이 없어졌고요. 이제 올라가고 그대로 남아요. (보관함 항목은 모두 관리자 기기 이야기예요)</p></details></li>
+        <li><details><summary>보관함: 인터넷 없이 열었다가 이어지면 다른 기기가 고친 것을 옛것으로 덮던 것</summary><p>인터넷이 없는 곳에서 곡을 연 뒤 다시 이어지면, 이 기기의 <b>옛 설정과 음</b>이 그사이 다른 기기에서 고친 것을 덮었어요. 이제 이어질 때 보관함 것부터 받아 맞추고, 인터넷 없이 고친 것만 더해 올려요.</p></details></li>
+        <li><details><summary>보관함: 두 기기가 서로 다른 설정을 고치면 한쪽이 사라지던 것</summary><p>한 기기에서 메모를 쓰고 다른 기기에서 빠르기를 고치면 <b>한쪽만</b> 남았어요. 이제 악기 줄·메모·빠르기 표처럼 칸마다 견주어 둘 다 남아요. 정말 같은 칸을 고쳤을 때만 어느 것을 쓸지 물어요.</p></details></li>
+        <li><details><summary>보관함: 저장하는 사이 고치고 바로 다른 곡을 열면 올라가지 않던 것</summary><p>저장되는 1~3초 사이에 한 번 더 고치고 다른 곡을 열면 <b>마지막에 고친 것</b>이 보관함에 올라가지 않았어요. 이제 이어서 올려요. 인터넷이 없어 못 올린 곡도 그 곡을 다시 열지 않아도, 이어지거나 보관함을 열 때 올려요.</p></details></li>
+        <li><details><summary>보관함: 여는 사이나 보관함 밖에서 고친 음이 지워지던 것</summary><p>곡이 열리는 1~3초 사이에 고친 음, 토큰을 넣기 전처럼 <b>보관함과 이어지지 않은 때</b> 고친 음이 보관함 것으로 바뀌면서 지워졌어요. 이제 남겨 두고 합쳐서 올려요.</p></details></li>
+        <li><details><summary>보관함: 총보만 열면 파트보에 정해 둔 음량·이름이 사라지던 것</summary><p>총보와 파트보를 함께 열어 정해 둔 것이, 다음에 <b>총보만 열고</b> 저장하면 빠졌어요. 재생만 해도 저장 기록이 하나 더 생기기도 했고요. 둘 다 고쳤어요.</p></details></li>
+        <li><details><summary>보관함: 새로 고치면 함께 연 파트보 소리가 겹쳐 나던 것</summary><p>총보와 함께 연 파트보는 소리를 꺼 두는데, 화면을 새로 고치면 다시 켜져 <b>같은 음이 두 번</b> 났어요. 이제 꺼진 채로 열려요.</p></details></li>
+        <li><details><summary>보관함: 저절로 저장을 꺼도 올라가던 것</summary><p>저장 판에서 저절로 저장을 꺼도 화면을 닫거나 다른 곡을 열면 올라갔어요. 이제 <b>[지금 저장]</b>을 누를 때만 올려요.</p></details></li>
+        <li><details><summary>보관함: 파일이 깨지거나 저장 공간이 꽉 차면 저장이 멈추던 것</summary><p>카드 요약 파일이 깨졌거나 이 기기 저장 공간이 꽉 차도 이제 보관함에는 저장돼요. 곡 설정 파일이 깨졌을 때는 '인터넷 없음'이 아니라 <b>까닭과 고치는 방법</b>을 알려 줘요. 저장에 실패할 때마다 '공유 전 n'이 늘던 것도 고쳤어요.</p></details></li>
+        <li><details><summary>보관함: 이 기기에서 지운 곡을 다시 열면 보관함 것까지 지워지던 것</summary><p>아직 올리지 못한 것이 남은 채 [저장] 칸의 <b>'이 기기에 저장된 악보'</b>에서 지우면, 다음에 열 때 보관함의 음 수정까지 지웠어요. 이제 보관함 것을 다시 받아 와요.</p></details></li>
+        <li><details><summary>보관함: 폴더 이름을 바꾼 곡이 옛 이름으로 저장되던 것</summary><p>GitHub에서 곡 폴더 이름을 바꾼 뒤 열어 두었던 화면을 새로 고치고 고치면 <b>옛 이름 폴더</b>가 새로 생겼어요. 이제 같은 파일이 든 새 폴더를 찾아 이어 저장해요.</p></details></li>
+        <li><details><summary>보관함: '대금 1'과 '대금 2' 파트보가 같은 이름으로 보이던 것</summary><p>'곡 - 대금 1_4부.pdf'처럼 번호가 붙은 파트보가 둘 다 <b>'대금 4부'</b>로 보여 구별되지 않았어요(얼씨구야 환상곡). 이제 '대금 1 4부'·'대금 2 4부'로 보여요.</p></details></li>
+        <li><details><summary>공유 설정: 묻는 창을 고르지 않고 닫으면 다시 묻지 않던 것</summary><p>곡을 처음 열 때 나오는 '공유 설정을 불러올까요?'에 <b>[예]도 [아니오]도 누르지 않고</b> 닫으면 다음에는 묻지 않았어요. 이제 고를 때까지 열 때마다 다시 물어요. [예]를 눌렀는데 인터넷이 끊겨 못 받았을 때도 다시 물어요.</p></details></li>
+        <li><details><summary>공유 설정: 올린 사람이 되돌린 음이 단원 기기에 남던 것</summary><p>잘못 고친 음을 되돌려 다시 공유해도, 먼저 받은 단원에게는 <b>잘못 고친 음</b>이 남았어요. 이제 받은 그대로 둔 마디는 새로 받은 것으로 바뀌어요. 단원이 직접 고친 마디는 그대로 두어요.</p></details></li>
+        <li><details><summary>공유 설정: 펜 필기가 많은 큰 곡을 토큰 넣은 기기가 못 받던 것</summary><p>공유 설정이 <b>1MB</b>를 넘으면 토큰을 넣은 기기에서 읽지 못했어요. 이제 받아요.</p></details></li>
         <li><details><summary>보관함: 저장하는 1~3초 사이에 고친 음이 사라지던 것</summary><p>보관함에 저절로 저장되는 동안 음을 더 고치면, 저장이 끝나면서 <b>방금 고친 음이 옛것으로 되돌아가는</b> 일이 있었어요. 이제 저장하는 사이에 고친 것도 그대로 남고 다음 저장 때 함께 올라가요. (보관함을 쓰는 관리자 기기)</p></details></li>
         <li><details><summary>보관함: 되돌리기가 다른 기기에서 고친 마디까지 지우던 것</summary><p>다른 기기에서 고친 것을 받은 뒤 <b>Ctrl+Z</b>를 누르면 그 마디까지 지워지고 보관함에도 그렇게 올라갔어요. 이제 이 기기에서 고친 것만 되돌아가요.</p></details></li>
         <li><details><summary>설정을 받은 뒤 되돌리기하면 받은 수정이 사라지던 것</summary><p>공유 설정이나 설정 파일을 받은 뒤 되돌리기를 누르면 <b>받은 음 수정이 모두 사라졌어요</b>. 이제 받기 전에 내가 고친 것만 되돌아가요.</p></details></li>
@@ -12899,7 +12914,7 @@ $('saveBtn').addEventListener('click', async () => {
 // ---------- 이 악보의 설정 저장·불러오기 ----------
 // 악보 PDF 내용으로 만든 지문(fp)마다 이 브라우저(localStorage)에 저장한다. 파트보 묶음은 파트보 지문들을 모아 하나의 열쇠로
 const SET_KEY = 'hapju-settings:', PREF_KEY = 'hapju-prefs';
-const GH_REPO = 'commst/scoreworks', GH_BRANCH = 'main', GH_DIR = 'settings', GH_TOKEN_KEY = 'hapju-gh-token', GH_SEEN_KEY = 'hapju-gh-seen:';
+const GH_REPO = 'commst/scoreworks', GH_BRANCH = 'main', GH_DIR = 'settings', GH_TOKEN_KEY = 'hapju-gh-token', GH_SEEN_KEY = 'hapju-gh-seen:', GH_ASK_KEY = 'hapju-gh-ask:', GH_GOT_KEY = 'hapju-gh-got:';   // 450번: ask = 묻고 아직 고르지 않은 공유 설정, got = 받은 음 수정의 표(다시 받을 때 올린 사람이 되돌린 음을 알아봄)
 const prefs = (() => { const d = { autoSave: true, autoLoad: true, tempoShift: true }; try { return { ...d, ...JSON.parse(localStorage.getItem(PREF_KEY) || '{}') }; } catch (e) { return d; } })();
 function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} }
 let setRestoring = false, setTimer = 0;
@@ -12912,9 +12927,11 @@ function settingsKey() {
 function stableKey(l) { return l.sourceScore ? l.sourceScore.fp + ':' + (l.sourceLineId == null ? 'p' : l.sourceLineId) : 'main:' + cfgKey(l.id); }
 const CFG_FIELDS = ['role', 'inst', 'oct', 'octUser', 'vol', 'R', 'L', 'nong', 'pan', 'pairOff', 'rename', 'segs', 'autoWords'];   // segs·autoWords: 타악 구간별 소리(210번)
 function readSettings(key) { if (!key) return null; try { const t = localStorage.getItem(SET_KEY + key); return t ? JSON.parse(t) : null; } catch (e) { return null; } }
+const cfgCopy = v => v && typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v;   // 450번: 구간별 소리(segs) 같은 표는 베껴서 주고받음 — 같은 것을 가리키면 저장해 둔 것까지 함께 바뀌어 '바뀐 것 없음'으로 봄
 function collectSettings() {
   const lines = {};
-  for (const l of state.lineList) { const c = state.lineCfg[cfgKey(l.id)]; if (!c) continue; const o = { name: l.label || '', pitched: !!c.pitched }; for (const f of CFG_FIELDS) if (c[f] !== undefined) o[f] = c[f]; lines[stableKey(l)] = o; }   // pitched: 저장할 때 음높이를 읽었는지(216번 — 옛 저장 설정 바로잡기)
+  for (const l of state.lineList) { const c = state.lineCfg[cfgKey(l.id)]; if (!c) continue; const o = { name: l.label || '', pitched: !!c.pitched }; for (const f of CFG_FIELDS) if (c[f] !== undefined) o[f] = cfgCopy(c[f]); lines[stableKey(l)] = o; }   // pitched: 저장할 때 음높이를 읽었는지(216번 — 옛 저장 설정 바로잡기)
+  if (state.keepLines && state.keepLines.key === settingsKey()) { const fps = new Set(loadedSources().map(x => x.fp)); for (const [k, o] of Object.entries(state.keepLines.lines)) if (!lines[k] && !fps.has(k.slice(0, k.lastIndexOf(':')))) lines[k] = o; }   // 450번: 지금 함께 열지 않은 파트보 줄의 설정도 그대로 둠
   return { format: 'hapju-settings', v: 1, title: state.title || '', titleRead: state.titleRead || '', songTitle: state.title && state.title !== state.titleRead ? state.title : undefined, file: state.fileName || '', saved: new Date().toISOString(), lastBar: lastBar(),
     lines, tempoRows: state.tempoRows.map(r => ({ ...r })), tempoDet: state.bars.length ? defaultTempoRows(state.bars).map(r => `${r.start}|${r.unit}|${r.bpm ?? ''}`) : null, speed: +$('speed').value, ritF: $('ritF').value, accF: $('accF').value,
     play: { ...playOpts(), loop: $('optLoop').checked, rest: $('optRest').value, ramp: $('optRamp').checked, rampStart: +$('rampStart').value || 70, rampStep: +$('rampStep').value || 5 }, save: { ...saveOpts(), linked: saveLinked, format: $('saveFormat').value },
@@ -12933,7 +12950,7 @@ function writeSettings(manual) {
   // 449번: 저절로 저장할 때 바뀐 것이 없으면 저장 시각은 그대로 — 악보를 열기만 해도 시각이 지금으로 바뀌어, 그보다 먼저 올린 공유 설정을 '이 기기 것이 더 최신'으로 보고 다시 묻지 않았음(303번 뜻과 다름)
   if (!manual) { const old = readSettings(key), js = o => JSON.stringify({ ...o, saved: '' }); if (old && old.saved && js(old) === js(S)) S.saved = old.saved; }
   try { localStorage.setItem(SET_KEY + key, JSON.stringify(S)); }
-  catch (e) { const m = storeFailMsg(e, '설정을', ' [설정 파일로 내보내기]로 보관해 주세요.'); setState(m); if (manual || !storeFailShown) { storeFailShown = true; showMsg(m); } return false; }
+  catch (e) { const m = storeFailMsg(e, '설정을', ' [설정 파일로 내보내기]로 보관해 주세요.'); setState(m); if (manual || !storeFailShown) { storeFailShown = true; showMsg(m); } try { if (typeof LIB !== 'undefined' && LIB && LIB.cur) libDirty(); } catch (e2) {} return false; }   // 450번: 이 기기에 못 적어도(저장 공간이 꽉 참) 보관함 곡은 보관함에 저장
   setState(`${manual ? '저장했습니다' : '자동 저장됨'} · ${fmtTime(S.saved)}`, true);
   try { if (typeof LIB !== 'undefined' && LIB && LIB.cur) libDirty(); } catch (e) {}   // 399번: 보관함 곡이면 보관함에도
   return true;
@@ -12948,7 +12965,7 @@ function storeFailMsg(e, what, tail) {
   return `이 브라우저에는 ${what} 저장하지 못했습니다(사생활 보호 모드 등).` + (tail || '');
 }
 // 341번: 이 기기에 저장된 악보 — 악보(열쇠)마다 설정·음 수정·메모·마디 맞추기를 모아 크기·날짜와 함께 보이고 지우기
-const STORE_KINDS = () => [[SET_KEY, '설정'], [EDIT_KEY, '음 수정'], [MEMO.key, '메모'], [PA_FIX_KEY, '마디 맞추기'], [GH_SEEN_KEY, '']];
+const STORE_KINDS = () => [[SET_KEY, '설정'], [EDIT_KEY, '음 수정'], [MEMO.key, '메모'], [PA_FIX_KEY, '마디 맞추기'], [GH_SEEN_KEY, ''], [GH_ASK_KEY, ''], [GH_GOT_KEY, '']];
 function storeScan() {
   const G = new Map(), kinds = STORE_KINDS();
   let ks = []; try { for (let i = 0; i < localStorage.length; i++) ks.push(localStorage.key(i)); } catch (e) { return []; }
@@ -12957,7 +12974,7 @@ function storeScan() {
     const id = k.slice(K[0].length); let v = ''; try { v = localStorage.getItem(k) || ''; } catch (e) {}
     const g = G.get(id) || { id, keys: [], kinds: [], size: 0, at: '', title: '' }; G.set(id, g);
     g.keys.push(k); g.size += (k.length + v.length) * 2; if (K[1] && !g.kinds.includes(K[1])) g.kinds.push(K[1]);
-    let o = null; if (K[0] !== GH_SEEN_KEY && K[0] !== PA_FIX_KEY) try { o = JSON.parse(v); } catch (e) {}
+    let o = null; if (K[1] && K[0] !== PA_FIX_KEY) try { o = JSON.parse(v); } catch (e) {}
     if (o) {
       const at = o.saved || o.updated || o.at || ''; if (at > g.at) g.at = at;
       const t = o.songTitle || o.title || o.titleRead || o.file || ''; if (t && (!g.title || K[0] === SET_KEY)) g.title = t;
@@ -12984,7 +13001,7 @@ function storeRender() {
     else b.addEventListener('click', () => {
       if (!confirm(`'${g.title || '(이름 모름)'}'의 ${g.kinds.join('·')}을(를) 이 기기에서 지울까요? 되돌릴 수 없습니다.`)) return;
       for (const k of g.keys) try { localStorage.removeItem(k); } catch (e) {}
-      editStore.delete(g.id); storeRender();
+      editStore.delete(g.id); libForget([g.id]); storeRender();
     });
     li.appendChild(b); box.appendChild(li);
   }
@@ -12994,6 +13011,7 @@ $('storeClearAll').addEventListener('click', () => {   // 383번(사용자 12-26
   const cur = storeCurIds(), rest = storeScan().filter(g => !cur.has(g.id)); if (!rest.length) return;
   if (!confirm(`저장된 악보 ${rest.length}곡의 설정·음 수정·메모를 이 기기에서 모두 지울까요?` + (cur.size ? ' 지금 연 악보는 남깁니다.' : '') + ' 되돌릴 수 없습니다.')) return;
   for (const g of rest) { for (const k of g.keys) try { localStorage.removeItem(k); } catch (e) {} editStore.delete(g.id); }
+  libForget(rest.map(g => g.id));
   storeRender();
 });
 // 341번: 다른 창(탭)에서 같은 악보를 고치면 이 창이 그 내용을 덮어쓸 수 있음 — 한 번 알림
@@ -13023,7 +13041,7 @@ function applyLineSettings(S, only) {
   for (const l of state.lineList) {
     const k = stableKey(l); if (only && !only.has(k)) continue;
     const o = S.lines[k] || (l.sourceLineId === 0 && l.sourceScore && state.score && state.score.isComposite ? S.lines[l.sourceScore.fp + ':p'] : null), c = state.lineCfg[cfgKey(l.id)]; if (!o || !c) continue;   // 333번: 예전(첫 오선만) 파트보 설정은 첫 줄에
-    for (const f of CFG_FIELDS) if (o[f] !== undefined) c[f] = o[f];
+    for (const f of CFG_FIELDS) if (o[f] !== undefined) c[f] = cfgCopy(o[f]);
     if (c.role === 'melody' && !c.pitched) c.role = 'perc';
     // 옛 저장 설정 바로잡기(216번): 저장할 때는 음높이를 못 읽어 저절로 '타악'이 된 줄(예: 214번 전 MuseScore 3 악보 — 모든 줄이 장구)이
     // 지금은 음높이가 읽히면 선율로 되돌린다. 저장할 때도 음높이가 읽힌 줄(o.pitched)을 타악으로 둔 것은 일부러 고른 것이라 그대로. 이름이 타악기인 줄도 그대로
@@ -13099,9 +13117,15 @@ function applyRestSettings(S) {
   updateSaveFormatUI(); dockMetroSync(); dockMoreSync();
   propagateEq(); changed(); renderTempo(); renderBars(); refreshOrder(); updateOut();
 }
+// 450번: 총보와 함께 열던 파트보를 이번에는 열지 않았으면, 저장할 때 그 줄의 악기 이름·음량이 빠져 사라지던 것 → 따로 들고 있다가 저장할 때 다시 넣음(다른 악보의 설정을 입힌 것은 빼고)
+function keepLinesOf(S) {
+  const key = settingsKey(), L = {}; state.keepLines = null; if (!key || !S.lines || state.score.isComposite || (S.key && S.key !== key)) return;
+  const fps = new Set(loadedSources().map(x => x.fp)); for (const [k, o] of Object.entries(S.lines)) if (k.indexOf('main:') !== 0 && !fps.has(k.slice(0, k.lastIndexOf(':')))) L[k] = o;
+  if (Object.keys(L).length) state.keepLines = { key, lines: JSON.parse(JSON.stringify(L)) };
+}
 function restoreSettings(S, how) {
   if (!S) return false;
-  setRestoring = true;
+  keepLinesOf(S); setRestoring = true;
   try {
     applyLineSettings(S); renderLineList(); applySelection(); applyRestSettings(S);
   } finally { setRestoring = false; }
@@ -13178,9 +13202,12 @@ function bundleSettings() {
 const ghNorm = t => String(t || '').replace(/\.(pdf|musicxml|mxl|xml)$/i, '').replace(/[\s_()\[\]\-.]+/g, '').toLowerCase();
 // 지문(fp)이 같은 악보에 입히고, 같은 곡의 다른 파일(판)이면 파일 이름·제목이 같은 악보(또는 악보가 하나씩일 때 그 악보)에 입힌다.
 // 수정마다 원래 음(시각·길이·음높이)을 적어 두었으므로 원래 음이 다른 곳은 applyEdits가 건너뛴다(엉뚱한 음을 고치지 않음)
-function applyBundle(S, how) {
+// 450번: got = 지난번에 받은 음 수정의 표(지문 → 줄 → 마디 → 짧은 값). 그때 받은 그대로인 마디는 새로 받은 것으로 통째로 바꾸고, 새 묶음에 없으면(올린 사람이 되돌림) 지움 — 전에는 늘 더하기만 해서 되돌린 음이 단원에게 남았음. 이 기기에서 더 고친 마디는 예전처럼 합침
+const ghHash = B => scoreFingerprint(new TextEncoder().encode(libJs(B)));
+function ghGotOf(S) { const o = {}; for (const e of S.edits || []) for (const [lk, L] of Object.entries(e.lines || {})) for (const [bi, B] of Object.entries(L)) ((o[e.fp] || (o[e.fp] = {}))[lk] || (o[e.fp][lk] = {}))[bi] = ghHash(B); return o; }
+function applyBundle(S, how, got) {
   stop();
-  let editN = 0;
+  let editN = 0; got = got || {};
   const srcs = loadedSources(), list = S.edits || [], used = new Set();
   const pick = s2 => {
     let t = srcs.find(x => x.fp === s2.fp);
@@ -13188,9 +13215,12 @@ function applyBundle(S, how) {
     if (!t && srcs.length === 1 && list.length === 1) t = srcs[0];
     return t;
   };
-  for (const s2 of list) {
+  for (const s2 of list.concat(Object.keys(got).filter(fp => !list.some(x => x.fp === fp) && srcs.some(x => x.fp === fp)).map(fp => ({ fp, lines: {} })))) {
     const tgt = pick(s2); if (!tgt) continue; used.add(tgt);
-    const put = E => { for (const [lk, L] of Object.entries(s2.lines || {})) { const D = E.lines[lk] || (E.lines[lk] = {}); for (const [bi, B] of Object.entries(L)) D[bi] = { ...(D[bi] || {}), ...B }; } return E; };
+    const old = got[s2.fp] || {}, same = (lk, bi, B) => !!(B && old[lk] && old[lk][bi] && old[lk][bi] === ghHash(B));
+    const put = E => { for (const [lk, L] of Object.entries(s2.lines || {})) { const D = E.lines[lk] || (E.lines[lk] = {}); for (const [bi, B] of Object.entries(L)) D[bi] = same(lk, bi, D[bi]) ? cfgCopy(B) : { ...(D[bi] || {}), ...cfgCopy(B) }; }
+      for (const [lk, L] of Object.entries(old)) for (const bi of Object.keys(L)) if (!((s2.lines || {})[lk] || {})[bi] && E.lines[lk] && same(lk, bi, E.lines[lk][bi])) { delete E.lines[lk][bi]; if (!Object.keys(E.lines[lk]).length) delete E.lines[lk]; }
+      return E; };
     put(editsFor(tgt.fp));
     for (const u of undoStack) if (u.fp === tgt.fp) u.snap = JSON.stringify(put(JSON.parse(u.snap)));   // 449번: 받기 전에 고친 것을 되돌려도(Ctrl+Z) 받은 수정은 남게 — 전에는 받은 수정까지 모두 사라졌음
     saveEdits(tgt); editN++;
@@ -13230,6 +13260,15 @@ function ghSetState(t, ok) { const el = $('ghState'); el.textContent = t || ''; 
 function ghSeen(key, v) { try { if (v === undefined) return localStorage.getItem(GH_SEEN_KEY + key) || ''; localStorage.setItem(GH_SEEN_KEY + key, v); } catch (e) {} return ''; }
 const b64utf8 = str => { const u = new TextEncoder().encode(str); let b = ''; for (let i = 0; i < u.length; i += 0x8000) b += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(b); };
 const utf8b64 = b64 => { const b = atob(b64.replace(/\s/g, '')), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new TextDecoder().decode(u); };
+// 450번: GitHub는 1MB가 넘는 파일(펜 필기가 많은 곡)의 내용을 비워서 줌 → 그때는 파일을 따로 받음
+async function ghText(j, tok) {
+  if (j.content && j.encoding !== 'none') return utf8b64(j.content);
+  const r = await fetch(`https://api.github.com/repos/${GH_REPO}/git/blobs/${j.sha}`, { headers: { Authorization: 'Bearer ' + tok, Accept: 'application/vnd.github.raw+json' }, cache: 'no-store' });
+  if (!r.ok) throw new Error('저장소에서 받지 못했습니다 (' + r.status + ')'); return r.text();
+}
+// 450번: 공유 설정을 받을지 묻고 아직 고르지 않은 것(올린 때) — 고르지 않고 닫거나 악보를 닫아도 다음에 열 때 다시 묻게
+function ghAsk(key, v) { try { if (v === undefined) return localStorage.getItem(GH_ASK_KEY + key) || ''; if (v) localStorage.setItem(GH_ASK_KEY + key, v); else localStorage.removeItem(GH_ASK_KEY + key); } catch (e) {} return ''; }
+function ghGot(key, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(GH_GOT_KEY + key) || 'null') || {}; if (v && Object.keys(v).length) localStorage.setItem(GH_GOT_KEY + key, JSON.stringify(v)); else localStorage.removeItem(GH_GOT_KEY + key); } catch (e) {} return {}; }
 // 저장소에서 이 악보의 묶음을 받는다. 없으면 null, 받지 못하면 오류
 async function ghFetch(key, name) {
   const path = name ? `${GH_DIR}/${name}.json` : ghPath(key);
@@ -13239,7 +13278,7 @@ async function ghFetch(key, name) {
     if (r.status === 404) return null;
     if (r.status === 401 || r.status === 403) throw new Error('저장 토큰이 맞지 않거나 기간이 끝났습니다. 토큰을 새로 만들어 넣어 주세요.');
     if (!r.ok) throw new Error('저장소에서 받지 못했습니다 (' + r.status + ')');
-    const j = await r.json(); return { S: JSON.parse(utf8b64(j.content)), sha: j.sha };
+    const j = await r.json(); return { S: JSON.parse(await ghText(j, tok)), sha: j.sha };
   }
   const r = await fetch(`https://raw.githubusercontent.com/${GH_REPO}/${GH_BRANCH}/${path}?t=${Date.now()}`, { cache: 'no-store' });
   if (r.status === 404) return null;
@@ -13267,8 +13306,8 @@ async function ghLoad() {
     const alt = ghAlt, got = await ghFetch(key, alt ? alt.name : null);
     if (key !== settingsKey()) return;   // 그 사이 다른 악보를 올림
     if (!got || !got.S || got.S.format !== 'hapju-settings') { ghHas(false); ghSetState(`'${ghWho()}'(으)로 올려 둔 공유 설정이 없습니다.`); return; }
-    const editN = applyBundle(got.S, '공유 설정을 불러옴');
-    writeSettings(false); if (!alt) ghSeen(key, got.S.saved || '');
+    const editN = applyBundle(got.S, '공유 설정을 불러옴', alt ? null : ghGot(key));
+    writeSettings(false); if (!alt) { ghSeen(key, got.S.saved || ''); ghGot(key, ghGotOf(got.S)); } ghAsk(key, null);
     ghSetState(`공유 설정을 불러왔습니다 · ${fmtTime(got.S.saved)}에 올린 것` + (alt ? ` ('${alt.file || alt.title}'로 올린 설정 — 파일이 달라 맞는 줄만` + (editN ? ', 음정·길이 수정은 원래 음이 같은 곳만' : '') + ')' : editN ? ' (음정·길이 수정 포함)' : ''), true);
   } catch (e) { ghSetState(e && e.message ? e.message : '저장소에서 받지 못했습니다. 인터넷 연결을 확인해 주세요.'); }
   finally { ghBusy = false; }
@@ -13286,7 +13325,7 @@ async function ghSave() {
     let sha = null;
     if (cur.ok) {
       const j = await cur.json(); sha = j.sha;
-      let old = null; try { old = JSON.parse(utf8b64(j.content)); } catch (e) {}
+      let old = null; try { old = JSON.parse(await ghText(j, tok)); } catch (e) {}
       // 이미 올린 설정이 있으면 업데이트할지 묻는다. 저장소 것이 이 기기 설정보다 나중에 저장된 것이면 덮어쓰기 전에 알린다(저장 시각 비교)
       const when = old && old.saved ? fmtTime(old.saved) + '에 올린 ' : '', newer = !!(old && old.saved && old.saved > locSaved && old.saved !== ghSeen(key));
       if (!confirm(`저장소에 이 악보의 ${when}공유 설정이 이미 있습니다.` + (newer ? `\n⚠ 저장소 설정이 이 기기 설정(${locSaved ? fmtTime(locSaved) + ' 저장' : '저장 안 함'})보다 최신입니다.` : '') + `\n지금 화면의 설정으로 업데이트할까요?` + (newer ? '\n(취소하고 [공유 설정 불러오기]를 먼저 할 수 있습니다)' : ''))) { ghSetState('저장하지 않았습니다.'); return; }
@@ -13295,7 +13334,7 @@ async function ghSave() {
     if (sha) body.sha = sha;
     const r = await fetch(api, { method: 'PUT', headers: H, body: JSON.stringify(body) });
     if (!r.ok) throw new Error(r.status === 403 || r.status === 404 ? '이 토큰으로는 저장소에 쓸 수 없습니다. 토큰의 저장소 선택과 Contents 권한(Read and write)을 확인해 주세요.' : r.status === 409 || r.status === 422 ? '그 사이 저장소의 설정이 바뀌었습니다. 다시 눌러 주세요.' : '저장소에 올리지 못했습니다 (' + r.status + ')');
-    ghSeen(key, S.saved); ghHas(true);
+    ghSeen(key, S.saved); ghGot(key, ghGotOf(S)); ghAsk(key, null); ghHas(true);
     try {   // 목록(index.json)에 이 악보를 적어 둔다 — 실패해도 저장은 된 것
       const ia = `https://api.github.com/repos/${GH_REPO}/contents/${GH_DIR}/index.json`, ic = await fetch(ia + '?ref=' + GH_BRANCH, { headers: H, cache: 'no-store' });
       let idx = {}, isha = null; if (ic.ok) { const j = await ic.json(); isha = j.sha; try { idx = JSON.parse(utf8b64(j.content)) || {}; } catch (e) {} }
@@ -13311,13 +13350,13 @@ async function ghSave() {
 // 이 기기 설정이 있어도 저장소 것이 더 최신이면 같은 알림으로 물어본다(303번 — 전에는 알려만 줌). [아니오]면 그대로 둔다
 var ghOfferKey = '', ghOfferAlt = null;   // var: 다른 곳(resetEmpty)에서 먼저 불려도 멈추지 않게 · ghOfferAlt: 407번 — 이 물음이 '같은 곡 다른 파일' 공유 설정이면 그 이름
 function ghOfferHide() { ghOfferKey = ''; ghOfferAlt = null; const b = $('ghOffer'); if (b) b.hidden = true; }
-function ghOfferShow(key, text, lib, alt) {
+function ghOfferShow(key, text, lib, alt, when) {
   if (!lib && typeof LIB !== 'undefined' && LIB && (LIB.pending || LIB.cur)) return;   // 398번: 보관함에서 연 곡은 보관함 설정을 씀(공개 공유 설정을 묻지 않음 — 407번: 보관함에 아직 없는 곡의 '다른 파일' 물음만 lib로)
-  ghOfferKey = key; ghOfferAlt = alt || null; $('ghOfferText').textContent = text; $('ghOffer').hidden = false;
+  ghAsk(key, when || '1'); ghOfferKey = key; ghOfferAlt = alt || null; $('ghOfferText').textContent = text; $('ghOffer').hidden = false;
   try { $('ghOfferOk').focus({ preventScroll: true }); } catch (e) {}
 }
 $('ghOfferOk').addEventListener('click', () => { const k = ghOfferKey, a = ghOfferAlt; ghOfferHide(); if (a) ghAlt = a; if (k && k === settingsKey()) ghLoad().then(() => { if (/불러왔습니다/.test($('ghState').textContent)) showMsg('공유 설정을 불러와 적용했습니다. ' + $('ghState').textContent); }); });
-$('ghOfferNo').addEventListener('click', () => { ghOfferHide(); showMsg('지금 설정을 그대로 둡니다. 공유 설정은 나중에 [저장] 칸의 [공유 설정 불러오기]로 받을 수 있습니다.'); });
+$('ghOfferNo').addEventListener('click', () => { if (ghOfferKey) ghAsk(ghOfferKey, null); ghOfferHide(); showMsg('지금 설정을 그대로 둡니다. 공유 설정은 나중에 [저장] 칸의 [공유 설정 불러오기]로 받을 수 있습니다.'); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('ghOffer').hidden) ghOfferHide(); });
 async function ghCheck(hadLocal, localSaved) {
   ghOfferHide(); ghAlt = null;
@@ -13330,7 +13369,7 @@ async function ghCheck(hadLocal, localSaved) {
     if (key !== settingsKey()) return;
     if (!got || !got.S || got.S.format !== 'hapju-settings') {
       const alt = await ghFindAlt(key); if (key !== settingsKey()) return;
-      if (alt) { ghHas('alt'); ghAlt = alt; if (!hadLocal) ghOfferShow(key, `이 곡의 공유 설정이 저장소에 있습니다 — 같은 곡의 다른 파일 '${alt.file || alt.title}'(으)로 ${fmtTime(alt.saved)}에 올린 것(악기·빠르기 등, 맞는 줄만 적용). 불러와 적용할까요?`); ghSetState(`이 파일('${ghWho()}')로 올린 공유 설정은 없지만, 같은 곡의 다른 파일 '${alt.file || alt.title}'(으)로 ${fmtTime(alt.saved)}에 올린 설정이 있습니다. [공유 설정 불러오기]로 받을 수 있습니다.`); }
+      if (alt) { ghHas('alt'); ghAlt = alt; if (!hadLocal || ghAsk(key)) ghOfferShow(key, `이 곡의 공유 설정이 저장소에 있습니다 — 같은 곡의 다른 파일 '${alt.file || alt.title}'(으)로 ${fmtTime(alt.saved)}에 올린 것(악기·빠르기 등, 맞는 줄만 적용). 불러와 적용할까요?`, false, null, alt.saved); ghSetState(`이 파일('${ghWho()}')로 올린 공유 설정은 없지만, 같은 곡의 다른 파일 '${alt.file || alt.title}'(으)로 ${fmtTime(alt.saved)}에 올린 설정이 있습니다. [공유 설정 불러오기]로 받을 수 있습니다.`); }
       else ghSetState(`'${ghWho()}'(으)로 올려 둔 공유 설정이 아직 없습니다.` + (ghToken() ? ' (저장 토큰 있음)' : ''));
       return;
     }
@@ -13340,12 +13379,15 @@ async function ghCheck(hadLocal, localSaved) {
     if (!hadLocal) {   // 이 기기에 저장한 설정이 없음: 바로 덮지 않고 물어본다
       const n = (got.S.edits || []).reduce((a, e) => a + Object.keys(e.lines || {}).length, 0);
       ghSetState(`공유 설정이 있습니다 · ${fmtTime(when)}에 올린 것. [공유 설정 불러오기]로 받을 수 있습니다.`);
-      ghOfferShow(key, `이 곡('${ghWho()}')의 공유 설정이 저장소에 있습니다 — ${fmtTime(when)}에 올린 것(악기·빠르기${n ? '·음 수정' : ''} 등). 불러와 적용할까요?`);
+      ghOfferShow(key, `이 곡('${ghWho()}')의 공유 설정이 저장소에 있습니다 — ${fmtTime(when)}에 올린 것(악기·빠르기${n ? '·음 수정' : ''} 등). 불러와 적용할까요?`, false, null, when);
     } else {   // 이 기기 설정과 저장 시각을 비교: 저장소 것이 나중이면 알리고, 이 기기 것이 나중이면 조용히 칸에만
       const loc = localSaved || ((readSettings(key) || {}).saved) || '';   // 연 때의 저장 시각(불러오며 자동 저장되면 지금 시각으로 바뀌므로)
       if (when && when > loc) {
         ghSetState(`저장소에 더 최신 공유 설정이 있습니다 · 올린 때 ${fmtTime(when)} (이 기기 설정 ${loc ? fmtTime(loc) : '—'}). [공유 설정 불러오기]로 받을 수 있습니다.`);
-        ghOfferShow(key, `저장소에 이 곡('${ghWho()}')의 더 최신 공유 설정이 있습니다 — 올린 때 ${fmtTime(when)}, 이 기기 설정 ${loc ? fmtTime(loc) : '—'}. 최근 설정을 불러와 적용할까요? (지금 이 기기 설정은 바뀝니다)`);
+        ghOfferShow(key, `저장소에 이 곡('${ghWho()}')의 더 최신 공유 설정이 있습니다 — 올린 때 ${fmtTime(when)}, 이 기기 설정 ${loc ? fmtTime(loc) : '—'}. 최근 설정을 불러와 적용할까요? (지금 이 기기 설정은 바뀝니다)`, false, null, when);
+      } else if (ghAsk(key)) {   // 450번: 전에 물었는데 고르지 않음 — 그사이 이 기기 설정을 바꿔 더 최신이 됐어도 고를 때까지 물음
+        ghSetState(`아직 받지 않은 공유 설정이 있습니다 · 올린 때 ${fmtTime(when)}. [공유 설정 불러오기]로 받을 수 있습니다.`);
+        ghOfferShow(key, `이 곡('${ghWho()}')의 공유 설정을 아직 받지 않았습니다 — 올린 때 ${fmtTime(when)}, 이 기기 설정 ${loc ? fmtTime(loc) : '—'}. 불러와 적용할까요? (지금 이 기기 설정은 바뀝니다)`, false, null, when);
       } else ghSetState(`이 기기 설정(${fmtTime(loc)} 저장)이 저장소 공유 설정(${fmtTime(when)}에 올림)보다 최신입니다.`, true);
     }
   } catch (e) { ghSetState('저장소에 연결하지 못해 공유 설정이 있는지 확인하지 못했습니다.'); }
@@ -13504,7 +13546,9 @@ window.__concert = () => ({ S: CC.S, shown: !$('lvConcert').hidden, items: [...d
 // 전역은 모두 var(113번 — 위쪽 코드가 먼저 불러도 멈추지 않게)
 var LIB_DEF_REPO = 'commst/scoreworks-library', LIB_SONG_JSON = 'scoreworks.json', LIB_INDEX = '_보관함.json', LIB_CACHE_MAX = 300 * 1024 * 1024;
 var LIB_SCORE_RE = /\.(pdf|musicxml|mxl|xml)$/i, LIB_FULL_RE = /총보|full|score|스코어|스코아/i;
-var LIB = { repo: '', branch: 'main', songs: [], idx: null, at: 0, busy: null, err: '', code: 0, priv: null, url: '', cached: new Set(), cur: null, pending: null, opening: false, q: '', filt: 'all', song: null, hist: {}, json: {}, offline: false, tab: '' };
+var LIB = { repo: '', branch: 'main', songs: [], idx: null, at: 0, busy: null, err: '', code: 0, priv: null, url: '', cached: new Set(), cur: null, pending: null, opening: false, q: '', filt: 'all', song: null, hist: {}, json: {}, offline: false, tab: '', queue: [] };
+// 450번: '고친 것이 있음'은 곡마다 따로 — 저장하는 사이 다른 곡을 열면 앞 곡의 것과 섞여, 앞 곡에서 마지막에 고친 음이 올라가지 않았음
+Object.defineProperty(LIB, 'dirty', { get: () => !!(LIB.cur && LIB.cur.dirty), set: v => { if (LIB.cur) LIB.cur.dirty = !!v; } });
 function libLs(k, v) { try { if (v === undefined) return localStorage.getItem('hapju-lib-' + k) || ''; if (v === null) localStorage.removeItem('hapju-lib-' + k); else localStorage.setItem('hapju-lib-' + k, v); } catch (e) {} return ''; }
 function libLsJson(k) { try { return JSON.parse(libLs(k) || 'null'); } catch (e) { return null; } }
 function libRepo() { const v = libLs('repo').trim(); return /^[\w.-]+\/[\w.-]+$/.test(v) ? v : LIB_DEF_REPO; }
@@ -13552,7 +13596,8 @@ function libInstName(file, song, lead) {
   for (const w of [song, song.replace(/\s+/g, '')]) if (w && w.length >= 2) t = t.split(w).join(' ');
   t = t.replace(/파트보|파트|\bparts?\b/gi, ' ');
   const sn = ghNorm(song), words = new Set(String(song).split(/[\s()\[\]_\-–·,]+/).map(ghNorm).filter(w => w.length >= 2)); if (lead) words.add(lead);
-  const toks = t.split(/[\s_\-–·,]+/).filter(x => x && ghNorm(x) !== sn && !/^\d{1,3}\.?$/.test(x) && !/^\d{6,8}$/.test(x) && !/^[()\[\]]+$/.test(x));
+  const toks = t.split(/[\s_\-–·,]+/).filter((x, i, A) => x && ghNorm(x) !== sn && (!/^\d{1,3}\.?$/.test(x) || (/^\d$/.test(x) && i > 0 && libFam(A[i - 1]) !== 'etc')) && !/^\d{6,8}$/.test(x) && !/^[()\[\]]+$/.test(x));
+  // 450번: '대금 1_4부.pdf'의 1은 몇째 파트인지라 남김(전에는 빠져 '대금 4부'가 둘로 보였음). 앞의 순서 번호('03 대금')는 예전처럼 뺌
   while (toks.length > 1 && words.has(ghNorm(toks[0])) && libFam(toks[0]) === 'etc') toks.shift();   // 악기 이름인 낱말('설장구 협주곡' 폴더의 '설장구')은 남김
   return toks.join(' ').replace(/^\((.*)\)$/, '$1').trim() || file.replace(LIB_SCORE_RE, '');   // 406번: 둘레 괄호만 뗌(전에는 끝 ')'도 떼어 '가야금1(HJ 편집'이 됨)
 }
@@ -13622,12 +13667,17 @@ async function libFile(f, prog) {
   try { await libPut(f, data); } catch (e) { console.warn('보관함 파일 기억', e); }
   return new File([data], f.name, { type: libMime(f.name) });
 }
+// 450번: 받은 곡 설정은 글로 기억하고 부를 때마다 새로 풀어 줌 — 같은 것을 나눠 쓰면 이 기기에서 고친 음이 '보관함 것'에도 적혀 바뀐 것이 없다고 보고 올리지 않았음
 async function libJson(sha) {
-  if (LIB.json[sha]) return LIB.json[sha];
-  const r = await libApi('git/blobs/' + sha, { raw: true });
-  if (!r.ok) throw new Error(libErr(r.status));
-  const J = JSON.parse(await r.text()); LIB.json[sha] = J; return J;
+  if (!LIB.json[sha]) {
+    const r = await libApi('git/blobs/' + sha, { raw: true });
+    if (!r.ok) throw Object.assign(new Error(libErr(r.status)), { code: r.status });
+    const t = await r.text(); try { JSON.parse(t); } catch (e) { throw Object.assign(new Error('파일이 깨졌습니다'), { code: 1, bad: true }); }
+    LIB.json[sha] = t;
+  }
+  return JSON.parse(LIB.json[sha]);
 }
+function libJsonSet(sha, J) { if (sha) LIB.json[sha] = JSON.stringify(J); }
 // 목록 받기: 저장소 정보 → 파일 나무(한 번에) → 곡 묶기 → 요약(_보관함.json). 받지 못하면 이 기기에 둔 지난 목록
 function libLoad(force) {
   if (!libOn()) return Promise.resolve();
@@ -13656,6 +13706,7 @@ function libLoad(force) {
       LIB.err = e && e.message && !/fetch|network|load failed/i.test(e.message) ? e.message : '인터넷에 연결하지 못했습니다.';
       LIB.offline = !LIB.code; if (LIB.code === 401 || LIB.code === 403 || LIB.code === 404) libLs('bad', '1');
     } finally { await libCachedKeys(); LIB.busy = null; libRender(); }
+    if (!LIB.err) libFlushLeft();   // 450번: 지난번에 올리지 못한 곡
   })();
   return LIB.busy;
 }
@@ -13834,7 +13885,7 @@ function libSongRender(s) {
   row2.append(sv, hi); R.append(row2);
   wrap.append(L, R); box.append(wrap);
   if (LIB.hist[s.folder]) libHistRender(s);
-  if (s.json && LIB.json[s.json.sha]) libSongJsonRender(s, LIB.json[s.json.sha]);
+  if (s.json && LIB.json[s.json.sha]) libSongJsonRender(s, JSON.parse(LIB.json[s.json.sha]));
 }
 async function libHist(s) {
   const H = LIB.hist[s.folder]; if (H && Date.now() - H.at < 2 * 60 * 1000) { libHistRender(s); return; }
@@ -13860,7 +13911,7 @@ function libHistRender(s) {
 async function libSongJson(s) {
   if (!s.json) return;
   try { const J = await libJson(s.json.sha); if (LIB.song === s.folder) libSongJsonRender(s, J); }
-  catch (e) { const b = document.querySelector('#libSong .lib-svb'); if (b) b.textContent = '저장된 것을 받지 못했습니다.'; }
+  catch (e) { const b = document.querySelector('#libSong .lib-svb'); if (b) b.textContent = e && e.bad ? 'scoreworks.json 파일이 깨져 읽지 못했습니다. GitHub에서 이 파일의 History를 열어 이전 것으로 되돌려 주세요.' : '저장된 것을 받지 못했습니다.'; }
 }
 function libSongJsonRender(s, J) {
   const b = document.querySelector('#libSong .lib-svb'); if (!b) return; b.textContent = '';
@@ -13902,7 +13953,7 @@ async function libOpen(s, mode) {
       done += f.size || 1;
     }
     loadProgEnd();
-    try { autoSaveFlush(); } catch (e) {} if (LIB.cur && (LIB.timer || LIB.dirty)) libSaveNow();   // 399번: 앞 곡의 남은 저장
+    try { autoSaveFlush(); } catch (e) {} libLeave();   // 399번: 앞 곡의 남은 저장
     LIB.pending = { folder: s.folder, title: libTitle(s), mode, files: list.map(f => ({ path: f.path, sha: f.sha, name: f.name, size: f.size })) };
     setFiles(false);
     if (mode === 'parts') { if (state.score && state.score.isComposite) resetEmpty('', true); await loadPartPdfs(files); }
@@ -13967,13 +14018,16 @@ async function libDownload(s, list, zip) {
 // 맞춘 기록: hapju-lib-sync:<폴더> = { sha: 마지막으로 맞춘 scoreworks.json의 blob sha, pend: 아직 올리지 않은 고친 것이 있을 수 있음 }, 그때 내용(base)은 IndexedDB 'lb:<폴더>'.
 // 열 때: pend가 아니면 보관함 것이 정답(그대로 입힘), pend면 이 기기 것을 두고 저장 — 그사이 다른 기기가 올린 것과 마디별로 합침(같은 마디를 둘 다 고쳤으면 이 기기 것, 몇 곳인지 알림).
 // 인터넷이 없으면 이 기기에 두었다가(pend) 인터넷이 돌아오거나 다음에 열 때 올림.
-var LIB_SAVE_MS = 10000, LIB_SET_SKIP = ['saved', 'lastBar', 'play', 'save', 'speed', 'file', 'title', 'titleRead'];
+var LIB_SAVE_MS = 10000, LIB_SET_SKIP = ['saved', 'lastBar', 'play', 'save', 'speed', 'file', 'title', 'titleRead', 'extras', 'memosAt'], LIB_SET_EACH = ['lines', 'memos', 'inks'];   // 450번: 함께 연 파트보 목록(extras)만 다르면 고친 것이 아님 · EACH = 하나하나(줄·메모·획) 따로 합침
 function libSyncGet(f) { return libLsJson('sync:' + f) || {}; }
 function libSyncSet(f, o) { libLs('sync:' + f, JSON.stringify(Object.assign(libSyncGet(f), o, { at: Date.now() }))); }
 async function libBaseGet(f) { try { return (await sessTx('readonly', st => st.get('lb:' + f))) || null; } catch (e) { return null; } }
-async function libBaseSet(f, J) { if (LIB.cur && LIB.cur.folder === f) LIB.base = { f, J: J || null }; try { await sessTx('readwrite', st => J ? st.put(J, 'lb:' + f) : st.delete('lb:' + f)); } catch (e) {} }
-const libJs = v => v === undefined || v === null ? '' : JSON.stringify(v);
-function libSetCore(S) { if (!S) return ''; const o = {}; for (const k of Object.keys(S).sort()) if (!LIB_SET_SKIP.includes(k) && S[k] !== undefined && S[k] !== null) o[k] = S[k]; return JSON.stringify(o); }
+async function libBaseSet(f, J) { if (LIB.cur && LIB.cur.folder === f) LIB.base = { f, J: libClone(J) }; try { await sessTx('readwrite', st => J ? st.put(J, 'lb:' + f) : st.delete('lb:' + f)); } catch (e) {} }
+const libClone = v => v === undefined || v === null ? null : JSON.parse(JSON.stringify(v));
+const libSort = v => Array.isArray(v) ? v.map(libSort) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().filter(k => v[k] !== undefined).map(k => [k, libSort(v[k])])) : v;   // 450번: 칸 차례만 다른 것은 같은 것으로
+const libJs = v => v === undefined || v === null ? '' : JSON.stringify(libSort(v));
+function libSetCore(S) { if (!S) return ''; const o = {}; for (const k of Object.keys(S)) if (!LIB_SET_SKIP.includes(k) && S[k] !== undefined && S[k] !== null) o[k] = S[k]; return libJs(o); }
+const libAuto = () => libLs('auto') !== 'off';
 function libSongOf(f) { return LIB.songs.find(x => x.folder === f) || ((libLsJson('list') || {}).songs || []).find(x => x.folder === f) || null; }
 // 지금 연 악보 중 보관함 파일인 것(파일 이름으로 맞춤): [{ sc, f }]
 function libSrcs() {
@@ -13983,10 +14037,27 @@ function libSrcs() {
 }
 function libLocal() {   // 이 기기의 지금 것(저장할 내용). 449번: 음 수정은 베껴 둠 — 같은 것을 가리켜, 저장하는 1~3초 사이에 고친 음이 저장이 끝나며 옛것으로 되돌아가던 것
   const key = settingsKey(), out = { key, settings: {}, edits: {}, files: {} };
-  if (key) out.settings[key] = collectSettings();
+  if (key) out.settings[key] = libClone(collectSettings());
   for (const { sc, f } of libSrcs()) { const E = editsFor(sc.fp) || { lines: {} }; out.edits[sc.fp] = { file: f.name, title: sc.title || '', lines: JSON.parse(JSON.stringify(E.lines || {})) }; out.files[sc.fp] = f.path; }
   return out;
 }
+// 450번: 곡 설정도 칸마다 셋을 견줌(악기는 줄마다, 메모·펜 필기는 하나하나) — 전에는 설정 전체를 한 덩어리로 봐서, 한 기기에서 메모를 쓰고 다른 기기에서 빠르기를 고치면 한쪽이 사라졌음
+//   S = 합친 것(둘 다 바꾼 칸은 이 기기 것), other = 둘 다 바꾼 칸만 다른 기기 것으로 한 것, n = 둘 다 바꾼 칸 수
+function libSetMerge(r, b, l) {
+  r = r || {}; b = b || {}; const S = {}, other = {}; let n = 0; const has = v => v !== undefined && v !== null;
+  const pick = (rv, bv, lv) => { const rs = libJs(rv), bs = libJs(bv), ls = libJs(lv); if (ls === rs || rs === bs) return [lv, lv]; if (ls === bs) return [rv, rv]; n++; return [lv, rv]; };
+  for (const k of new Set([...Object.keys(r), ...Object.keys(b), ...Object.keys(l)])) {
+    if (LIB_SET_SKIP.includes(k)) { if (l[k] !== undefined) S[k] = other[k] = l[k]; continue; }
+    if (!LIB_SET_EACH.includes(k)) { const [x, y] = pick(r[k], b[k], l[k]); if (x !== undefined) S[k] = x; if (y !== undefined) other[k] = y; continue; }
+    const x = {}, y = {}, R = r[k] || {}, B = b[k] || {}, L = l[k] || {};
+    for (const id of new Set([...Object.keys(R), ...Object.keys(B), ...Object.keys(L)])) { const [p, q] = pick(R[id], B[id], L[id]); if (has(p)) x[id] = p; if (has(q)) y[id] = q; }
+    for (const [o, v] of [[S, x], [other, y]]) if (Object.keys(v).length || (k !== 'inks' && (has(l[k]) || has(r[k])))) o[k] = v;
+  }
+  libMemoAt(S, l, r); libMemoAt(other, l, r); return { S, other, n };
+}
+// 메모를 합쳐 이 기기 것과 달라졌으면 시각을 새로 적음(메모는 시각이 더 새것일 때만 화면에 들어옴 — applyRestSettings)
+const libMemoJs = S => libJs([S.memos || {}, S.inks || {}]);
+function libMemoAt(S, l, r) { if (libMemoJs(S) === libMemoJs(l)) { if (l.memosAt) S.memosAt = l.memosAt; else delete S.memosAt; } else S.memosAt = r && r.memosAt && r.memosAt > (l.memosAt || '') && libMemoJs(S) === libMemoJs(r) ? r.memosAt : new Date().toISOString(); }
 // 셋 합치기: R 보관함 지금 것 · B 지난번 맞춘 것 · L 이 기기 → 설정은 열쇠마다, 음 수정은 마디마다(바꾼 쪽을 따르고, 둘 다 바꿨으면 이 기기 것 — conf에 셈)
 function libMerge(R, B, L) {
   R = R || {}; B = B || {};
@@ -13996,7 +14067,8 @@ function libMerge(R, B, L) {
     const r = (R.settings || {})[k], b = (B.settings || {})[k], lc = libSetCore(Ls), rc = libSetCore(r), bc = libSetCore(b);
     if (lc === rc) J.settings[k] = r || Ls;
     else if (r && lc === bc) J.settings[k] = r;
-    else { J.settings[k] = Ls; if (r && rc !== bc) { conf++; cl.push({ kind: 'set', key: k, other: r }); } }
+    else if (!r) J.settings[k] = Ls;
+    else { const m = libSetMerge(r, b, Ls); J.settings[k] = m.S; if (m.n) { conf += m.n; cl.push({ kind: 'set', key: k, mine: m.S, other: m.other }); } }
   }
   for (const [fp, Le] of Object.entries(L.edits)) {
     const r = ((R.edits || {})[fp] || {}).lines || {}, b = ((B.edits || {})[fp] || {}).lines || {}, l = Le.lines || {}, out = {};
@@ -14013,7 +14085,7 @@ function libMerge(R, B, L) {
 }
 const libSongCore = J => JSON.stringify([Object.keys(J.settings || {}).sort().map(k => [k, libSetCore(J.settings[k])]), Object.keys(J.edits || {}).sort().map(k => [k, libJs(J.edits[k].lines)])]);
 // 무엇을 고쳤는지(커밋 메시지·저장 판): 음 수정 n마디 · 악기 설정 · 빠르기 · 메모 …
-var LIB_GROUPS = [['악기 설정', ['lines']], ['빠르기', ['tempoRows', 'tempoChanges', 'ritF', 'accF']], ['마디 메모', ['memos', 'memosAt', 'inks']], ['연주 순서', ['order']], ['소리', ['sound']], ['곡 제목', ['songTitle']], ['더한 악보', ['extras']]];
+var LIB_GROUPS = [['악기 설정', ['lines']], ['빠르기', ['tempoRows', 'tempoChanges', 'ritF', 'accF']], ['마디 메모', ['memos', 'inks']], ['연주 순서', ['order']], ['소리', ['sound']], ['곡 제목', ['songTitle']]];
 function libWhat(R, J) {
   R = R || {}; const out = []; let bars = 0;
   for (const fp of new Set([...Object.keys(R.edits || {}), ...Object.keys(J.edits || {})])) {
@@ -14046,10 +14118,22 @@ async function libHead() {
   return { commit, tree: (await r.json()).tree.sha };
 }
 async function libGetJson(path, ref) {
-  const r = await libApi(`contents/${libEnc(path)}?ref=${ref}`);
+  const r = await libApi(`contents/${libEnc(path)}?ref=${encodeURIComponent(ref)}`);
   if (r.status === 404) return null; if (!r.ok) throw Object.assign(new Error(libErr(r.status)), { code: r.status });
-  const j = await r.json(); let J = null; try { J = await libJson(j.sha); } catch (e) { throw Object.assign(new Error(libErr(0)), { code: 0 }); }
+  const j = await r.json(); let J = null; try { J = await libJson(j.sha); } catch (e) {
+    if (e && e.bad) throw Object.assign(new Error(`보관함의 '${path}' 파일이 깨져 읽지 못했습니다(손으로 고친 흔적일 수 있음). GitHub에서 이 파일의 History를 열어 이전 것으로 되돌려 주세요. 고친 것은 이 기기에 그대로 있습니다.`), { code: 1, bad: true });
+    throw Object.assign(new Error(libErr((e && e.code) || 0)), { code: (e && e.code) || 0 }); }
   return { sha: j.sha, J };
+}
+// 450번: 카드 요약(_보관함.json)이 깨져도 곡 저장은 막지 않음 — 새로 만듦
+async function libGetIndex(ref) {
+  let g = null; try { g = await libGetJson(LIB_INDEX, ref); } catch (e) { if (!e.bad) throw e; }
+  const I = g && g.J && g.J.format === 'scoreworks-library' ? g.J : { format: 'scoreworks-library', v: 1, songs: {} }; if (!I.songs || typeof I.songs !== 'object') I.songs = {}; return I;
+}
+// 450번: 열 때는 목록에 적힌 옛 번호가 아니라 지금 보관함에 있는 것을 받음(목록은 몇 분~몇 시간 전 것일 수 있어 옛 설정이 최신 것을 덮었음). 8초 안에 못 받으면 못 받은 것으로
+async function libFresh(s) {
+  let t; const late = new Promise((_, rej) => { t = setTimeout(() => rej(Object.assign(new Error(libErr(0)), { code: 0 })), 8000); });
+  try { return await Promise.race([(async () => { const g = await libGetJson(`${s.folder}/${LIB_SONG_JSON}`, LIB.branch); if (!g && s.json) await libHead(); return g; })(), late]); } finally { clearTimeout(t); }   // 있던 파일이 없다고 하면 저장소에 닿는지(토큰)도 확인
 }
 async function libCommit(head, files, msg) {   // 'retry' = 그사이 다른 커밋이 먼저 올라감
   let r = await libApi('git/trees', { method: 'POST', body: { base_tree: head.tree, tree: files.map(([path, content]) => ({ path, mode: '100644', type: 'blob', content })) } });
@@ -14074,14 +14158,14 @@ function libPatch(lines, from, to, keep) {
   }
   return n;
 }
-function libSetPatch(cur, from, to) {   // 곡 설정도 바뀐 칸만(악기 설정은 줄마다)
+function libSetPatch(cur, from, to) {   // 곡 설정도 바뀐 칸만(악기 설정은 줄마다, 450번: 메모·획도 하나하나). 재생 구간·빠르기 % 같은 이 기기 것은 그대로
   const o = { ...cur }, js = libJs; from = from || {};
   for (const k of new Set([...Object.keys(from), ...Object.keys(to)])) {
-    if (k === 'saved' || js(from[k]) === js(to[k])) continue;
-    if (k === 'lines' && from.lines && to.lines) { o.lines = { ...(cur.lines || {}) }; for (const l of new Set([...Object.keys(from.lines), ...Object.keys(to.lines)])) if (js(from.lines[l]) !== js(to.lines[l])) { if (to.lines[l]) o.lines[l] = to.lines[l]; else delete o.lines[l]; } }
+    if (LIB_SET_SKIP.includes(k) || js(from[k]) === js(to[k])) continue;
+    if (LIB_SET_EACH.includes(k)) { const F = from[k] || {}, T = to[k] || {}; o[k] = { ...(cur[k] || {}) }; for (const l of new Set([...Object.keys(F), ...Object.keys(T)])) if (js(F[l]) !== js(T[l])) { if (T[l]) o[k][l] = T[l]; else delete o[k][l]; } }
     else if (to[k] === undefined) delete o[k]; else o[k] = to[k];
   }
-  return o;
+  libMemoAt(o, cur, to); return o;
 }
 function libUndoPatch(fp, from, to) { for (const u of undoStack) if (u.fp === fp) { const E = JSON.parse(u.snap); libPatch(E.lines || (E.lines = {}), from, to); u.snap = JSON.stringify(E); } }
 // 합친 것이 이 기기 것과 다르면(다른 기기가 고친 것) 이 기기에도 입힘 — L은 저장을 시작할 때의 이 기기 것
@@ -14091,7 +14175,7 @@ function libAdopt(J, L) {
   try {
     for (const { sc } of libSrcs()) { const R = J.edits && J.edits[sc.fp], E = editsFor(sc.fp); const from = (L.edits[sc.fp] || {}).lines; if (!R || libJs(R.lines) === libJs(from)) continue; libUndoPatch(sc.fp, from, R.lines); if (libPatch(E.lines, from, R.lines, true)) { saveEdits(sc); n++; } }
     const S = J.settings && J.settings[L.key];
-    if (S && libSetCore(S) !== libSetCore(L.settings[L.key])) { const now = collectSettings(), Ls = L.settings[L.key]; if (n) state.lineRes = {}; restoreSettings(libSetCore(now) === libSetCore(Ls) ? S : libSetPatch(now, Ls, S), '다른 기기에서 고친 것을 합침'); writeSettings(false); n++; }
+    if (S && libSetCore(S) !== libSetCore(L.settings[L.key])) { const now = collectSettings(), Ls = L.settings[L.key]; if (n) state.lineRes = {}; restoreSettings(libSetPatch(now, Ls, S), '다른 기기에서 고친 것을 합침'); writeSettings(false); n++; }
     else if (n) { state.lineRes = {}; state.dirty = true; applySelection(); }
   } finally { LIB.applying = false; }
   return n;
@@ -14106,51 +14190,91 @@ function libDirty(now) {
   if (!libSyncGet(cur.folder).pend) libSyncSet(cur.folder, { pend: true });   // 창이 닫혀도 다음에 열 때 이 기기 것을 두고 올림
   LIB.dirty = true; if (!LIB.saving) libState('wait');
   clearTimeout(LIB.timer); LIB.timer = 0;
-  if (now || libLs('auto') !== 'off') LIB.timer = setTimeout(() => libSaveNow(), now ? 300 : LIB_SAVE_MS);
+  if (now || libAuto()) LIB.timer = setTimeout(() => libSaveNow(), now ? 300 : LIB_SAVE_MS);
 }
 function libSaveNow() {
   clearTimeout(LIB.timer); LIB.timer = 0;
-  const cur = LIB.cur; if (!cur || !libOn() || !state.score) return Promise.resolve();
+  const cur = LIB.cur; if (!cur || !libOn() || !state.score || cur.wait) return Promise.resolve();   // wait: 여는 중(보관함 것을 받는 중) — 끝나면 libApplyRemote가 이어서 저장
   if (LIB.saving) { LIB.again = true; return LIB.saving; }
-  const L = libLocal();   // 지금 것을 먼저 잡아 둠(저장하는 사이 다른 곡을 열어도 이 곡 것으로)
-  LIB.dirty = false; libState('busy');
-  LIB.saving = (async () => {
-    const f = cur.folder;
-    try {
-      for (let tries = 0; ; tries++) {
-        const head = await libHead();
-        const [rj, ri] = await Promise.all([libGetJson(`${f}/${LIB_SONG_JSON}`, head.commit), libGetJson(LIB_INDEX, head.commit)]);
-        const B = await libBaseGet(f), { J, conf, cl } = libMerge(rj && rj.J, B, L), otherBy = rj && rj.J ? rj.J.by || '' : '';
-        if (rj && libSongCore(J) === libSongCore(rj.J)) { await libBaseSet(f, rj.J); if (!LIB.dirty) libSyncSet(f, { sha: rj.sha, pend: false }); if (LIB.cur === cur) libAdopt(rj.J, L); libState('ok'); return; }
-        if (!rj && !cur.force && libSetCore(L.settings[L.key]) === cur.core0 && !Object.values(L.edits).some(e => countEdits(e, true))) { if (!LIB.dirty) libSyncSet(f, { pend: false }); libState('ok'); return; }   // 아직 고친 것 없음(재생만 함)
-        const what = (rj ? libWhat(rj.J, J) : cur.force ? '이 기기에 있던 곡 설정·음 수정을 처음 올림' : libWhat({ settings: { [L.key]: cur.set0 }, edits: {} }, J)) || '곡 설정', now = new Date().toISOString(), dev = libDevice();
-        Object.assign(J, { title: cur.title, saved: now, by: dev });
-        const txt = JSON.stringify(J, null, 1);
-        const I = ri && ri.J && ri.J.format === 'scoreworks-library' ? ri.J : { format: 'scoreworks-library', v: 1, songs: {} };
-        if (!I.songs || typeof I.songs !== 'object') I.songs = {};
-        const o = I.songs[f] || {}; I.songs[f] = Object.assign(o, libSumOf(J), { title: cur.title, saved: now, by: dev, sinceShare: (o.sinceShare || 0) + 1 });
-        const nc = await libCommit(head, [[`${f}/${LIB_SONG_JSON}`, txt], [LIB_INDEX, JSON.stringify(I, null, 1)]], `${cur.title}: ${what} · ${dev}`);
-        if (nc === 'retry') { if (tries < 3) continue; throw Object.assign(new Error('그사이 보관함이 계속 바뀌어 저장하지 못했습니다. 잠시 뒤 다시 저장합니다.'), { code: 409 }); }   // 406번: 인터넷 없음(code 0)으로 알리던 것
-        let sha = await libGitSha(txt); if (!sha) { const g = await libGetJson(`${f}/${LIB_SONG_JSON}`, nc); sha = g ? g.sha : ''; }
-        LIB.json[sha] = J; LIB.idx = I; await libBaseSet(f, J); if (!LIB.dirty) libSyncSet(f, { sha, pend: false }); else libSyncSet(f, { sha });
-        const s = LIB.songs.find(x => x.folder === f); if (s) s.json = { sha, path: `${f}/${LIB_SONG_JSON}` };
-        delete LIB.hist[f];
-        cur.log = (cur.log || []).concat([{ at: now, what }]).slice(-8); cur.force = false;
-        if (LIB.cur === cur) libAdopt(J, L);
-        if (conf) { LIB.conf = { folder: f, list: cl, by: otherBy && otherBy !== dev ? otherBy : '', at: now }; showMsg(`${LIB.conf.by ? '‘' + LIB.conf.by + '’' : '다른 기기'}에서도 같은 곳을 고쳐, ${conf}곳은 이 기기에서 고친 것으로 저장했습니다. 위 저장 표시를 누르면 그 기기 것으로 바꿀 수 있습니다.`); }
-        libState('ok'); return;
-      }
-    } catch (e) {
-      const off = !e || !e.code;   // 인터넷 없음 → 이 기기에 둠(pend 그대로) · 나중에 다시
-      libSyncSet(f, { pend: true });
-      libState(off ? 'pend' : 'err', off ? '인터넷에 연결하지 못해 이 기기에 두었습니다. 인터넷이 되면 저절로 올립니다.' : (e.message || '보관함에 저장하지 못했습니다.'));
-      clearTimeout(LIB.retry); LIB.retry = setTimeout(() => { if (LIB.cur === cur && libSyncGet(f).pend) libSaveNow(); }, off ? 60000 : 5 * 60000);
-    } finally {
-      LIB.saving = null; if (LIB.again) { LIB.again = false; libDirty(true); }
-      if (LIB.tab === 'lib' && !$('libView').hidden) libRender();
+  if (cur.stale) return libCatchUp(cur);   // 450번: 인터넷 없이 연 곡은 보관함 것부터 받아 맞춤
+  return LIB.saving = libSaveRun(cur, libLocal(), libBaseMem(cur.folder));   // 지금 것을 먼저 잡아 둠(저장하는 사이 다른 곡을 열어도 이 곡 것으로)
+}
+const libBaseMem = f => LIB.base && LIB.base.f === f ? libClone(LIB.base.J) : undefined;
+// 450번: 이 곡을 떠날 때(다른 곡·닫기) — 저장하는 중이면 지금 것을 잡아 두었다가 이어서 저장(전에는 저장하는 사이에 고친 음이 다음에 그 곡을 열 때까지 올라가지 않거나, 그 사이 되돌아갔음)
+function libLeave() {
+  const cur = LIB.cur; clearTimeout(LIB.timer); clearTimeout(LIB.retry);
+  if (cur && (LIB.timer || cur.dirty) && libAuto() && libOn() && state.score && !cur.wait) {
+    const q = { cur, L: libLocal(), B: libBaseMem(cur.folder) }; cur.dirty = false;
+    if (LIB.saving) LIB.queue.push(q); else LIB.saving = libSaveRun(q.cur, q.L, q.B);
+  }
+  LIB.timer = 0; LIB.again = false; LIB.cur = null; LIB.st = ''; LIB.base = null;
+}
+async function libSaveRun(cur, L, B) {
+  const f = cur.folder, here = () => LIB.cur === cur && settingsKey() === L.key, show = (st, m) => { if (LIB.cur === cur) libState(st, m); };
+  const more = () => !!(cur.dirty || (LIB.cur && LIB.cur.folder === f && LIB.cur.dirty) || LIB.queue.some(q => q.cur.folder === f));
+  // 맞춘 것 적기: 화면에 이 곡이 있으면 합친 것을 입히고, 이미 떠났으면 '이 기기에 있는 것'을 바탕으로 적어 둠(다음에 열 때 다른 기기 것만 들어오게)
+  const done = async (J, sha) => {
+    const on = here(); if (on) libAdopt(J, L);
+    const p = libBaseSet(f, on ? J : Object.assign({}, J, { settings: Object.assign({}, J.settings, L.settings), edits: Object.assign({}, J.edits, L.edits) }));
+    libSyncSet(f, more() ? { sha } : { sha, pend: false }); if (!more()) libLeftDel(f); await p;
+  };
+  cur.dirty = false; show('busy');
+  try {
+    if (B === undefined) B = await libBaseGet(f);
+    for (let tries = 0; ; tries++) {
+      const head = await libHead();
+      const [rj, I] = await Promise.all([libGetJson(`${f}/${LIB_SONG_JSON}`, head.commit), libGetIndex(head.commit)]);
+      const { J, conf, cl } = libMerge(rj && rj.J, B, L), otherBy = rj && rj.J ? rj.J.by || '' : '';
+      if (rj && libSongCore(J) === libSongCore(rj.J)) { await done(rj.J, rj.sha); show('ok'); return; }
+      if (!rj && !cur.force && libSetCore(L.settings[L.key]) === cur.core0 && !Object.values(L.edits).some(e => countEdits(e, true))) { if (!more()) { libSyncSet(f, { pend: false }); libLeftDel(f); } show('ok'); return; }   // 아직 고친 것 없음(재생만 함)
+      const what = (rj ? libWhat(rj.J, J) : cur.force ? '이 기기에 있던 곡 설정·음 수정을 처음 올림' : libWhat({ settings: { [L.key]: cur.set0 }, edits: {} }, J)) || '곡 설정', now = new Date().toISOString(), dev = libDevice();
+      Object.assign(J, { title: cur.title, saved: now, by: dev });
+      const txt = JSON.stringify(J, null, 1);
+      const o = I.songs[f] || {}; I.songs[f] = Object.assign(o, libSumOf(J), { title: cur.title, saved: now, by: dev, sinceShare: (o.sinceShare || 0) + 1 });
+      const nc = await libCommit(head, [[`${f}/${LIB_SONG_JSON}`, txt], [LIB_INDEX, JSON.stringify(I, null, 1)]], `${cur.title}: ${what} · ${dev}`);
+      if (nc === 'retry') { if (tries < 3) continue; throw Object.assign(new Error('그사이 보관함이 계속 바뀌어 저장하지 못했습니다. 잠시 뒤 다시 저장합니다.'), { code: 409 }); }   // 406번: 인터넷 없음(code 0)으로 알리던 것
+      let sha = await libGitSha(txt); if (!sha) { const g = await libGetJson(`${f}/${LIB_SONG_JSON}`, nc); sha = g ? g.sha : ''; }
+      libJsonSet(sha, J); LIB.idx = I;
+      const s = LIB.songs.find(x => x.folder === f); if (s) s.json = { sha, path: `${f}/${LIB_SONG_JSON}` };
+      delete LIB.hist[f];
+      cur.log = (cur.log || []).concat([{ at: now, what }]).slice(-8); cur.force = false;
+      await done(J, sha);
+      if (conf) { LIB.conf = { folder: f, list: cl, by: otherBy && otherBy !== dev ? otherBy : '', at: now }; showMsg(`${LIB.conf.by ? '‘' + LIB.conf.by + '’' : '다른 기기'}에서도 같은 곳을 고쳐, ${conf}곳은 이 기기에서 고친 것으로 저장했습니다. ${LIB.cur && LIB.cur.folder === f ? '위' : `'${cur.title}' 곡을 열어 위`} 저장 표시를 누르면 그 기기 것으로 바꿀 수 있습니다.`); }
+      show('ok'); return;
     }
-  })();
-  return LIB.saving;
+  } catch (e) {
+    const off = !e || !e.code;   // 인터넷 없음 → 이 기기에 둠(pend 그대로) · 나중에 다시
+    libSyncSet(f, { pend: true }); if (LIB.cur === cur) cur.dirty = true; else libLeftPut(cur, L, B);
+    show(off ? 'pend' : 'err', off ? '인터넷에 연결하지 못해 이 기기에 두었습니다. 인터넷이 되면 저절로 올립니다.' : (e.message || '보관함에 저장하지 못했습니다.'));
+    if (LIB.cur === cur) { clearTimeout(LIB.retry); LIB.retry = setTimeout(() => { if (LIB.cur === cur && libSyncGet(f).pend && libAuto()) libSaveNow(); }, off ? 60000 : 5 * 60000); }
+  } finally {
+    LIB.saving = null; const q = LIB.queue.shift();
+    if (q) LIB.saving = libSaveRun(q.cur, q.L, q.B); else if (LIB.again) { LIB.again = false; libDirty(true); }
+    if (LIB.tab === 'lib' && !$('libView').hidden) libRender();
+  }
+}
+// 450번: 올리지 못하고 떠난 곡(인터넷 없음·고치고 바로 앱을 닫음)은 그때 것을 'lq:<폴더>'에 두었다가, 인터넷이 되거나 보관함을 다시 열 때 그 곡을 열지 않아도 올림 — 전에는 이 기기에서 그 곡을 다시 열 때까지 다른 기기에 보이지 않았음
+async function libLeftPut(cur, L, B) { try { await sessTx('readwrite', st => st.put({ repo: LIB.repo || libRepo(), cur: { folder: cur.folder, title: cur.title, force: !!cur.force, core0: cur.core0, set0: libClone(cur.set0) }, L, B: B || null, at: Date.now() }, 'lq:' + cur.folder)); } catch (e) {} }
+async function libLeftDel(f) { try { await sessTx('readwrite', st => st.delete('lq:' + f)); } catch (e) {} }
+async function libFlushLeft() {
+  if (LIB.flushing || !libOn() || !libAuto()) return; LIB.flushing = true;
+  try {
+    const ks = (await sessTx('readonly', st => st.getAllKeys(IDBKeyRange.bound('lq:', 'lq:\uffff')))) || [];
+    for (const k of ks) {
+      const f = String(k).slice(3), q = await sessTx('readonly', st => st.get(k)); if (LIB.saving) await LIB.saving.catch(() => {});
+      if (!q || !q.L || q.repo !== (LIB.repo || libRepo()) || (LIB.cur && LIB.cur.folder === f) || (LIB.pending && LIB.pending.folder === f) || LIB.saving) continue;
+      if (!libSyncGet(f).pend) { await libLeftDel(f); continue; }
+      await (LIB.saving = libSaveRun(q.cur, q.L, q.B || undefined)); if (libSyncGet(f).pend) break;
+    }
+  } catch (e) { console.warn('보관함 남은 저장', e); } finally { LIB.flushing = false; }
+}
+// '이 기기에 저장된 악보'에서 지운 곡: 맞춘 기록도 지움 — 올리지 못한 것이 남은 채 지우면, 다음에 열 때 '이 기기에서 다 지웠다'로 보고 보관함 것까지 지웠음
+async function libForget(ids) {
+  try {
+    const F = new Set(), hit = k => ids.some(id => k === id || k.indexOf(id) >= 0); for (const [k, f] of Object.entries(libLsJson('keys') || {})) if (hit(k)) F.add(f);
+    for (const k of (await sessTx('readonly', st => st.getAllKeys(IDBKeyRange.bound('lb:', 'lb:\uffff')))) || []) { const f = String(k).slice(3), J = await libBaseGet(f); if (J && Object.keys(J.files || {}).some(hit)) F.add(f); }
+    for (const f of F) { if (LIB.cur && LIB.cur.folder === f) continue; libLs('sync:' + f, null); await sessTx('readwrite', st => { st.delete('lb:' + f); return st.delete('lq:' + f); }); }
+  } catch (e) { console.warn('보관함 기록 지우기', e); }
 }
 // 위 막대 저장 표시(보관함에서 연 곡일 때): 저장됨 · 고친 것 있음 · 저장 중 · 기기에 둠(인터넷 없음) · 저장 못 함 — 누르면 저장 판
 var LIB_ST = { ok: ['circle-check', '저장됨'], wait: ['pencil', '고친 것 있음'], busy: ['refresh-cw', '저장 중…'], pend: ['cloud-off', '기기에 둠'], err: ['triangle-alert', '저장 못 함'] };
@@ -14227,12 +14351,11 @@ async function libShare(f) {
       if (!rj || !rj.J || !rj.J.settings || !Object.keys(rj.J.settings).length) throw new Error('아직 보관함에 저장된 곡 설정이 없습니다. 곡을 열어 악기·빠르기를 맞추면 저장됩니다.');
       const J = rj.J, now = new Date().toISOString();
       if (!tries) for (const [key, S] of Object.entries(J.settings)) {
-        const fps = key.indexOf('parts:') === 0 ? key.slice(6).split('+') : [key].concat((S.extras || []).map(x => x.fp));
+        const fps = key.indexOf('parts:') === 0 ? key.slice(6).split('+') : [...new Set([key].concat((S.extras || []).map(x => x.fp), Object.keys(S.lines || {}).filter(k => k.indexOf('main:') !== 0).map(k => k.slice(0, k.lastIndexOf(':')))))];   // 450번: 지난번에 총보만 열고 저장했어도 파트보 음 수정이 함께
         const B = Object.assign({}, S, { key, saved: now, edits: fps.filter(fp => J.edits && J.edits[fp] && countEdits(J.edits[fp], true)).map(fp => ({ fp, file: J.edits[fp].file || '', title: J.edits[fp].title || '', lines: J.edits[fp].lines })) });
-        await libGhPut(key, B); ghSeen(key, now);
+        await libGhPut(key, B); ghSeen(key, now); ghAsk(key, null); ghGot(key, ghGotOf(B));
       }
-      const ri = await libGetJson(LIB_INDEX, head.commit), I = ri && ri.J && ri.J.format === 'scoreworks-library' ? ri.J : { format: 'scoreworks-library', v: 1, songs: {} };
-      if (!I.songs || typeof I.songs !== 'object') I.songs = {};
+      const I = await libGetIndex(head.commit);
       I.songs[f] = Object.assign(I.songs[f] || {}, { title, shared: now, sinceShare: 0 });
       const nc = await libCommit(head, [[LIB_INDEX, JSON.stringify(I, null, 1)]], `${title}: 단원에게 공유 · ${libDevice()}`);
       if (nc === 'retry' && tries < 3) continue;
@@ -14245,64 +14368,88 @@ async function libShare(f) {
 // 열 때: 보관함의 scoreworks.json을 이 기기에 입힘(위 설명) · 처음 넣은 곡이면 이 기기에 있던 설정·음 수정(없으면 예전 공개 공유 설정)을 올림
 async function libApplyRemote(s) {
   const key = settingsKey(), cur = LIB.cur; if (!key || !cur) return 0;
-  const f = s.folder, sync = libSyncGet(f), first = !sync.sha && !sync.pend, loc = readSettings(key);
+  const f = s.folder, pend0 = !!libSyncGet(f).pend, loc = readSettings(key), same = () => LIB.cur === cur && settingsKey() === key;
   const L0 = LIB.loc0 && LIB.loc0.key === key ? LIB.loc0 : null; LIB.loc0 = null;   // 407번: 연 때의 이 기기 설정(있었는지·저장 시각) — 열며 자동 저장된 시각이 아니라
   const hadLoc = L0 ? L0.had : !!loc, locT = L0 ? L0.saved : String((loc && loc.saved) || '');
-  let J = null;
-  if (s.json) { try { J = await libJson(s.json.sha); } catch (e) { J = null; } if (J && J.format !== 'scoreworks-song') J = null; }
-  if (LIB.offline && J && sync.sha && s.json.sha !== sync.sha && !sync.pend) J = null;   // 인터넷 없이 지난 목록으로 연 것: 이 기기 것이 더 새것일 수 있음 — 그대로
-  let n = 0; LIB.applying = true;
+  const set00 = libClone(collectSettings()), at0 = {}; for (const { sc } of libSrcs()) at0[sc.fp] = libClone(editsFor(sc.fp).lines) || {};   // 450번: 받는 동안(1~3초) 고친 것을 알아보게
+  cur.wait = true; let J = null, sha = null, miss = null, B = null;
+  try { [B, J] = await Promise.all([libBaseGet(f), libFresh(s)]); if (J) { sha = J.sha; J = J.J; s.json = { sha, path: `${f}/${LIB_SONG_JSON}` }; } } catch (e) { miss = e || new Error(''); J = null; B = await libBaseGet(f); }
+  if (!same()) { cur.wait = false; return 0; }   // 그 사이 다른 악보를 엶
+  if (J && J.format !== 'scoreworks-song') J = null;
+  let n = 0, now = collectSettings(); const srcs = libSrcs(), setCh = libSetCore(now) !== libSetCore(set00), edCh = srcs.some(({ sc }) => libJs(editsFor(sc.fp).lines) !== libJs(at0[sc.fp] || {})), sync = libSyncGet(f), first = !sync.sha;
+  LIB.applying = true;
   try {
-    const srcs = libSrcs(), S = J && J.settings && J.settings[key];
-    const setR = () => { if (n) state.lineRes = {}; restoreSettings(S, '보관함에서 불러옴'); writeSettings(false); n++; }, redraw = () => { if (n) { state.lineRes = {}; state.dirty = true; applySelection(); } };
-    if (J && !sync.pend && !first) {   // 보관함 것이 정답
-      for (const { sc } of srcs) { const R = J.edits && J.edits[sc.fp]; if (!R) continue; const E = editsFor(sc.fp); if (libJs(E.lines) === libJs(R.lines)) continue; libUndoPatch(sc.fp, E.lines, R.lines); E.lines = JSON.parse(JSON.stringify(R.lines || {})); saveEdits(sc); n++; }
-      if (S && libSetCore(S) !== libSetCore(loc)) setR(); else redraw();
-      await libBaseSet(f, J); libSyncSet(f, { sha: s.json.sha, pend: false });
-    } else if (J && first) {   // 이 기기에서 처음: 마디마다 합침(같은 마디는 나중에 고친 쪽), 설정은 나중에 저장한 쪽 → 이 기기에만 있던 것은 다음 저장 때 올림
+    const S = J && J.settings && J.settings[key], mine = S2 => setCh ? Object.assign(libSetPatch(S2, set00, now), { play: now.play, save: now.save, speed: now.speed }) : S2;
+    const setR = S2 => { if (n) state.lineRes = {}; restoreSettings(S2, '보관함에서 불러옴'); writeSettings(false); n++; }, redraw = () => { if (n) { state.lineRes = {}; state.dirty = true; applySelection(); } };
+    if (miss) {   // 450번: 지금 받지 못함(인터넷 없음 등) — 이 기기 것 그대로, 맞춘 기록도 그대로 두고 이어지면 다시 맞춤. 전에는 '보관함에 아직 없는 곡'으로 보고 기록을 지워, 다시 이어질 때 다른 기기가 고친 것을 이 기기의 옛것으로 덮었음
+      LIB.base = { f, J: B }; libSyncSet(f, { pend: pend0 || setCh || edCh });
+    } else if (J && !first && !pend0) {   // 보관함 것이 정답 — 다만 이 기기에만 있는 고친 음(보관함 밖에서 연 때·받는 동안 고친 것)은 남겨 합쳐 올림(450번: 전에는 말없이 지워졌음)
+      let extra = false; const base = Object.assign({}, J, { edits: Object.assign({}, J.edits) });
+      for (const { sc } of srcs) {
+        const E = editsFor(sc.fp), R = J.edits && J.edits[sc.fp], from = B ? ((B.edits || {})[sc.fp] || {}).lines || {} : at0[sc.fp] || {}; if (!R && !B) continue;
+        const to = (R && R.lines) || {}; libUndoPatch(sc.fp, from, to); if (libPatch(E.lines, from, to, true)) { saveEdits(sc); n++; }
+        if (libJs(E.lines) !== libJs(to)) { extra = true; if (B) base.edits[sc.fp] = Object.assign({}, R || { file: sc.fileName || '', title: sc.title || '' }, { lines: from }); }
+      }
+      if (S && libSetCore(mine(S)) !== libSetCore(now)) setR(mine(S)); else redraw();
+      await libBaseSet(f, base); libSyncSet(f, { sha, pend: extra || setCh });
+    } else if (J && first) {   // 이 기기에서 처음: 마디마다 합침(같은 마디는 나중에 고친 쪽), 설정은 칸마다(둘이 다르면 나중에 저장한 쪽) → 이 기기에만 있던 것은 다음 저장 때 올림
       const jt = String(J.saved || '');
       for (const { sc } of srcs) {
-        const R = J.edits && J.edits[sc.fp]; if (!R) continue; const E = editsFor(sc.fp), mine = String(E.updated || '') > jt; let ch = 0;
-        for (const [lk, Lr] of Object.entries(R.lines || {})) { const D = E.lines[lk] || (E.lines[lk] = {}); for (const [bi, B] of Object.entries(Lr)) if (!D[bi] || (!mine && libJs(D[bi]) !== libJs(B))) { D[bi] = B; ch++; } }
+        const R = J.edits && J.edits[sc.fp]; if (!R) continue; const E = editsFor(sc.fp), mineE = String(E.updated || '') > jt; let ch = 0;
+        for (const [lk, Lr] of Object.entries(R.lines || {})) { const D = E.lines[lk] || (E.lines[lk] = {}); for (const [bi, B1] of Object.entries(Lr)) if (!D[bi] || (!mineE && libJs(D[bi]) !== libJs(B1))) { D[bi] = libClone(B1); ch++; } }
         if (ch) { saveEdits(sc); n++; }
       }
-      if (S && (!hadLoc || String(S.saved || '') >= locT) && libSetCore(S) !== libSetCore(loc)) setR(); else redraw();
-      await libBaseSet(f, J); libSyncSet(f, { sha: s.json.sha, pend: true }); cur.force = true;
+      const m = S && hadLoc ? libSetMerge(S, null, set00) : null, S2 = !S ? null : !m ? S : String(S.saved || '') >= locT ? m.other : m.S;
+      if (S2 && libSetCore(mine(S2)) !== libSetCore(now)) setR(mine(S2)); else redraw();
+      await libBaseSet(f, J); libSyncSet(f, { sha, pend: true }); cur.force = true;
     } else if (!J) {
       // 보관함에 아직 저장된 것이 없는 곡: 예전에 단원에게 공유한 설정과 이 기기 설정 중 더 최근 것(407번 — 전에는 이 기기 설정이 있으면 더 오래돼도 그것)
       // 같은 PDF의 공유 설정이 없으면 같은 곡의 다른 파일로 올린 공유 설정을 찾아 열기 뒤 물어봄(맞는 줄만 — 보관함 밖 열기와 같은 방식)
       const hasEd = srcs.some(x => countEdits(editsFor(x.sc.fp), true));
       const mineT = [locT].concat(srcs.map(x => String((editsFor(x.sc.fp) || {}).updated || ''))).sort().pop() || '';
       let got = null, alt = null;
-      if (!sync.pend) {
+      if (!pend0) {
         try { got = await ghFetch(key); if (!(got && got.S && got.S.format === 'hapju-settings')) got = null; } catch (e) { got = null; }
         if (!got) { try { alt = await ghFindAlt(key, [f, libTitle(s)]); } catch (e) { alt = null; } }
       }
+      if (!same()) { cur.wait = false; return 0; }
       const gT = got ? String(got.S.saved || '') : '';
-      if (got && ((!hadLoc && !hasEd) || gT > mineT)) {
-        n += applyBundle(got.S, '공유 설정을 불러옴') + 1; writeSettings(false); ghSeen(key, gT); cur.force = true;
+      if (got && !setCh && !edCh && ((!hadLoc && !hasEd) || gT > mineT)) {
+        n += applyBundle(got.S, '공유 설정을 불러옴', ghGot(key)) + 1; writeSettings(false); ghSeen(key, gT); ghGot(key, ghGotOf(got.S)); ghAsk(key, null); cur.force = true;
         cur.note = `단원 공유 설정(${fmtTime(gT)}에 올린 것)을 입혔습니다` + (hadLoc || hasEd ? ' — 이 기기 설정보다 최근' : '');
       } else {
         if (hadLoc || hasEd) cur.force = true;
         if (got && (hadLoc || hasEd)) cur.note = `이 기기 설정이 단원 공유 설정(${fmtTime(gT)})보다 최근이라 이 기기 것으로 열었습니다`;
       }
-      if (alt && (!(hadLoc || hasEd) || String(alt.saved || '') > mineT)) cur.alt = alt;
-      if (!sync.pend) await libBaseSet(f, null);
-      libSyncSet(f, { sha: null, pend: !!cur.force });
-    }
-    // sync.pend: 이 기기 것을 그대로 두고 저장(그때 합침)
-  } finally { LIB.applying = false; }
-  cur.set0 = collectSettings(); cur.core0 = libSetCore(cur.set0);
-  LIB.st = ''; libChip();
-  if (libSyncGet(f).pend) libDirty(true);
+      if (alt && (!(hadLoc || hasEd) || String(alt.saved || '') > mineT || ghAsk(key))) cur.alt = alt;
+      if (!pend0) await libBaseSet(f, null);
+      libSyncSet(f, { sha: null, pend: !!cur.force || setCh || edCh || pend0 });
+    } else LIB.base = { f, J: B };   // pend0: 이 기기 것을 그대로 두고 저장(그때 합침)
+  } finally { LIB.applying = false; cur.wait = false; }
+  if (!same()) return n;
+  cur.stale = !!miss; cur.set0 = libClone(collectSettings()); cur.core0 = libSetCore(cur.set0); cur.dirty = false; clearTimeout(LIB.timer); LIB.timer = 0;
+  LIB.st = ''; libChip(); const pend = !!libSyncGet(f).pend;
+  if (miss) {
+    if (pend || miss.bad) { cur.dirty = pend; libState(!miss.code ? 'pend' : 'err', !miss.code ? '인터넷에 연결하지 못해 이 기기에 두었습니다. 인터넷이 되면 저절로 올립니다.' : miss.message); }
+    clearTimeout(LIB.retry); LIB.retry = setTimeout(() => { if (LIB.cur === cur && cur.stale) libCatchUp(cur); }, miss.code ? 5 * 60000 : 60000);
+  } else if (pend) { if (libAuto()) libDirty(true); else { cur.dirty = true; libState('wait'); } }
   if (cur.alt && LIB.cur === cur && settingsKey() === key) {   // 407번: 같은 곡 다른 파일의 공유 설정 — 물어봄(받으면 고친 것으로 보관함에 저장)
     const a = cur.alt; cur.alt = null; ghHas('alt'); ghAlt = a;
-    ghOfferShow(key, `보관함에 아직 이 곡 설정이 없어요. 같은 곡의 다른 파일 '${a.file || a.title}'(으)로 ${fmtTime(a.saved)}에 올린 단원 공유 설정이 있습니다(악기·빠르기 등, 맞는 줄만 적용). 불러와 적용할까요? 적용하면 보관함에도 저장됩니다.`, true, a);
+    ghOfferShow(key, `보관함에 아직 이 곡 설정이 없어요. 같은 곡의 다른 파일 '${a.file || a.title}'(으)로 ${fmtTime(a.saved)}에 올린 단원 공유 설정이 있습니다(악기·빠르기 등, 맞는 줄만 적용). 불러와 적용할까요? 적용하면 보관함에도 저장됩니다.`, true, a, a.saved);
   }
   return n;
 }
-window.addEventListener('online', () => { if (LIB.cur && libSyncGet(LIB.cur.folder).pend) libSaveNow(); });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && LIB.cur && (LIB.timer || LIB.dirty)) libSaveNow(); });
+// 450번: 인터넷 없이 연 곡 — 이어지면 보관함 것을 받아 맞춤(고친 것이 있으면 이어서 저장)
+async function libCatchUp(cur) {
+  if (cur.catching || LIB.cur !== cur) return; cur.catching = true;
+  try { const s = libSongOf(cur.folder) || { folder: cur.folder, full: null, parts: [], json: null }; if (libSyncGet(cur.folder).pend) libState('busy'); const n = await libApplyRemote(s); if (n && LIB.cur === cur && !cur.stale) showMsg('인터넷이 이어져 보관함에 있던 것(다른 기기에서 고친 것)을 이 화면에 입혔습니다.'); }
+  catch (e) { console.warn('보관함 다시 맞추기', e); } finally { cur.catching = false; }
+}
+window.addEventListener('online', () => { const c = LIB.cur; if (c && c.stale) libCatchUp(c); else if (c && libSyncGet(c.folder).pend && libAuto()) libSaveNow(); libFlushLeft(); });
+document.addEventListener('visibilitychange', () => {   // 450번: 저절로 저장을 껐으면 가려질 때도 올리지 않음 · 올리기 전에 앱이 닫힐 수 있어 지금 것을 이 기기에도 적어 둠
+  if (document.visibilityState !== 'hidden' || !LIB.cur || !(LIB.timer || LIB.dirty) || !libAuto() || LIB.cur.wait) return;
+  libLeftPut(LIB.cur, libLocal(), libBaseMem(LIB.cur.folder)); libSaveNow();
+});
 $('libChip').addEventListener('click', ev => { ev.stopPropagation(); libPop($('libPop').hidden); });
 document.addEventListener('click', ev => { const p = $('libPop'); if (p && !p.hidden && ev.target.isConnected && !p.contains(ev.target) && !$('libChip').contains(ev.target)) libPop(false); });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('libPop').hidden) { libPop(false); try { $('libChip').focus(); } catch (e) {} } });
@@ -14321,11 +14468,20 @@ function libAfterLoad() {
 }
 // 399번: 최근 연 악보·새로 고침으로 다시 연 보관함 곡 — 목록을 새로 받아 보관함 것과 맞춤(인터넷이 없으면 이 기기 것 그대로, 고치면 기기에 둠)
 async function libReattach(cur) {
-  LIB.repo = libRepo(); try { await libLoad(true); } catch (e) {}
+  LIB.repo = libRepo(); cur.wait = true; try { await libLoad(true); } catch (e) {}
   if (LIB.cur !== cur) return;
-  const s = LIB.songs.find(x => x.folder === cur.folder); if (s) cur.title = libTitle(s);
-  if (!s || LIB.err) { cur.set0 = collectSettings(); cur.core0 = libSetCore(cur.set0); libChip(); return; }
-  try { await libApplyRemote(s); } catch (e) { console.warn('보관함 다시 잇기', e); }
+  let s = LIB.songs.find(x => x.folder === cur.folder);
+  if (!s && !LIB.err) {   // 450번: GitHub에서 폴더 이름을 바꾼 곡 — 같은 파일이 든 폴더로 옮겨 이음(전에는 옛 이름 폴더를 새로 만들어 저장했음). 못 찾으면 보관함 곡이 아닌 것으로
+    const nm = loadedSources().map(x => x.fileName), old = cur.folder, L = LIB.songs.filter(x => [x.full].concat(x.parts).some(f => f && nm.includes(f.name)));
+    if (L.length === 1) { s = L[0]; const y = libSyncGet(old), b = await libBaseGet(old); if (LIB.cur !== cur) return; if (y.sha && !libSyncGet(s.folder).sha) { libSyncSet(s.folder, { sha: y.sha, pend: !!y.pend }); LIB.cur.folder = s.folder; await libBaseSet(s.folder, b); } cur.folder = s.folder; libKeyMap(cur.key, s.folder); }
+    else { const M = libLsJson('keys') || {}; delete M[cur.key]; libLs('keys', JSON.stringify(M)); LIB.cur = null; LIB.st = ''; libTopbar(); showMsg(`보관함에서 '${old}' 곡 폴더를 찾지 못했습니다. 고친 것은 이 기기에만 저장합니다.`); return; }
+  }
+  if (s) cur.title = libTitle(s); else s = { folder: cur.folder, full: null, parts: [], json: null };
+  if (state.extras && state.extras.length && s.full) {   // 450번: 총보와 함께 열었던 파트보는 다시 열려도 소리를 끔 — 전에는 새로 고치면 총보 소리와 겹쳐 났음
+    const nm = s.parts.map(p => p.name); let ch = 0; for (const l of state.lineList) if (l.sourceScore && l.sourceScore !== state.score && nm.includes(l.sourceScore.fileName) && !state.mute.has(cfgKey(l.id))) { state.mute.add(cfgKey(l.id)); ch++; }
+    if (ch) try { soloChanged(); } catch (e) {}
+  }
+  try { await libApplyRemote(s); } catch (e) { cur.wait = false; console.warn('보관함 다시 잇기', e); }
   libTopbar();
 }
 function libTopbar() { const b = $('tbLib'); if (!b) return; const on = !!(LIB.cur && libOn() && state.score); b.hidden = !on; if (on) b.title = `악보 보관함으로 — ${LIB.cur.title}`; libChip(); closeBtnSync(); }
@@ -14510,20 +14666,20 @@ async function libRevert(s, c) {
     if (!old || !old.J || old.J.format !== 'scoreworks-song') { showMsg(`${libWhen(c.when)} 때는 보관함에 저장된 곡 설정·음 수정이 없었습니다.`); return; }
     let J, sha;
     for (let tries = 0; ; tries++) {
-      const head = await libHead(), ri = await libGetJson(LIB_INDEX, head.commit), now = new Date().toISOString(), dev = libDevice();
-      J = Object.assign({}, old.J, { title, saved: now, by: dev });
-      const txt = JSON.stringify(J, null, 1), I = ri && ri.J && ri.J.format === 'scoreworks-library' ? ri.J : { format: 'scoreworks-library', v: 1, songs: {} };
-      if (!I.songs || typeof I.songs !== 'object') I.songs = {};
+      const head = await libHead(), I = await libGetIndex(head.commit), now = new Date().toISOString(), dev = libDevice();
+      J = Object.assign(libClone(old.J), { title, saved: now, by: dev });
+      for (const S of Object.values(J.settings || {})) { S.memos = S.memos || {}; S.memosAt = now; }   // 450번: 메모·펜 필기도 그때 것으로(메모는 시각이 더 새것만 받아들여 옛 메모로 돌아가지 않았음)
+      const txt = JSON.stringify(J, null, 1);
       const o = I.songs[f] || {}; I.songs[f] = Object.assign(o, libSumOf(J), { title, saved: now, by: dev, sinceShare: (o.sinceShare || 0) + 1 });
       const nc = await libCommit(head, [[`${f}/${LIB_SONG_JSON}`, txt], [LIB_INDEX, JSON.stringify(I, null, 1)]], `${title}: ${libWhen(c.when)} 저장으로 되돌림 · ${dev}`);
       if (nc === 'retry') { if (tries < 3) continue; throw new Error('그사이 보관함이 계속 바뀌어 되돌리지 못했습니다. 다시 해 주세요.'); }
       sha = await libGitSha(txt); if (!sha) { const g = await libGetJson(`${f}/${LIB_SONG_JSON}`, nc); sha = g ? g.sha : ''; }
       LIB.idx = I; break;
     }
-    LIB.json[sha] = J; s.json = { sha, path: `${f}/${LIB_SONG_JSON}` }; delete LIB.hist[f];
+    libJsonSet(sha, J); s.json = { sha, path: `${f}/${LIB_SONG_JSON}` }; delete LIB.hist[f];
     if (LIB.cur && LIB.cur.folder === f) {
       const L = libLocal(), Ja = Object.assign({}, J, { edits: Object.assign({}, J.edits) }); for (const fp of Object.keys(L.edits)) if (!Ja.edits[fp]) Ja.edits[fp] = { lines: {} };   // 그때 없던 악보 = 음 수정 없음
-      await libBaseSet(f, J); libSyncSet(f, { sha, pend: false }); libAdopt(Ja, L); LIB.cur.set0 = collectSettings(); LIB.cur.core0 = libSetCore(LIB.cur.set0); libState('ok'); }
+      libAdopt(Ja, L); libSyncSet(f, { sha, pend: false }); await libBaseSet(f, J); LIB.cur.set0 = libClone(collectSettings()); LIB.cur.core0 = libSetCore(LIB.cur.set0); libState('ok'); }
     showMsg(`‘${title}’을(를) ${libWhen(c.when)} 저장 때로 되돌렸습니다.` + (LIB.cur && LIB.cur.folder === f ? ' 지금 화면에도 입혔습니다.' : ' 다음에 열 때 이 설정으로 열립니다.'));
     if (LIB.song === f) { libSongRender(s); libHist(s); libSongJson(s); }
   } catch (e) { showMsg(e && e.message ? e.message : '되돌리지 못했습니다. 인터넷 연결을 확인해 주세요.'); }
@@ -14542,7 +14698,7 @@ function libConfTake() {
       saveEdits(it.sc);
     }
     const S = C.list.find(x => x.kind === 'set' && x.key === key);
-    if (S && S.other) { if (nb) state.lineRes = {}; restoreSettings(S.other, '다른 기기 설정으로 바꿈'); writeSettings(false); ns = 1; }
+    if (S && S.other) { if (nb) state.lineRes = {}; restoreSettings(libSetPatch(collectSettings(), S.mine, S.other), '다른 기기 설정으로 바꿈'); writeSettings(false); ns = 1; }
     else if (nb) { state.lineRes = {}; state.dirty = true; applySelection(); }
   } finally { LIB.applying = false; }
   if (nb + ns) libDirty(true);
@@ -14643,11 +14799,11 @@ function clearScoreUi() {
 let loadingNew = false;   // 새 악보를 읽는 동안: 앞 악보를 지워도 첫 화면으로 돌아가지 않게
 function resetEmpty(text, quiet) {
   autoSaveFlush();   // 362번: 앞 악보 값으로(지우기 전에)
-  if (typeof LIB !== 'undefined' && LIB && !LIB.pending) { if (LIB.cur && (LIB.timer || LIB.dirty)) libSaveNow(); LIB.cur = null; LIB.st = ''; }   // 398·399번: 다른 악보를 열면 보관함 곡이 아님(남은 저장은 앞 곡 것으로 끝냄)
+  if (typeof LIB !== 'undefined' && LIB && !LIB.pending) libLeave();   // 398·399번: 다른 악보를 열면 보관함 곡이 아님(남은 저장은 앞 곡 것으로 끝냄)
   stop(); if (!quiet) { loadSeq++; loadProgEnd(); }   // 읽는 중이던 악보가 있으면 버린다(305번: 진행 막대도 숨김)
   clearScoreUi();
   // 모두 빼면 처음 화면처럼 예시 장단으로 돌아간다 (빈 상태에서 재생·저장을 눌러도 아무 일이 없던 문제)
-  Object.assign(state, { score: null, sourceScores: [], parts: [], extras: [], lineRes: {}, lineRaw: {}, soundSel: {}, lineList: [], lineCfg: {}, lineIds: [null], bars: exampleBars(), title: '예시장단', fileName: '', manualOrder: null, rendered: null, dirty: true, marks: EXAMPLE_MARKS, tempoChanges: [], tempoChEdited: false, scoreGeo: null, solo: new Set(), mute: new Set(), rehearsal: [], memos: {}, inks: {} }); MEMO.at = ''; memoRefresh();
+  Object.assign(state, { score: null, sourceScores: [], parts: [], extras: [], lineRes: {}, lineRaw: {}, soundSel: {}, lineList: [], lineCfg: {}, lineIds: [null], bars: exampleBars(), title: '예시장단', fileName: '', manualOrder: null, rendered: null, dirty: true, marks: EXAMPLE_MARKS, tempoChanges: [], tempoChEdited: false, scoreGeo: null, solo: new Set(), mute: new Set(), rehearsal: [], memos: {}, inks: {}, keepLines: null }); MEMO.at = ''; memoRefresh();
   if (typeof openLines !== 'undefined') openLines.clear();   // 새 악보: 펼친 줄 기억 지우기
   state.tempoRows = [{ start: 1, unit: 'dq', bpm: 84, text: '' }];
   state.lineCfg = { p: { role: 'perc', R: '따', L: '궁', vol: 1, inst: 'gayageum', oct: 0, pitched: false } };

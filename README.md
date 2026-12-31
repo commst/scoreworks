@@ -583,6 +583,7 @@ python3 tools/gen_outline_templates.py <fonts 폴더> src/outline-templates.js
 | `node test/pwpartreopen.cjs [접두어]` | 324번 고른 악기 PDF 다시 열기(기본 프론티어 꽹가리·Brass chime, `PICK=`): 원본 악보 PDF — 줄 수·이름·마디 수·마디별 음 수가 총보와 같음, 만들 때 설정(소리 크기·타악 소리)이 들어옴. 인식 악보 PDF — 첨부한 MusicXML로 읽음 |
 | `node test/pwkbd.cjs [접두어]` | 265번 자판으로 음 넣기: N 커서, C D E 차례로·옥타브, Shift+G·Alt+3 화음, 0 쉼표·Ctrl+Z, 마디 넘김 붙임줄(되돌리기 한 번), T 붙임줄, →, Esc, MusicXML |
 | `node test/pw369.cjs` | 369번: 연주회 [다음 곡 ▶] — 첫 화면 없음, 목록 곡을 열면 위 막대에 보임(휴대폰 '다음 ▶'), 연 적 없는 곡 → [악보 파일] 창·안내·'다음 곡' 표, 마지막 곡 없음, 연 적 있으면 바로 열림(배포본을 github.io 주소로) |
+| `for g in 1 2 3 4; do node test/pw450.cjs $g & done; wait` | 450번 저장·보관함 깊은 점검(기기 여러 대가 가짜 git 하나를 함께 씀, 네 묶음 함께 약 1분, `APP=` 다른 판): 1 받은 마디 이어 고치기·칸마다 합치기 2 인터넷 없이 열기·총보만/함께 열기 3 저장하는 사이 다른 곡·저절로 저장 끔·깨진 파일·폴더 이름·지운 곡 4 공유 설정 물음·되돌린 음·1MB 넘는 설정 |
 | `node test/pw449.cjs [html]` | 449번(약 1분): 소리 만드는 중 ⏹·연주모드 나가기, [▶ 이 마디] 뒤 재생, 설정 받은 뒤 되돌리기, 장구 '덩', 선율 26줄 MIDI 채널, 쓰던 메모·막 바꾼 설정이 화면을 닫아도 남는지, 서버 오류 때 기억한 판 |
 | `node test/fuzzpf.cjs [씨앗] [횟수] [접두어] [phone\|tablet\|wide]` | 449번 연주모드 무작위 누르기(`HTML=` 다른 판, `SHOW=1` 한 일 보기, `LIMIT=` 초) — 화면 오류·멈춤·넘침을 찾음 |
 | `node test/pwmanual.cjs [그림 폴더]` · `node test/pwhelp448.cjs [그림 폴더]` | 448번: HTML 설명서의 바로가기·그림·검색 16가지·색인·네 가지 화면 폭 / 앱 [? 사용법]에서 열기·Esc·화면 색·파일로 연 앱(인터넷 없이는 `pwoffline`) |

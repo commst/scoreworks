@@ -15,6 +15,7 @@ const tree = [{ path: 'README.md', type: 'blob', sha: 'r'.repeat(40), size: 10 }
   T('한 곡', ['한 곡 악보.pdf']),
   T('설장구 협주곡 단비', ['단비 - Full Score.pdf', '단비 - 설장구 반주.pdf', '단비 - 대금.pdf']),
   T('대금 이중주', ['대금 1.pdf', '대금 2.pdf', '대금 솔로.pdf']),
+  T('환상곡', ['환상곡 - Full Score.pdf', '환상곡 - 대금 1_4부.pdf', '환상곡 - 대금 2_4부.pdf', '환상곡 - 03 해금.pdf']),
   T('종소리', ['종소리 - Full Score.pdf', '종소리 - Bell.pdf', '종소리 - OPEN SYMBAL.pdf']));
 (async () => {
   const b = await chromium.launch(), p = await b.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
@@ -31,7 +32,8 @@ const tree = [{ path: 'README.md', type: 'blob', sha: 'r'.repeat(40), size: 10 }
   ok(S('물결').full === '물결_총보.pdf' && inst('물결').join(',') === '대금,장구', '예전 규칙(파트보/ 폴더) 그대로');
   ok(S('한 곡').full === '한 곡 악보.pdf' && !S('한 곡').parts.length, '파일 하나뿐 = 총보');
   ok(inst('설장구 협주곡 단비').includes('설장구 반주'), '폴더 낱말이라도 악기 이름(설장구)은 떼지 않음 ' + inst('설장구 협주곡 단비'));
-  ok(S('대금 이중주').full === '' && inst('대금 이중주').join(',') === '대금,대금,대금 솔로', '파일들 첫 낱말이 악기 이름이면 떼지 않음 ' + inst('대금 이중주'));
+  ok(S('대금 이중주').full === '' && inst('대금 이중주').join(',') === '대금 1,대금 2,대금 솔로', '파일들 첫 낱말이 악기 이름이면 떼지 않음 ' + inst('대금 이중주'));
+  ok(inst('환상곡').slice().sort().join(',') === '대금 1 4부,대금 2 4부,해금', '450번: 몇째 파트인지(대금 1·2)는 남기고 순서 번호(03)는 뺌 ' + inst('환상곡'));
   ok(S('종소리').parts.every(x => /\|perc$/.test(x)), 'Bell·OPEN SYMBAL은 타악 ' + S('종소리').parts);
   ok(!errs.length, '페이지 오류 0 ' + errs.slice(0, 2).join(' | '));
   await b.close(); console.log(fails ? 'FAILS ' + fails : 'ALL OK'); process.exit(fails ? 1 : 0);
