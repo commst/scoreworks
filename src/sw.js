@@ -51,11 +51,11 @@ async function cacheFirst(req, name, noQuery) {
   return res;
 }
 async function netFirst(req, name, ms, key) {
-  const c = await caches.open(name);
+  const c = await caches.open(name); let bad = null;
   const net = fetch(req).then(res => { if (res && res.ok && !res.redirected) c.put(key, res.clone()).catch(() => {}); return res; });
-  try { const r = await Promise.race([net, new Promise(ok => setTimeout(ok, ms, null))]); if (r) return r; } catch (err) {}
-  const hit = await c.match(key); if (hit) return hit;
-  return net;
+  try { const r = await Promise.race([net, new Promise(ok => setTimeout(ok, ms, null))]); if (r) { bad = r; if (r.ok || r.type === 'opaqueredirect') return r; } } catch (err) {}
+  const hit = await c.match(key); if (hit) return hit;   // 449번: 서버가 잠깐 오류(404·5xx) 쪽을 줄 때도 기억한 판으로 — 전에는 끊겼을 때만 써서 오류 쪽이 그대로 떴음
+  return bad || net;
 }
 async function manualPdf(req) {
   const c = await caches.open(C_APP), key = 'manual.pdf';

@@ -85,8 +85,8 @@ const msg = p => p.evaluate(() => { const m = document.getElementById('msg'); re
   await ctx.close();
   // 휴대폰
   const P = await page(b, { ...devices['iPhone 13'], deviceScaleFactor: 1 }), q = P.p;
-  const h = await q.evaluate(() => { const t = document.getElementById('topTgl').getBoundingClientRect(); return { pad: document.getElementById('vsBar').classList.contains('tgl-pad'), hit: [...document.getElementById('vsBar').children].some(c => { const r = c.getBoundingClientRect(); return r.width && r.left < t.right && r.right > t.left; }) }; });
-  ok('휴대폰: 손잡이는 보기 단추 줄 오른쪽 빈 곳 — 겹치지 않아 빈 띠 없음(364번)', !h.pad && !h.hit, JSON.stringify(h));
+  const h = await q.evaluate(() => { const t = document.getElementById('topTgl').getBoundingClientRect(), y = Math.min(...[...document.getElementById('vsBar').children].map(c => c.getBoundingClientRect()).filter(r => r.width).map(r => r.top)); return { gap: Math.round(y - t.bottom) }; });
+  ok('휴대폰: 손잡이가 보기 단추를 가리지 않고, 그 사이 빈 띠도 없음(364·449번)', h.gap >= 0 && h.gap <= 12, JSON.stringify(h));
   const pickOne = async re => { await q.evaluate(() => { if (document.getElementById('svPartPop').hidden) document.getElementById('svPartBtn').click(); }); await q.waitForTimeout(200);
     await q.evaluate(() => { const a = document.querySelector('#svPartPop .pp-all'); if (a) a.click(); }); await q.waitForTimeout(600);
     await q.evaluate(() => { if (document.getElementById('svPartPop').hidden) document.getElementById('svPartBtn').click(); }); await q.waitForTimeout(200);

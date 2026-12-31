@@ -1,6 +1,12 @@
 # ScoreWorks(옛 이름 합주연습기) 인수인계 메모
 
-새 대화에서 이어 작업할 때 먼저 읽는 문서입니다. 무엇을 왜 고쳤는지는 CHANGELOG.md, 사용법·구성·빌드는 README.md에 있습니다. 이 문서는 **작업 규칙, 작업 환경, 샘플 목록, 검사 순서, 남은 과제**만 모았습니다. (마지막 갱신: 2026-12-30, CHANGELOG 448번까지)
+새 대화에서 이어 작업할 때 먼저 읽는 문서입니다. 무엇을 왜 고쳤는지는 CHANGELOG.md, 사용법·구성·빌드는 README.md에 있습니다. 이 문서는 **작업 규칙, 작업 환경, 샘플 목록, 검사 순서, 남은 과제**만 모았습니다. (마지막 갱신: 2026-12-31, CHANGELOG 449번까지)
+
+## ★ 전체 점검(12-31, 449)
+- 소리를 만드는 중인지는 `building`만 보지 말고 **`building || preWait`**(미리 만들던 소리를 기다리는 중). 밖에서 재생을 끊을 때는 `playHalt()`
+- 음 수정을 밖에서 받아 입힐 때(보관함·공유·설정 파일)는 **`undoStack` 기록에도 입힐 것**(`libUndoPatch`·`applyBundle`) — 안 그러면 Ctrl+Z가 받은 것까지 지움. 저장처럼 기다림이 있는 일은 `editsFor()`를 베껴 두고 쓸 것
+- 화면이 가려질 때 저장할 것은 `saveOnHide()`에
+- 시험: `test/pw449.cjs`(1분), `test/fuzzpf.cjs [씨앗] [횟수] [접두어] [phone|tablet|wide]`. 여러 시험을 한꺼번에 돌리면 `/tmp/pick-*.pdf`를 함께 써서 가끔 '악보를 못 읽음'으로 실패 — 혼자 다시 돌려 볼 것. 이 환경에서만 실패: pwoffline의 '통째로 따로 기억'(서비스 워커가 받는 큰 파일을 시험 도구가 못 줌 — 진짜 서버로는 됨), pwtabland·pwtabland2·pwside 230번(예전 화면 기준). pwtone '다시 열어도 저장한 값이 남음'은 가끔 실패 — 시험 브라우저가 임시 프로필의 file:// 화면을 새로 고칠 때 localStorage를 통째로 잃는 때가 있음(앱 문제 아님: http 주소·진짜 프로필로는 16번 모두 남음)
 
 ## ★ [? 사용법] = HTML 설명서 (12-30, 448)
 - 앱 안에 사용법 글은 더 없음. **`tools/manual/manual.html` 한 곳만 고치고** `node tools/manual/mkweb.cjs`(→ `manual/`)와 mkpdf(→ manual.pdf)를 돌림. `manual/`은 직접 고치지 않음

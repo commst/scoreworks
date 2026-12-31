@@ -352,7 +352,8 @@ export function renderPlan(bars, order, opts) {
         dl *= (onBeat || acc(e) ? 1 : 0.88) * (1 + 0.07 * rnd());
         if (!e.roll && !e.grace) ts += 0.003 * rnd();
       } else if (opts.human && !e.roll) {   // 다른 타악기도 사람처럼: 세기 ±6%, 박 사이 조금 여리게, 때 ±4ms
-        const [ha, hb] = humanRnd(bi, e.t.v, e.line, e.voice), u = UNIT_FRAC[rowFor(b.number).unit], onBeat = Math.abs(e.t.v / u - Math.round(e.t.v / u)) < 1e-6;
+        // 449번: 때는 성부와 상관없이(두 손이 같이 치는 자리는 같은 때) — 성부마다 따로 흔들면 '덩'(따+궁)이 5ms 넘게 벌어져 여섯에 하나쯤 합쳐지지 못하고 두 소리로 났음
+        const ha = humanRnd(bi, e.t.v, e.line, e.voice)[0], hb = humanRnd(bi, e.t.v, e.line, '')[1], u = UNIT_FRAC[rowFor(b.number).unit], onBeat = Math.abs(e.t.v / u - Math.round(e.t.v / u)) < 1e-6;
         dl *= (1 + 0.06 * ha) * (onBeat || acc(e) ? 1 : 0.93);
         if (!e.grace && ts > t0 + 0.02) ts += 0.004 * hb;
       }

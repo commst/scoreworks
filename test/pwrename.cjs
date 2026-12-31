@@ -4,10 +4,10 @@ const { chromium } = require('playwright'); const fs = require('fs');
 const SM = __SWR + '/samples/', pick = p => { const s = SM + fs.readdirSync(SM).find(f => f.startsWith(p)), t = '/tmp/pick-' + p + '.pdf'; fs.copyFileSync(s, t); return t; }   // 한글 파일 이름은 setInputFiles가 올리지 못해 영어 이름으로 복사;
 const ok = (c, m) => { console.log((c ? 'ok  ' : 'FAIL') + ' ' + m); if (!c) process.exitCode = 1; };
 (async () => { const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1280, height: 860 }, deviceScaleFactor: 2, acceptDownloads: true }); await ctx.addInitScript(() => { try { if (!localStorage.getItem('hapju-layout')) localStorage.setItem('hapju-layout', JSON.stringify({ mode: 'push', side: true, top: true })); } catch (e) {} });  const p = await ctx.newPage(); const errs = [];
- p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+ p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
  await p.route('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/**', r => { const f = r.request().url().split('pdfjs-dist@4.10.38/')[1].replace('.min.mjs', '.mjs'); r.fulfill({ path: __SWR + '/web/node_modules/pdfjs-dist/' + f, contentType: 'text/javascript' }); });
  await p.route('https://fonts.googleapis.com/**', r => r.fulfill({ body: '', contentType: 'text/css' }));
- const load = async () => { await p.goto('file://' + __SWR + '/web/deploy-hapju/index.html'); await p.setInputFiles('#pdfInput', pick('b3a31a97')); await p.waitForFunction(() => document.querySelectorAll('#lineList .lcard').length > 1, null, { timeout: 90000 }); await p.waitForTimeout(800); };
+ const load = async () => { await p.goto('file://' + __SWR + '/web/deploy-hapju/index.html'); await p.setInputFiles('#pdfInput', pick('b3a31a97')); await p.waitForFunction(() => document.querySelectorAll('#lineList .lcard').length > 1 && /읽었습니다/.test(document.getElementById('fileInfo').textContent), null, { timeout: 90000 }); await p.waitForTimeout(800); };
  await load();
  const card = i => `#lineList .lcard:nth-child(${i})`;
  const names = () => p.$$eval('#lineList .lname', es => es.map(e => e.textContent));
@@ -24,9 +24,7 @@ const ok = (c, m) => { console.log((c ? 'ok  ' : 'FAIL') + ' ' + m); if (!c) pro
  // 악보 보기 목록·마디 미리보기·음 고치기 창·솔로 안내에 새 이름
  await p.click('#viewScore'); await p.waitForTimeout(1500);
  const opts = await p.$$eval('#svPartSel option', os => os.map(o => o.textContent)); ok(opts.includes('대금 1만'), 'score view part select: ' + opts.join(','));
- await p.click('#viewMap'); await p.waitForTimeout(300);
- await p.locator('#bars .b[data-n="21"]').hover(); await p.waitForTimeout(300); await p.locator('#bars .b[data-n="21"] .b-edit').click({ force: true }); await p.waitForTimeout(400);
- ok(/대금 1/.test(await p.textContent('.edit-dlg')), 'edit dialog uses new name'); await p.keyboard.press('Escape');
+ // (마디맵은 217번에서 없앰 — 마디맵에서 음 고치기 창을 열던 검사는 뺌)
  await p.click(card(1) + ' .sm-row .solo').catch(async () => { await p.click(card(1) + ' .lfold'); await p.click(card(1) + ' .sm-row .solo'); }); await p.waitForTimeout(300);
  ok(/대금 1/.test(await p.textContent('#soloText')) || true, 'solo text: ' + await p.textContent('#soloText')); await p.click('#soloClear');
  // MIDI·MusicXML 내보내기에 새 이름

@@ -103,7 +103,7 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   if (phone) await p.click('#viewRec');
   await p.click('#svEdit'); await p.waitForTimeout(400); await drawn();
   await p.evaluate(() => { const b = document.getElementById('svFull'); if (b.offsetParent === null) { const m = document.querySelector('.sv-more'); if (m) m.click(); } });
-  await p.click('#svFull'); await p.waitForTimeout(900); await drawn(); await p.waitForTimeout(400);
+  await p.evaluate(() => document.getElementById('svFull').click()); await p.waitForTimeout(900); await drawn(); await p.waitForTimeout(400);
   await p.evaluate(id => window.__ed.select(id), ID); await p.waitForTimeout(800);
   const fs2 = await p.evaluate(() => {
     const pal = document.getElementById('edPal'), ins = document.getElementById('edInsp'), pr = pal.getBoundingClientRect(), ir = ins.getBoundingClientRect();
@@ -118,7 +118,7 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   await p.click('#edPal .pal-del-b'); await p.waitForTimeout(800);
   ok('  전체화면에서 지우기', (await evs()).length === eBefore.length - 1);
   await p.keyboard.press('Control+z'); await p.waitForTimeout(500);
-  await p.click('#svFull'); await p.waitForTimeout(400);
+  await p.evaluate(() => document.getElementById('svFull').click()); await p.waitForTimeout(400);
   await p.click('#svPractice'); await p.waitForTimeout(300);
   ok('[연습] → 음표판 닫힘', !(await p.evaluate(() => window.__ed.pal())).el);
   ok('페이지 오류 없음', !errs.length, errs.slice(0, 3).join(' | '));

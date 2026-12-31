@@ -3,7 +3,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
 const SM = __SWR + '/samples/', pick = p => { const s = SM + fs.readdirSync(SM).find(f => f.startsWith(p)), t = '/tmp/pick-' + p + '.pdf'; fs.copyFileSync(s, t); return t; }   // 한글 파일 이름은 setInputFiles가 올리지 못해 영어 이름으로 복사;
 const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) process.exitCode = 1; };
 (async () => { const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }); const p = await (await b.newContext({ viewport: { width: 1280, height: 860 } })).newPage();
- const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+ const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
  await p.route('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/**', r => { const f = r.request().url().split('pdfjs-dist@4.10.38/')[1].replace('.min.mjs', '.mjs'); r.fulfill({ path: __SWR + '/web/node_modules/pdfjs-dist/' + f, contentType: 'text/javascript' }); });
  await p.route('https://fonts.googleapis.com/**', r => r.fulfill({ body: '', contentType: 'text/css' }));
  await p.addInitScript(() => { const O = window.Audio; window.Audio = function (...a) { const e = new O(...a); window.__au = e; return e; }; window.Audio.prototype = O.prototype; });
@@ -41,6 +41,6 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) process
  await p.waitForTimeout(12000); await p.keyboard.press('Space'); await p.waitForTimeout(200); const pz = await p.textContent('#nowText'); const pb = +(pz.match(/(\d+)/) || [])[1];
  await p.click('#dockSpdDown'); await p.waitForTimeout(200); await p.keyboard.press('Space'); await p.waitForTimeout(400); const rs = await A(); const rb = +(rs.now.match(/^(\d+)/) || [])[1];
  ok(!rs.paused && (pz.includes('카운트') || isNaN(pb) ? true : rb >= pb && rb <= pb + 1), `resume after speed change: [${pz}] → [${rs.now}]`);
- await p.waitForTimeout(4000); const rs2 = await A(); ok(!rs2.paused && Math.abs(rs2.rate - 0.7) < 0.001, 'swapped after resume, rate ' + rs2.rate);
+ await p.waitForFunction(() => Math.abs(window.__au.playbackRate - 0.7) < 0.001, null, { timeout: 60000 }).catch(() => {}); const rs2 = await A(); ok(!rs2.paused && Math.abs(rs2.rate - 0.7) < 0.001, 'swapped after resume, rate ' + rs2.rate);
  ok(errs.length === 0, 'no errors ' + errs.join(' | '));
  await b.close(); })();

@@ -23,7 +23,7 @@ const lastMsg = () => G.commits[G.head].message;
 const pubPuts = [];
 (async () => { const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 1280, height: 860 } });
-  const errs = []; let mode = 'ok';
+  const errs = []; let mode = 'ok', slow = 0, slowHit = 0; const waitSlow = async () => { const n = slowHit, t0 = Date.now(); while (slowHit === n && Date.now() - t0 < 6000) await new Promise(r => setTimeout(r, 20)); await new Promise(r => setTimeout(r, 200)); };   // slow: 저장 마지막 단계(ref 바꾸기)를 늦춤
   const LIBAPI = 'https://api.github.com/repos/commst/scoreworks-library';
   const newPage = async () => { const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept());
     await p.route('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/**', r => { const f = r.request().url().split('pdfjs-dist@4.10.38/')[1].replace('.min.mjs', '.mjs'); r.fulfill({ path: __SWR + '/web/node_modules/pdfjs-dist/' + f, contentType: 'text/javascript' }); });
@@ -32,7 +32,7 @@ const pubPuts = [];
       if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: { ...CORS, 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET,PUT' } });
       if (q.method() === 'PUT') { pubPuts.push({ path: decodeURIComponent(new URL(q.url()).pathname), body: JSON.parse(q.postData()) }); return r.fulfill({ status: 201, headers: CORS, contentType: 'application/json', body: '{"content":{"sha":"x"}}' }); }
       return r.fulfill({ status: 404, headers: CORS, contentType: 'application/json', body: '{}' }); });
-    await p.route(u => u.href.startsWith(LIBAPI), r => {
+    await p.route(u => u.href.startsWith(LIBAPI), async r => {
       const q = r.request(), u = new URL(q.url()), path = decodeURIComponent(u.pathname.slice('/repos/commst/scoreworks-library'.length)), M = q.method();
       if (M === 'OPTIONS') return r.fulfill({ status: 204, headers: { ...CORS, 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET,PUT,POST,PATCH' } });
       if (mode === 'off') return r.abort();
@@ -48,7 +48,7 @@ const pubPuts = [];
       if (path.startsWith('/contents/') && M === 'GET') { const c = G.commits[u.searchParams.get('ref')] || G.commits[G.head], bf = G.trees[c.tree].get(path.slice(10)); return bf ? J({ sha: bsha(bf), path: path.slice(10), content: bf.toString('base64'), encoding: 'base64' }) : NF(); }
       if (path === '/git/trees' && M === 'POST') { const files = new Map(G.trees[body.base_tree]); for (const e of body.tree) files.set(e.path, Buffer.from(e.content, 'utf8')); return J({ sha: newTree(files) }, 201); }
       if (path === '/git/commits' && M === 'POST') return J({ sha: newCommit(body.tree, body.parents[0], body.message) }, 201);
-      if (path === '/git/refs/heads/dev' && M === 'PATCH') { if (G.fail422 > 0) { G.fail422--; otherDevice(J2 => { J2.by = '다른 기기'; }, '다른 기기 저장'); } if (G.commits[body.sha].parent !== G.head) return J({ message: 'Update is not a fast forward' }, 422); G.head = body.sha; return J({ object: { sha: G.head } }); }
+      if (path === '/git/refs/heads/dev' && M === 'PATCH') { if (slow) { slowHit++; await new Promise(q => setTimeout(q, slow)); } if (G.fail422 > 0) { G.fail422--; otherDevice(J2 => { J2.by = '다른 기기'; }, '다른 기기 저장'); } if (G.commits[body.sha].parent !== G.head) return J({ message: 'Update is not a fast forward' }, 422); G.head = body.sha; return J({ object: { sha: G.head } }); }
       if (path === '/commits') { const L = []; for (let c = G.head; c && L.length < 8; c = G.commits[c].parent) L.push({ sha: c, commit: { message: G.commits[c].message, author: { name: 'commst', date: G.commits[c].date } } }); return J(L); }
       return NF();
     });
@@ -83,6 +83,18 @@ const pubPuts = [];
   let ln = await T(p, 'lines');
   ok(J.edits[fp].lines.zz['5'] && J.edits[fp].lines.zz['7'] && J.edits[fp].lines.zz['3'], '다른 기기 마디 + 이 기기 마디 모두 저장 ' + JSON.stringify(J.edits[fp].lines.zz));
   ok(ln.zz && ln.zz['5'] && ln.zz['5'].n === 5, '다른 기기가 고친 마디가 이 기기에도 들어옴');
+  // 4-2. (449번) 저장하는 사이(1~3초)에 더 고친 음은 그대로 — 전에는 저장이 끝나며 옛것으로 되돌아가 사라짐. 다른 기기 것이 함께 들어와도
+  for (const other of [false, true]) {
+    const n0 = other ? 24 : 21, a = String(n0), b2 = String(n0 + 1); if (other) otherDevice(J2 => { J2.edits[fp].lines.zz['27'] = { n: 27 }; }, '다른 기기 27마디');
+    const c0 = nCommits(); slow = 1500; await T(p, 'edit', 'zz', a, { n: n0 }); await p.waitForFunction(() => window.__libT.st().saving, null, { timeout: 8000 }); await waitSlow(); await T(p, 'edit', 'zz', b2, { n: n0 + 1 }); await waitN(c0 + 2); await settle(p); slow = 0; J = curJ(); ln = await T(p, 'lines');
+    ok(ln.zz[a] && ln.zz[b2] && J.edits[fp].lines.zz[b2] && (!other || (ln.zz['27'] && J.edits[fp].lines.zz['27'])), `저장하는 사이에 고친 음이 남음${other ? '(다른 기기 것도 함께)' : ''} ${JSON.stringify(Object.keys(ln.zz))}`);
+  }
+  // 4-3. (449번) 다른 기기 것이 들어온 뒤 되돌리기(Ctrl+Z) — 그 마디는 지워지지 않고, 보관함에서도 남음
+  if (await p.evaluate(() => !!window.__chk)) {
+    await p.evaluate(() => window.__chk.push()); const c0 = nCommits(); otherDevice(J2 => { J2.edits[fp].lines.zz['31'] = { n: 31 }; }, '다른 기기 31마디'); await T(p, 'edit', 'zz', '30', { n: 30 }); await waitN(c0 + 2); await settle(p);
+    await p.evaluate(() => window.__chk.undo()); await waitN(c0 + 3, 5000); await settle(p); J = curJ(); ln = await T(p, 'lines');
+    ok(!ln.zz['30'] && ln.zz['31'] && J.edits[fp].lines.zz['31'] && !J.edits[fp].lines.zz['30'], '되돌리기: 내가 고친 것만 되돌아가고 다른 기기 마디는 남음 ' + JSON.stringify(Object.keys(ln.zz)));
+  }
   // 5. 같은 마디를 둘 다 고침 → 이 기기 것 + 알림
   otherDevice(J2 => { J2.edits[fp].lines.zz['7'] = { n: 'other' }; }, '다른 기기 7마디');
   const c5 = nCommits(); await T(p, 'edit', 'zz', '7', { n: 'mine' }); await waitN(c5 + 1); await settle(p); J = curJ();

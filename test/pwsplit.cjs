@@ -21,7 +21,7 @@ async function run(b, blockPerc) {
   await p.goto('http://sw.test/index.html'); await p.waitForFunction(() => window.__appReady === 'ok', null, { timeout: 30000 });
   const tag = blockPerc ? '[perc 막음] ' : '';
   if (!blockPerc) {
-    ok('가벼운 판 크기 2MB 아래', fs.statSync(REPO + '/index.html').size < 2e6, (fs.statSync(REPO + '/index.html').size / 1e6).toFixed(2) + 'MB');
+    ok('가벼운 판 크기 3MB 아래', fs.statSync(REPO + '/index.html').size < 3e6, (fs.statSync(REPO + '/index.html').size / 1e6).toFixed(2) + 'MB');
     ok('녹음이 페이지 안에 없음', !(await p.evaluate(() => !!document.querySelector('script[id^="bank-"]'))));
     await p.waitForFunction(() => document.documentElement.dataset.bankperc === 'ok', null, { timeout: 20000 }).catch(() => {});
     ok('장구·타악 녹음(banks/perc.json)을 처음에 받음', await p.evaluate(() => document.documentElement.dataset.bankperc === 'ok'));

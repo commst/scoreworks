@@ -34,7 +34,8 @@ const dev = n => { const d = Object.assign({}, devices[n]); delete d.defaultBrow
     await p.click('#svMore'); await p.waitForTimeout(300);
     ok('휴대폰: [보기 설정]을 펴면 [확인 n]·\'재생하면 악보만 보기\'', (await vis(p, '#svRevBox')) && (await vis(p, '.sv-focus-opt')));
     await p.click('#svMore'); await p.waitForTimeout(300);
-    ok('휴대폰: 보기 단추 줄 위 빈 띠 없음(손잡이 오른쪽)', await p.evaluate(() => !document.getElementById('vsBar').classList.contains('tgl-pad')));
+    const gap = await p.evaluate(() => Math.round(Math.min(...[...document.getElementById('vsBar').children].map(c => c.getBoundingClientRect()).filter(r => r.width).map(r => r.top)) - document.getElementById('topTgl').getBoundingClientRect().bottom));
+    ok('휴대폰: 보기 단추 줄 위 빈 띠 없음(손잡이와 단추 사이 ' + gap + 'px)', gap >= 0 && gap <= 12);
     const vh = await p.evaluate(() => innerHeight), s0 = await box(p, '#svPanes');
     await play(p);
     const f = await p.evaluate(() => window.__focus()), s1 = await box(p, '#svPanes'), d1 = await box(p, '#dock');

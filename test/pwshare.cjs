@@ -110,7 +110,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
   await p.screenshot({ path: '/tmp/ghoffer-' + name + '.png' });
   await p.click('#ghOfferNo'); await p.waitForTimeout(300);
   ok(await p.evaluate(() => document.getElementById('ghOffer').hidden && ![...document.querySelectorAll('#tempoBody tr')].some(tr => tr.querySelector('input').value === '37')), name + ' [나중에]: 적용하지 않고 닫힘');
-  await p.evaluate(() => localStorage.clear()); await open(); await p.waitForTimeout(1500);
+  await p.waitForTimeout(1500); await p.evaluate(() => localStorage.clear()); await open(); await p.waitForTimeout(1500);
   ok(await p.evaluate(() => !document.getElementById('ghOffer').hidden), name + ' 다시 열면 다시 물음');
   await p.click('#ghOfferOk'); await p.waitForTimeout(1500);
   const rows2 = await p.$$eval('#tempoBody tr', trs => trs.map(tr => tr.querySelector('input').value));

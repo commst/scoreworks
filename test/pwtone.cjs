@@ -81,7 +81,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
     await act(); await p.waitForTimeout(400);
     ok(await p.evaluate(() => !window.__demoState().playing && /들어보기/.test(document.querySelector('.tone-card[data-id=gayageum] [data-act=play]').textContent)), name + ' 되풀이 중 ' + what + ' → 들어보기 멈춤');
     await p.evaluate(() => { if (window.__st.playing) document.getElementById('barsStopBtn').click(); }); await p.waitForTimeout(300);
-    if (name === 'phone') { if (!(await p.evaluate(() => document.body.classList.contains('sheet-open') && document.getElementById('pane-play').classList.contains('on')))) await p.click('.dtab[data-tab=play]'); } else await p.click('#tab-play'); await p.waitForTimeout(300);
+    if (name === 'phone') { if (!(await p.evaluate(() => document.body.classList.contains('sheet-open') && document.getElementById('pane-play').classList.contains('on')))) await p.click((await p.evaluate(() => document.body.classList.contains('sheet-open'))) ? '.tab2[data-tab=play]' : '.dtab[data-tab=play]'); } else await p.click('#tab-play'); await p.waitForTimeout(300);
     if (!(await p.evaluate(() => document.getElementById('toneBox').open))) { await p.click('#toneBox > summary'); await p.waitForTimeout(200); }
   }
   // 공유 저장소(가짜 GitHub): 토큰 없으면 안내, 저장 → 다른 값으로 바꾼 뒤 불러오기 → 저장한 값
