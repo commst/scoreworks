@@ -336,6 +336,13 @@ export function renderPlan(bars, order, opts) {
           nt.midis = nt.midis.filter(x => x !== m);
         }
         if (!nt.midis.length) continue;
+        // 454번: 기둥에 빗금 하나(♩ = ♪♪, ♩. = ♪♪♪ — 달빛항해 대금 29~32마디): 8분음표로 되풀이해 친다. 강세·꾸밈음은 첫 음에만
+        const reps = e.rep8 && !nt.trem && !nt.trill ? Math.round(d * 8) : 1;
+        if (reps > 1) {
+          const st8 = dsec / reps, k8 = nt.dur / dsec;
+          for (let i = 0; i < reps - 1; i++) notes.push({ ...nt, midis: nt.midis.slice(), t: nt.t + i * st8, dur: st8 * k8, ...(i ? { gain: nt.gain / (acc(e) ? ACC_MEL / 0.75 : 1), graces: null } : {}) });
+          nt.t += (reps - 1) * st8; nt.dur = st8 * k8; nt.graces = null; if (acc(e)) nt.gain *= 0.75 / ACC_MEL;
+        }
         notes.push(nt); for (const m of nt.midis) { lastOf.set(e.line + '|' + m, nt); struck.set(e.line + '|' + m, { t: ts, n: nt }); }
         // 글리산도(209번): 뜯는 악기(가야금·거문고·양금·피아노·아쟁 뜯기)는 그 줄 음계를 따라 선 끝까지 훑는다(줄을 차례로 뜯는 소리).
         // 부는·켜는 악기는 아직 미끄러지는 소리가 없어 적힌 음만
@@ -354,7 +361,8 @@ export function renderPlan(bars, order, opts) {
       }
       if (tied(e) && !(e.roll && e.t.v < 1e-9 && order[k - 1] !== bi - 1)) continue;   // 452번: 앞 마디에서 이어지는 굴림은 그 마디부터 듣거나 되돌아왔을 때는 새로 굴림(전에는 다음 음까지 조용했음)
       // e.snd: 마디별로 바꾼 타악 소리(210번 — 악보 글자·구간별 소리 표·음 수정). 없으면 줄 설정(윗성부·아랫성부 소리)
-      let key = e.snd || ((e.line != null ? opts.sounds[e.line + ':' + e.voice] : undefined) ?? opts.sounds[e.voice]);
+      const pv = e.pv || e.voice;   // 454번: 한 성부로 적은 타악은 오선 자리로 가린 성부(궁·따)
+      let key = e.snd || ((e.line != null ? opts.sounds[e.line + ':' + pv] : undefined) ?? opts.sounds[pv]);
       if (!key || key === 'off' || lg <= 0) continue;
       let ts = cur + clk(e.t.v);
       { const pd = (e.sus || e.dur).v; marks.push({ t: ts, e: ts + (e.t.v + pd <= L + 1e-9 ? clk(e.t.v + pd) - clk(e.t.v) : pd * s), bi, line: e.line, x: e.x, ev: e }); }
@@ -384,12 +392,13 @@ export function renderPlan(bars, order, opts) {
         const rd = (e.rollDur ? e.rollDur.v : e.dur.v) + (e.sus ? e.sus.v - e.dur.v : 0) + (e.susX || 0);
         const dur = rd <= L - e.t.v + 1e-9 ? clk(e.t.v + rd) - clk(e.t.v) : rd * s / (tempoItems ? tempoFactorAt(tempoItems, bi + e.t.v / L, resets, ritF, accF) : 1);
         // 롤(굴림)은 한 덩어리로 넘기고 mix에서 사람이 굴리는 것처럼 만든다
-        hits.push([ts, key, (acc(e) ? 1.05 : 0.75) * dl, e.voice, { roll: Math.max(0.08, dur), dynL: e.dynL || null, dynOff: e.dynOff || 0 }]); rolls.push(hits[hits.length - 1]);
+        hits.push([ts, key, (acc(e) ? 1.05 : 0.75) * dl, pv, { roll: Math.max(0.08, dur), dynL: e.dynL || null, dynOff: e.dynOff || 0 }]); rolls.push(hits[hits.length - 1]);
         continue;
       }
-      for (let gi = 0; gi < e.grace; gi++) hits.push([ts - 0.055 * (e.grace - gi), key, 0.68 * dl, e.voice, sh ? { grace: gi + 1, of: e.grace, sh } : { grace: gi + 1, of: e.grace }]);
+      for (let gi = 0; gi < e.grace; gi++) hits.push([ts - 0.055 * (e.grace - gi), key, 0.68 * dl, pv, sh ? { grace: gi + 1, of: e.grace, sh } : { grace: gi + 1, of: e.grace }]);
       const ex = acc(e) ? { acc: true } : undefined;
-      hits.push([ts, key === '꽹과리' && acc(e) ? '꽹과리길게' : key, (acc(e) ? ACC_PERC : 0.68) * dl, e.voice, sh ? { ...ex, sh } : ex]);
+      hits.push([ts, key === '꽹과리' && acc(e) ? '꽹과리길게' : key, (acc(e) ? ACC_PERC : 0.68) * dl, pv, sh ? { ...ex, sh } : ex]);
+      if (e.rep8) for (let i = 1, n = Math.round(e.dur.v * 8); i < n; i++) hits.push([ts + clk(e.t.v + i / 8) - clk(e.t.v), key, 0.68 * dl, pv, sh ? { sh } : undefined]);   // 454번
     }
     cur += clk(L);
     const next = order[k + 1];

@@ -4,9 +4,9 @@ const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리(�
 // 글꼴 id → 이름. 해석기(score-parser.js)의 처리는 모두 그대로 다시 돌므로, extractPages가 새 명령·글자 속성을 읽게 되면 OPCACHE_VER를 올릴 것
 // 쓰기: const sc = await loadScoreCached(P, pdfjs, 파일) — P = score-parser 모듈
 import fs from 'fs'; import zlib from 'zlib'; import crypto from 'crypto'; import path from 'path';
-export const OPCACHE_VER = 2;
+export const OPCACHE_VER = 3;   // 3(454번): 자르기(clip)·폼 좌표 명령도 담음 — 앱(진짜 pdf.js)과 같은 처리
 const DIR = process.env.OPCACHE || __SWR + '/opcache';
-const KEEP = ['beginText', 'closeEOFillStroke', 'closeFillStroke', 'closePath', 'closeStroke', 'constructPath', 'endPath', 'eoFill', 'eoFillStroke', 'fill', 'fillStroke',
+const KEEP = ['beginText', 'clip', 'eoClip', 'paintFormXObjectBegin', 'paintFormXObjectEnd', 'closeEOFillStroke', 'closeFillStroke', 'closePath', 'closeStroke', 'constructPath', 'endPath', 'eoFill', 'eoFillStroke', 'fill', 'fillStroke',
   'moveText', 'nextLine', 'restore', 'save', 'setCharSpacing', 'setFillGray', 'setFillRGBColor', 'setFont', 'setHScale', 'setLeading', 'setLeadingMoveText', 'setLineWidth',
   'setStrokeGray', 'setStrokeRGBColor', 'setTextMatrix', 'setTextRise', 'setWordSpacing', 'showSpacedText', 'showText', 'stroke', 'transform'];
 const plain = v => ArrayBuffer.isView(v) ? Array.from(v) : Array.isArray(v) ? v.map(plain) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, plain(x)])) : v;

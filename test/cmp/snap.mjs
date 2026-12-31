@@ -21,7 +21,8 @@ function list() {
   return pre.flatMap(p => all.filter(f => f.startsWith(p) && f.endsWith('.pdf')).map(f => path.join(SAMPLES, f)));
 }
 // 마디 하나 = [번호, 길이, 종류, 경고들, 음들] — 음은 [시각, 길이, 음높이(또는 타악 자리), 표시(r 굴림·g꾸밈 수·t 붙임줄·s 울림 길이)]
-const evSig = e => [String(e.t), String(e.dur), (e.midis ? e.midis.slice().sort((a, b) => a - b).join('.') : 'p' + (e.pos ?? '') + e.voice), (e.roll ? 'r' : '') + (e.grace ? 'g' + e.grace : '') + (e.tie ? 't' : '') + (e.sus ? 's' + e.sus : '')];
+// 454번: 악센트(a)·8va(o)·8분 나눠 치기(e)·타악 자리 소리(pR/pL)도 — 예전 기준은 이것이 통째로 빠져도 몰랐음
+const evSig = e => [String(e.t), String(e.dur), (e.midis ? e.midis.slice().sort((a, b) => a - b).join('.') : 'p' + (e.pos ?? '') + e.voice), (e.roll ? 'r' : '') + (e.grace ? 'g' + e.grace : '') + (e.tie ? 't' : '') + (e.accent ? 'a' : '') + (e.ott ? 'o' : '') + (e.rep8 ? 'e' : '') + (e.pv ? 'p' + e.pv : '') + (e.sus ? 's' + e.sus : '')];
 const barSig = b => [b.number, String(b.barLen), b.kind, b.warnings || [], b.events.map(evSig)];
 async function snapFile(f) {
   let sc; try { sc = await loadScoreCached(P, pdfjs, f); } catch (e) { return null; }

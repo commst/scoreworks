@@ -3586,7 +3586,25 @@ body.lib-notok #libTok { margin-top: 8px; } body.lib-notok .lib-tok-form { margi
 
 <template id="histTpl">
   <section class="hday"><h3>1월 1일</h3>
-      <details class="hbug"><summary>버그 수정 <small>64건</small></summary><ul class="hlist">
+      <details class="hbug"><summary>버그 수정 <small>82건</small></summary><ul class="hlist">
+        <li><details><summary>악센트(&gt;)가 거의 다 빠져 있던 것</summary><p>음과 반대쪽에 적힌 악센트를 읽지 못해, 악보에 있는 <b>악센트 열 개 가운데 아홉 개</b>쯤이 재생과 인식 악보에 없었어요. 점·줄과 함께 적힌 악센트, ^, 쐐기표도 이제 읽어요.</p></details></li>
+        <li><details><summary>줄이 바뀐 첫 음이 안 울리던 것</summary><p>그 줄 끝에 다음 줄로 넘어가는 붙임줄이 있으면 <b>그 줄의 첫 음</b>까지 이어진 음으로 읽어 치지 않았어요. 특히 타악에서 많았어요.</p></details></li>
+        <li><details><summary>붙임줄·이음줄을 뒤바꿔 읽던 것</summary><p>길게 휜 붙임줄이나 아주 짧은 붙임줄을 놓쳐 <b>다시 치거나</b>, 높이가 다른 음의 이음줄을 붙임줄로 보아 <b>안 치던</b> 곳 약 500곳을 고쳤어요(달빛항해 양금·대금, 월광 해금).</p></details></li>
+        <li><details><summary>장구: '궁'이 '따'로 나던 것</summary><p>한 줄로 적은 장구 악보(연변목가·남도아리랑)에서 아래에 적힌 음도 <b>따</b>로 났어요. 이제 음 자리를 보고 궁으로 쳐요.</p></details></li>
+        <li><details><summary>타악 한 줄을 두 사람이 치는 것처럼 읽던 것</summary><p>기둥이 위아래로 바뀌는 북·장구·대고 줄을 두 성부로 갈라, <b>차례로 칠 음이 한꺼번에</b> 났어요. 약 160마디예요.</p></details></li>
+        <li><details><summary>8va 표시를 모르고 지나치던 것</summary><p><b>8va</b> 점선 아래 음은 한 옥타브 위로 나야 하는데 적힌 높이로 났어요(연변목가·남도아리랑·방황). MusicXML로 내보내고 올릴 때도 맞게 돼요.</p></details></li>
+        <li><details><summary>기둥에 빗금이 있는 트레몰로를 긴 음으로 내던 것</summary><p>빗금 <b>둘</b>은 떨어서, <b>하나</b>는 8분음표로 나눠서 쳐요. 남도아리랑 해금·아쟁·신디 악보에 1,000곳쯤 있었어요.</p></details></li>
+        <li><details><summary>징·심벌 음이 통째로 빠지던 것</summary><p>동그라미 안의 X, 마름모처럼 특별한 음표 머리와, 글꼴이 숨겨진 심벌 줄(Fly to the sky)을 읽지 못했어요.</p></details></li>
+        <li><details><summary>두 마디 되풀이표를 쉼으로 읽던 것</summary><p>미락흘 모듬북 155~162마디처럼 <b>두 마디 되풀이</b> 기호가 있으면 네 마디씩 조용했어요.</p></details></li>
+        <li><details><summary>조표와 첫 음의 임시표를 섞어 읽던 것</summary><p>첫 음 앞의 ♭·♯을 조표로 읽어 그 줄 음이 모두 반음씩 어긋날 수 있었어요. 프론티어 피아노 104~107마디가 훨씬 <b>낮은 음</b>으로 나던 것도 고쳤어요.</p></details></li>
+        <li><details><summary>음 길이: 빔과 꼬리를 잘못 세던 것</summary><p>겹쳐 그린 빔, 가는 선으로 나눠 그린 빔, 줄 뜯는 화살표 때문에 ♩가 ♪로, ♪가 16분음표로 읽힌 곳을 고쳤어요(연변목가·월광·방황·소나기).</p></details></li>
+        <li><details><summary>음 길이: 점을 놓치거나 옆 음에 붙이던 것</summary><p>소나기의 붙임줄 옆 점, 미락흘 피리 199마디, 얼씨구야 신디 219마디처럼 <b>점음표가 점 없이</b> 읽히던 곳이에요.</p></details></li>
+        <li><details><summary>셋잇단·아홉잇단 음표를 놓치던 것</summary><p>괄호가 비스듬하거나 두 줄 사이에 붙어 있으면 셋잇단으로 읽지 못해 <b>마디가 길어졌어요</b>(달빛항해 가야금 107~114마디, 프론티어 피아노).</p></details></li>
+        <li><details><summary>두 성부를 잘못 나눠 마디가 짧거나 길던 것</summary><p>쉼표가 음과 겹쳐 있거나 꾸밈음이 있으면 음이 앞당겨져 났어요(방황 심벌 201~212마디, 얼씨구야 장구, 월광 16마디부터의 12/8).</p></details></li>
+        <li><details><summary>셈여림·&lt; &gt;가 옆 악기로 가던 것</summary><p>빽빽한 총보에서 두 악기 사이의 <b>mf·cresc.·꺾쇠</b>를 다른 악기 것으로 읽는 때가 있었어요.</p></details></li>
+        <li><details><summary>달빛항해 총보의 한글이 깨지던 것</summary><p>제목과 지시 글이 '소소', '변변변술'처럼 나왔어요. 이제 <b>달빛항해·변죽으로</b>처럼 바르게 읽어요.</p></details></li>
+        <li><details><summary>파트보 이름을 엉뚱하게 읽던 것</summary><p>미락흘 Contrabass가 '강', 아름다운나라 Cymbal이 '굿', 25현 가야금이 '현', 얼씨구야 신디가 '여유있게'로 나왔어요.</p></details></li>
+        <li><details><summary>MusicXML: 아홉잇단이 여러 음으로 쪼개지던 것</summary><p>피날레·뮤즈스코어에서 붙임줄로 이은 조각으로 열렸어요. 이제 아홉잇단 그대로 나가요.</p></details></li>
         <li><details><summary>원본 악보에서 영문 글이 통째로 안 보이던 것</summary><p>피날레에서 만든 PDF는 글꼴이 들어 있지 않은 것이 많아, <b>'2nd time only'·'simile'·연습 번호 A·'= 52'·Score</b> 같은 글이 원본 악보와 연주모드에서 아예 안 보였어요. 이제 모두 보여요.</p></details></li>
         <li><details><summary>옛 방식 한글 글꼴로 만든 PDF의 글을 읽지 못하던 것</summary><p>오래된 프로그램으로 만든 PDF는 한글 글이 안 보이고 <b>악기 이름</b>도 비어 있을 수 있었어요. 이제 읽고 보여 줘요.</p></details></li>
         <li><details><summary>악기 PDF: 악센트·점·simile가 잘리거나 빠지던 것</summary><p>총보에서 악기를 골라 만든 PDF에서 음 위아래의 <b>악센트(&gt;)·스타카토·simile·높은 음·붙임줄</b>이 반쯤 잘리거나 빠졌어요(달빛항해 해금). 이제 다 나와요.</p></details></li>
@@ -5220,7 +5238,7 @@ function barTipContent(b) {
         for (const e of evs) {
           if (e.tie) continue;
           const x = e.t.v / L * 100, top = e.voice === 'R' ? 4 : 22;
-          const snd = cfg[e.voice] || (e.voice === 'R' ? '따' : '궁');
+          const snd = cfg[e.pv || e.voice] || ((e.pv || e.voice) === 'R' ? '따' : '궁');
           if (e.roll) { const w = Math.max(3, Math.min(100 - x, ((e.rollDur || e.dur).v / L) * 100)); const r = tipNode('span', 'bt-roll ' + e.voice); r.style.left = x + '%'; r.style.width = `calc(${w}% - 2px)`; r.style.top = top + 'px'; r.title = `${snd} 굴림`; lane.append(r); }
           const d = tipNode('span', 'bt-hit ' + e.voice + (e.accent ? ' acc' : '') + (e.edited ? ' edited' : '')); d.style.left = x + '%'; d.style.top = top + 'px';
           d.title = `${snd}${e.roll ? ' 굴림' : ''}${e.accent ? ' (강세)' : ''} · ${+(e.t.v / L * main + 1).toFixed(2)}박`;
@@ -5241,7 +5259,7 @@ function barTipContent(b) {
       const sorted = evs.filter(e => !e.tie).sort((a, c) => a.t.v - c.t.v || (a.voice < c.voice ? -1 : 1));
       for (const e of sorted) {
         const c = tipNode('span', 'bt-nc' + (e.edited ? ' edited' : '') + (melodic ? '' : ' perc ' + e.voice));
-        const main_ = melodic ? (e.midis || []).map(pitchName).join('·') : (cfg[e.voice] || (e.voice === 'R' ? '따' : '궁')) + (e.roll ? ' 굴림' : '');
+        const main_ = melodic ? (e.midis || []).map(pitchName).join('·') : (cfg[e.pv || e.voice] || ((e.pv || e.voice) === 'R' ? '따' : '궁')) + (e.roll ? ' 굴림' : '');
         c.append(tipNode('b', '', main_ + (e.accent ? ' >' : '')), tipNode('small', '', `${+(e.t.v / L * main + 1).toFixed(2)}박 · ${DUR_SHORT[String(e.dur)] || String(e.dur)}${e.grace ? ' · 꾸밈' : ''}`));
         list.append(c);
       }
@@ -9819,7 +9837,7 @@ function applyRewrite(b, R, bars, bi) {
   const evs = R.ev.map(r => {
     const src = r.s >= 0 ? b.events[r.s] : null;
     const e = src ? { ...src } : { voice: r.v, accent: false, grace: 0, roll: false, kf: tpl.kf, cl: tpl.cl };
-    e.voice = r.v; e.t = parseFr(r.t); e.dur = parseFr(r.d);
+    if (e.voice !== r.v) delete e.pv; e.voice = r.v; e.t = parseFr(r.t); e.dur = parseFr(r.d);
     if (r.m !== undefined) { e.midis = r.m ? r.m.slice() : r.m; if (r.dia) e.dia = { ...(e.dia || {}), ...r.dia }; }
     if (r.p != null) e.pos = r.p;
     if (r.x) evExtraPut(e, r.x);
@@ -11946,12 +11964,12 @@ function percSndMap(key, r) {
   for (const sg of c.segs || []) { const bi = byNum.get(+sg.bar); if (bi != null) add(sg.v, bi - 0.01, sg.snd || null, 1); }
   const evs = [];
   r.bars.forEach((b, bi) => b.events.forEach(e => { if (e.voice === 'R' || e.voice === 'L') evs.push({ e, p: bi + e.t.v / (b.barLen.v || 1) }); }));
-  for (const x of evs) { const ed = x.e.psEd; if (ed && ed[0] === 'f') add(x.e.voice, x.p - 1e-6, ed.slice(2) || null, 2); }
+  for (const x of evs) { const ed = x.e.psEd; if (ed && ed[0] === 'f') add(x.e.pv || x.e.voice, x.p - 1e-6, ed.slice(2) || null, 2); }
   if (!M.R.length && !M.L.length && !evs.some(x => x.e.psEd)) return null;
   const out = new Map();
   for (const v of ['R', 'L']) {
     const mk = M[v].sort((a, b) => a[0] - b[0] || a[2] - b[2]); let k = 0, cur = null;
-    for (const x of evs.filter(q => q.e.voice === v).sort((a, b) => a.p - b.p)) {
+    for (const x of evs.filter(q => (q.e.pv || q.e.voice) === v).sort((a, b) => a.p - b.p)) {
       while (k < mk.length && mk[k][0] <= x.p) cur = mk[k++][1];
       const ed = x.e.psEd, snd = ed && ed[0] === '1' ? ed.slice(2) : cur;
       if (snd) out.set(x.e, snd);
@@ -15820,7 +15838,9 @@ function applySelection(first = false) {
     const all = numMaps.map(mp => mp.get(b.number)).filter(Boolean), voters = all.some(good) ? all.filter(good) : all;
     for (const o of voters) { const key = o.barLen.v; const v = votes.get(key) || { n: 0, o }; v.n++; votes.set(key, v); }
     let best = null; for (const [len, v] of votes) if (!best || v.n > best.n || (v.n === best.n && len === b.barLen.v)) best = { len, ...v };
-    if (best && best.len !== b.barLen.v && best.n > (votes.get(b.barLen.v)?.n || 0)) { b.barLen = best.o.barLen; b.timesig = best.o.timesig; }
+    // 454번: 표가 같으면(두 오선 악기 하나) 더 긴 쪽에 짧은 길이를 넘어 치는 음이 있을 때 긴 쪽 — 방황 가야금 파트보 221~226마디: 윗줄이 숨은 쉼표로 7/8로 읽혀 아랫줄 마지막 ♬이 다음 마디와 겹쳤음
+    if (best) for (const [len, v] of votes) if (v.n === best.n && len > best.len && voters.some(o => o.barLen.v === len && o.events.some(e => e.t.v >= best.len - 1e-9))) best = { len, ...v };
+    if (best && best.len !== b.barLen.v && best.n >= (votes.get(b.barLen.v)?.n || 0)) { b.barLen = best.o.barLen; b.timesig = best.o.timesig; }
   });
   // 늘임표 자리(fermataT: 마디 안 시각, 없으면 마디 끝): 늘임표가 있는 줄들의 다수 (기준 줄에만 빠졌거나 자리가 다를 수 있음)
   if (multi) bars.forEach(b => {
@@ -16292,7 +16312,7 @@ function buildMidi(lines = exportLines()) {
             const nt = { start: t0, end: t0 + dur, m, v: expr && e.accent ? 112 : 80 }; tracks[li].push(nt); open[li].set(m, nt);
           }
         } else if (!e.tie) {   // 452번: 선율 줄에 섞인 타악 음(높이 없는 음)도 재생처럼 타악 채널로(전에는 타악 줄만)
-          let key = e.snd || ln.c[e.voice === 'L' ? 'L' : 'R']; if (key === '꽹과리' && e.xh) key = '꽹과리막음';   // 452번: X 머리는 재생처럼 막음, 모듬북처럼 두 성부 모두 북이면 오선 자리로 고른 북
+          let key = e.snd || ln.c[(e.pv || e.voice) === 'L' ? 'L' : 'R']; if (key === '꽹과리' && e.xh) key = '꽹과리막음';   // 452번: X 머리는 재생처럼 막음, 모듬북처럼 두 성부 모두 북이면 오선 자리로 고른 북
           if (!e.snd && buk.ref[e.line] != null && e.pos != null) key = ln.c[buk.ref[e.line] - e.pos >= 2 ? 'R' : 'L'];
           const m = GM_DRUM[key]; if (!m || key === 'off') continue;   // e.snd: 마디별로 바꾼 소리(210번) · 443번: 이 거르기가 주석 안에 들어가 있어 소리를 끈 성부('소리 없음')도 0번 음으로 나갔음
           const dur = Math.max(30, Math.min(Math.round(e.dur.v * W), TPQ));
@@ -16394,8 +16414,8 @@ function buildMusicXml(xo) {
   // xo.ids: 화면용(인식 악보 보기) — 음마다 id(줄·오선·마디·성부·순번)를 붙임. 파일로 내보낼 때는 붙이지 않음(내보낸 파일이 전과 같게, 212번)
   const SCREEN = !!(xo && xo.ids);
   refreshPercSnd();   // 구간별 소리를 바꾼 뒤 재생하지 않고 바로 내보내도 반영(210번)
-  // 4분음표 = 3360: 2·3·5·7로 나뉘어 셋잇단·다섯잇단·일곱잇단과 128분음표까지 정확히 (예전 96은 다섯·일곱잇단을 적지 못해 1~2짜리 조각이 생겼다)
-  const DIV = 3360, Q = DIV, W = DIV * 4, lines = exportLines(), esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  // 4분음표 = 10080(454번 — 예전 3360은 9로 나뉘지 않아 아홉잇단이 조각났음): 2·3·5·7·9로 나뉘어 셋잇단·다섯잇단·일곱잇단과 128분음표까지 정확히 (예전 96은 다섯·일곱잇단을 적지 못해 1~2짜리 조각이 생겼다)
+  const DIV = 10080, Q = DIV, W = DIV * 4, lines = exportLines(), esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const NAT = [0, 2, 4, 5, 7, 9, 11], LET = 'CDEFGAB';
   const TYPES = [[Q * 4, 'whole'], [Q * 2, 'half'], [Q, 'quarter'], [Q / 2, 'eighth'], [Q / 4, '16th'], [Q / 8, '32nd'], [Q / 16, '64th'], [Q / 32, '128th']];
   const LEVEL = { eighth: 1, '16th': 2, '32nd': 3, '64th': 4, '128th': 5 };
@@ -16504,7 +16524,7 @@ function buildMusicXml(xo) {
       // 마디별로 바꾼 소리(210번)도 악기로 — 피날레·뮤즈스코어에서 그 음은 그 악기 소리로
       const lk = new Set(g.lines.map(ln => ln.key)); for (const b of state.bars) for (const e of b.events) if (e.snd && e.snd !== 'off' && lk.has(e.line) && !keys.includes(e.snd)) keys.push(e.snd);
       g.inst = keys.map((k, j) => ({ id: `P${i + 1}-I${j + 1}`, key: k, name: (SOUND_OPTIONS.find(o => o[0] === k) || [k, k])[1], midi: GM_DRUM[k] || 38 }));
-      g.instOf = (ln, voice, e) => { const k = (e && e.snd) || ln.c[voice === 'L' ? 'L' : 'R']; const x = g.inst.find(o => o.key === k); return x ? x.id : null; };
+      g.instOf = (ln, voice, e) => { const k = (e && e.snd) || ln.c[((e && e.pv) || voice) === 'L' ? 'L' : 'R']; const x = g.inst.find(o => o.key === k); return x ? x.id : null; };
     } else { chan++; if (chan === 10) chan++; g.chan = ((chan - 1) % 16) + 1; }
   });
   let gi = 0;
@@ -16620,6 +16640,21 @@ function buildMusicXml(xo) {
           }
         }
       }
+      // 454번: 8va(한 옥타브 위) — 음은 소리 나는 높이로 적고, 이어진 음들 위에 <octave-shift>를 둘러 악보에는 적힌 자리로 보이게(피날레·뮤즈스코어·인식 악보)
+      if (!perc) {
+        let open = null;
+        const shut = () => { if (open) add(open[0], open[1], `<direction placement="above"><direction-type><octave-shift type="stop" size="8" number="1"/></direction-type>@STAFF@</direction>`); open = null; };
+        state.bars.forEach((b, bi) => {
+          const L = Math.round(b.barLen.v * W);
+          for (const e of evOf(bi, ln.key).filter(e => e.midis && e.midis.length).sort((a, c) => a.t.v - c.t.v)) {
+            const st = Math.round(e.t.v * W);
+            if (!e.ott) { if (open && (open[0] < bi || open[1] <= st)) shut(); continue; }
+            if (!open) add(bi, st, `<direction placement="above"><direction-type><octave-shift type="down" size="8" number="1"/></direction-type>@STAFF@</direction>`);
+            open = [bi, Math.min(L, st + Math.round((e.sus || e.dur).v * W))];
+          }
+        });
+        shut();
+      }
       // 연주 지시 글자(pizz.·arco·div.·Solo·빠르게 등): 악보에서 읽은 자리에 그대로
       // pizz.·arco에는 <sound pizzicato>를 붙여 피날레·뮤즈스코어도 뜯는 소리로 재생(208번). 음 수정으로 아쟁 주법을 고친 줄은
       // 악보 글자 대신 고친 결과(음마다 e.pz)가 바뀌는 자리에 pizz.·arco를 새로 적는다
@@ -16721,7 +16756,7 @@ function buildMusicXml(xo) {
         const out = [];
         for (const x of [...list].sort((a, c) => a.st - c.st)) {
           const h = out.find(y => y.st === x.st && !!y.e.midis === !!x.e.midis);
-          const ms = (x.e.midis || []).map(m => ({ m, sid: x.sid, tie: !!x.e.tie, tt: x.e.tie && x.e.tieTimes && x.e.tieTimes.length ? x.e.tieTimes : null, dia: x.e.dia ? x.e.dia[m] : undefined })), hs = x.e.midis ? [] : [{ pos: x.e.pos, xh: !!x.e.xh, sid: x.sid }];
+          const ms = (x.e.midis || []).map(m => ({ m, sid: x.sid, tie: !!x.e.tie, tt: x.e.tie && x.e.tieTimes && x.e.tieTimes.length ? x.e.tieTimes : null, dia: x.e.dia ? x.e.dia[m] : undefined })), hs = x.e.midis ? [] : [{ pos: x.e.pos, xh: !!x.e.xh, circ: !!x.e.circ, sid: x.sid }];
           if (h) {
             for (const n of ms) { const o = h.ms.find(o => o.m === n.m); if (!o) h.ms.push(n); else if (!n.tie) o.tie = false; else if (o.tie) o.tt = o.tt && n.tt ? [...new Set([...o.tt, ...n.tt])] : null; }   // 같은 음을 한 성부는 잇고 다른 성부는 새로 치면 새로 치는 쪽
             for (const n of hs) if (!h.hs.some(o => o.pos === n.pos)) h.hs.push(n);
@@ -16770,7 +16805,7 @@ function buildMusicXml(xo) {
           const ps = pcs && pcs.reduce((a, c) => a + c, 0) === d && pcs.every(v => typeOf(v).type) ? pcs : pieces(d);
           if (perc || !e.midis) {
             // 타악: 악보의 줄·칸 자리(가운데 줄 = B4, 반 칸씩)와 X 머리. 자리를 모르면 위 성부 C5·아래 성부 F4
-            const heads = (x.hs && x.hs.length ? x.hs : [{ pos: null, xh: e.xh }]).slice().sort((a, c) => (c.pos ?? 0) - (a.pos ?? 0));
+            const heads = (x.hs && x.hs.length ? x.hs : [{ pos: null, xh: e.xh, circ: e.circ }]).slice().sort((a, c) => (c.pos ?? 0) - (a.pos ?? 0));
             // 259번: 타악 꾸밈음(장구 '기덕'의 기 등)도 본음 앞에 꾸밈음표로 — 예전에는 선율 악기만 넣어 장구 꾸밈음이 MusicXML에서 모두 빠졌음(달빛항해 장구 45마디 대조 주황)
             if (e.grace > 0 && !e.tie) { const h0 = heads[0], gi = h0.pos != null ? mid - h0.pos : e.voice === 'L' ? mid - 3 : mid + 1;
               for (let k = 0; k < Math.min(4, e.grace); k++) objs.push({ grace: true, d: 0, voice, st, perc: true, inst: g.instOf ? g.instOf(S.ln, e.voice, e) : null, low: e.voice === 'L', dstep: LET[((gi % 7) + 7) % 7], doct: Math.floor(gi / 7), xh: h0.xh }); }
@@ -16778,7 +16813,7 @@ function buildMusicXml(xo) {
             ps.forEach((pd, pi) => {
               heads.forEach((h, j) => {
                 const idx = h.pos != null ? mid - h.pos : e.voice === 'L' ? mid - 3 : mid + 1;
-                objs.push({ sid: SCREEN && h.sid ? h.sid + '_' + pi + '_' + j : undefined, gu: pi === 0 && j === 0 && !e.tie ? e.gu : undefined, gr: pi === 0 && !e.tie && e.grace > 0, d: pd, voice, st: p, perc: true, inst: g.instOf ? g.instOf(S.ln, e.voice, e) : null, chord: j > 0, low: e.voice === 'L', dstep: LET[((idx % 7) + 7) % 7], doct: Math.floor(idx / 7), accent: pi === 0 && e.accent, xh: h.xh, stacc: pi === ps.length - 1 && e.stacc, roll: pi === 0 && e.roll && !!e.rollDur, trill: pi === 0 && e.roll && !e.rollDur, twoV, tieStart: pi < ps.length - 1, tieStop: pi > 0, inner: pi > 0 });   // 굴림: 빗금(트레몰로)으로 적힌 것은 빗금, tr로 적힌 것은 tr
+                objs.push({ sid: SCREEN && h.sid ? h.sid + '_' + pi + '_' + j : undefined, gu: pi === 0 && j === 0 && !e.tie ? e.gu : undefined, gr: pi === 0 && !e.tie && e.grace > 0, d: pd, voice, st: p, perc: true, inst: g.instOf ? g.instOf(S.ln, e.voice, e) : null, chord: j > 0, low: e.voice === 'L', dstep: LET[((idx % 7) + 7) % 7], doct: Math.floor(idx / 7), accent: pi === 0 && e.accent, xh: h.xh, circ: h.circ, stacc: pi === ps.length - 1 && e.stacc, roll: pi === 0 && e.roll && !!e.rollDur, trill: pi === 0 && e.roll && !e.rollDur, twoV, tieStart: pi < ps.length - 1, tieStop: pi > 0, inner: pi > 0, rep8: pi === 0 && !e.tie && !!e.rep8 });   // 굴림: 빗금(트레몰로)으로 적힌 것은 빗금, tr로 적힌 것은 tr
               });
               p += pd;
             });
@@ -16790,7 +16825,7 @@ function buildMusicXml(xo) {
             let p = st, prevPiece = null;
             const fresh = !e.tie;   // 꾸밈·셈여림 표시는 새로 치는 음에만
             ps.forEach((pd, pi) => {
-              const piece = ms.map((mm, j) => ({ sid: SCREEN && sidOf[mm] ? sidOf[mm] + '_' + pi + '_' + j : undefined, gu: fresh && pi === 0 && j === 0 ? e.gu : undefined, d: pd, voice, st: p, midi: mm, dia: diaOf[mm], K, chord: j > 0, accent: fresh && pi === 0 && e.accent, stacc: fresh && pi === ps.length - 1 && e.stacc, ten: fresh && pi === 0 && e.ten, trill: fresh && pi === 0 && e.trill, vib: j === 0 && pi === 0 && !!e.vib, roll: j === 0 && fresh && pi === 0 && !!e.roll && !e.trill, twoV,
+              const piece = ms.map((mm, j) => ({ sid: SCREEN && sidOf[mm] ? sidOf[mm] + '_' + pi + '_' + j : undefined, gu: fresh && pi === 0 && j === 0 ? e.gu : undefined, d: pd, voice, st: p, midi: mm, dia: diaOf[mm], K, chord: j > 0, accent: fresh && pi === 0 && e.accent, stacc: fresh && pi === ps.length - 1 && e.stacc, ten: fresh && pi === 0 && e.ten, trill: fresh && pi === 0 && e.trill, vib: j === 0 && pi === 0 && !!e.vib, roll: j === 0 && fresh && pi === 0 && !!e.roll && !e.trill, rep8: j === 0 && fresh && pi === 0 && !!e.rep8, twoV,
                 slurS: j === 0 && pi === 0 && !!e.slurS, slurE: j === 0 && pi === ps.length - 1 && !!e.slurE,
                 glS: j === 0 && pi === ps.length - 1 ? e._glS || null : null, glE: j === 0 && pi === 0 && fresh ? e._glE || null : null,
                 slurNs: j === 0 && pi === 0 && e.slurNs && e.slurNs.length ? e.slurNs : null, slurNe: j === 0 && pi === ps.length - 1 && e.slurNe && e.slurNe.length ? e.slurNe : null }));
@@ -17029,7 +17064,7 @@ function buildMusicXml(xo) {
         if (o.acc) x += `<accidental>${o.acc}</accidental>`;
         if (ty.tup) x += `<time-modification><actual-notes>${ty.tup[0]}</actual-notes><normal-notes>${ty.tup[1]}</normal-notes></time-modification>`;
         if (!o.rest && !o.chord && (o.perc || o.twoV)) x += `<stem>${o.perc ? (o.low ? 'down' : 'up') : o.voice % 4 === 1 ? 'up' : 'down'}</stem>`;   // 타악은 악보의 기둥 방향대로
-        if (o.perc && !o.rest && o.xh) x += '<notehead>x</notehead>';
+        if (o.perc && !o.rest && o.xh) x += o.circ ? '<notehead>circle-x</notehead>' : '<notehead>x</notehead>';
         if (o.staff) x += `<staff>${o.staff}</staff>`;
         if (o.beams) for (const [n, t] of o.beams) x += `<beam number="${n}">${t}</beam>`;
         const nots = [];
@@ -17040,7 +17075,7 @@ function buildMusicXml(xo) {
         if (o.glS && !o.glS.fall && o.glS.slide != null) nots.push(o.glS.slide ? '<slide type="start" number="1" line-type="solid"/>' : `<glissando type="start" number="1" line-type="${o.glS.wavy ? 'wavy' : 'solid'}">gliss.</glissando>`);
         const art = (o.accent ? '<accent/>' : '') + (o.stacc ? '<staccato/>' : '') + (o.ten ? '<tenuto/>' : '') + (o.glS && o.glS.fall ? `<${o.glS.fall}/>` : '');
         if (art) nots.push(`<articulations>${art}</articulations>`);
-        const orn = (o.trill ? '<trill-mark/>' : '') + (o.vib && !o.trill ? '<wavy-line type="start" number="1"/><wavy-line type="stop" number="1"/>' : '') + (o.roll ? '<tremolo type="single">3</tremolo>' : '');
+        const orn = (o.trill ? '<trill-mark/>' : '') + (o.vib && !o.trill ? '<wavy-line type="start" number="1"/><wavy-line type="stop" number="1"/>' : '') + (o.roll ? '<tremolo type="single">3</tremolo>' : o.rep8 ? '<tremolo type="single">1</tremolo>' : '');
         if (orn) nots.push(`<ornaments>${orn}</ornaments>`);
         if (o.fermata) nots.push('<fermata type="upright"/>');
         if (nots.length) x += `<notations>${nots.join('')}</notations>`;

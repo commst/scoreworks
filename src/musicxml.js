@@ -1,4 +1,4 @@
-import { Fr, DYN_LEVEL, timeWord, timeDirs } from './score-parser.js';
+import { Fr, DYN_LEVEL, timeWord, timeDirs, percVoices } from './score-parser.js';
 // MusicXML(.musicxml·.xml·.mxl) 읽기: 뮤즈스코어·도리코·시벨리우스·피날레에서 내보낸 악보 파일을
 // PDF를 읽은 것과 같은 모양(마디 목록·이벤트·빠르기·셈여림·도돌이표·연습 번호)으로 바꾼다. 음 높이·길이가 파일에 그대로 있어 인식 오류가 없다.
 
@@ -124,7 +124,7 @@ function mxBlankMeasure(ts) { return { timesig: ts, len: mxF(ts[0], ts[1]), note
 
 function mxReadPart(p, name) {
   let div = 1, ts = [4, 4], staves = 1, transpose = 0, perc = false, fifths = null;
-  const measures = [];
+  const measures = [], ottS = {}, ottSpans = [];   // 454번: <octave-shift type="down"> (8va) — 음 높이는 소리 나는 대로 적혀 있으니 표시만 기억해 다시 내보낼 때 그대로
   for (const me of mxKids(p, 'measure')) {
     const at = mxKid(me, 'attributes');
     const M = { ...mxBlankMeasure(ts), number: measures.length + 1, implicit: me.attrs.implicit === 'yes' };
@@ -155,6 +155,7 @@ function mxReadPart(p, name) {
         const disp = un ? (mxNum(un, 'display-octave', 4) + 1) * 7 + 'CDEFGAB'.indexOf(mxTxt(un, 'display-step')) : null;   // 타악 음표 높이(성부 나누기용)
         const nots = mxKids(el, 'notations');
         const has = (grp, n) => nots.some(x => mxKids(x, grp).some(g => mxKid(g, n)));
+        const rep8 = nots.some(x => mxKids(x, 'ornaments').some(g => { const t = mxKid(g, 'tremolo'); return t && t.text.trim() === '1' && (t.attrs.type || 'single') === 'single'; }));   // 454번: 빗금 하나 = 8분음표 되풀이
         const tieStops = [...mxKids(el, 'tie'), ...nots.flatMap(x => mxKids(x, 'tied'))].filter(t => t.attrs.type === 'stop');
         const tieStop = tieStops.length > 0;
         // time-only="2" 등: 반복 구간에서 그 회차에만 붙임줄 (renderPlan이 회차를 세어 봄). 붙임줄 표시마다 다르면 모두 합침, 하나라도 없으면 늘 이음
@@ -169,8 +170,8 @@ function mxReadPart(p, name) {
         if (grace) { if (midi != null && !rest) (graceBuf[voice + '|' + staff] = graceBuf[voice + '|' + staff] || []).push(Math.round(midi)); }
         else if (!rest) M.notes.push({ t: start, d: dPlay, slurS, slurE, slurNs, slurNe, tieTimes, midi: midi != null ? Math.round(midi) : null, voice, staff, stem: mxTxt(el, 'stem'), disp, chord,
           accent: has('articulations', 'accent') || has('articulations', 'strong-accent'), stacc: has('articulations', 'staccato') || has('articulations', 'staccatissimo'),
-          ten: has('articulations', 'tenuto'), trill: has('ornaments', 'trill-mark') || has('ornaments', 'wavy-line'), trem: has('ornaments', 'tremolo'),
-          xh: mxTxt(el, 'notehead') === 'x', tieStop, kf: fifths == null ? null : (((Math.round(fifths + 7 * transpose) % 12) + 18) % 12) - 6, graces: graceBuf[voice + '|' + staff] || null });
+          ten: has('articulations', 'tenuto'), trill: has('ornaments', 'trill-mark') || has('ornaments', 'wavy-line'), trem: has('ornaments', 'tremolo') && !rep8, rep8,
+          xh: ['x', 'circle-x'].includes(mxTxt(el, 'notehead')), circ: mxTxt(el, 'notehead') === 'circle-x', tieStop, kf: fifths == null ? null : (((Math.round(fifths + 7 * transpose) % 12) + 18) % 12) - 6, graces: graceBuf[voice + '|' + staff] || null });
         if (!grace && !rest && graceBuf[voice + '|' + staff]) delete graceBuf[voice + '|' + staff];
         if (nots.some(x => mxKid(x, 'fermata')) || mxKid(el, 'fermata')) M.flags.fermata = true;
         if (!chord && !grace) { lastStart = cur; cur = cur.add(d); if (maxT.lt(cur)) maxT = cur; }
@@ -178,6 +179,8 @@ function mxReadPart(p, name) {
         const off = cur.add(mxF(Math.round(mxNum(el, 'offset', 0) * 1000), div * 4000)), staff = mxNum(el, 'staff', 1);
         for (const dt of mxKids(el, 'direction-type')) {
           for (const dy of mxKids(dt, 'dynamics')) for (const c of dy.children) if (DYN_LEVEL[c.name] != null || /^(sfz|sf|fz|sffz|fp|sfp|rfz)$/.test(c.name)) M.dyn.push({ t: off, staff, label: c.name });
+          const os = mxKid(dt, 'octave-shift');
+          if (os && (os.attrs.size || '8') === '8') { if (os.attrs.type === 'down') ottS[staff] = { m0: measures.length, t0: off }; else if (os.attrs.type === 'stop' && ottS[staff]) { ottSpans.push({ staff, ...ottS[staff], m1: measures.length, t1: off }); delete ottS[staff]; } }
           const w = mxKid(dt, 'wedge'); if (w) M.dyn.push({ t: off, staff, wedge: w.attrs.type });
           const mt = mxKid(dt, 'metronome');
           if (mt) { const bu = mxTxt(mt, 'beat-unit'), pm = parseFloat(mxTxt(mt, 'per-minute')); if (pm > 0) M.tempo.push({ t: off, unit: bu, dotted: !!mxKid(mt, 'beat-unit-dot'), bpm: pm }); }
@@ -205,6 +208,10 @@ function mxReadPart(p, name) {
     M.len = M.implicit && contentLen.v > 0 && contentLen.lt(tsLen) ? contentLen : tsLen;
     M.timesig = ts.slice();
     measures.push(M);
+  }
+  for (const o of ottSpans) for (let i = o.m0; i <= o.m1 && i < measures.length; i++) for (const n of measures[i].notes) {
+    if (n.staff !== o.staff || n.midi == null || (i === o.m0 && n.t.lt(o.t0)) || (i === o.m1 && !n.t.lt(o.t1) && !(o.m0 === o.m1 && n.t.eq(o.t0)))) continue;
+    n.ott = 1;
   }
   return { name, measures, staves, perc };
 }
@@ -236,7 +243,7 @@ export function analyzeXmlLine(sc, line = null) {
       if (n.midi != null && !P.perc) { e.midis = [n.midi]; if (n.graces) e.graceMidis = n.graces; if (n.kf != null) e.kf = n.kf; if (n.trill) { e.trill = true; e.trillInt = 2; } }
       if (n.tieStop && n.midi != null) { e.tie = true; if (n.tieTimes && n.tieTimes.length) e.tieTimes = n.tieTimes; }
       slurTo(e, n);
-      if (n.stacc) e.stacc = true; if (n.ten) e.ten = true; if (n.xh) e.xh = true;
+      if (n.stacc) e.stacc = true; if (n.ten) e.ten = true; if (n.xh) e.xh = true; if (n.circ) e.circ = true; if (n.rep8) e.rep8 = true; if (n.ott) e.ott = 1;
       if (n.disp != null) e.pos = 35 - n.disp;
       ev.push(e);
     }
@@ -289,5 +296,6 @@ export function analyzeXmlLine(sc, line = null) {
   // 셈여림 꺾쇠: 끝(stop)이 없으면 다음 셈여림까지(최대 2마디)
   for (const d of dyn) if (d.kind === 'ramp') { delete d.open; const t = dyn.find(x => x.kind === 'mark' && x.p0 > d.p0 + 0.01 && x.p0 <= d.p1 + 1); d.target = t ? t.level : null; }
   dyn.sort((a, b) => a.p0 - b.p0); tempo.sort((a, b) => a.p0 - b.p0);
+  percVoices(bars);
   return { bars, marks: { dyn, tempo, words }, mismatches: [], scanned: false, geo: null, rehearsal };
 }
