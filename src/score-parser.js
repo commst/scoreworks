@@ -209,22 +209,24 @@ const clipRects = path => { if (!path || !path.length) return null; const out = 
   for (const it of path) { if (it.op !== 're') return null; const xs = it.pts.map(p => p[0]), ys = it.pts.map(p => p[1]); out.push([Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]); }
   return out; };
 const clipAnd = (a, b) => { if (!a) return b; const out = []; for (const r of a) for (const q of b) { const x0 = Math.max(r[0], q[0]), y0 = Math.max(r[1], q[1]), x1 = Math.min(r[2], q[2]), y1 = Math.min(r[3], q[3]); if (x1 > x0 && y1 > y0) out.push([x0, y0, x1, y1]); } return out; };
-const clipIn = (C, x, y) => C.some(r => x >= r[0] - 0.5 && x <= r[2] + 0.5 && y >= r[1] - 0.5 && y <= r[3] + 0.5);
-function clipSeg(C, p, q) {   // 선분을 clip 칸 하나 안으로 자름(Liang–Barsky). 어느 칸에도 걸치지 않으면 null
+const CLIP_MID = new Set([207, 250, 119, 192, 246, 46, 62, 45]);
+const clipIn = (C, x, y, e = 0.5) => C.some(r => x >= r[0] - e && x <= r[2] + e && y >= r[1] - e && y <= r[3] + e);
+function clipSeg(C, p, q) {   // 선분을 clip 칸 하나 안으로 자름(Liang–Barsky). 어느 칸에도 걸치지 않으면 null. 455번: 칸이 여럿이면 가장 길게 남는 칸으로(오선 줄·기둥이 토막 나지 않게)
+  let best = null, bl = -1;
   for (const r of C) {
     let t0 = 0, t1 = 1; const dx = q[0] - p[0], dy = q[1] - p[1]; let ok = true;
     for (const [pp, qq] of [[-dx, p[0] - r[0]], [dx, r[2] - p[0]], [-dy, p[1] - r[1]], [dy, r[3] - p[1]]]) {
       if (Math.abs(pp) < 1e-9) { if (qq < -0.5) { ok = false; break; } continue; }
       const t = qq / pp; if (pp < 0) { if (t > t1) { ok = false; break; } if (t > t0) t0 = t; } else { if (t < t0) { ok = false; break; } if (t < t1) t1 = t; }
     }
-    if (ok && t1 >= t0) return [[p[0] + dx * t0, p[1] + dy * t0], [p[0] + dx * t1, p[1] + dy * t1], t0 > 1e-6 || t1 < 1 - 1e-6];
+    if (ok && t1 >= t0 && t1 - t0 > bl) { bl = t1 - t0; best = [[p[0] + dx * t0, p[1] + dy * t0], [p[0] + dx * t1, p[1] + dy * t1], (t0 > 1e-6 ? (dy >= 0 ? 1 : 2) : 0) | (t1 < 1 - 1e-6 ? (dy >= 0 ? 2 : 1) : 0)]; if (!best[2]) break; }
   }
-  return null;
+  return best;
 }
 function clipPath(C, path) {
   const out = [];
   for (const it of path) {
-    if (it.op === 'l') { const s = clipSeg(C, it.p, it.q); if (s) out.push(s[2] ? { op: 'l', p: s[0], q: s[1], cut: true } : { op: 'l', p: s[0], q: s[1] }); }   // cut: 띠 끝에서 잘린 선(총보의 긴 마디선)
+    if (it.op === 'l') { const s = clipSeg(C, it.p, it.q); if (s) out.push(s[2] ? { op: 'l', p: s[0], q: s[1], cut: s[2] } : { op: 'l', p: s[0], q: s[1] }); }   // cut: 띠 끝에서 잘린 선(총보의 긴 마디선) — 455번: 1 위 끝, 2 아래 끝, 3 둘 다
     else if (it.op === 're') { const xs = it.pts.map(p => p[0]), ys = it.pts.map(p => p[1]), b = clipAnd(C, [[Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]])[0]; if (b) out.push({ op: 're', pts: [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]] }); }
     else if (it.pts && it.pts.some(p => p && clipIn(C, p[0], p[1]))) out.push(it);
   }
@@ -257,6 +259,9 @@ export async function extractPages(doc, OPS, onPage) {
         case OPS.save: stack.push({ ...st, ctm: st.ctm.slice() }); break;
         case OPS.restore: if (stack.length) st = stack.pop(); break;
         case OPS.transform: st.ctm = mmul(st.ctm, a); break;
+        // 455번: 폼(그림 틀) 안의 제 좌표(/Matrix) — 돌려 놓은 쪽·자른 쪽(CropBox)에서 만든 고른 악기 PDF는 원본 쪽이 이 좌표로 들어 있어, 쓰지 않으면 다시 열 때 모두 엉뚱한 자리로 읽힘
+        case OPS.paintFormXObjectBegin: stack.push({ ...st, ctm: st.ctm.slice() }); if (a && a[0]) st.ctm = mmul(st.ctm, a[0]); break;
+        case OPS.paintFormXObjectEnd: if (stack.length) st = stack.pop(); break;
         case OPS.setLineWidth: st.lw = a[0]; break;
         case OPS.clip: case OPS.eoClip: if (swClip) { const c = clipRects(path); if (c) st.clip = clipAnd(st.clip, c); } break;
         case OPS.setStrokeRGBColor: st.sc = toHex(a); break;
@@ -286,7 +291,12 @@ export async function extractPages(doc, OPS, onPage) {
             const adv = (g.width || 0) * st.size / 1000;
             const cp = glyphCode(st.font, g);
             const advPage = adv * st.hs * Math.hypot(m[0], m[1]);
-            if (st.clip && !clipIn(st.clip, x, y - vs * 0.3) && !clipIn(st.clip, x + advPage / 2, y - vs * 0.6) && !clipIn(st.clip, x + advPage / 2, y)) { tm = mmul(tm, [1, 0, 0, 1, (adv + st.cs + (g.isSpace ? st.ws : 0)) * st.hs, 0]); continue; }   // 322번: 가려진 글자 — 341번: 띠 끝에 걸친 글자(오선 아래 잇단음표 '3')는 한 점만 보고 빠졌음 → 가운데·위·글자 바닥 중 하나라도 보이면 읽음
+            // 455번: Encore가 글자로 찍은 오선 토막(=)·마디선(l)은 기준점이 맨 아랫줄이라, 띠 끝에 아랫줄만 조금 걸친 이웃 오선을 통째로 읽었음(소나기) → 오선 가운데가 보일 때만
+            if (swClip && st.clip) {
+              const ec = cp >= 0xF000 && cp < 0xF100 ? cp - 0xF000 : /Anastasia/i.test(st.font) ? cp : 0, my = ec === 61 || ec === 108 || ec === 210 || ec === 211 ? 0.5 : ec === 199 ? 0.13 : ec === 200 ? -0.13 : 0;   // 199·200: 기둥 토막
+              if (my && !clipIn(st.clip, x + (my === 0.5 ? advPage / 2 : (ec === 199 ? 0.291 : 0.009) * vs), y - vs * my)) { tm = mmul(tm, [1, 0, 0, 1, (adv + st.cs + (g.isSpace ? st.ws : 0)) * st.hs, 0]); continue; }
+            }
+            if (st.clip && ((cp >= 0xF000 && cp < 0xF100 ? CLIP_MID.has(cp - 0xF000) : CLIP_MID.has(cp) && isMusicFont(st.font)) || g.unicode === '\u0153' || g.unicode === '\u02d9' ? !clipIn(st.clip, x + advPage / 2, y, 0.1) : !clipIn(st.clip, x + advPage / 2, y) && !clipIn(st.clip, x, y - vs * 0.3) && !clipIn(st.clip, x + advPage / 2, y - vs * 0.6))) { tm = mmul(tm, [1, 0, 0, 1, (adv + st.cs + (g.isSpace ? st.ws : 0)) * st.hs, 0]); continue; }   // 322번: 가려진 글자 — 341번: 띠 끝에 걸친 글자(오선 아래 잇단음표 '3')는 한 점만 보고 빠졌음 → 가운데·위·글자 바닥 중 하나라도 보이면 읽음. 455번: 음표 머리·악센트·점은 기준점이 가운데라 그 점만(바로 아래 가려진 머리까지 읽어 달빛항해 1마디에 없는 음이 생겼음)
             glyphs.push({
               code: cp >= 0xF000 && cp < 0xF100 ? cp - 0xF000 : cp, uni: g.unicode || '', font: st.font, raw: g.unicode ? g.unicode.codePointAt(0) : 0,
               size: vs, ox: x, oy: y, x0: x, x1: x + advPage, y0: y - 0.8 * vs, y1: y + 0.2 * vs,
@@ -498,7 +508,8 @@ function mergeHatched(drawings) {
           const lo = pos(run[0]), hi = pos(run[run.length - 1]), mid = (lo + hi) / 2, w = hi - lo + (run[0].width || 0.24);
           const r = run[0].rect, isV = r.width < 0.05;
           const p = isV ? [mid, r.y0] : [r.x0, mid], q = isV ? [mid, r.y1] : [r.x1, mid];
-          out.push({ type: 's', items: [{ op: 'l', p, q }], rect: { x0: Math.min(p[0], q[0]), y0: Math.min(p[1], q[1]), x1: Math.max(p[0], q[0]), y1: Math.max(p[1], q[1]), width: Math.abs(q[0] - p[0]), height: Math.abs(q[1] - p[1]) }, width: w });
+          const cut = run.reduce((a, d) => a | (d.items[0].cut || 0), 0);   // 455번: 띠 끝에서 잘린 마디선 표시를 잃지 않게(가는 선 여러 개로 그린 마디선 — 연변목가)
+          out.push({ type: 's', items: [cut ? { op: 'l', p, q, cut } : { op: 'l', p, q }], rect: { x0: Math.min(p[0], q[0]), y0: Math.min(p[1], q[1]), x1: Math.max(p[0], q[0]), y1: Math.max(p[1], q[1]), width: Math.abs(q[0] - p[0]), height: Math.abs(q[1] - p[1]) }, width: w });
           run.forEach(d => used.add(d));
         }
       };
@@ -615,7 +626,7 @@ function findStaves(drawings) {
     }
     else {
       // 여러 오선을 한꺼번에 관통하는 마디선만 있는 경우 (총보의 타악기 줄)
-      const span = vls.filter(v => !v[4] && v[0] > x0 - 1 && v[0] < x1 + 1 && v[1] < y - 2 && v[2] > y + 2 && v[2] - v[1] > 25);   // 묶음의 맨 끝 줄은 마디선이 줄 바로 아래(2~3pt)에서 끝나기도 한다
+      const span = vls.filter(v => !v[4] && v[0] > x0 - 1 && v[0] < x1 + 1 && v[1] < y - 2 && v[2] > y + 2 && (v[2] - v[1] > 25 || (v[5] && v[2] - v[1] > 10)));   // 455번: 고른 악기 PDF의 띠 끝에서 잘린 마디선은 짧음(프론티어 모듬북 — 타악 묶음 맨 끝 줄)   // 묶음의 맨 끝 줄은 마디선이 줄 바로 아래(2~3pt)에서 끝나기도 한다
       if (span.length < 2) continue;
       top = Math.max(y - 5, med(span.map(v => v[1]))); bottom = Math.min(y + 5, med(span.map(v => v[2])));
     }
@@ -893,7 +904,7 @@ function vlines(drawings, overlap = false) {
     for (const it of d.items) {
       if (it.op !== 'l') continue;
       const [p, q] = [it.p, it.q];
-      if (Math.abs(p[0] - q[0]) < 0.1 && Math.abs(p[1] - q[1]) > 3) out.push([p[0], Math.min(p[1], q[1]), Math.max(p[1], q[1]), d.width || 0, !!d.stem, !!it.cut]);
+      if (Math.abs(p[0] - q[0]) < 0.1 && Math.abs(p[1] - q[1]) > 3) out.push([p[0], Math.min(p[1], q[1]), Math.max(p[1], q[1]), d.width || 0, !!d.stem, it.cut || 0]);
     }
   }
   // 토막으로 이어 그린 세로선(Encore의 단 괄호 등)은 하나로 잇는다
@@ -903,7 +914,7 @@ function vlines(drawings, overlap = false) {
     const same = merged.filter(m => Math.abs(m[0] - v[0]) < 0.15 && Math.abs(m[3] - v[3]) < 0.1 && m[4] === v[4]);
     if (same.some(m => v[1] >= m[1] - 0.05 && v[2] <= m[2] + 0.05)) continue;   // 이미 있는 선 안에 들어감(두 번 그림 등)
     const m = same.find(m => v[1] <= m[2] + 0.6 && v[1] >= (overlap ? m[1] : m[2] - 1));                              // 끝과 끝이 이어짐 (overlap: 겹쳐도 이음)
-    if (m) { m[2] = Math.max(m[2], v[2]); m[5] = m[5] || v[5]; } else merged.push([...v]);
+    if (m) { m[2] = Math.max(m[2], v[2]); m[5] = m[5] | v[5]; } else merged.push([...v]);
   }
   return merged.map(m => m.slice(0, 6));
 }
@@ -1273,7 +1284,7 @@ export function parseScore(pages, opts = {}) {
     let vlsExtra = VLS_EXTRA.get(pg);
     if (!vlsExtra || vlsExtra.layout !== layout) {
       const vlsRaw = [];
-      for (const d of pg.drawings) if (d.type === 's') for (const it of d.items) if (it.op === 'l' && Math.abs(it.p[0] - it.q[0]) < 0.1 && Math.abs(it.p[1] - it.q[1]) > 20) vlsRaw.push([it.p[0], Math.min(it.p[1], it.q[1]), Math.max(it.p[1], it.q[1]), d.width || 0, !!d.stem, !!it.cut]);
+      for (const d of pg.drawings) if (d.type === 's') for (const it of d.items) if (it.op === 'l' && Math.abs(it.p[0] - it.q[0]) < 0.1 && Math.abs(it.p[1] - it.q[1]) > 20) vlsRaw.push([it.p[0], Math.min(it.p[1], it.q[1]), Math.max(it.p[1], it.q[1]), d.width || 0, !!d.stem, it.cut || 0]);
       VLS_EXTRA.set(pg, vlsExtra = { layout, list: vlsRaw.filter(v => !vls.some(w => w[0] === v[0] && w[1] === v[1] && w[2] === v[2])) });
     }
     const sysOf = i => (i == null ? -1 : layout.sysOf[i]);
@@ -1346,7 +1357,18 @@ export function parseScore(pages, opts = {}) {
       const tightBar = v => !v[4] && Math.abs(v[1] - st.top) < 0.6 && Math.abs(v[2] - st.bottom) < 0.6 && touchesHead(v) && headsAt(v).every(g => ownStem(g, v))
         && vls.filter(w => w !== v && !w[4] && Math.abs(w[0] - v[0]) > 6 && w[0] > st.x0 && w[0] < st.x1 + 1 && Math.abs(w[1] - v[1]) < 0.1 && Math.abs(w[2] - v[2]) < 0.1 && Math.abs((w[3] || 0) - (v[3] || 0)) < 0.1 && !touchesHead(w)).length >= 2;
       // 322번: ScoreWorks가 만든 고른 악기 PDF는 총보의 긴 마디선을 띠 끝에서 자름(v[5]) — 오선을 위아래로 다 덮으면 마디선
-      const isBar = v => gsBar(v) || tightBar(v) || (v[5] && !v[4] && !touchesHead(v) && v[1] <= st.top + 1.2 && v[2] >= st.bottom - 1.2) || !v[4] && !touchesHead(v) && ((Math.abs(v[1] - st.top) < 0.6 && Math.abs(v[2] - st.bottom) < 0.6) || shortBar(v))
+      // 455번: (1) 잘린 선이라도 가운데에 이 오선의 머리가 붙어 있으면 두 오선에 걸친 화음 기둥 — 달빛항해 가야금 윗줄만 뽑은 PDF 40마디가 여섯 마디로 갈라졌음
+      //         (2) 마디선을 오선마다 토막으로 그린 총보(방황)는 띠 끝에서 잘린 토막이 너무 짧아 버려지고 '잘린 선'으로 보지 않았음 → 머리 없이 두 토막 넘게 이어져 오선을 다 덮는 선이면 마디선
+      const hasStem = (g, v) => vls.some(w => w !== v && Math.abs(w[0] - v[0]) > 0.4 && w[1] <= g.oy + 1.5 && w[2] >= g.oy - 1.5 && g.x0 - 0.8 <= w[0] && w[0] <= g.x1 + 0.8);   // 제 기둥이 따로 있는 머리(마디선에 바짝 붙은 마지막 음 — 월광 가야금 197마디)는 셈하지 않음
+      const midHead = v => stemHeads.some(g => g.x0 - 0.8 <= v[0] && v[0] <= g.x1 + 0.8 && g.oy > v[1] - 2.5 && g.oy < v[2] + 2.5 && !hasStem(g, v));
+      //         (3) 잘리지 않은 쪽 끝은 이 오선의 맨 윗줄·맨 아랫줄이어야 함(아래 오선 음에서 올라와 이 오선 위 빔에 닿는 기둥은 마디선이 아님)
+      const endTol = st.oneLine || (st.lines && st.lines.length < 5) ? 9.5 : 0.6;
+      const covers = v => st.oneLine ? v[1] <= st.mid + 1.5 && v[2] >= st.mid - 1.5 && v[2] - v[1] > 8 : v[1] <= st.top + 1.2 && v[2] >= st.bottom - 1.2;   // 한 줄 오선은 위아래 끝(top·bottom)이 어림값이라 줄 자리로(프론티어 장구+대금)
+      //         (4) 이 오선의 마디선이 위아래 모두 잘려 있으면(가운데 악기) 한쪽만 잘린 선은 아래 오선 음에서 올라와 윗줄 빔에 닿는 기둥(월광 가야금 윗줄 160마디 — 빔이 오선 맨 윗줄에 있음)
+      const both = !st.oneLine && vls.some(v => v[5] === 3 && !v[4] && v[0] > st.x0 + 3 && covers(v) && !midHead(v));
+      const cutBar = v => v[5] && !v[4] && !(both && v[5] !== 3) && !midHead(v) && covers(v) && ((v[5] & 1) || v[1] >= st.top - endTol) && ((v[5] & 2) || v[2] <= st.bottom + endTol);
+      const pieceBar = v => pages.swClip && !v[5] && !v[4] && covers(v) && !midHead(v) && pg.drawings.reduce((n, d) => d.type === 's' && !d.stem ? n + d.items.filter(it => it.op === 'l' && Math.abs(it.p[0] - v[0]) < 0.15 && Math.abs(it.q[0] - v[0]) < 0.15 && Math.min(it.p[1], it.q[1]) > v[1] - 0.6 && Math.max(it.p[1], it.q[1]) < v[2] + 0.6 && Math.abs(it.p[1] - it.q[1]) > 3).length : n, 0) >= 2;
+      const isBar = v => gsBar(v) || tightBar(v) || pieceBar(v) || cutBar(v) || !v[4] && !touchesHead(v) && ((Math.abs(v[1] - st.top) < 0.6 && Math.abs(v[2] - st.bottom) < 0.6) || shortBar(v))
         || (!v[4] && v[1] <= st.top + 1.2 && v[2] >= st.bottom - 1.2 && v[2] - v[1] > (st.bottom - st.top) + 20   // !v[4]: Encore 글자 기둥(두 오선에 걸친 화음)은 마디선이 아니다 (소나기 총보 신디 101마디)
           // 마디선은 어떤 오선의 맨 윗줄에서 시작해 어떤 오선의 맨 아랫줄에서 끝난다 (두 오선에 걸친 화음 기둥은 위·아래로 삐져나옴)
           && staves.some(o => Math.abs(v[1] - o.top) < 1.5 || (o.oneLine && v[1] <= o.mid + 1.5 && v[1] >= o.mid - 9)) && staves.some(o => Math.abs(v[2] - o.bottom) < 1.5 || (o.oneLine && v[2] >= o.mid - 1.5 && v[2] <= o.mid + 9) || vls.some(w => w !== v && Math.abs(w[0] - v[0]) < 0.3 && w[1] <= v[2] + 0.5 && Math.abs(w[2] - o.bottom) < 1.5))
@@ -2543,8 +2565,16 @@ export function parseScore(pages, opts = {}) {
     }
 
     // 헤어핀 < >
-    const diag = segs.filter(s => !s.used && s.x1 - s.x0 > 8 && Math.abs(s.y1 - s.y0) > 0.4 && Math.abs(s.y1 - s.y0) / (s.x1 - s.x0) < 0.35
-      && staffOf((s.y0 + s.y1) / 2) === si && outside((s.y0 + s.y1) / 2));
+    // 455번: 같은 자리에 이 오선 위·아래로 꺾쇠가 하나씩이면 위의 것은 위 악기 것(오선 아래에 적음) — 두 오선 사이가 넓어 가까운 쪽으로 고르면 남도아리랑 192마디 소아쟁의 <가 대아쟁에 두 번 붙고 소아쟁에는 없었음
+    const slant = s => s.x1 - s.x0 > 8 && Math.abs(s.y1 - s.y0) > 0.4 && Math.abs(s.y1 - s.y0) / (s.x1 - s.x0) < 0.35, my = s => (s.y0 + s.y1) / 2;
+    const hpOwn = s => {
+      const y = my(s), k = staffOf(y), t = staves[k]; if (!t || y > t.top - 2) return k;
+      const over = q => Math.min(q.x1, s.x1) - Math.max(q.x0, s.x0) > (s.x1 - s.x0) * 0.6 && Math.abs((q.x1 - q.x0) - (s.x1 - s.x0)) < 12;
+      if (!segs.some(q => slant(q) && my(q) > t.bottom + 2 && my(q) < t.bottom + 45 && staffOf(my(q)) === k && over(q))) return k;
+      let u = -1; staves.forEach((o, i) => { if (o.bottom < y && o.x1 > s.x0 && o.x0 < s.x1 && (u < 0 || o.bottom > staves[u].bottom)) u = i; });
+      return u >= 0 && sysOf[u] === sysOf[k] && y - staves[u].bottom < 45 ? u : k;
+    };
+    const diag = segs.filter(s => !s.used && slant(s) && hpOwn(s) === si && outside(my(s)));
     for (let i = 0; i < diag.length; i++) for (let j = i + 1; j < diag.length; j++) {
       const a = diag[i], b = diag[j];
       if (a.used || b.used) continue;
@@ -3265,8 +3295,8 @@ export function defaultTempoRows(bars) {
 }
 
 // PDF를 읽어 쪽·단·줄 구조까지 만든다 (해석은 analyzeLine에서)
-export async function loadScore(pdfjs, data, onPage) {
-  const doc = await pdfjs.getDocument({ data, disableFontFace: true, isEvalSupported: false }).promise;
+export async function loadScore(pdfjs, data, onPage, docOpt) {   // docOpt(455번): 화면에서 더 주는 pdf.js 설정(한글 글자표 등)
+  const doc = await pdfjs.getDocument({ data, disableFontFace: true, isEvalSupported: false, ...(docOpt || {}) }).promise;
   const pages = await extractPages(doc, pdfjs.OPS, onPage);
   const { layouts, lines } = assignLines(pages);
   const isFull = layouts.some(L => L.systems.some(g => g.length > 1));
