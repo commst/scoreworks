@@ -3175,7 +3175,7 @@ body.lib-notok #libTok { margin-top: 8px; } body.lib-notok .lib-tok-form { margi
           <span class="ramp-set" id="rampSet" hidden>처음 <input type="number" id="rampStart" class="num mini" min="30" max="100" step="5" value="70" aria-label="처음 속도 %">% · 한 번에 +<input type="number" id="rampStep" class="num mini" min="1" max="30" step="1" value="5" aria-label="한 번에 올릴 %">% → 연습 속도까지</span>
           <label><input type="checkbox" id="optCount" checked>카운트인</label>
           <label><input type="checkbox" id="optMetro">메트로놈</label>
-          <label class="metro-vol" title="메트로놈을 어느 음표마다 칠지: 박마다(빠르기 표의 기준 음표), 정한 음표마다, 박 + 반박. 마디 첫 박은 강하게, 박이 아닌 분박은 작게 칩니다">메트로놈 치는 단위 <select id="optMetroDiv" class="mini"><option value="beat" selected>박마다</option><option value="beat2">박 + 반박</option><option value="q">4분음표마다</option><option value="e">8분음표마다</option><option value="s">16분음표마다</option></select></label>
+          <label class="metro-vol" title="메트로놈을 어느 음표마다 칠지: 박마다(빠르기 표의 기준 음표 — 박자표와 맞지 않으면 박자표의 박), 정한 음표마다, 박 + 반박. 마디 첫 박은 강하게, 박이 아닌 분박은 작게 칩니다">메트로놈 치는 단위 <select id="optMetroDiv" class="mini"><option value="beat" selected>박마다</option><option value="beat2">박 + 반박</option><option value="q">4분음표마다</option><option value="e">8분음표마다</option><option value="s">16분음표마다</option></select></label>
           <label class="metro-vol">메트로놈·카운트인 크기 <select id="optMetroVol" class="mini"><option value="0.6">작게</option><option value="1" selected>보통</option><option value="1.6">크게</option><option value="2.4">아주 크게</option></select></label>
           <label>쉬는 마디 박 짚기
             <select id="optRest" class="mini">
@@ -3243,10 +3243,10 @@ body.lib-notok #libTok { margin-top: 8px; } body.lib-notok .lib-tok-form { margi
             <dt>반복할 때마다 빠르게</dt>
             <dd>어려운 대목을 느리게 시작해 점점 빠르게 익힐 때 씁니다. 켜면 구간 계속 반복도 함께 켜지고, 처음에는 연습 속도의 '처음 %'(기본 70%)로 연주하다가 한 바퀴 돌 때마다 '한 번에 +%'(기본 5%)씩 빨라져 연습 속도(100%)에 이르면 그 빠르기로 계속 반복합니다. 음 높이는 그대로입니다. 아래 연주 막대에 지금 몇 번째 반복인지, 몇 %인지 보입니다. 정지(⏹)하면 처음 %로 돌아갑니다.</dd>
             <dt>카운트인</dt>
-            <dd>연주 시작 전에 한 마디 동안 박에 맞춰 "똑, 딱, 딱, 딱" 클릭을 들려줍니다. 첫 박은 높은 소리입니다. 같이 칠 때 들어갈 타이밍을 잡는 용도입니다. 연주 막대의 시간은 카운트인을 빼고 1마디를 0:00으로 셉니다.
+            <dd>연주 시작 전에 한 마디 동안 박에 맞춰 "똑, 딱, 딱, 딱" 클릭을 들려줍니다. 첫 박은 높은 소리입니다. 못갖춘마디로 시작하는 곡은 모자란 박만큼 세어 제 박에 들어옵니다. 같이 칠 때 들어갈 타이밍을 잡는 용도입니다. 연주 막대의 시간은 카운트인을 빼고 1마디를 0:00으로 셉니다.
               <span class="eg">12/8, ♩.=84 → 점4분 4번 클릭 후 연주 시작</span></dd>
             <dt>메트로놈</dt>
-            <dd>연주하는 동안 내내 박마다 클릭을 깔아 줍니다. 마디 첫 박은 더 높은 소리입니다. 박은 템포 구간의 기준 음표 단위로 칩니다. 아래 연주 막대의 <b>[♩ 메트로놈]</b>으로 켜고 끄고, 옆 <b>[▾]</b>를 누르면 몇 박으로 칠지(박마다·박 + 반박·4분·8분·16분음표마다)와 크기를 바로 고릅니다(휴대폰은 연주 막대 위 손잡이로 여는 서랍 안). 재생 중에 바꿔도 멈추지 않고 몇 초 뒤 바뀝니다. 빠르기가 흔들리지 않게 연습할 때 켜세요. 클릭은 악기 소리가 적은 높은 대역의 짧은 '틱' 소리이고 음악과 따로 크기를 맞춰 묻히지 않습니다. 그래도 작으면 <b>메트로놈·카운트인 크기</b>를 '크게'·'아주 크게'로.</dd>
+            <dd>연주하는 동안 내내 박마다 클릭을 깔아 줍니다. 마디 첫 박은 더 높은 소리입니다. 박은 템포 구간의 기준 음표 단위로 칩니다(4/4에 ♩.처럼 박자표와 맞지 않으면 박자표의 박으로). 아래 연주 막대의 <b>[♩ 메트로놈]</b>으로 켜고 끄고, 옆 <b>[▾]</b>를 누르면 몇 박으로 칠지(박마다·박 + 반박·4분·8분·16분음표마다)와 크기를 바로 고릅니다(휴대폰은 연주 막대 위 손잡이로 여는 서랍 안). 재생 중에 바꿔도 멈추지 않고 몇 초 뒤 바뀝니다. 빠르기가 흔들리지 않게 연습할 때 켜세요. 클릭은 악기 소리가 적은 높은 대역의 짧은 '틱' 소리이고 음악과 따로 크기를 맞춰 묻히지 않습니다. 그래도 작으면 <b>메트로놈·카운트인 크기</b>를 '크게'·'아주 크게'로.</dd>
             <dt>쉬는 마디 박 짚기</dt>
             <dd>칠 음이 하나도 없는 마디(여러 마디 쉼표, 빈 마디, 총보에서 고른 줄이 쉬는 마디)에서만 나무 막대 소리로 박을 짚어 줍니다. 악기 소리, 메트로놈 클릭과 다른 소리라 쉬는 구간이 바로 구분됩니다. 마디 첫 박은 높은 소리, 나머지 박은 낮은 소리입니다.
               <b>박만</b>은 기준 음표마다 한 번, <b>분박까지</b>는 박 사이를 8분음표 단위로 쪼개 작은 "착" 소리를 더합니다(점4분 박은 셋, 4분 박은 둘로 쪼갬). 쉬는 동안 아래 연주 막대에 "쉼 3/8마디"처럼 몇 번째 쉬는 마디인지도 보여 줍니다. 저장하는 파일에도 들어갑니다.
@@ -3582,7 +3582,28 @@ body.lib-notok #libTok { margin-top: 8px; } body.lib-notok .lib-tok-form { margi
 
 <template id="histTpl">
   <section class="hday"><h3>1월 1일</h3>
-      <details class="hbug"><summary>버그 수정 <small>11건</small></summary><ul class="hlist">
+      <details class="hbug"><summary>버그 수정 <small>32건</small></summary><ul class="hlist">
+        <li><details><summary>빠르기·구간 숫자를 치는 도중에 칸이 저절로 바뀌던 것</summary><p>구간 10~15를 치다 잠깐 쉬면 <b>1~10</b>이 되고, 마디 10을 치면 105가 되는 때가 있었어요. 이제 다 칠 때까지(Enter나 다른 곳을 누를 때까지) 칸을 건드리지 않아요.</p></details></li>
+        <li><details><summary>늘임표에서 붙임줄로 이어 온 음만 먼저 끊기던 것</summary><p>마디 끝 늘임표에서 다른 악기는 늘어나는데, 앞 마디에서 <b>붙임줄로 이어 온 음</b>과 타악 굴림은 제 길이에서 끊겼어요(달빛항해 117·138마디, 월광 총보 135마디). 이제 함께 늘어나요.</p></details></li>
+        <li><details><summary>메트로놈이 박자와 어긋나게 치던 것</summary><p>4/4인데 빠르기가 ♩.로 이어지면 마디마다 세 번, 12/8인데 ♩로 적혀 있으면 여섯 번 쳤어요(월광 파트보 9~22마디, 소나기·달빛항해 총보). 이제 <b>박자표의 박</b>대로 쳐요. 쉬는 마디 박 짚기도 같아요.</p></details></li>
+        <li><details><summary>카운트인이 못갖춘마디에서 한 번만 치던 것</summary><p>첫 마디가 한 박뿐이면 '똑' 한 번 뒤에 바로 시작했어요. 이제 <b>모자란 박만큼</b> 세어 제 박에 들어와요. 길게 읽은 첫 마디(월광)에서 열한 번 치던 것도 한 마디만 쳐요.</p></details></li>
+        <li><details><summary>한 줄의 두 성부가 같은 음을 치면 두 배로 크게 나던 것</summary><p>윗성부와 아랫성부에 <b>같은 음</b>이 함께 적힌 곳은 소리가 겹쳐 크고 울렁거렸어요. 이제 한 번만 나요.</p></details></li>
+        <li><details><summary>느려지는 마디(rit.)에서 넘친 음이 한꺼번에 나던 것</summary><p>길이를 길게 읽은 마디가 rit. 안에 있으면 마디 끝 음들이 <b>한 점에 몰렸어요</b>. 이제 차례로 나요.</p></details></li>
+        <li><details><summary>굴림 중간 마디부터 들으면 굴림이 나지 않던 것</summary><p>앞 마디에서 이어지는 장구·징 굴림의 <b>가운데 마디</b>에서 재생하면 조용했어요. 이제 그 마디부터 굴려요.</p></details></li>
+        <li><details><summary>바꾼 소리를 기다리는 사이 빠르기를 움직이면 멈추던 것</summary><p>재생 중에 악기를 켜고 끈 뒤 바로 연습 속도를 바꾸면 재생이 멈췄어요. 이제 <b>이어서</b> 나와요.</p></details></li>
+        <li><details><summary>재생을 누르자마자 설정을 바꾸면 처음으로 돌아가던 것</summary><p>n마디에서 재생을 누르고 바로 음량 등을 바꾸면 <b>처음부터</b> 나왔어요. 이제 누른 마디에서 나와요.</p></details></li>
+        <li><details><summary>도돌이 두 번째에서 멈췄다 이어 들으면 첫 번째로 돌아가던 것</summary><p>두 번째 차례에서 멈추고 설정을 바꾼 뒤 다시 재생하면 <b>첫 번째 차례</b>로 갔어요. 이제 멈춘 차례에서 이어져요.</p></details></li>
+        <li><details><summary>[⏹] 뒤에 진행 막대가 멈춘 자리에 남던 것</summary><p>정지를 눌러도 진행 막대가 그대로라, 그 뒤 <b>⏪⏩</b>가 엉뚱한 마디로 갔어요. 이제 처음으로 돌아가요.</p></details></li>
+        <li><details><summary>멈춘 뒤 설정을 바꾸면 ⏪⏩가 범위 첫 마디에서 옮기던 것</summary><p>이제 <b>멈춘 마디</b>에서 옮겨요. 고른 구간 밖으로 나가 구간이 지워지던 것도 고쳤어요.</p></details></li>
+        <li><details><summary>연주 순서에 없는 마디를 누르면 아무 말이 없던 것</summary><p>순서를 직접 고쳐 뺀 마디나, 도돌이표를 꺼서 건너뛰는 1번 괄호 마디에서 재생하면 처음부터 나오거나 조용했어요. 이제 <b>까닭을 알려 줘요</b>.</p></details></li>
+        <li><details><summary>새 악보에 앞 악보의 연습 속도·구간 반복이 남던 것</summary><p>60%로 연습하다 처음 여는 곡을 열면 <b>새 곡도 60%</b>로 되풀이됐어요. 이제 새 곡은 100%로 처음부터 끝까지예요. 저장해 둔 곡은 그 곡의 값으로 열려요.</p></details></li>
+        <li><details><summary>화면을 끄면 '반복할 때마다 빠르게'가 멈추던 것</summary><p>화면이 꺼지거나 다른 앱을 보는 동안에는 몇 바퀴를 돌아도 빨라지지 않았어요. 이제 가려져 있어도 <b>한 바퀴마다</b> 빨라져요.</p></details></li>
+        <li><details><summary>저장한 설정을 불러오면 [구간 반복] 단추가 꺼진 모양이던 것</summary><p>구간 반복이 켜진 채 저장한 곡을 열면 단추만 꺼져 보였어요. 이제 맞게 보여요.</p></details></li>
+        <li><details><summary>음색 들어보기와 곡이 함께 울리던 것</summary><p>곡 소리를 만드는 중에 악기 <b>음색 들어보기</b>를 누르거나 그 반대로 하면 두 소리가 겹쳤어요. 이제 마지막에 누른 것만 나와요.</p></details></li>
+        <li><details><summary>편집: [▶ 이 마디]가 그 마디에서 멈추지 않던 것</summary><p>그 마디를 이미 보고 있거나 정간보로 볼 때는 다음 마디로 계속 넘어갔어요. 이제 <b>그 마디만</b> 들려줘요.</p></details></li>
+        <li><details><summary>음원 저장: 타악 녹음을 못 받아도 알리지 않던 것</summary><p>인터넷이 끊겨 장구 녹음을 받지 못하면 <b>기계 소리</b>로 저장되는데 아무 말이 없었어요. 이제 알려 줘요.</p></details></li>
+        <li><details><summary>MIDI 저장: 같은 음이 겹치면 짧게 끊기던 것</summary><p>앞 음이 끝나기 전에 같은 음을 또 치거나 두 성부가 같은 음을 치면 뒤 음이 <b>일찍 끊겼어요</b>. 차례마다 다른 붙임줄도 재생과 같게 나가요.</p></details></li>
+        <li><details><summary>MIDI 저장: 모듬북·꽹과리 소리가 재생과 다르던 것</summary><p>모듬북이 한 가지 북으로만 나가고, 꽹과리의 <b>X 머리</b>(막는 소리)가 보통 소리로 나갔어요. 가락 줄에 섞인 타악 음도 다른 악기로 나갔고요. 이제 재생과 같아요.</p></details></li>
         <li><details><summary>연주모드: 가야금·양금·피아노 파트보가 '파트보만 연 경우'로 다뤄지지 않던 것</summary><p>오선이 두 줄인 악기는 파트보만 열어도 줄이 둘이라 <b>내 악기 소리를 찾아 듣는 방법</b>과 반쪽씩 넘기기가 듣지 않았어요. 공연 녹음 네 개로 재 보니 가야금 파트보가 1마디 안으로 맞은 때가 65·76·3·2%에서 <b>100·100·97·72%</b>로 올랐어요.</p></details></li>
         <li><details><summary>연주모드: 총보에서 가야금이 두 번 나오고 골라도 한 줄만 보던 것</summary><p>'내 악기'·'혼자 연습'·'악기 하나만'에 가야금이 <b>한 번만</b> 나오고, 고르면 윗줄과 아랫줄을 함께 봐요. 아랫줄만 치는 마디를 '쉼'이라고 하던 것도 없어졌어요. 함께 올린 가야금 파트보도 '보는 악보'에서 고를 수 있어요.</p></details></li>
         <li><details><summary>연주모드: 앞 곡에서 고른 '혼자 연습'이 다음 곡에 남던 것</summary><p>혼자 연습을 골라 둔 채 다른 곡을 열면 그 곡도 <b>한 악기 소리로만</b> 맞추려 해 합주를 잘 못 따라갔어요. 이제 곡마다 처음에는 합주로 시작해요. '내 악기' 목록에 앞 곡 악기 이름이 남던 것도 고쳤어요.</p></details></li>
@@ -4734,7 +4755,12 @@ var LIVE = { on: false, wait: false };
 // 231번: 설정이 바뀌고 잠시 손을 쉬면 소리를 미리 만들어 둠(재생 단추를 누르면 바로) — PRE는 이 setter보다 먼저(113번 규칙)
 const PRE = { t: 0, p: null, tok: 0 };
 // 253번(속도): 마지막 스크롤·끌기·누르기 시각 — 미리 만들기는 손을 뗀 지 PRE_IDLE ms 뒤에 시작하고, 스크롤·끌기가 시작되면 멈춘다(느린 기기에서 화면이 걸리던 것)
-const PRE_IDLE = 1500, INPUT = { t: 0, move: 0 };
+const PRE_IDLE = 1500, INPUT = { t: 0, move: 0, el: null };
+// 452번: 숫자 칸에 치는 중(Enter·다른 곳 누르기 전)인지. 0.7초 뒤 자동 저장·미리 만들기가 그 사이 값을 읽으며 칸을 범위에 맞춰 고쳐 써서,
+// 구간 10~15를 넣으려고 '1'을 치고 잠깐 쉬면 1~10으로 뒤바뀌고 이어 친 5가 붙어 105가 되었음(음원 저장 범위·속도, 기준음 칸도 같음)
+document.addEventListener('input', ev => { const t = ev.target; if (t && t.tagName === 'INPUT' && t.type === 'number') INPUT.el = t; }, true);
+for (const ty of ['change', 'focusout']) document.addEventListener(ty, ev => { if (ev.target === INPUT.el) INPUT.el = null; }, true);
+function typing(...ids) { const t = INPUT.el; return !!t && document.activeElement === t && (!ids.length || ids.includes(t.id)); }
 for (const ty of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'touchstart', 'touchmove', 'scroll']) addEventListener(ty, ev => {
   if (ty === 'pointermove' && !ev.buttons && !document.body.classList.contains('ed-mode')) return;   // 마우스를 그냥 움직이는 것은 빼고(286번: 편집 중에는 셈 — 음을 찾아 마우스를 움직이는 동안 미리 만들기가 화면을 막지 않게)
   const now = performance.now(); INPUT.t = now; if (ty !== 'pointerdown' && ty !== 'keydown' && ty !== 'touchstart') INPUT.move = now;
@@ -8172,11 +8198,11 @@ function svShow(k, scroll) {
 }
 function svShow0(k, scroll) {
   if (k == null || k < 0) { svCurrent = -1; if (svHl) svHl.hidden = true; if (svCur) svCur.hidden = true; recShow(-1); return; }
+  if (ED.playOne && state.playing) { if (k === ED.playOne.k) ED.playOne.seen = true; else if (ED.playOne.seen) { ED.playOne = null; pause(); } }   // 검사기 [▶ 이 마디]: 그 마디가 끝나면 멈춤. 452번: 아래에서 일찍 돌아가기 전에(이미 그 마디를 가리키고 있거나 정간보면 멈추지 않고 뒤 마디까지 갔음)
   const src = svSrcEff();
   if (k === svCurrent && (src === 'rec' ? REC.hl && !REC.hl.hidden : svHl && !svHl.hidden)) return;
   svCurrent = k;
   if (src === 'jg') { jgShow(k, scroll); return; }
-  if (ED.playOne && state.playing) { if (k === ED.playOne.k) ED.playOne.seen = true; else if (ED.playOne.seen) { ED.playOne = null; pause(); } }   // 검사기 [▶ 이 마디]: 그 마디가 끝나면 멈춤
   const RM = src !== 'pdf' ? recShowMeasure(k, scroll) : null;   // 296번: 둘 다 먼저 재고
   const SM = src !== 'rec' ? svPlaceMeasure(k, scroll) : null;
   if (RM) recShowScroll(RM); if (SM && SM.P) svPlaceScroll(SM);   // 따라 넘기기(scrollTo는 배치를 다시 재므로 쓰기 전에)
@@ -11988,7 +12014,7 @@ function changed() {
   // 360번: 재생 중 줄·소리 크기만 바꾸면(마디 수 그대로) 멈추지 않음 — 지금 소리를 계속 틀고 뒤에서 새로 만들어 adopt가 같은 자리에서 바꿔 끼움
   const live = LIVE.on && state.playing && !building && !!state.rendered && state.rendered.bars.length === state.bars.length && state.bars.length > 0;
   if (live) { spdSetting = true; state.dirty = true; spdSetting = false; state.spdOnly = true; LIVE.wait = true; tick.html = null; bgBuild(250); }
-  else { state.dirty = true; if (state.playing) pause(); }
+  else { state.dirty = true; LIVE.wait = false; if (state.playing) pause(); }   // 452번: 기다리던 바꿔 끼우기도 그만둔 것 — 남아 있으면 그 뒤 속도만 바꿔도 '바꾸는 중…'이 나왔음
   explainTempo(); try { prefetchBanks(); } catch (e) {} overStale(); rangeAllSync();
 }
 function liveChanged() { LIVE.on = true; try { changed(); } finally { LIVE.on = false; } }   // 360번
@@ -12068,7 +12094,7 @@ function fixRange(fv, tv, edited) {
   return [f, t];
 }
 function clampRange(edited) {
-  if (!state.bars.length) return;   // 악기를 모두 꺼 마디가 없을 때 범위를 1~1로 줄여 버리던 문제
+  if (!state.bars.length || (!edited && typing('from', 'to'))) return;   // 악기를 모두 꺼 마디가 없을 때 범위를 1~1로 줄여 버리던 문제 · 452번: 치는 중에는 칸을 고쳐 쓰지 않음
   const [f, t] = fixRange($('from').value, $('to').value, edited);
   $('from').value = f; $('to').value = t;
 }
@@ -12076,12 +12102,13 @@ function clampRange(edited) {
 // 재생 칸의 설정 (연주 범위·반복·카운트인 등)
 function playOpts() {
   clampRange();
-  return { from: +$('from').value, to: +$('to').value, repeats: $('optRepeat').checked, countIn: $('optCount').checked, metronome: $('optMetro').checked, metroVol: +$('optMetroVol').value || 1, metroDiv: $('optMetroDiv').value,
+  const [from, to] = typing('from', 'to') && state.bars.length ? fixRange($('from').value, $('to').value, INPUT.el.id) : [+$('from').value, +$('to').value];
+  return { from, to, repeats: $('optRepeat').checked, countIn: $('optCount').checked, metronome: $('optMetro').checked, metroVol: +$('optMetroVol').value || 1, metroDiv: $('optMetroDiv').value,
     restCount: $('optRest').value, dyn: $('optDyn').checked, speed: +$('speed').value };
 }
 // 소리 다듬기 칸 (재생·저장 공통)
 function soundOpts() {
-  let tune = +$('sTune').value; if (!(tune >= 415 && tune <= 466)) { tune = 440; $('sTune').value = 440; }
+  let tune = +$('sTune').value; if (!(tune >= 415 && tune <= 466)) { tune = 440; if (!typing('sTune')) $('sTune').value = 440; }
   const tr = +$('sTranspose').value || 0;
   return { transpose: tr, tune, shift: tr + 12 * Math.log2(tune / 440), fermata: +$('sFermata').value, reverb: +$('sReverb').value || 0,
     artic: $('sArtic').checked, stereo: $('sStereo').checked, human: $('sHuman').checked, expr: $('sExpr').checked };
@@ -12101,12 +12128,12 @@ function soundSummary() {
 const PAN_DEFAULT = { gayageum: -0.55, geomungo: -0.35, yanggeum: -0.45, haegeum: -0.2, ajaeng: 0.45, daegeum: 0.15, sogeum: 0.3, piri: -0.05, daepiri: 0.05, taepyeongso: 0.2, saenghwang: -0.15, piano: -0.3, timpani: 0.4 };
 function panOf(c) { if (typeof c.pan === 'number') return c.pan; const k = (c.inst || '').replace(/_syn$/, ''); return PAN_DEFAULT[k] ?? 0; }
 // rit.·accel. 끝 빠르기 칸: 0·음수·아주 큰 수를 넣으면 시간이 거꾸로 가거나 소리가 끝없이 길어지므로 칸의 범위로 맞춘다
-function pctIn(id, def, lo, hi) { const v = +$(id).value; const x = v > 0 ? Math.max(lo, Math.min(hi, v)) : def; if (String(x) !== $(id).value) $(id).value = x; return x; }
+function pctIn(id, def, lo, hi) { const v = +$(id).value; const x = v > 0 ? Math.max(lo, Math.min(hi, v)) : def; if (String(x) !== $(id).value && !typing(id)) $(id).value = x; return x; }
 // o를 주면(음원 저장) 재생용 소리는 그대로 두고 따로 만든 소리를 돌려준다
 // 빠르기 표에 숫자 없는 구간이 연주 범위에 있는지(알림 없이 — 미리 만들기용)
 function tempoMissing() {
   const from = +$('from').value || 1, to = +$('to').value || lastBar(), rows = [...state.tempoRows].sort((a, b) => a.start - b.start);
-  return rows.some((r, i) => { const end = i + 1 < rows.length ? rows[i + 1].start - 1 : lastBar(); return !(r.bpm > 0) && r.start <= to && end >= from; });
+  return rows.some((r, i) => { const end = i + 1 < rows.length ? rows[i + 1].start - 1 : lastBar(); return !(r.bpm >= 20 && r.bpm <= 600) && r.start <= to && end >= from; });   // 452번: 치다 만 숫자(120의 '1')로는 미리 만들지 않음 — 몇 시간짜리 소리가 됨
 }
 const BA_ABORT = new Error('abort');
 async function runPre() {
@@ -12114,7 +12141,7 @@ async function runPre() {
   if (!state.bars.length || document.body.classList.contains('welcome') || document.hidden || tempoMissing()) return;
   if (loadingNew) { preSoon(); return; }   // 256번: 악보를 불러오는 중(줄 해석 사이에 쉬는 틈 — 253번)에는 예전 마디로 만들지 않게
   const edIdle = svEditing;   // 286번: 편집 중에는 6초 쉰 뒤에, 자판·누르기에도 그만둠(고칠 때마다 버려지는 소리를 만들며 다음 고치기를 0.3~0.6초씩 막았음)
-  if (performance.now() - INPUT.t < (edIdle ? 6000 : PRE_IDLE)) { preSoon(); return; }   // 253번: 아직 손을 쓰는 중이면 나중에
+  if (performance.now() - INPUT.t < (edIdle ? 6000 : typing() ? 4000 : PRE_IDLE)) { preSoon(); return; }   // 253번: 아직 손을 쓰는 중이면 나중에
   const tok = ++PRE.tok, myBg = ++bgTok, t0 = performance.now(); bgRunning = true;
   const abort = () => tok !== PRE.tok || myBg !== bgTok || state.dirty || INPUT.move > t0 || (edIdle && INPUT.t > t0);   // 스크롤·끌기가 시작되면 그만두고 다시 쉴 때 처음부터
   PRE.p = (async () => {
@@ -12142,8 +12169,8 @@ async function buildAudio(onProgress, o = null, bg = false, abort = null) {
   for (const v of Object.values(currentMelodic())) for (const b of banksOf(v.inst)) await loadBank(b);
   const chk = () => { if (abort && abort()) throw BA_ABORT; }; chk();
   const failed = Object.values(currentMelodic()).map(v => bankOf(v.inst)).filter(b => b && bankFailed.has(b));
-  if (percFailed && !forSave) failed.push('perc');
-  if (failed.length) showMsg(`${[...new Set(failed)].map(b => b === 'perc' ? '장구·타악' : INSTRUMENTS[b].name.replace(' (녹음)', '')).join(', ')} 녹음 소리를 받지 못해 합성음으로 연주합니다. 인터넷 연결을 확인하고 다시 재생해 보세요.`);
+  if (percFailed) failed.push('perc');   // 452번: 음원 저장도 — 전에는 타악이 합성음으로 저장돼도 알리지 않았음
+  if (failed.length) showMsg(`${[...new Set(failed)].map(b => b === 'perc' ? '장구·타악' : INSTRUMENTS[b].name.replace(' (녹음)', '')).join(', ')} 녹음 소리를 받지 못해 합성음으로 ${forSave ? '저장합니다. 인터넷 연결을 확인하고 다시 저장해' : '연주합니다. 인터넷 연결을 확인하고 다시 재생해'} 보세요.`);
   pt('banks'); const { from, to } = o, snd = soundOpts();
   const full = (state.manualOrder || playbackOrder(state.bars, { repeats: o.repeats })).filter(k => state.bars[k]);
   let order = full.filter(k => state.bars[k].number >= from && state.bars[k].number <= to);
@@ -12237,8 +12264,8 @@ function adopt(r) {
   const old = state.rendered, url = URL.createObjectURL(r.blob);
   state.rendered = { plan: r.plan, blob: r.blob, url, speed: r.speed, bars: r.bars }; audioUrl = url; rehMarks();
   if (resumeAt && resumeAt.t > 0) resumeAt.t = mapTime(old.plan, r.plan, resumeAt.t);
-  if (state.playing && audio.src === old.url && audio.readyState >= 1) {
-    const nt = mapTime(old.plan, r.plan, audio.currentTime || 0), tok = ++playTok;
+  if (state.playing && audio.src === old.url) {
+    const nt = mapTime(old.plan, r.plan, audio.readyState >= 1 ? audio.currentTime || 0 : playAt), tok = ++playTok;   // 452번: 막 시작해 아직 열리는 중이면 시작하려던 자리
     swapping = true; audio.src = url; rampLastT = nt;
     const go = () => { swapping = false; if (tok !== playTok || !state.playing) return; try { audio.currentTime = nt; } catch (e) {} rampApply(); const p = audio.play(); if (p && p.catch) p.catch(() => {}); };
     if (audio.readyState >= 1) go(); else audio.addEventListener('loadedmetadata', go, { once: true });
@@ -12246,7 +12273,7 @@ function adopt(r) {
   URL.revokeObjectURL(old.url);
 }
 function speedChanged() {
-  const ok = fresh();
+  const ok = fresh() || (LIVE.wait && state.playing && state.dirty && state.spdOnly && !!state.rendered);   // 452번: 재생 중 줄을 켜고 끈 뒤 바꾼 소리를 기다리는 사이 속도를 움직이면 멈추던 것
   spdSetting = true; state.dirty = true; spdSetting = false; state.spdOnly = ok;
   explainTempo();
   if (!ok) { if (state.playing) pause(); return; }
@@ -12316,12 +12343,12 @@ function tempoBlocked(range) {
 }
 // 읽은 마디가 없으면(스캔한 PDF 등) 빈 소리를 만들지 않는다
 function noBars() { if (state.bars.length) return false; showMsg('재생할 마디가 없습니다. 악보를 읽지 못했거나 켜 둔 악기가 없습니다. 다른 PDF를 올리거나 [악기] 탭에서 줄을 켜 주세요.'); $('nowText').innerHTML = '<b>재생할 마디가 없습니다</b>'; return true; }
-let building = false, preWait = false, playTok = 0, pendingBar = null, cancelPlay = false;   // preWait(449번): 미리 만들던 소리를 기다리는 중 — building과 따로 둠(runPre가 그만둘 때 !building으로 dirty를 정하므로)
+let building = false, preWait = false, playTok = 0, playAt = 0, pendingBar = null, pendingPass = 0, cancelPlay = false;   // preWait(449번): 미리 만들던 소리를 기다리는 중 — building과 따로 둠(runPre가 그만둘 때 !building으로 dirty를 정하므로)
 // cancelPlay: 소리를 만드는 중에 정지(⏹·다른 악보 올리기 등)를 누르면 다 만든 뒤 재생하지 않는다
 let rampCur = 100, rampLap = 1, rampLastT = 0, rampReset = true;   // 반복할 때마다 빠르게 (아래 rampBegin)
 async function play(offset = 0) {
   if (building || preWait) { if (cancelPlay) { cancelPlay = false; tick.html = null; $('nowText').innerHTML = '<span class="busy">소리를 만드는 중… <span class="num" id="pct"></span></span>'; } return; }   // 449번: ⏹ 뒤에 다시 ▶를 누르면 마지막에 누른 대로(재생)
-  if (demoAudio) demoStop();   // 음색 들어보기(되풀이)가 울리고 있으면 멈추고 곡을 재생
+  if (demoAudio || demoBtn) demoStop();   // 음색 들어보기(되풀이)가 울리고 있으면 멈추고 곡을 재생 · 452번: 시연 소리를 만드는 중이어도(뒤늦게 곡 위에 울렸음)
   nsStop();   // 310번: 음 하나 듣기도
   resumeAt = null;   // 소리를 만드는 중에 마디·스페이스바를 또 누르면 같은 소리를 두 번 만들지 않게
   if (noBars()) { stop(true); $('nowText').innerHTML = '<b>재생할 마디가 없습니다</b>'; return; }
@@ -12358,17 +12385,18 @@ async function play(offset = 0) {
   rampBegin(!rampReset, offset); rampReset = false;   // 일시정지·마디 누르기로 이어 재생하면 지금 빠르기 단계 그대로, 정지 뒤에는 처음 %부터
   // 앞의 재생이 정지·새 재생으로 끊기면(AbortError) 그 실패는 무시한다: 마디를 눌러 처음부터 만든 뒤 그 마디로 옮길 때
   // 앞 재생의 실패가 늦게 와서 '재생 버튼을 한 번 더 눌러 주세요'가 뜨고 재생 표시가 꺼지던 문제
-  const tok = ++playTok;
+  const tok = ++playTok; playAt = offset;
   const go = () => { if (tok !== playTok) return; try { audio.currentTime = offset; } catch (e) {} const p = audio.play(); if (p && p.catch) p.catch(err => { if (tok !== playTok || (err && err.name === 'AbortError')) return; state.playing = false; setPlayIcon(false); tick.html = null; $('nowText').innerHTML = '<b>재생 버튼을 한 번 더 눌러 주세요</b>'; }); };
   if (audio.readyState >= 1) go(); else audio.addEventListener('loadedmetadata', go, { once: true });
   state.playing = true; setPlayIcon(true); tick();
-  if (pendingBar != null) { const n = pendingBar; pendingBar = null; seekBar(n); }   // 만드는 동안 누른 마디로
+  if (pendingBar != null) { const n = pendingBar, ps = pendingPass; pendingBar = null; pendingPass = 0; seekBar(n, ps); }   // 만드는 동안 누른 마디로
   if (state.dirty && state.spdOnly) bgBuild(0);
 }
+audio.addEventListener('timeupdate', () => { if (document.hidden && state.playing && !swapping && rampOn()) rampTick(audio.currentTime || 0); });   // 452번: 화면이 꺼지거나 다른 앱을 보는 동안에도 '반복할 때마다 빠르게'(화면 그리기가 멈춰 바퀴를 못 셌음)
 audio.addEventListener('ended', () => { if (!audio.loop && state.playing && audio.src === state.rendered?.url) stop(); });   // 아이폰용 무음 깨우기 소리가 끝날 때 '소리를 만드는 중'이 '정지'로 바뀌던 문제
 // 일시정지: 재생 단추·스페이스바·아래 작은 막대로 멈추면 그 자리를 기억해 두었다가 다시 누르면 이어서 재생한다.
 // 정지(⏹) 단추, 끝까지 재생, 다른 악보 올리기는 처음으로. 연주 중에 설정을 바꿔도 일시정지로 보고 바뀐 소리로 그 마디부터 이어서
-let resumeAt = null;   // { t: 소리 안의 시각(초), n: 마디 번호 }
+let resumeAt = null;   // { t: 소리 안의 시각(초), n: 마디 번호, pass: 그 마디의 몇 번째 차례(0부터 — 도돌이) }
 function pause() {
   if (!state.playing) return;
   ED.playOne = null;   // 449번: [▶ 이 마디]를 듣다가 멈추면 그 표시도 지움 — 남아 있어 다음에 처음부터 재생하면 그 마디 끝에서 저절로 멈췄음
@@ -12376,15 +12404,24 @@ function pause() {
   try { audio.pause(); } catch (e) {}
   cancelAnimationFrame(raf);
   state.playing = false; setPlayIcon(false);
-  resumeAt = { t, n }; msSync();   // 353번: 잠금 화면 '일시정지'(resumeAt을 정한 뒤)
+  resumeAt = { t, n, pass: passAtT(n, t) }; msSync();   // 353번: 잠금 화면 '일시정지'(resumeAt을 정한 뒤)
   tick.html = null; $('nowText').innerHTML = n != null ? `<b>일시정지</b> · <span class="num">${n}</span>마디 <span style="color:var(--muted)">(다시 누르면 이어서)</span>` : '<b>일시정지</b>';
+}
+// 452번: 그 시각의 마디가 도돌이의 몇 번째 차례인지 — 두 번째 차례에서 멈추고 설정을 바꾼 뒤 이어 들으면 첫 번째로 돌아가던 것
+function passAtT(n, t) { const r = state.rendered; let c = -1; if (r && n != null) for (const b of r.plan.barTimes) { if (b.abs > t + 0.01) break; if (b.number === n) c++; } return Math.max(0, c); }
+function barPass(plan, n, pass) { const l = plan.barTimes.filter(b => b.number === n); return l[Math.min(pass || 0, l.length - 1)] || null; }
+// 지금 자리(초): 재생 중이면 그 시각, 일시정지면 멈춘 자리(그사이 소리를 새로 만들었으면 그 마디), 정지면 처음
+function nowT() {
+  if (state.playing) return audio.currentTime || 0;
+  const r = resumeAt; if (!r) return 0; if (r.t > 0) return r.t;
+  const b = r.n != null && state.rendered ? barPass(state.rendered.plan, r.n, r.pass) : null; return b ? b.abs : 0;
 }
 function resume() {
   const r = resumeAt; resumeAt = null;
   if (!r) return play(0);
   if (fresh() && r.t > 0) return play(Math.max(0, r.t - 0.05));
   // 그사이 소리가 바뀌었으면(속도·악기 등) 새로 만든 뒤 그 마디부터
-  if (r.n != null) pendingBar = r.n;
+  if (r.n != null) { pendingBar = r.n; pendingPass = r.pass || 0; }
   return play(0);
 }
 // 449번: 재생을 그만둠 — 재생 중이면 일시정지, 소리를 만드는 중이면 다 만들어도 시작하지 않게(연주모드를 나가거나 넘기는 방법을 바꿀 때)
@@ -12435,9 +12472,10 @@ if ('mediaSession' in navigator) {
 }
 function stop(silent) {
   if (!silent) { ED.playOne = null; resumeAt = null; rampReset = true; if (building || preWait) cancelPlay = true; }
-  try { audio.pause(); } catch (e) {}
+  try { audio.pause(); if (!silent && audio.readyState >= 1 && audio.currentTime) audio.currentTime = 0; } catch (e) {}   // 452번: 정지는 처음으로 — 진행 막대도(아래). 전에는 멈춘 자리에 남아 ⏪⏩가 거기서부터 옮겼음
   cancelAnimationFrame(raf);
   state.playing = false; setPlayIcon(false);
+  if (!silent && !trackDrag) { $('trackFill').style.width = $('trackKnob').style.left = '0%'; tick.w = null; $('track').setAttribute('aria-valuenow', '0'); }
   if (!silent) { svShow(-1); svNotesClear(); tick.html = null; lastNow = null; $('nowText').innerHTML = '<b>정지</b>'; rehCur(null); document.querySelectorAll('.b.now').forEach(e => e.classList.remove('now')); }   // lastNow도 지워야 같은 마디부터 다시 재생할 때 노란 표시가 나온다
 }
 // 반복할 때마다 빠르게: 소리는 연습 속도로 한 번 만들고, 재생 빠르기(playbackRate, 음 높이는 그대로)를 반복마다 올린다
@@ -12504,7 +12542,7 @@ document.addEventListener('keydown', ev => {
   togglePlay();
 });
 // 진행 막대를 누르거나 끌어서 재생 위치 옮기기. 끄는 동안 막대 위에 '23마디 · 1:05'를 보여 주고, 손을 떼면 그 자리부터 재생
-let trackDrag = null;
+var trackDrag = null;   // 452번: stop()이 시작하는 중에도 봄(113번 — 선언 전 접근)
 function barAtT(plan, t) { const bt = plan.barTimes; let k = -1; for (let i = 0; i < bt.length; i++) { if (bt[i].abs <= t + 0.01) k = i; else break; } return k >= 0 ? bt[k] : null; }
 function trackFrac(ev) { const r = $('track').getBoundingClientRect(); return r.width > 0 ? Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) : 0; }
 function trackShow(f, snap) {
@@ -12532,7 +12570,7 @@ function trackEnd(apply) {
   // 설정이 바뀌어 소리를 다시 만들어야 하면: 만든 뒤 고른 마디로 (처음이면 같은 비율 자리로)
   unlockAudio();
   const b = r ? barAtT(r.plan, d.f * r.plan.total) : null;
-  if (b) { pendingBar = b.number; play(0); }
+  if (b) { pendingBar = b.number; pendingPass = passAtT(b.number, b.abs); play(0); }
   else play(0).then(() => { if (state.rendered && state.playing && d.f > 0) play(d.f * state.rendered.plan.total); });
 }
 $('track').addEventListener('pointerdown', ev => {
@@ -12544,7 +12582,7 @@ $('track').addEventListener('pointerdown', ev => {
 function trackMove(ev) { const f = trackFrac(ev), m = rehSnap(f, ev); trackDrag.f = m ? m.f : f; trackDrag.snap = m; trackShow(trackDrag.f, m); }
 $('track').addEventListener('pointermove', ev => { if (!trackDrag || ev.pointerId !== trackDrag.id) return; trackMove(ev); });
 $('track').addEventListener('pointerup', ev => { if (trackDrag && ev.pointerId === trackDrag.id) trackEnd(true); });
-$('track').addEventListener('pointercancel', () => { trackEnd(false); tick.w = null; if (!state.playing) { const r = state.rendered, f = r ? Math.min(1, (audio.currentTime || 0) / r.plan.total) : 0; const w = (f * 100).toFixed(1) + '%'; $('trackFill').style.width = w; $('trackKnob').style.left = w; } });
+$('track').addEventListener('pointercancel', () => { trackEnd(false); tick.w = null; if (!state.playing) { const r = state.rendered, f = r ? Math.min(1, nowT() / r.plan.total) : 0; const w = (f * 100).toFixed(1) + '%'; $('trackFill').style.width = w; $('trackKnob').style.left = w; } });
 const JUMP_PRE = 0.05;   // 마디로 옮길 때 첫 음이 잘리지 않게 그만큼 앞에서 시작(209번: 지금 마디를 셀 때도 더함)
 // 키보드: ←·→ 한 마디씩, Home 처음, End 마지막 마디
 $('track').addEventListener('keydown', ev => {
@@ -12552,7 +12590,7 @@ $('track').addEventListener('keydown', ev => {
   ev.preventDefault();
   if (building || preWait || !fresh()) return;
   const { plan } = state.rendered, bt = plan.barTimes; if (!bt.length) return;
-  const cur = barAtT(plan, (audio.currentTime || 0) + JUMP_PRE + 0.01), i = cur ? bt.indexOf(cur) : -1;   // 마디로 옮길 때 0.05초 앞에서 시작하므로 그만큼 더해 지금 마디를 센다(209번)
+  const cur = barAtT(plan, nowT() + JUMP_PRE + 0.01), i = cur ? bt.indexOf(cur) : -1;   // 마디로 옮길 때 0.05초 앞에서 시작하므로 그만큼 더해 지금 마디를 센다(209번)
   const j = ev.key === 'Home' ? 0 : ev.key === 'End' ? bt.length - 1 : Math.max(0, Math.min(bt.length - 1, i + (ev.key === 'ArrowRight' ? 1 : -1)));
   play(ev.key === 'Home' ? 0 : Math.max(0, bt[j].abs - JUMP_PRE));
 });
@@ -12564,11 +12602,12 @@ function jumpBars(dir) {
   if (building || preWait || !state.bars.length) return;
   ED.playOne = null;
   const n = Math.max(1, Math.min(999, Math.round(+$('jumpN').value) || 1));
-  if (!fresh() || !state.rendered) { const b = Math.max(1, Math.min(lastBar(), (+$('from').value || 1) + dir * n)); playFromBar(b); return; }
+  // 452번: 멈춘 뒤 설정을 바꿔 소리를 새로 만들어야 할 때는 멈춘 마디에서(전에는 연주 범위 첫 마디에서) n마디, 연주 범위 안으로만(전에는 범위 앞으로 나가면 고른 구간이 지워졌음)
+  if (!fresh() || !state.rendered) { const lo = +$('from').value || 1, hi = +$('to').value || lastBar(), at = resumeAt && resumeAt.n != null ? resumeAt.n : state.playing && lastNow != null ? lastNow : lo; playFromBar(Math.max(lo, Math.min(hi, at + dir * n))); return; }
   const { plan } = state.rendered, bt = plan.barTimes; if (!bt.length) return;
   // 지금 마디: 마디로 옮길 때 0.05초(JUMP_PRE) 앞에서 시작하므로 그만큼 더해 센다. 예전에는 바로 앞 마디로 세어 두 번째부터 n-1마디씩만 옮겨졌다
   // (미락흘 가야금 67마디 제보 '마디 점프가 잘 안 됨', 209번)
-  const cur = barAtT(plan, (audio.currentTime || 0) + JUMP_PRE + 0.01), i = cur ? bt.indexOf(cur) : 0;
+  const cur = barAtT(plan, nowT() + JUMP_PRE + 0.01), i = cur ? bt.indexOf(cur) : 0;
   const j = Math.max(0, Math.min(bt.length - 1, i + dir * n));
   play(j === 0 && dir < 0 ? 0 : Math.max(0, bt[j].abs - JUMP_PRE));
 }
@@ -12774,15 +12813,17 @@ function recGoBar(k) {
 }
 function playFromBar(n, one) {
   if (!one) ED.playOne = null;
+  // 452번: 연주 순서에 없는 마디(순서를 직접 고쳐 뺀 마디, 도돌이표를 끄면 건너뛰는 1번 괄호)는 까닭을 알림 — 전에는 아무 일도 없거나 처음부터 재생됐음
+  if (!(state.manualOrder || playbackOrder(state.bars, { repeats: $('optRepeat').checked })).some(k => state.bars[k] && state.bars[k].number === n)) { if (state.bars.some(b => b.number === n)) showMsg(`${n}마디는 지금 연주 순서에 없어 재생하지 않습니다. [연주] 칸의 '연주 순서'${state.manualOrder ? '' : '나 도돌이표 반복'}를 바꾸면 들을 수 있습니다.`); return; }
   const to = +$('to').value;
   if (n < +$('from').value || n > to) { $('from').value = n; $('to').value = lastBar(); changed(); updateOut(); if (saveLinked) syncSaveFromPlay(); scheduleAutoSave(); }
   if (tempoBlocked()) return;
-  if (building || preWait) { pendingBar = n; if (cancelPlay) play(0); return; }   // 453번: 소리를 만드는 중에 멈췄다가 마디를 누르면(또는 연주모드에서 [재생]) 그 마디부터 재생 — 예전엔 다 만들고도 시작하지 않았음
+  if (building || preWait) { pendingBar = n; pendingPass = 0; if (cancelPlay) play(0); return; }   // 453번: 소리를 만드는 중에 멈췄다가 마디를 누르면(또는 연주모드에서 [재생]) 그 마디부터 재생 — 예전엔 다 만들고도 시작하지 않았음
   if (!fresh()) { unlockAudio(); play(0).then(() => { if (state.rendered && state.playing) seekBar(n); }); return; }
   seekBar(n);
 }
-function seekBar(n) {
-  const bt = state.rendered.plan.barTimes.find(b => b.number === n);
+function seekBar(n, pass) {
+  const bt = barPass(state.rendered.plan, n, pass);
   if (bt) play(Math.max(0, bt.abs - 0.05));
 }
 
@@ -12855,8 +12896,8 @@ $('sFrom').addEventListener('change', () => { saveEdited = 'from'; }, true); $('
 function saveOpts() {
   if (!state.bars.length) return { from: +$('sFrom').value || 1, to: +$('sTo').value || 1, repeats: $('sRepeat').checked, countIn: $('sCount').checked, metronome: $('sMetro').checked, restCount: $('sRest').value, dyn: $('sDyn').checked, speed: Math.max(50, Math.min(150, +$('sSpeed').value || 100)) };
   const [f, t] = fixRange($('sFrom').value, $('sTo').value, saveEdited); saveEdited = null;
-  $('sFrom').value = f; $('sTo').value = t;
-  const sp = Math.max(50, Math.min(150, +$('sSpeed').value || 100)); $('sSpeed').value = sp;
+  if (!typing('sFrom', 'sTo')) { $('sFrom').value = f; $('sTo').value = t; }
+  const sp = Math.max(50, Math.min(150, +$('sSpeed').value || 100)); if (!typing('sSpeed')) $('sSpeed').value = sp;   // 452번: 치는 중(typing)에는 고쳐 쓰지 않음
   return { from: f, to: t, repeats: $('sRepeat').checked, countIn: $('sCount').checked, metronome: $('sMetro').checked, restCount: $('sRest').value, dyn: $('sDyn').checked, speed: sp };
 }
 function saveSummary() {
@@ -12877,7 +12918,7 @@ document.addEventListener('click', ev => { const b = ev.target && ev.target.clos
 // 348번(화면 ④): 휴대폰·태블릿 연주 막대 서랍 — 누르거나 위로 밀면 연습 번호·구간·구간 반복·마디 이동을 폄(이 기기에 기억 hapju-dockmore)
 const DOCKMORE = { y: null, moved: false };
 function dockMoreSync() {
-  rangeAllSync();
+  rangeAllSync(); $('dockLoop').setAttribute('aria-pressed', String($('optLoop').checked));   // 452번: 저장한 설정을 불러와 구간 반복이 바뀌어도 단추 모양을 맞춤
   const lab = $('dockMoreLab'); if (!lab) return; const open = $('dock').classList.contains('dm-open'), loop = $('optLoop').checked;
   const mm = typeof mineMuted === 'function' && state.score && mineMuted();
   lab.textContent = open ? '접기' : loop ? `${mm ? '🎧 반주만 · ' : ''}⟲ ${$('from').value === $('to').value ? $('from').value : $('from').value + '~' + $('to').value}마디 반복 중` : mm ? '🎧 반주만 듣는 중 · 구간 · 마디 이동' : '구간 · 마디 이동 · 연습 번호';
@@ -12907,10 +12948,11 @@ function dockMetroSync() {   // 시작 때 불릴 수 있어 전역 const를 쓰
   $('dmtOn').setAttribute('aria-pressed', String(on)); $('dmtOn').textContent = on ? '켜짐' : '꺼짐';
   for (const x of pop.querySelectorAll('[data-div]')) x.setAttribute('aria-pressed', String(x.dataset.div === dv));
   for (const x of pop.querySelectorAll('[data-vol]')) x.setAttribute('aria-pressed', String(+x.dataset.vol === vol));
-  // '박마다'의 박 = 지금 마디 빠르기 구간의 기준 음표(12/8 곡의 점4분음표 등)
+  // '박마다'의 박 = 지금 마디 빠르기 구간의 기준 음표(12/8 곡의 점4분음표 등). 452번: 박자표와 맞지 않으면 박자표의 박(beatUnit — 4/4에 ♩.이면 4분음표)
   let hint = '';
   try { const rows = [...state.tempoRows].sort((a, c) => a.start - c.start), n = +$('from').value || 1, r = rows.filter(x => x.start <= n).pop() || rows[0];
-    if (r && UNIT_WORD[r.unit]) hint = `박 = 빠르기 표의 기준 음표(${rows.length > 1 ? n + '마디: ' : ''}${UNIT_WORD[r.unit]}). 마디 첫 박은 강하게, 박이 아닌 분박은 작게 칩니다`; } catch (e) {}
+    if (r && UNIT_WORD[r.unit]) { const bar = state.bars.find(x => x.number === n), u = UNIT_FRAC[r.unit], v = beatUnit(u, bar && bar.timesig), w = v === u ? '' : { 0.25: '4분음표', 0.375: '점4분음표' }[v] || '', at = rows.length > 1 ? n + '마디: ' : '';
+      hint = (w ? `박 = 박자표의 박(${at}${bar.timesig.join('/')} → ${w})` : `박 = 빠르기 표의 기준 음표(${at}${UNIT_WORD[r.unit]})`) + '. 마디 첫 박은 강하게, 박이 아닌 분박은 작게 칩니다'; } } catch (e) {}
   $('dmtHint').textContent = hint;
 }
 function dockMetroBuild() {
@@ -13084,7 +13126,7 @@ window.addEventListener('storage', ev => {
 });
 function scheduleAutoSave() {
   if (!prefs.autoSave || setRestoring || !settingsKey()) return;
-  clearTimeout(setTimer); setTimer = setTimeout(() => { setTimer = 0; if (!loadingNew) writeSettings(false); }, 700);   // 362번: 새 악보를 읽는 동안에는 쓰지 않음(아래 autoSaveFlush)
+  clearTimeout(setTimer); setTimer = setTimeout(() => { setTimer = 0; if (typing() && performance.now() - INPUT.t < 4000) { scheduleAutoSave(); return; } if (!loadingNew) writeSettings(false); }, 700);   // 362번: 새 악보를 읽는 동안에는 쓰지 않음(아래 autoSaveFlush)
 }
 // 362번: 곡을 바꾸기 직전 0.7초 안에 미룬 자동 저장이 남아 있으면, 새 악보를 읽는 사이에 그 저장이 새 곡 이름으로 예시 장단 값(1~8마디)을 써
 // 새 곡의 재생 범위가 1~8로 굳고 그 곡에 저장해 둔 설정이 사라졌다 → 앞 악보를 지우기 전에 남은 저장을 앞 악보 값으로 바로 끝냄
@@ -14856,6 +14898,12 @@ function clearScoreUi() {
   try { ghOfferHide(); } catch (e) {}
 }
 let loadingNew = false;   // 새 악보를 읽는 동안: 앞 악보를 지워도 첫 화면으로 돌아가지 않게
+// 452번: 처음 여는 곡에 앞 곡의 연습 속도·구간 반복·빠르게·도돌이 끄기·rit.·accel. 끝 빠르기·따로 정한 음원 저장 범위가 남지 않게
+// (60%로 연습하다 새 곡을 열면 새 곡도 60%로 끝없이 되풀이했음). 저장한 설정이 있는 곡은 뒤에서 그 값으로. 카운트인·메트로놈·소리 다듬기는 쓰는 사람의 버릇이라 예전처럼 그대로
+function songPlayReset() {
+  $('speed').value = 100; $('speedVal').textContent = '100%'; $('optLoop').checked = $('optRamp').checked = false; $('rampSet').hidden = true; audio.loop = false;
+  $('optRepeat').checked = true; $('ritF').value = 80; $('accF').value = 120; saveLinked = true; $('saveDiff').open = false; dockMoreSync();
+}
 function resetEmpty(text, quiet) {
   autoSaveFlush();   // 362번: 앞 악보 값으로(지우기 전에)
   if (typeof LIB !== 'undefined' && LIB && !LIB.pending) libLeave();   // 398·399번: 다른 악보를 열면 보관함 곡이 아님(남은 저장은 앞 곡 것으로 끝냄)
@@ -14866,7 +14914,7 @@ function resetEmpty(text, quiet) {
   if (typeof openLines !== 'undefined') openLines.clear();   // 새 악보: 펼친 줄 기억 지우기
   state.tempoRows = [{ start: 1, unit: 'dq', bpm: 84, text: '' }];
   state.lineCfg = { p: { role: 'perc', R: '따', L: '궁', vol: 1, inst: 'gayageum', oct: 0, pitched: false } };
-  $('from').value = 1; $('to').value = lastBar(); if (saveLinked) syncSaveFromPlay();
+  $('from').value = 1; $('to').value = lastBar(); songPlayReset(); syncSaveFromPlay();
   showExampleLine();
   $('fileName').textContent = text ? text + ' 예시 장단으로 돌아왔습니다.' : '총보를 아직 추가하지 않았습니다.';
   $('fileInfo').textContent = '총보 PDF(또는 MusicXML) 하나를 이 상자에 끌어다 놓거나 버튼으로 고르세요. 새 총보를 올리면 지금 연 악보를 닫고 새 총보를 엽니다.';
@@ -15777,6 +15825,7 @@ function buildMidi(lines = exportLines()) {
   const shift = (soundOpts().transpose || 0), expr = soundOpts().expr;   // 300번: 악센트는 '악센트·점점 살리기'를 켰을 때만 세게
   const open = lines.map(() => new Map());   // 붙임줄로 이을 음: midi → 음
   const skip = timeOnlySkip(order), ps = pfPasses(order);   // 441번: '2nd time only' 줄은 재생처럼 그 차례에만
+  const buk = bukRefOf(state.bars, currentSounds(), currentMelodic());
   order.forEach((bi, oi) => {
     const b = state.bars[bi], L = Math.round(b.barLen.v * W);
     const q = quarterBpm(rowAt(b.number)); if (q !== lastQ) { meta.push([tick, 'tempo', Math.round(60e6 / q)]); lastQ = q; }
@@ -15790,11 +15839,16 @@ function buildMidi(lines = exportLines()) {
           const dur = Math.max(1, Math.round((e.sus || e.dur).v * W));
           for (const m of ms) {
             const prev = open[li].get(m);
-            if (e.tie && prev && Math.abs(prev.end - t0) < 3) { prev.end = t0 + dur; continue; }   // 이을 앞 음이 없으면 새 음으로
+            if (e.tie && (!e.tieTimes || e.tieTimes.includes(ps[oi])) && prev && Math.abs(prev.end - t0) < 3) { prev.end = t0 + dur; continue; }   // 이을 앞 음이 없으면 새 음으로 · 452번: 그 차례에만 잇는 붙임줄(MusicXML time-only)은 재생처럼
+            // 452번: 두 성부가 같은 음을 함께 치거나 앞 음이 아직 울리는데 같은 음을 또 치면, 한 채널에서 앞 음 끄기가 뒤 음까지 끊었음 → 함께 친 것은 한 음(긴 쪽), 겹친 앞 음은 뒤 음 앞에서 끝냄
+            if (prev && prev.start === t0) { prev.end = Math.max(prev.end, t0 + dur); continue; }
+            if (prev && prev.end > t0 && prev.start < t0) prev.end = t0;
             const nt = { start: t0, end: t0 + dur, m, v: expr && e.accent ? 112 : 80 }; tracks[li].push(nt); open[li].set(m, nt);
           }
-        } else if (ln.c.role === 'perc' && !e.tie) {
-          const key = e.snd || ln.c[e.voice === 'L' ? 'L' : 'R'], m = GM_DRUM[key]; if (!m || key === 'off') continue;   // e.snd: 마디별로 바꾼 소리(210번) · 443번: 이 거르기가 주석 안에 들어가 있어 소리를 끈 성부('소리 없음')도 0번 음으로 나갔음
+        } else if (!e.tie) {   // 452번: 선율 줄에 섞인 타악 음(높이 없는 음)도 재생처럼 타악 채널로(전에는 타악 줄만)
+          let key = e.snd || ln.c[e.voice === 'L' ? 'L' : 'R']; if (key === '꽹과리' && e.xh) key = '꽹과리막음';   // 452번: X 머리는 재생처럼 막음, 모듬북처럼 두 성부 모두 북이면 오선 자리로 고른 북
+          if (!e.snd && buk.ref[e.line] != null && e.pos != null) key = ln.c[buk.ref[e.line] - e.pos >= 2 ? 'R' : 'L'];
+          const m = GM_DRUM[key]; if (!m || key === 'off') continue;   // e.snd: 마디별로 바꾼 소리(210번) · 443번: 이 거르기가 주석 안에 들어가 있어 소리를 끈 성부('소리 없음')도 0번 음으로 나갔음
           const dur = Math.max(30, Math.min(Math.round(e.dur.v * W), TPQ));
           tracks[li].push({ start: t0, end: t0 + dur, m, v: expr && e.accent ? 115 : key === '꽹과리막음' ? 60 : 84, drum: true });
         }
@@ -15828,7 +15882,7 @@ function buildMidi(lines = exportLines()) {
     const evs = [[0, [0xff, 0x03, ...vlq(name.length), ...name]]];
     if (!perc) evs.push([0, [0xc0 | c, prog(ln)]]);
     evs.push([0, [0xb0 | c, 7, vol(ln)]]);
-    for (const n of tracks[li]) { evs.push([n.start, [0x90 | c, n.m, n.v], 1]); evs.push([n.end, [0x80 | c, n.m, 0], 0]); }
+    for (const n of tracks[li]) { const h = n.drum ? 9 : c; evs.push([n.start, [0x90 | h, n.m, n.v], 1]); evs.push([n.end, [0x80 | h, n.m, 0], 0]); }
     file = file.concat(chunk('MTrk', trackBytes(evs)));
   });
   return new Uint8Array(file);
@@ -17712,7 +17766,7 @@ async function demoRender(kind, id) {
 }
 async function tonePreview(kind, id, btn) {
   if (demoBtn === btn && demoAudio) { demoStop(); return; }
-  demoStop(); if (state.playing) pause();
+  demoStop(); playHalt();   // 452번: 곡 소리를 만드는 중에 누르면 다 만든 뒤 시연 위에 곡이 함께 울리던 것
   const tok = ++demoTok; demoBtn = btn; demoWhat = [kind, id]; btn.disabled = true; btn.textContent = '만드는 중…';
   let buf = null;
   try { buf = await demoRender(kind, id); } catch (e) { console.error('들어보기', e); }

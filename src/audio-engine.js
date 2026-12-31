@@ -170,6 +170,21 @@ function humanRnd(bi, t, line, voice) {
 export const UNIT_FRAC = { q: 1 / 4, dq: 3 / 8, e: 1 / 8, h: 1 / 2 };
 export const DEFAULT_BPM = 80;
 
+const BUKS = new Set(['북', '북녹음', '북짧게']);
+// 452번: 세는 박(온음표의 몇 배) — 빠르기 표의 기준 음표 u. 다만 박자표 ts와 맞지 않으면 박자표의 박으로: ♩. 빠르기가 이어지는 4/4·5/4·6/4는 4분음표(월광 파트보 9~22마디, 소나기 총보 279마디~, 달빛항해 총보 9마디~),
+// ♩로 빠르기가 적힌 6/8·12/8은 점4분음표(달빛항해 자진모리 89마디~). 전에는 4/4를 마디마다 세 번, 12/8을 여섯 번 쳐 박과 어긋나게 들렸음. 5/8·7/8·10/8은 그대로
+export function beatUnit(u, ts) { const n = ts ? +ts[0] : 0, d = ts ? +ts[1] : 0; return d === 4 && u === 3 / 8 ? 1 / 4 : d === 8 && n > 0 && n % 3 === 0 && u === 1 / 4 ? 3 / 8 : u; }
+// 줄마다 기본 북 자리(가장 많이 친 오선 자리). MIDI 내보내기도 같은 북을 고르게 함께 씀(452번)
+export function bukRefOf(bars, sounds, melodic) {
+  const ref = {}, keyOf = (line, v) => (line != null ? sounds[line + ':' + v] : undefined) ?? sounds[v];
+  for (const b of bars) for (const e of b.events) {
+    if (e.line == null || e.pos == null || e.tie || e.snd || (melodic && melodic[e.line] && e.midis)) continue;   // 다른 악기로 바꾼 음(210번)은 기본 북 자리 세기에서 뺌
+    if (!(BUKS.has(keyOf(e.line, 'R')) && BUKS.has(keyOf(e.line, 'L')))) continue;
+    const c = ref[e.line] || (ref[e.line] = {}); c[e.pos] = (c[e.pos] || 0) + 1;
+  }
+  for (const l of Object.keys(ref)) { const c = ref[l]; ref[l] = +Object.keys(c).reduce((a, b) => c[b] > c[a] ? b : a); }
+  return { ref, keyOf };
+}
 // bars: 해석 결과, order: 연주 순서 (bars 인덱스), opts: {tempoRows, speed, sounds:{R,L}, countIn, metronome, custom}
 export function renderPlan(bars, order, opts) {
   const rows = [...opts.tempoRows].sort((a, b) => a.start - b.start);
@@ -179,13 +194,17 @@ export function renderPlan(bars, order, opts) {
   const marks = []; // 악보 보기 음표 표시용(소리에는 쓰지 않음): { t, e: 끝(초), bi, line, x(악보 위 머리 가로 자리), ev(그 음 — 인식 악보에서 같은 음 찾기) } — 붙임줄로 이어진 머리도 따로
   const notes = []; // 선율 악기 음 (melody-engine.mixNotes로 합성)
   const lastOf = new Map();   // 줄|음높이 → 그 음을 마지막으로 낸 음 (붙임줄로 이을 앞 음 찾기)
+  const struck = new Map(), rolls = [];   // 452번: 줄|음높이 → 마지막으로 친 때 { t, n }(두 성부가 같은 음을 함께 칠 때), 타악 굴림(늘임표에서 늘일 것)
   const barTimes = [];
   let cur = 0.3;
+  const beatOf = b => beatUnit(UNIT_FRAC[rowFor(b.number).unit], b.timesig);
   if (opts.countIn && order.length) {
-    const b = bars[order[0]], s = spw(b.number), unit = UNIT_FRAC[rowFor(b.number).unit];
-    const beats = Math.max(1, Math.round(b.barLen.v / unit));
-    for (let k = 0; k < beats; k++) hits.push([cur + k * unit * s, k === 0 ? '클릭강' : '클릭', 0.9]);
-    cur += beats * unit * s;
+    // 카운트인은 박자표 한 마디. 452번: 못갖춘마디로 시작하면 모자란 박만큼(절반이 안 되면 한 마디 더) 세어 제 박에 들어오게 — 전에는 못갖춘마디 길이만(한 박이면 '똑' 한 번) 셌고,
+    // 자유 박으로 길게 읽은 마디(월광 1마디)는 열한 번까지 셌음
+    const b = bars[order[0]], s = spw(b.number), L0 = b.barLen.v, ts = b.timesig, T = ts && +ts[0] > 0 && +ts[1] > 0 ? ts[0] / ts[1] : L0;
+    const C = L0 > T - 1e-6 ? T : T - L0 >= T / 2 - 1e-6 ? T - L0 : 2 * T - L0, unit = beatOf(b);
+    for (let a = 0; a < C - 1e-6; a += T) for (let k = 0; k * unit < T - 1e-6 && a + k * unit < C - 1e-6; k++) hits.push([cur + (a + k * unit) * s, k === 0 ? '클릭강' : '클릭', 0.9]);
+    cur += C * s;
   }
   const t0 = cur;
   const tempoItems = opts.tempo && opts.tempo.length ? opts.tempo : null;
@@ -197,7 +216,7 @@ export function renderPlan(bars, order, opts) {
     if (!tempoItems && !xt) return w => w * s;
     const N = 32, cum = new Float64Array(N + 1);
     for (let k = 0; k < N; k++) cum[k + 1] = cum[k] + (L / N) * s / ((tempoItems ? tempoFactorAt(tempoItems, bi + (k + 0.5) / N, resets, ritF, accF) : 1) * (xt ? tempoFactorAt(xt, bi + (k + 0.5) / N, [], ritF, accF) : 1));
-    return w => { const x = Math.max(0, Math.min(N, w / L * N)), k = Math.min(N - 1, Math.floor(x)); return cum[k] + (cum[k + 1] - cum[k]) * (x - k); };
+    return w => { const x = Math.max(0, w / L * N), k = Math.min(N - 1, Math.floor(x)); return cum[k] + (cum[k + 1] - cum[k]) * (x - k); };   // 452번: 마디 끝을 넘은 음(길이를 길게 읽은 마디)도 그 뒤로 이어 셈 — 전에는 rit. 있는 곡에서 모두 마디 끝 한 점에 몰렸음
   };
   // 300번(사용자 12-08: 악센트·점점 크게/작게가 이상하게 들림 → 플랫하게): opts.expr이 참일 때만 악센트(>)를 세게·꺾쇠(< >)·cresc.·dim.을 살린다.
   // 아니면 악센트 음도 보통 음처럼, 셈여림은 적힌 글자(p·mf·f 등)만 — 다음 글자까지 같은 크기
@@ -217,14 +236,7 @@ export function renderPlan(bars, order, opts) {
   };
   // 모듬북처럼 두 성부 모두 북 소리인 줄: 성부보다 오선 위 자리(ev.pos)로 북을 고른다 (자리마다 다른 북)
   //  가장 많이 친 자리 = 기본 북(아랫성부 소리), 그보다 위로 갈수록 높은 북(2칸 위부터 윗성부 소리), 아래로 가면 더 낮게
-  const BUKS = new Set(['북', '북녹음', '북짧게']), bukRef = {};
-  const keyOf = (line, v) => (line != null ? opts.sounds[line + ':' + v] : undefined) ?? opts.sounds[v];
-  for (const b of bars) for (const e of b.events) {
-    if (e.line == null || e.pos == null || e.tie || e.snd || (opts.melodic && opts.melodic[e.line] && e.midis)) continue;   // 다른 악기로 바꾼 음(210번)은 기본 북 자리 세기에서 뺌
-    if (!(BUKS.has(keyOf(e.line, 'R')) && BUKS.has(keyOf(e.line, 'L')))) continue;
-    const c = bukRef[e.line] || (bukRef[e.line] = {}); c[e.pos] = (c[e.pos] || 0) + 1;
-  }
-  for (const l of Object.keys(bukRef)) { const c = bukRef[l]; bukRef[l] = +Object.keys(c).reduce((a, b) => c[b] > c[a] ? b : a); }
+  const { ref: bukRef, keyOf } = bukRefOf(bars, opts.sounds, opts.melodic);
   // 꽹과리 막음: 꽹과리 소리로 치는 줄의 X 머리 음표는 성부와 상관없이 막음 소리(사용자 규칙, 143번).
   // 예전에는 윗성부의 X만, 그리고 윗성부를 거의 다 X로 적은 악보는 막음으로 치지 않았다 → 연변목가 꽹과리 73마디(아랫성부 X)가 열린 소리로 났음
   let hum = 12345;   // 사람이 치는 것처럼 세기·때를 조금씩 흔든다 (늘 같은 결과가 나오게 정해진 난수)
@@ -255,8 +267,7 @@ export function renderPlan(bars, order, opts) {
     const clk = fIn.length ? w => clk0(w) + fExtra * fIn.filter(t => t < w - 1e-9).length : clk0;
     barTimes.push({ t: cur - t0, abs: cur, idx: bi, number: b.number, rest: restInfo[k] });
     if (opts.restCount && opts.restCount !== 'off' && restInfo[k]) {
-      const u = rowFor(b.number).unit, unit = UNIT_FRAC[u];
-      const sub = opts.restCount === 'sub' ? ({ q: 1 / 8, dq: 1 / 8, h: 1 / 4, e: 1 / 16 }[u] || unit / 2) : unit;
+      const unit = beatOf(b), sub = opts.restCount === 'sub' ? ({ 0.25: 1 / 8, 0.375: 1 / 8, 0.5: 1 / 4, 0.125: 1 / 16 }[unit] || unit / 2) : unit;
       for (let x = 0, j = 0; x < L - 1e-9; x += sub, j++) {
         const onBeat = Math.abs(x / unit - Math.round(x / unit)) < 1e-6;
         const key = j === 0 ? '쉼박강' : onBeat ? '쉼박' : '쉼분박';
@@ -265,7 +276,7 @@ export function renderPlan(bars, order, opts) {
     }
     if (opts.metronome) {
       // 치는 단위(209번): 박마다(빠르기 표의 기준 음표, 처음 설정) · 박 + 반박 · 4분·8분·16분음표마다. 마디 첫 박 강하게, 박이 아닌 분박은 작게
-      const unit = UNIT_FRAC[rowFor(b.number).unit], dv = opts.metroDiv || 'beat';
+      const unit = beatOf(b), dv = opts.metroDiv || 'beat';
       const step = { q: 1 / 4, e: 1 / 8, s: 1 / 16, beat2: unit / 2 }[dv] || unit;
       for (let x = 0, j = 0; x < L - 1e-9; x = ++j * step) {
         const onBeat = Math.abs(x / unit - Math.round(x / unit)) < 1e-6;
@@ -303,7 +314,7 @@ export function renderPlan(bars, order, opts) {
         let tsH = ts;
         if (e.ten && opts.stacc !== false) dl *= 1.06;   // 테누토: 조금 무게 있게 (길이는 원래대로 꽉)
         if (opts.human) {   // 세기 ±6%, 박 사이 음은 조금 여리게, 치는 때 ±8ms (첫 음은 그대로 두어 카운트인과 어긋나지 않게)
-          const [ha, hb] = humanRnd(bi, e.t.v, e.line, e.voice), u = UNIT_FRAC[rowFor(b.number).unit], onBeat = Math.abs(e.t.v / u - Math.round(e.t.v / u)) < 1e-6;
+          const [ha, hb] = humanRnd(bi, e.t.v, e.line, e.voice), u = beatOf(b), onBeat = Math.abs(e.t.v / u - Math.round(e.t.v / u)) < 1e-6;
           dl *= (1 + 0.06 * ha) * (onBeat || acc(e) ? 1 : 0.93);
           if (ts > t0 + 0.02) tsH = ts + 0.008 * hb;
         }
@@ -315,7 +326,17 @@ export function renderPlan(bars, order, opts) {
           dynL: e.dynL || null, dynOff: e.dynOff || 0,
           trem: !!e.roll && !e.trill, trill: e.trill && opts.trill !== false ? (e.trillInt || 2) : 0, nong: pz || mel.nong === false ? false : e.vib ? 'force' : true,   // 'force': 농현 표시(물결선, 182번) — 길이와 상관없이 농현
           graces: e.graceMidis ? e.graceMidis.map(m => m + 12 * (mel.oct || 0) + (opts.shift || 0)) : null };
-        notes.push(nt); for (const m of midis) lastOf.set(e.line + '|' + m, nt);
+        // 452번: 한 줄의 두 성부가 같은 때 같은 높이를 치면(달빛항해 해금 129~135마디, 월광 가야금 176마디) 한 번만 — 똑같은 녹음이 겹쳐 그 음만 두 배로 크고,
+        // '사람처럼'을 켜면 몇 ms 어긋나 울렁거렸음. 길이는 긴 쪽, 크기는 큰 쪽
+        if (!nt.graces && !e.gliss) for (const m of midis) {
+          const q = struck.get(e.line + '|' + m), n = q && Math.abs(q.t - ts) < 1e-4 ? q.n : null;
+          if (!n || n.trem !== nt.trem || n.trill !== nt.trill || n.inst !== nt.inst || !n.midis.includes(m)) continue;
+          if (nt.dur > n.dur + 0.02 && n.midis.length > 1) { n.midis = n.midis.filter(x => x !== m); nt.gain = Math.max(nt.gain, n.gain); continue; }   // 화음 속 한 음만 더 길면 그 음은 긴 쪽이
+          n.dur = Math.max(n.dur, nt.dur); n.gain = Math.max(n.gain, nt.gain); if (nt.nong === 'force' && n.nong !== false) n.nong = 'force';
+          nt.midis = nt.midis.filter(x => x !== m);
+        }
+        if (!nt.midis.length) continue;
+        notes.push(nt); for (const m of nt.midis) { lastOf.set(e.line + '|' + m, nt); struck.set(e.line + '|' + m, { t: ts, n: nt }); }
         // 글리산도(209번): 뜯는 악기(가야금·거문고·양금·피아노·아쟁 뜯기)는 그 줄 음계를 따라 선 끝까지 훑는다(줄을 차례로 뜯는 소리).
         // 부는·켜는 악기는 아직 미끄러지는 소리가 없어 적힌 음만
         if (e.gliss && e.gliss.steps && GLISS_PLUCK.test(nt.inst)) {
@@ -331,7 +352,7 @@ export function renderPlan(bars, order, opts) {
         }
         continue;
       }
-      if (tied(e)) continue;
+      if (tied(e) && !(e.roll && e.t.v < 1e-9 && order[k - 1] !== bi - 1)) continue;   // 452번: 앞 마디에서 이어지는 굴림은 그 마디부터 듣거나 되돌아왔을 때는 새로 굴림(전에는 다음 음까지 조용했음)
       // e.snd: 마디별로 바꾼 타악 소리(210번 — 악보 글자·구간별 소리 표·음 수정). 없으면 줄 설정(윗성부·아랫성부 소리)
       let key = e.snd || ((e.line != null ? opts.sounds[e.line + ':' + e.voice] : undefined) ?? opts.sounds[e.voice]);
       if (!key || key === 'off' || lg <= 0) continue;
@@ -348,12 +369,12 @@ export function renderPlan(bars, order, opts) {
           else { key = keyOf(e.line, 'L'); sh = Math.max(-6, Math.min(6, 2 * d)); }
         }
         // 박 머리는 그대로, 박 사이 음은 조금 여리게 + 세기 ±7%, 때 ±3ms (빠르게 몰아칠 때 기계 소리처럼 들리지 않게)
-        const u = UNIT_FRAC[rowFor(b.number).unit], onBeat = Math.abs(e.t.v / u - Math.round(e.t.v / u)) < 1e-6;
+        const u = beatOf(b), onBeat = Math.abs(e.t.v / u - Math.round(e.t.v / u)) < 1e-6;
         dl *= (onBeat || acc(e) ? 1 : 0.88) * (1 + 0.07 * rnd());
         if (!e.roll && !e.grace) ts += 0.003 * rnd();
       } else if (opts.human && !e.roll) {   // 다른 타악기도 사람처럼: 세기 ±6%, 박 사이 조금 여리게, 때 ±4ms
         // 449번: 때는 성부와 상관없이(두 손이 같이 치는 자리는 같은 때) — 성부마다 따로 흔들면 '덩'(따+궁)이 5ms 넘게 벌어져 여섯에 하나쯤 합쳐지지 못하고 두 소리로 났음
-        const ha = humanRnd(bi, e.t.v, e.line, e.voice)[0], hb = humanRnd(bi, e.t.v, e.line, '')[1], u = UNIT_FRAC[rowFor(b.number).unit], onBeat = Math.abs(e.t.v / u - Math.round(e.t.v / u)) < 1e-6;
+        const ha = humanRnd(bi, e.t.v, e.line, e.voice)[0], hb = humanRnd(bi, e.t.v, e.line, '')[1], u = beatOf(b), onBeat = Math.abs(e.t.v / u - Math.round(e.t.v / u)) < 1e-6;
         dl *= (1 + 0.06 * ha) * (onBeat || acc(e) ? 1 : 0.93);
         if (!e.grace && ts > t0 + 0.02) ts += 0.004 * hb;
       }
@@ -363,7 +384,7 @@ export function renderPlan(bars, order, opts) {
         const rd = (e.rollDur ? e.rollDur.v : e.dur.v) + (e.sus ? e.sus.v - e.dur.v : 0) + (e.susX || 0);
         const dur = rd <= L - e.t.v + 1e-9 ? clk(e.t.v + rd) - clk(e.t.v) : rd * s / (tempoItems ? tempoFactorAt(tempoItems, bi + e.t.v / L, resets, ritF, accF) : 1);
         // 롤(굴림)은 한 덩어리로 넘기고 mix에서 사람이 굴리는 것처럼 만든다
-        hits.push([ts, key, (acc(e) ? 1.05 : 0.75) * dl, e.voice, { roll: Math.max(0.08, dur), dynL: e.dynL || null, dynOff: e.dynOff || 0 }]);
+        hits.push([ts, key, (acc(e) ? 1.05 : 0.75) * dl, e.voice, { roll: Math.max(0.08, dur), dynL: e.dynL || null, dynOff: e.dynOff || 0 }]); rolls.push(hits[hits.length - 1]);
         continue;
       }
       for (let gi = 0; gi < e.grace; gi++) hits.push([ts - 0.055 * (e.grace - gi), key, 0.68 * dl, e.voice, sh ? { grace: gi + 1, of: e.grace, sh } : { grace: gi + 1, of: e.grace }]);
@@ -377,7 +398,10 @@ export function renderPlan(bars, order, opts) {
       const fb = opts.fermata == null ? 2 : +opts.fermata;
       const extra = fb > 0 ? fb * UNIT_FRAC[rowFor(b.number).unit] * s : 0;
       if (extra) {
-        for (let q = notes.length - 1; q >= 0 && notes[q].bi === bi; q--) if (notes[q].t + notes[q].dur >= cur - 0.08) notes[q].dur += extra;
+        // 452번: 앞 마디에서 붙임줄로 이어 온 음(달빛항해 117·138마디, 월광 총보 135마디)과 타악 굴림도 — 전에는 이 마디에서 시작한 음만 늘여, 그 줄만 늘임표에서 소리가 끊기고 다음 마디 붙임줄도 새로 쳤음
+        const held = new Set(lastOf.values()); for (let q = notes.length - 1; q >= 0 && notes[q].bi === bi; q--) held.add(notes[q]);
+        for (const n of held) if (n.t + n.dur >= cur - 0.08) n.dur += extra;
+        for (const h of rolls) if (h[0] + h[4].roll >= cur - 0.08) h[4].roll += extra;
         for (let q = marks.length - 1; q >= 0 && marks[q].bi === bi; q--) if (marks[q].e >= cur - 0.08) marks[q].e += extra;
         cur += extra;
       }
