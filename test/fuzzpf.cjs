@@ -50,7 +50,7 @@ const VP = { phone: { width: 390, height: 844 }, tablet: { width: 820, height: 1
       return o; }).catch(e => [e.message]);
     for (const m of st) add('상태 ' + m);
   }
-  await p.evaluate(() => { if (window.__pf.PF.on) window.__pf.exit(); }); await p.waitForTimeout(800);
+  await p.evaluate(() => { if (window.__pf.PF.on) window.__pf.exit(true); }); await p.waitForTimeout(800);
   const end = await p.evaluate(() => ({ on: window.__pf.PF.on, mic: !!window.__pf.PF.mic, vis: document.getElementById('pf').checkVisibility(), bars: window.__pa.state.bars.length, dis: document.getElementById('playBtn').disabled })); if (end.on || end.mic || end.vis || !end.bars) add('끝 상태 ' + JSON.stringify(end));
   await b.close(); fs.unlinkSync(t); console.log(`씨앗 ${seed0} ${pre} ${dev}: ${i}번 · ${errs.length ? '문제 ' + errs.length : '이상 없음'}`); process.exit(errs.length ? 1 : 0);
 })().catch(e => { console.log('시험 자체 오류', e.message.split('\n')[0]); process.exit(2); });
