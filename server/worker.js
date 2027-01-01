@@ -3,9 +3,9 @@
 //       Settings → Variables and Secrets에 비밀 값 GITHUB_TOKEN(보관함 저장소 하나만, Contents 읽기·쓰기)을 넣음. 자세한 것은 server/README.md
 // 원칙: 모르는 것은 내주지 않음 — 명단에 없으면 거절, 켜지 않은 곡은 없는 것으로, 악기를 모르는 파일·총보는 파트장에게만.
 // export는 default 하나만: 다른 것을 내보내면 Cloudflare가 Worker로 받지 않음(시험은 test/server_test.mjs가 이 글을 읽어 붙여 씀)
-const VERSION = 1;
+const VERSION = 2;                // 2: 특정 곡의 총보·다른 악기를 사람마다 허용(461번)
 const DEF_REPO = 'commst/scoreworks-library', DEF_ORIGIN = 'https://commst.github.io';
-const ROSTER = '_단원.json', EDIT_DIR = '단원 편집';
+const ROSTER = '_단원.json', EDIT_DIR = '단원 편집', FULL = '총보';
 const KEEP_MS = 30000;            // 목록·명단을 기억하는 시간: 명단에서 막으면 늦어도 30초 뒤부터 막힘
 const MAX_EDIT = 400 * 1024;      // 편집본 하나의 크기 한도(무료 요금제의 계산 시간 10ms 안에 들게)
 
@@ -76,8 +76,14 @@ async function who(req, M) {
   const m = /^Bearer\s+([\w-]{20,200})$/.exec(req.headers.get('Authorization') || ''); if (!m) throw new Fail(401, 'invite');
   const h = await sha256(m[1]), u = M.roster.members.find(x => x && x.h === h);
   if (!u || u.off || !u.id || !INSTS.includes(u.inst)) throw new Fail(401, 'invite');
-  return { id: String(u.id), name: nfc(u.name), inst: u.inst, leader: u.role === 'leader' };
+  return { id: String(u.id), name: nfc(u.name), inst: u.inst, leader: u.role === 'leader', more: moreOf(u) };
 }
+/** 이 사람에게 따로 허용한 것: [{ song, what: '총보'|악기, edit, by, at }] — 모르는 모양은 없는 것으로 */
+function moreOf(u) { return (Array.isArray(u.more) ? u.more : []).filter(g => g && typeof g.song === 'string' && (g.what === FULL || INSTS.includes(g.what))).map(g => ({ song: nfc(g.song), what: g.what, edit: g.edit === true, by: String(g.by || ''), at: String(g.at || '') })); }
+/** 이 곡에서 열 수 있는 것(see)·저장할 수 있는 것(save): 자기 악기 + 이 곡에 허용된 것. 파트장은 모두 열 수 있음 */
+function rights(u, F) { const g = (u.more || []).filter(x => x.song === F); return { see: new Set([u.inst, ...g.map(x => x.what)]), save: new Set([u.inst, ...g.filter(x => x.edit).map(x => x.what)]) }; }
+/** 이 파일을 고쳐 저장하면 들어갈 자리('총보'|악기), 저장할 수 없으면 '' — 자기 악기 먼저 */
+function saveIn(c, u, R) { return c.full ? (R.save.has(FULL) ? FULL : '') : c.insts.includes(u.inst) ? u.inst : c.insts.find(x => R.save.has(x)) || ''; }
 /** 이 사람이 볼 수 있는 곡: [{ folder, files: [{ id, name, size, full, insts }], edits: [{ id, name, inst, size }] }] */
 function songsFor(u, M) {
   const by = new Map();
@@ -86,21 +92,21 @@ function songsFor(u, M) {
     const seg = t.path.split('/'); if (seg.length < 2) continue;
     const folder = seg[0], F = nfc(folder), set = Object.prototype.hasOwnProperty.call(M.roster.songs, F) ? M.roster.songs[F] : null;
     if (/^[_.]/.test(folder) || !set || set.show !== true) continue;
-    let s = by.get(folder); if (!s) by.set(folder, s = { folder, files: [], edits: [] });
+    let s = by.get(folder); if (!s) by.set(folder, s = { folder, files: [], edits: [], R: rights(u, F) });
     const name = seg[seg.length - 1];
     if (seg.length === 4 && nfc(seg[1]) === EDIT_DIR) {
       const inst = nfc(seg[2]);
-      if (/\.json$/i.test(name) && (u.leader || inst === u.inst)) s.edits.push({ id: t.sha, name: nfc(name).replace(/\.json$/i, ''), inst, size: t.size || 0 });
+      if (/\.json$/i.test(name) && (u.leader || s.R.see.has(inst))) s.edits.push({ id: t.sha, name: nfc(name).replace(/\.json$/i, ''), inst, size: t.size || 0 });
       continue;
     }
     if (!SCORE_EXT.test(name) || /^[_.]/.test(name) || seg.slice(1, -1).some(x => /^[_.]/.test(x) || SKIP_DIR.test(nfc(x)))) continue;
     const ov = set.inst && Object.prototype.hasOwnProperty.call(set.inst, nfc(name)) ? [].concat(set.inst[nfc(name)]) : null;   // 관리자가 고른 악기
     const c = ov ? { full: ov.includes('총보'), insts: ov.includes('총보') ? [] : ov.filter(x => INSTS.includes(x)) } : classify(name, folder);
-    if (u.leader || (!c.full && c.insts.includes(u.inst))) s.files.push({ id: t.sha, name: nfc(name), size: t.size || 0, full: c.full, insts: c.insts });
+    if (u.leader || (c.full ? s.R.see.has(FULL) : c.insts.some(x => s.R.see.has(x)))) s.files.push({ id: t.sha, name: nfc(name), size: t.size || 0, full: c.full, insts: c.insts, save: saveIn(c, u, s.R) });
   }
   return [...by.values()].filter(s => s.files.length).map(s => ({ ...s, folder: nfc(s.folder), raw: s.folder })).sort((a, b) => a.folder.localeCompare(b.folder, 'ko'));
 }
-const strip = s => ({ folder: s.folder, files: s.files, edits: s.edits });
+const strip = s => ({ folder: s.folder, files: s.files, edits: s.edits, save: [...s.R.save] });
 
 // ---------- 저장 ----------
 const cleanName = s => nfc(s).replace(/[\\/:*?"<>|\u0000-\u001f\u007f]/g, '').replace(/\s+/g, ' ').trim().replace(/^\.+|\.+$/g, '').slice(0, 20).trim();
@@ -111,8 +117,8 @@ async function bodyJson(req) {
   let j = null; try { j = JSON.parse(s); } catch (e) {} if (!j || typeof j !== 'object') throw new Fail(400, 'bad'); return j;
 }
 const editPath = (s, inst, name) => `${s.raw}/${EDIT_DIR}/${inst}/${name}.json`;
-async function mine(env, u, s, name) {   // 내가 저장한 것인지 — 저장할 때 서버가 적어 둔 사람 번호로 확인(이름은 겹칠 수 있음)
-  const e = s.edits.find(x => x.inst === u.inst && x.name === nfc(name)); if (!e) throw new Fail(404, 'none');
+async function mine(env, u, s, name, inst) {   // 내가 저장한 것인지 — 저장할 때 서버가 적어 둔 사람 번호로 확인(이름은 겹칠 수 있음)
+  const e = s.edits.find(x => x.inst === inst && x.name === nfc(name)); if (!e) throw new Fail(404, 'none');
   let J = null; try { J = JSON.parse(await (await blob(env, e.id)).text()); } catch (x) { if (x instanceof Fail) throw x; }
   if (!J || J.by !== u.id) throw new Fail(403, 'not-mine'); return { ...e, J };
 }
@@ -121,15 +127,16 @@ async function save(env, u, B) {
   if (!B.data || typeof B.data !== 'object') throw new Fail(400, 'bad');
   for (let n = 0; n < 4; n++) {
     const M = await load(env, n > 0), s = songsFor(u, M).find(x => x.folder === nfc(B.song)); if (!s) { if (!n) continue; throw new Fail(404, 'none'); }   // 처음 못 찾으면 기억해 둔 옛 목록일 수 있어 새로 받아 한 번 더
-    let name, old = null, f = s.files.find(x => x.id === B.file);
+    let name, inst, old = null, f = s.files.find(x => x.id === B.file);
     if (B.edit) {
-      try { old = await mine(env, u, s, B.edit); } catch (e) { if (!n && e instanceof Fail && e.code === 'none') continue; throw e; }
-      if (old.id !== B.base) { if (!n) continue; throw new Fail(409, 'changed', { now: old.id }); } name = old.name; f = f || { id: old.J.fileId, name: old.J.file, full: false, insts: [u.inst] }; }   // 원본이 새 악보로 바뀐 뒤에도 예전 악보로 만든 내 편집본은 이어서 저장
+      inst = nfc(B.inst || u.inst); if (!s.R.save.has(inst)) { if (!n) continue; throw new Fail(403, 'not-my-part'); }
+      try { old = await mine(env, u, s, B.edit, inst); } catch (e) { if (!n && e instanceof Fail && e.code === 'none') continue; throw e; }
+      if (old.id !== B.base) { if (!n) continue; throw new Fail(409, 'changed', { now: old.id }); } name = old.name; f = f || { id: old.J.fileId, name: old.J.file, save: inst }; }   // 원본이 새 악보로 바뀐 뒤에도 예전 악보로 만든 내 편집본은 이어서 저장
     if (!f) { if (!n) continue; throw new Fail(404, 'none'); }
-    if (f.full || !f.insts.includes(u.inst)) throw new Fail(403, 'not-my-part');   // 파트장도 저장은 자기 악기만
-    if (!old) { const b = `${stemOf(f.name)}_${nm}`, has = x => s.edits.some(e => e.inst === u.inst && e.name.toLowerCase() === x.toLowerCase()); name = b; for (let k = 2; has(name); k++) name = `${b} ${k}`; }
-    const rec = JSON.stringify({ format: 'scoreworks-member-edit', v: 1, song: s.folder, file: f.name, fileId: f.id, inst: u.inst, name, by: u.id, who: u.name, at: new Date().toISOString(), data: B.data });
-    const r = await gh(env, '/contents/' + encPath(editPath(s, u.inst, name)), { method: 'PUT', body: JSON.stringify({ message: `${u.name}(${u.inst}): ${name} 저장`, content: b64(rec), ...(old ? { sha: old.id } : {}) }) });
+    if (!old) inst = f.save; if (!inst || (old && !f.full && f.insts && !f.insts.includes(inst)) || (old && f.full && inst !== FULL)) { if (!n) continue; throw new Fail(403, 'not-my-part'); }   // 파트장도 저장은 자기 악기와 허용받은 것만
+    if (!old) { const b = `${stemOf(f.name)}_${nm}`, has = x => s.edits.some(e => e.inst === inst && e.name.toLowerCase() === x.toLowerCase()); name = b; for (let k = 2; has(name); k++) name = `${b} ${k}`; }
+    const rec = JSON.stringify({ format: 'scoreworks-member-edit', v: 1, song: s.folder, file: f.name, fileId: f.id, inst, name, by: u.id, who: u.name, at: new Date().toISOString(), data: B.data });
+    const r = await gh(env, '/contents/' + encPath(editPath(s, inst, name)), { method: 'PUT', body: JSON.stringify({ message: `${u.name}(${u.inst}): ${name} 저장`, content: b64(rec), ...(old ? { sha: old.id } : {}) }) });
     if (r.ok) { const j = await r.json(); mem.at = 0; return { name, id: j.content.sha }; }
     if (r.status !== 409 && r.status !== 422) await ghOk(r);
     if (r.body) await r.body.cancel();   // 그사이 누가 저장함 → 목록을 새로 받아 다시
@@ -138,10 +145,32 @@ async function save(env, u, B) {
 }
 async function remove(env, u, B) {
   const M = await load(env, true), s = songsFor(u, M).find(x => x.folder === nfc(B.song)); if (!s) throw new Fail(404, 'none');
-  const e = await mine(env, u, s, B.edit);
-  const r = await gh(env, '/contents/' + encPath(editPath(s, u.inst, e.name)), { method: 'DELETE', body: JSON.stringify({ message: `${u.name}(${u.inst}): ${e.name} 지움`, sha: e.id }) });
+  const inst = nfc(B.inst || u.inst); if (!s.R.save.has(inst)) throw new Fail(403, 'not-my-part');
+  const e = await mine(env, u, s, B.edit, inst);
+  const r = await gh(env, '/contents/' + encPath(editPath(s, inst, e.name)), { method: 'DELETE', body: JSON.stringify({ message: `${u.name}(${u.inst}): ${e.name} 지움`, sha: e.id }) });
   if (r.status === 409 || r.status === 422) { if (r.body) await r.body.cancel(); throw new Fail(409, 'changed'); }
   await ghOk(r); mem.at = 0; return { ok: true };
+}
+
+// ---------- 허용(파트장): 단원에게 이 곡의 총보·다른 악기를 열어 줌 ----------
+const people = M => ({ people: M.roster.members.filter(x => x && x.id && !x.off && x.role !== 'leader' && INSTS.includes(x.inst)).map(x => ({ id: String(x.id), name: nfc(x.name), inst: x.inst, more: moreOf(x) })) });   // 초대 표(h)·파트장은 안 나감
+async function grant(env, u, B) {   // B: { id 단원, song, what, edit: true 열람과 편집 | false 열람만 | null 거두기 }
+  if (!u.leader) throw new Fail(403, 'not-leader');
+  const song = nfc(B.song), what = nfc(B.what); if (!song || !(what === FULL || INSTS.includes(what)) || ![true, false, null].includes(B.edit)) throw new Fail(400, 'bad');
+  for (let n = 0; n < 4; n++) {
+    const M = await load(env, true); let J = null; try { J = JSON.parse(await (await blob(env, M.rosterSha)).text()); } catch (e) { if (e instanceof Fail) throw e; }
+    if (!J || J.format !== 'scoreworks-members' || !Array.isArray(J.members)) throw new Fail(503, 'roster');
+    const me = J.members.find(x => x && x.id === u.id), o = J.members.find(x => x && x.id === B.id); if (!me || me.off || me.role !== 'leader') throw new Fail(403, 'not-leader');   // 그사이 바뀐 것까지
+    if (!o || o.off || o.role === 'leader' || o.id === u.id) throw new Fail(404, 'none');
+    if (B.edit !== null && !songsFor(u, M).some(s => s.folder === song)) throw new Fail(404, 'none');   // 숨긴 곡은 허용 못 함(거두는 것은 됨)
+    const L = (Array.isArray(o.more) ? o.more : []).filter(g => !(g && nfc(g.song) === song && g.what === what)); if (B.edit !== null) { if (L.length >= 200) throw new Fail(400, 'bad'); L.push({ song, what, edit: B.edit, by: `${u.name}(${u.inst} 파트장)`, at: new Date().toISOString() }); }
+    if (L.length) o.more = L; else delete o.more;
+    const ro = M.tree.find(t => t.type === 'blob' && nfc(t.path) === ROSTER), r = await gh(env, '/contents/' + encPath(ro.path), { method: 'PUT', body: JSON.stringify({ message: `${u.name}(${u.inst}): ${o.name}(${o.inst})에게 '${song}' ${what} ${B.edit === null ? '허용 거둠' : B.edit ? '열람·편집 허용' : '열람 허용'}`, content: b64(JSON.stringify(J, null, 1)), sha: M.rosterSha }) });
+    if (r.ok) { if (r.body) await r.body.cancel(); mem.at = 0; return people({ roster: J }); }
+    if (r.status !== 409 && r.status !== 422) await ghOk(r);
+    if (r.body) await r.body.cancel();
+  }
+  throw new Fail(409, 'busy');
 }
 
 // 연결 확인(관리자 화면): 되는지 안 되는지만 알려 줌 — 악보·명단 내용은 안 나감
@@ -169,10 +198,12 @@ async function route(req, env) {
   const p = new URL(req.url).pathname, get = req.method === 'GET';
   if (get && p === '/') return { app: 'scoreworks', v: VERSION };
   if (get && p === '/check') return check(env);
-  if (!/^\/(me|songs|file\/[0-9a-f]{40}|edit\/[0-9a-f]{40}|edit)$/.test(p)) throw new Fail(404, 'none');
+  if (!/^\/(me|songs|file\/[0-9a-f]{40}|edit\/[0-9a-f]{40}|edit|people|grant)$/.test(p)) throw new Fail(404, 'none');
   const M = await load(env), u = await who(req, M);
   if (get && p === '/me') return me(u);
-  if (get && p === '/songs') return { me: me(u), songs: songsFor(u, M).map(strip) };
+  if (get && p === '/songs') return { me: me(u), songs: songsFor(u, M).map(strip), v: VERSION };
+  if (get && p === '/people') { if (!u.leader) throw new Fail(403, 'not-leader'); return people(await load(env, true)); }
+  if (p === '/grant' && req.method === 'PUT') return grant(env, u, await bodyJson(req));
   const g = /^\/(file|edit)\/(\w+)$/.exec(p);
   if (get && g) {
     if (!await allowed(env, req, u, M, g) && !await allowed(env, req, u, await load(env, true), g)) throw new Fail(404, 'none');   // 방금 저장한 것은 다른 서버 칸의 기억에 없을 수 있어 새로 받아 한 번 더

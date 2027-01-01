@@ -8,7 +8,7 @@
 2. **Workers & Pages → Create application → Create Worker**(또는 *Start with Hello World*)를 누르고, 이름을 `scoreworks`로 적어 **Deploy**를 누릅니다.
 3. **Edit code**를 눌러 들어 있던 코드를 모두 지우고, 앱의 [서버 코드 복사]로 복사한 것(`worker.js` 전체)을 붙여 넣은 뒤 **Deploy**를 누릅니다.
 4. GitHub에서 이 서버만 쓸 토큰을 새로 만듭니다: Fine-grained token, **Only select repositories** → 보관함 저장소 하나만, **Contents: Read and write**.
-5. Cloudflare에서 그 Worker의 **Settings → Variables and Secrets → Add** → 종류 **Secret**, 이름 `GITHUB_TOKEN`, 값에 토큰을 넣고 **Deploy**를 누릅니다.
+5. Cloudflare에서 그 Worker의 **Settings → Variables and Secrets → Add** → Key에 `GITHUB_TOKEN`, Value에 토큰을 넣고 **Secret**을 체크한 뒤 **Add variable and deploy**를 누릅니다.
 6. Worker 주소(`https://scoreworks.<계정 이름>.workers.dev`)를 앱의 4번 칸에 넣고 [연결 확인]을 누릅니다. 네 가지가 모두 ✓면 끝입니다.
 
 Cloudflare 화면의 글자는 가끔 바뀝니다. 비슷한 이름의 단추를 고르면 됩니다. 토큰과 비밀번호는 앱·대화·문서 어디에도 적지 마세요. 토큰은 Cloudflare의 Secret 칸에만 넣습니다.
@@ -19,11 +19,13 @@ Cloudflare 화면의 글자는 가끔 바뀝니다. 비슷한 이름의 단추�
 
 - 관리자는 이 서버를 쓰지 않습니다(자기 기기의 GitHub 토큰으로 보관함을 바로 엶).
 - 단원: 보여 주기로 켠 곡의 자기 악기 파트보와 그 악기 편집본만. 파트장: 켠 곡의 총보·모든 파트보·모든 편집본을 열람. **저장은 둘 다 자기 악기만**, 이름 바꾸기·지우기는 자기가 만든 것만.
+- 특정 곡의 총보나 다른 악기를 사람마다 더 허용할 수 있습니다(열람만 / 열람과 편집). 관리자는 누구에게나, 파트장은 단원에게. 숨긴 곡은 허용했어도 보이지 않습니다.
 - 악기를 알 수 없는 파일은 단원에게 보이지 않습니다(관리자와 파트장에게만).
 - 초대 코드는 명단 파일(`_단원.json`)에 해시로만 적힙니다. 링크를 가진 사람은 누구나 그 사람으로 들어올 수 있으니, 새어 나가면 명단에서 [새 링크]나 [막기].
 - 바뀐 명단은 길어도 30초 안에 적용됩니다.
 
 ## 고칠 때
 
-- 시험: `node test/server_test.mjs`(73가지). 진짜 Workers 실행기로는 `MINIFLARE=<miniflare가 든 node_modules> node test/server_test.mjs`
+- 시험: `node test/server_test.mjs`(96가지). 진짜 Workers 실행기로는 `MINIFLARE=<miniflare가 든 node_modules> node test/server_test.mjs`
+- 서버 코드를 새 것으로 바꾸기: Worker의 **Edit code**에서 모두 지우고 새 코드를 붙여 넣은 뒤 **Deploy**. 토큰·주소·초대 링크는 그대로입니다. 앱이 예전 코드인지 알아보고 관리자 화면에 알려 줍니다.
 - 파일 이름에서 악기를 가려내는 규칙은 `worker.js`에만 있고 build.py가 앱에 그대로 옮겨 넣습니다. 규칙을 고치면 **서버에도 새 코드를 다시 붙여 넣어야** 합니다.
