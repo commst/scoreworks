@@ -59,7 +59,7 @@ let bad = 0; const T0 = Date.now(), ok = (c, m) => { console.log((c ? 'ok   ' : 
   const r6 = await p.evaluate(async () => {
     const S = window.__pa.state, k = String(S.lineIds.map(id => window.__pa.cfgKey(id)).find(k => S.lineCfg[k].role === 'melody')), T = window.__chk;
     const pick = (bi0) => { for (let bi = bi0; bi < S.bars.length; bi++) { const L = T.raw(k, bi); if (L.length && L[0].midis) return { bi, e: L[0] }; } };
-    const A = pick(2), B = pick(A.bi + 1); T.setEdit(k, A.bi, 'R', 0, A.e, { m: [A.e.midis[0] + 1] }); T.undo(); const n0 = T.count();
+    const A = pick(2), B = pick(A.bi + 1); T.setEdit(k, A.bi, 'R', 0, A.e, { m: [A.e.midis[0] + 1] }); window.__eds.save('받기 시험'); T.undo(); const n0 = T.count();   // 456번: 같은 편집본을 받을 때(다른 편집본은 섞이지 않음 — pw456)
     // 받을 설정: B 마디를 고친 것만 담은 묶음
     T.setEdit(k, B.bi, 'R', 0, B.e, { m: [B.e.midis[0] + 2] }); const got = T.bundle(); T.undo();
     T.setEdit(k, A.bi, 'R', 0, A.e, { m: [A.e.midis[0] + 1] }); const n1 = T.count(); T.apply(got); const n2 = T.count(); T.undo(); const n3 = T.count(); T.undo();

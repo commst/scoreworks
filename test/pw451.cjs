@@ -29,7 +29,7 @@ if (!part) {   // 갈래마다 따로 — 함께 돌려 짧게
     window.pick = (k, i) => { const e = bars()[k].events[i || 0], id = edIdAt(K, k, e.voice, e.t); edSelect(id); return id; };
     window.pickTie = k => { const e = bars()[k].events.find(e => e.tie), n = tieList(bars()[k], e.voice).indexOf(e); edIdAt(K, k, 'R', F(0)); edSelect('n0_0_' + k + '_' + e.voice + 'T' + n); };
     window.lines = () => JSON.stringify(editsFor(state.score.fp).lines); window.cell = k => (editsFor(state.score.fp).lines[K] || {})[k] || {};
-    window.reset = () => { undoStack.length = 0; editStore.set(state.score.fp, { lines: {} }); saveEdits(state.score); edSelect(null); ED.rng = null; ED.clip = null; reapplyEdits(); undoStack.length = 0; };
+    window.reset = () => { undoStack.length = 0; edPut(state.score.fp, { lines: {} }); saveEdits(state.score); edSelect(null); ED.rng = null; ED.clip = null; reapplyEdits(); undoStack.length = 0; };
     window.xml = k => { const m = buildMusicXml().split('<measure ')[k + 1]; return m; }; })()`);
   const X = s => x(s), W = (f, ...a) => p.evaluate(([f, a]) => window[f](...a), [f, a]), msg = () => p.evaluate(() => { const m = document.getElementById('msg'); return m && !m.hidden ? m.textContent : ''; });
   const edit = async () => { await x(`svEditing || $('svEdit').click()`); await recReady(); };

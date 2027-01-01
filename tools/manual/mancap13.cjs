@@ -28,8 +28,8 @@ const otherDevice = (fn, msg) => { const files = new Map(headFiles()), p = SONG 
   put('Fly to the sky', '40c156c7', [['소아쟁', '0cd0669c'], ['12현 가야금', '17fb45b1'], ['해금', '24e8b370']]);
   put('연변목가', '52271c34', [['장고', 'b36addce'], ['목탁 꽹과리', '952d391a'], ['북', '70437fac']]);
   const I = { format: 'scoreworks-library', v: 1, songs: {
-    '월광': { title: '월광', saved: ago(20), by: '연습실 태블릿', sinceShare: 2, shared: ago(70), edits: 14, lines: 18, tempo: 3, memos: 2 },
-    '홀로아리랑': { title: '홀로아리랑', saved: ago(50), by: 'PC', sinceShare: 0, shared: ago(49), edits: 6, lines: 12, tempo: 2, memos: 0 },
+    '월광': { title: '월광', saved: ago(20), by: '연습실 태블릿', sinceShare: 2, shared: ago(70), edits: 14, eds: 2, lines: 18, tempo: 3, memos: 2 },
+    '홀로아리랑': { title: '홀로아리랑', saved: ago(50), by: 'PC', sinceShare: 0, shared: ago(49), edits: 6, eds: 1, lines: 12, tempo: 2, memos: 0 },
     '연변목가': { title: '연변목가', saved: ago(120), by: 'PC', sinceShare: 1, shared: '', edits: 0, lines: 9, tempo: 1, memos: 0 } } };
   F.set('_보관함.json', Buffer.from(JSON.stringify(I, null, 1)));
   G.head = newCommit(newTree(F), null, '악보 보관함 시작 · PC', ago(200)); }
@@ -103,20 +103,32 @@ const pdf = (name, pre) => ({ name, mimeType: 'application/pdf', buffer: S(pre) 
   await p.waitForFunction(() => /읽었습니다/.test(document.getElementById('fileInfo').textContent) && !document.body.classList.contains('welcome') && window.__lib().cur, null, { timeout: 180000 });
   await p.waitForTimeout(3000); await settle(p); await msgOff(p);
   await T(p, 'title', '아름다운 나라'); await waitN(2); await settle(p);
-  await T(p, 'edit', 'zz', '12', { n: 1 }); await waitN(3); await settle(p);
+  // 456번: 원본에서 고치기 → [저장] 이름 묻는 칸 → 편집본 · 고르는 판
+  const note = nth => p.evaluate(nth => { const S = window.__pa.state, k = String(S.lineIds.map(id => window.__pa.cfgKey(id)).find(k => S.lineCfg[k].role === 'melody')), C = window.__chk; let n = 0; for (let bi = 0; bi < S.bars.length; bi++) { const L = C.raw(k, bi); if (L.length < 2 || !L[0].midis) continue; if (n++ < nth) continue; C.setEdit(k, bi, 'R', 0, L[0], { m: [L[0].midis[0] + 1] }); return; } }, nth);
+  for (const k of [0, 2, 5]) await note(k);
+  await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(600); await msgOff(p); await p.mouse.move(700, 500);
+  await clip(p, '78_ed_bar', ['#tbSong', '#edPill', '#edSaveBtn'], 8);
+  await p.click('#edSaveBtn'); await p.waitForSelector('#edAskName'); await p.waitForTimeout(300); await el(p, '.ed-ask', '79_ed_ask', 10);
+  await p.click('#edAskOk'); await waitN(3); await settle(p);
+  await p.evaluate(() => window.__eds.pick('')); for (const k of [1, 3, 4, 6, 7]) await note(k); await p.evaluate(() => window.__eds.save('아름다운 나라 (송년 연주회)')); await settle(p);
+  await p.evaluate(() => window.__eds.pick(window.__eds.list().find(x => / \(편집\)$/.test(x.name)).id)); await p.waitForTimeout(500); await p.evaluate(() => scrollTo(0, 0)); await msgOff(p);
+  await p.click('#edPill'); await p.waitForSelector('#edPop:not([hidden])'); await p.waitForTimeout(300); await clip(p, '80_ed_pop', ['#tbSong', '#edPill', '#edPop'], 10); await p.keyboard.press('Escape');
+  await T(p, 'edit', 'zz', '12', { n: 1 }); await p.waitForTimeout(1800); await settle(p);
   await p.evaluate(() => scrollTo(0, 0)); await msgOff(p); await p.waitForTimeout(400);
   await clip(p, '69_lib_chip', ['#tbLib', '#libChip'], 8);
   await p.click('#libChip'); await p.waitForSelector('#libPop:not([hidden])'); await p.waitForTimeout(300); await msgOff(p);
   await clip(p, '70_lib_pop', ['#libChip', '#libPop'], 10);
   await p.keyboard.press('Escape');
   // 두 기기가 같은 마디
-  otherDevice(J => { const fp = Object.keys(J.edits)[0]; J.edits[fp].lines.zz['12'] = { n: 2 }; J.by = '연습실 태블릿'; }, SONG + ': 음 수정 1마디 · 연습실 태블릿');
+  otherDevice(J => { const fp = Object.keys(J.edits).find(k => (J.edits[k].lines || {}).zz); J.edits[fp].lines.zz['12'] = { n: 2 }; J.by = '연습실 태블릿'; }, SONG + ': 음 수정 1마디 · 연습실 태블릿');
   const c = nC(); await T(p, 'edit', 'zz', '12', { n: 3 }); await waitN(c + 1); await settle(p); await msgOff(p);
   await p.click('#libChip'); await p.waitForSelector('#libPop .lib-pop-cf'); await p.waitForTimeout(300); await msgOff(p);
   await clip(p, '71_lib_conf', ['#libChip', '#libPop .lib-pop-h', '#libPop .lib-pop-cf'], 10);
   await p.keyboard.press('Escape');
   // 곡 페이지 저장 기록 · 보관함에 저장된 것
   await p.click('#tbLib'); await p.waitForSelector('#libSong .lib-hl li .lib-hb', { timeout: 15000 }); await p.waitForTimeout(800); await msgOff(p);
+  await p.evaluate(() => document.querySelector('#libSong .lib-edb').scrollIntoView({ block: 'center' })); await p.waitForTimeout(300);
+  await el(p, '#libSong .lib-edb', '81_lib_eds', 8);   // 456번: 원본 악보 · 편집본
   await p.evaluate(() => { const v = document.querySelector('#libSong .lib-hl'); v.closest('.lib-box').scrollIntoView({ block: 'center' }); });
   await p.waitForTimeout(400);
   await p.evaluate(() => { const v = document.querySelector('#libSong .lib-hl').closest('.lib-box'); v.id = 'manHist'; const w = document.querySelector('#libSong .lib-svb'); if (w) w.closest('.lib-box').id = 'manSaved'; });

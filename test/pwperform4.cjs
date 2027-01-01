@@ -78,13 +78,13 @@ const pgPt = (p, fx, fy, nth = 0) => p.evaluate(([fx, fy, nth]) => { const d = d
   ok(await p.evaluate(() => window.__pf.PF.memo && document.getElementById('pfPause').hidden && /50마디/.test(document.getElementById('pfMemoT').textContent)), '멈춤 카드 [메모 쓰기] → 50마디에서 메모 쓰기');
   await p.click('#pfMemoChips button:nth-child(6)'); await p.waitForTimeout(150);
   await p.evaluate(() => { window.__pf.PF.src = 'hand'; }); await p.click('#pfMemoSave'); await p.waitForTimeout(150);
-  // ── 끝낼 때 [PDF에 저장](연 파일에 바로 쓰지 못하는 브라우저 → 새 파일 내려받기)
+  // ── 끝낼 때 [PDF에 저장](456번: 늘 새 파일 — 저장 창이 없는 브라우저는 내려받기)
   await bars(p); const dl = p.waitForEvent('download', { timeout: 60000 }).catch(() => null);
   await p.click('#pfExit'); await p.waitForTimeout(200);
   ok(await p.evaluate(() => !document.getElementById('pfEnd').hidden && document.getElementById('pfEndT').textContent === '새 메모 1개가 있어요'), '끝낼 때: 새 메모 1개(50마디 반복 주의)');
   await p.click('#pfEndPdf'); const d = await dl; await p.waitForFunction(() => !window.__pf.PF.on, null, { timeout: 60000 }).catch(() => {});
   const R = await p.evaluate(() => ({ last: window.__memoPdfLast, on: window.__pf.PF.on, toast: document.getElementById('pfToast').textContent }));
-  ok(!!d && !R.on && R.last && R.last.count === 4 && /\.pdf$/.test(R.last.name) && /PDF에도 저장/.test(R.toast), `[PDF에 저장] → 메모 4개 넣은 PDF(${R.last ? R.last.name : '없음'}, 새 파일 내려받기) 뒤 끝냄`);
+  ok(!!d && !R.on && R.last && R.last.count === 4 && /\.pdf$/.test(R.last.name) && /새 PDF에 저장/.test(R.toast), `[PDF에 저장] → 메모 4개 넣은 PDF(${R.last ? R.last.name : '없음'}, 새 파일 내려받기) 뒤 끝냄`);
   // 멈춤 시험용 소리: 앱이 만든 합주 소리 14초 + 쉼 5초 + 이어서 18초
   const W = await p.evaluate(() => window.__pf.build());
   ok(p.errs.length === 0, `화면 오류 ${p.errs.length}`);

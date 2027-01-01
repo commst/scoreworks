@@ -86,7 +86,8 @@ const FULL = fs.readFileSync(sample('1aeefe07')), DAE = fs.readFileSync(sample('
   await T(p, 'title', '첫 제목'); await waitN(3); await settle(p);
   await T(p, 'edit', 'zz', '3', { n: 3 }); await waitN(4); await settle(p);
   const fp = (await T(p, 'fps'))[0];
-  ok(curJ().edits[fp].lines.zz['3'].n === 3 && curJ().settings[await T(p, 'key')].songTitle === '첫 제목', '두 번 저장(제목 · 음 수정)');
+  let EK = await p.evaluate(() => window.__eds.id()) + '/' + fp;   // 456번: 편집본마다 '<편집본>/<지문>'
+  ok(curJ().edits[EK].lines.zz['3'].n === 3 && curJ().settings[await T(p, 'key')].songTitle === '첫 제목', '두 번 저장(제목 · 음 수정)');
   await p.click('#tbLib'); await p.waitForSelector('#libSong .lib-hl li .lib-hb', { timeout: 10000 });
   const hl = await p.$$eval('#libSong .lib-hl li', e => e.map(x => x.textContent));
   ok(/지금/.test(hl[0]) && hl.length === 3 && /이때로/.test(hl[1]) && /곡 제목/.test(hl[1]), '저장 기록: 맨 위 "지금", 그 아래 [이때로] ' + JSON.stringify(hl));
@@ -94,7 +95,7 @@ const FULL = fs.readFileSync(sample('1aeefe07')), DAE = fs.readFileSync(sample('
   await p.click('#libSong .lib-hl li:nth-child(2) .lib-hb');
   await waitN(5); await p.waitForFunction(() => /되돌렸습니다/.test(document.getElementById('msg').textContent), null, { timeout: 10000 }).catch(() => {});
   let J = curJ(), ln = await T(p, 'lines');
-  ok(nCommits() === 5 && /곡 제목 저장으로 되돌림|저장으로 되돌림 · PC$/.test(lastMsg()) && !((J.edits[fp] || {}).lines || {}).zz && J.settings[await T(p, 'key')].songTitle === '첫 제목', '[이때로]: 새 커밋으로 그때 것(음 수정 없음) · ' + lastMsg());
+  ok(nCommits() === 5 && /곡 제목 저장으로 되돌림|저장으로 되돌림 · PC$/.test(lastMsg()) && !((J.edits[EK] || {}).lines || {}).zz && J.settings[await T(p, 'key')].songTitle === '첫 제목', '[이때로]: 새 커밋으로 그때 것(음 수정 없음) · ' + lastMsg());
   ok(!(ln.zz && ln.zz['3']) && /지금 화면에도/.test(await p.textContent('#msg')), '열어 둔 곡에도 바로 입힘');
   ok(dialogs.some(d => /되돌릴까요/.test(d)), '되돌리기 전 물음');
   await p.waitForFunction(() => document.querySelectorAll('#libSong .lib-hl li').length >= 4, null, { timeout: 8000 }).catch(() => {});
@@ -103,18 +104,18 @@ const FULL = fs.readFileSync(sample('1aeefe07')), DAE = fs.readFileSync(sample('
   ok(nCommits() === 5, '되돌린 뒤 쓸데없는 저장 없음 (' + nCommits() + ')');
   // 4. 같은 마디를 두 기기가 고침 → 빨간 점 · 저장 판 띠 → [그 기기 것으로 바꾸기]
   await p.click('#filesClose');
-  await T(p, 'edit', 'zz', '7', { n: 'mine' }); await waitN(6); await settle(p);
-  otherDevice(J2 => { J2.edits[fp].lines.zz['7'] = { n: 'other' }; J2.by = '연습실 PC'; }, SONG + ': 음 수정 1마디 · 연습실 PC');
+  await T(p, 'edit', 'zz', '7', { n: 'mine' }); await waitN(6); await settle(p); EK = await p.evaluate(() => window.__eds.id()) + '/' + fp;   // 되돌린 뒤라 새 편집본
+  otherDevice(J2 => { J2.edits[EK].lines.zz['7'] = { n: 'other' }; J2.by = '연습실 PC'; }, SONG + ': 음 수정 1마디 · 연습실 PC');
   const c4 = nCommits(); await T(p, 'edit', 'zz', '7', { n: 'mine2' }); await waitN(c4 + 1); await settle(p);
   const cf = await T(p, 'conf');
-  ok(curJ().edits[fp].lines.zz['7'].n === 'mine2' && cf && cf.n === 1 && cf.by === '연습실 PC' && /‘연습실 PC’에서도 같은 곳/.test(await p.textContent('#msg')), '같은 마디: 이 기기 것으로 저장 + 그 기기 이름 알림 ' + JSON.stringify(cf));
+  ok(curJ().edits[EK].lines.zz['7'].n === 'mine2' && cf && cf.n === 1 && cf.by === '연습실 PC' && /‘연습실 PC’에서도 같은 곳/.test(await p.textContent('#msg')), '같은 마디: 이 기기 것으로 저장 + 그 기기 이름 알림 ' + JSON.stringify(cf));
   ok(await p.evaluate(() => document.getElementById('libChip').classList.contains('cf')), '위 저장 표시에 빨간 점');
   await p.click('#libChip'); await p.waitForSelector('#libPop .lib-pop-cf');
   ok(/‘연습실 PC’에서도 같은 곳을 고쳤어요\(음 수정 1마디\)/.test(await p.textContent('#libPop .lib-pop-cf')), '저장 판 띠: 몇 곳 · 그 기기');
   await p.screenshot({ path: '/tmp/pwlib3-conf.png' });
   const c5 = nCommits(); await p.click('#libPop .lib-pop-cf .btn:not(.ghost)'); await waitN(c5 + 1); await settle(p);
   ln = await T(p, 'lines');
-  ok(ln.zz['7'].n === 'other' && curJ().edits[fp].lines.zz['7'].n === 'other' && !(await T(p, 'conf')), '[그 기기 것으로 바꾸기]: 이 기기·보관함 모두 그 값 ' + lastMsg());
+  ok(ln.zz['7'].n === 'other' && curJ().edits[EK].lines.zz['7'].n === 'other' && !(await T(p, 'conf')), '[그 기기 것으로 바꾸기]: 이 기기·보관함 모두 그 값 ' + lastMsg());
   ok(!(await p.evaluate(() => document.getElementById('libChip').classList.contains('cf'))) && !(await p.$('#libPop .lib-pop-cf')), '빨간 점 · 띠 사라짐');
   await p.keyboard.press('Escape');
   // 5. 곡 페이지 [총보·파트보 더하기] → 파트보 하나 더

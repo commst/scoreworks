@@ -91,10 +91,12 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
     await p.evaluate(n => window.__openEditor(n), n); await p.waitForTimeout(400);
     const did = await p.$$eval('.edit-dlg .ed-pitch button', bs => { const b = bs.find(x => x.title === '반음 올림'); if (b) b.click(); return !!b; }); await p.waitForTimeout(400);
     await p.keyboard.press('Escape'); await p.waitForTimeout(300); if (did) break; }
-  const edKeys = () => p.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('hapju-edits:')).map(k => Object.keys(JSON.parse(localStorage.getItem(k)).lines).length).reduce((a, c) => a + c, 0));
+  const edKeys = () => p.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('hapju-eds:')).map(k => Object.values(JSON.parse(localStorage.getItem(k)).E).reduce((a, e) => a + Object.keys(e.lines || {}).length, 0)).reduce((a, c) => a + c, 0));
   ok(NOED || (await edKeys()) > 0, name + ' 음 수정이 이 기기에 저장됨');
   await tab('save');
-  await p.fill('#ghToken', 'TESTTOKEN'); await p.click('#ghTokenSave'); await p.click('#ghSave'); await p.waitForTimeout(1200);
+  await p.fill('#ghToken', 'TESTTOKEN'); await p.click('#ghTokenSave'); await p.click('#ghSave');
+  if (!NOED) { await p.waitForSelector('#edAskName'); await p.click('#edAskOk'); }   // 456번: 아직 이름이 없는 편집이면 이름부터
+  await p.waitForTimeout(1200);
   ok(/저장했습니다/.test(await p.textContent('#ghState')), name + ' 저장: ' + await p.textContent('#ghState'));
   ok(!(await p.$eval('#ghLoad', e => e.disabled)), name + ' 저장 뒤 [불러오기] 켜짐');
   dlg.length = 0; await p.click('#ghSave'); await p.waitForTimeout(1200);

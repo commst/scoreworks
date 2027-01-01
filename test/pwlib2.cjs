@@ -76,32 +76,33 @@ const pubPuts = [];
   ok(I && I.songs['아름다운나라'] && I.songs['아름다운나라'].sinceShare === 1 && I.songs['아름다운나라'].by === 'PC', '_보관함.json 요약: 공유 뒤 저장 1번 ' + JSON.stringify(I && I.songs));
   // 3. 음 수정
   await T(p, 'edit', 'zz', '3', { n: 3 }); await waitN(3); await settle(p); J = curJ();
-  ok(/음 수정 1마디/.test(lastMsg()) && J.edits[fp] && J.edits[fp].lines.zz['3'].n === 3 && J.files[fp] === '아름다운나라/아름다운나라_총보.pdf', '음 수정 → 커밋 · edits[지문] ' + lastMsg());
+  const EK = await p.evaluate(() => window.__eds.id()) + '/' + fp;   // 456번: 편집본마다 '<편집본>/<지문>'
+  ok(/음 수정 1마디/.test(lastMsg()) && J.edits[EK] && J.edits[EK].lines.zz['3'].n === 3 && J.files[fp] === '아름다운나라/아름다운나라_총보.pdf', '음 수정 → 커밋 · edits[지문] ' + lastMsg());
   // 4. 다른 기기가 다른 마디를 고친 뒤 이 기기가 고침 → 합침(둘 다 남고 이 기기에도 들어옴)
-  otherDevice(J2 => { J2.edits[fp].lines.zz['5'] = { n: 5 }; J2.by = '연습실 PC'; }, '아름다운나라: 음 수정 1마디 · 연습실 PC');
+  otherDevice(J2 => { J2.edits[EK].lines.zz['5'] = { n: 5 }; J2.by = '연습실 PC'; }, '아름다운나라: 음 수정 1마디 · 연습실 PC');
   const c4 = nCommits(); await T(p, 'edit', 'zz', '7', { n: 7 }); await waitN(c4 + 1); await settle(p); J = curJ();
   let ln = await T(p, 'lines');
-  ok(J.edits[fp].lines.zz['5'] && J.edits[fp].lines.zz['7'] && J.edits[fp].lines.zz['3'], '다른 기기 마디 + 이 기기 마디 모두 저장 ' + JSON.stringify(J.edits[fp].lines.zz));
+  ok(J.edits[EK].lines.zz['5'] && J.edits[EK].lines.zz['7'] && J.edits[EK].lines.zz['3'], '다른 기기 마디 + 이 기기 마디 모두 저장 ' + JSON.stringify(J.edits[EK].lines.zz));
   ok(ln.zz && ln.zz['5'] && ln.zz['5'].n === 5, '다른 기기가 고친 마디가 이 기기에도 들어옴');
   // 4-2. (449번) 저장하는 사이(1~3초)에 더 고친 음은 그대로 — 전에는 저장이 끝나며 옛것으로 되돌아가 사라짐. 다른 기기 것이 함께 들어와도
   for (const other of [false, true]) {
-    const n0 = other ? 24 : 21, a = String(n0), b2 = String(n0 + 1); if (other) otherDevice(J2 => { J2.edits[fp].lines.zz['27'] = { n: 27 }; }, '다른 기기 27마디');
+    const n0 = other ? 24 : 21, a = String(n0), b2 = String(n0 + 1); if (other) otherDevice(J2 => { J2.edits[EK].lines.zz['27'] = { n: 27 }; }, '다른 기기 27마디');
     const c0 = nCommits(); slow = 1500; await T(p, 'edit', 'zz', a, { n: n0 }); await p.waitForFunction(() => window.__libT.st().saving, null, { timeout: 8000 }); await waitSlow(); await T(p, 'edit', 'zz', b2, { n: n0 + 1 }); await waitN(c0 + 2); await settle(p); slow = 0; J = curJ(); ln = await T(p, 'lines');
-    ok(ln.zz[a] && ln.zz[b2] && J.edits[fp].lines.zz[b2] && (!other || (ln.zz['27'] && J.edits[fp].lines.zz['27'])), `저장하는 사이에 고친 음이 남음${other ? '(다른 기기 것도 함께)' : ''} ${JSON.stringify(Object.keys(ln.zz))}`);
+    ok(ln.zz[a] && ln.zz[b2] && J.edits[EK].lines.zz[b2] && (!other || (ln.zz['27'] && J.edits[EK].lines.zz['27'])), `저장하는 사이에 고친 음이 남음${other ? '(다른 기기 것도 함께)' : ''} ${JSON.stringify(Object.keys(ln.zz))}`);
   }
   // 4-3. (449번) 다른 기기 것이 들어온 뒤 되돌리기(Ctrl+Z) — 그 마디는 지워지지 않고, 보관함에서도 남음
   if (await p.evaluate(() => !!window.__chk)) {
-    await p.evaluate(() => window.__chk.push()); const c0 = nCommits(); otherDevice(J2 => { J2.edits[fp].lines.zz['31'] = { n: 31 }; }, '다른 기기 31마디'); await T(p, 'edit', 'zz', '30', { n: 30 }); await waitN(c0 + 2); await settle(p);
+    await p.evaluate(() => window.__chk.push()); const c0 = nCommits(); otherDevice(J2 => { J2.edits[EK].lines.zz['31'] = { n: 31 }; }, '다른 기기 31마디'); await T(p, 'edit', 'zz', '30', { n: 30 }); await waitN(c0 + 2); await settle(p);
     await p.evaluate(() => window.__chk.undo()); await waitN(c0 + 3, 5000); await settle(p); J = curJ(); ln = await T(p, 'lines');
-    ok(!ln.zz['30'] && ln.zz['31'] && J.edits[fp].lines.zz['31'] && !J.edits[fp].lines.zz['30'], '되돌리기: 내가 고친 것만 되돌아가고 다른 기기 마디는 남음 ' + JSON.stringify(Object.keys(ln.zz)));
+    ok(!ln.zz['30'] && ln.zz['31'] && J.edits[EK].lines.zz['31'] && !J.edits[EK].lines.zz['30'], '되돌리기: 내가 고친 것만 되돌아가고 다른 기기 마디는 남음 ' + JSON.stringify(Object.keys(ln.zz)));
   }
   // 5. 같은 마디를 둘 다 고침 → 이 기기 것 + 알림
-  otherDevice(J2 => { J2.edits[fp].lines.zz['7'] = { n: 'other' }; }, '다른 기기 7마디');
+  otherDevice(J2 => { J2.edits[EK].lines.zz['7'] = { n: 'other' }; }, '다른 기기 7마디');
   const c5 = nCommits(); await T(p, 'edit', 'zz', '7', { n: 'mine' }); await waitN(c5 + 1); await settle(p); J = curJ();
-  ok(J.edits[fp].lines.zz['7'].n === 'mine' && /다른 기기에서도 같은 곳/.test(await p.textContent('#msg')), '같은 마디: 이 기기 것 + 알림 ' + (await p.textContent('#msg')).slice(0, 60));
+  ok(J.edits[EK].lines.zz['7'].n === 'mine' && /다른 기기에서도 같은 곳/.test(await p.textContent('#msg')), '같은 마디: 이 기기 것 + 알림 ' + (await p.textContent('#msg')).slice(0, 60));
   // 6. 저장하는 사이 다른 커밋(422) → 다시 받아 합쳐 저장
   G.fail422 = 1; const c6 = nCommits(); await T(p, 'edit', 'zz', '9', { n: 9 }); await waitN(c6 + 2); await settle(p); J = curJ();
-  ok(nCommits() === c6 + 2 && J.edits[fp].lines.zz['9'] && /PC$/.test(lastMsg()), '그사이 다른 커밋(422): 다시 받아 합쳐 저장 ' + lastMsg());
+  ok(nCommits() === c6 + 2 && J.edits[EK].lines.zz['9'] && /PC$/.test(lastMsg()), '그사이 다른 커밋(422): 다시 받아 합쳐 저장 ' + lastMsg());
   // 7. 인터넷 없음 → 기기에 둠 → 돌아오면 올림
   mode = 'off'; const c7 = nCommits(); await T(p, 'edit', 'zz', '11', { n: 11 });
   await p.waitForFunction(() => window.__libT.st().st === 'pend', null, { timeout: 10000 }).catch(() => {}); st = await T(p, 'st');
@@ -112,7 +113,7 @@ const pubPuts = [];
   await p.keyboard.press('Escape');
   mode = 'ok'; await p.evaluate(() => window.dispatchEvent(new Event('online'))); await waitN(c7 + 1); await settle(p);
   st = await T(p, 'st'); J = curJ();
-  ok(nCommits() === c7 + 1 && J.edits[fp].lines.zz['11'] && st.st === 'ok' && !st.sync.pend, '인터넷이 돌아오면 올림 ' + JSON.stringify(st.sync));
+  ok(nCommits() === c7 + 1 && J.edits[EK].lines.zz['11'] && st.st === 'ok' && !st.sync.pend, '인터넷이 돌아오면 올림 ' + JSON.stringify(st.sync));
   // 8. 단원에게 공유(저장 판)
   await p.click('#libChip'); await p.waitForSelector('#libPop:not([hidden])');
   ok(/이번에 연 뒤 저장한 것/.test(await p.textContent('#libPop')) && /아직 단원에게 공유하지 않았어요/.test(await p.textContent('#libPop')), '저장 판: 이번에 저장한 것 · 공유 전');
@@ -126,8 +127,8 @@ const pubPuts = [];
   await p.keyboard.press('Escape');
   // 9. 곡 페이지 요약
   await p.click('#tbLib'); await p.waitForSelector('#libSong .lib-svl');
-  await p.waitForFunction(() => /음정 · 길이 수정/.test(document.querySelector('#libSong .lib-svb').textContent), null, { timeout: 5000 }).catch(() => {});
-  ok(/음정 · 길이 수정/.test(await p.textContent('#libSong .lib-svb')) && /지금과 같아요/.test(await p.textContent('#libSong .lib-share')), '곡 페이지: 저장된 것 · 공유 상태');
+  await p.waitForFunction(() => /시험 편집본/.test(document.querySelector('#libSong .lib-svb').textContent), null, { timeout: 5000 }).catch(() => {});
+  ok(/시험 편집본/.test(await p.textContent('#libSong')) && /지금과 같아요/.test(await p.textContent('#libSong .lib-share')), '곡 페이지: 저장된 것 · 공유 상태');
   ok((await p.$$eval('#libSong .lib-hl li', e => e.map(x => x.textContent))).some(t => /음 수정/.test(t)), '곡 페이지 저장 기록에 이 기기 저장');
   await p.screenshot({ path: '/tmp/pwlib2-song.png' });
   await p.click('#filesClose');
@@ -135,9 +136,9 @@ const pubPuts = [];
   await T(p, 'ms', 60000); const c10 = nCommits(); await T(p, 'edit', 'zz', '13', { n: 13 });
   await p.click('#tbLib'); await p.click('.lib-crumb .lib-back'); await p.click('#libGrid .lib-card:has-text("연습곡") .lib-go'); await loaded(p, '연습곡');
   await waitN(c10 + 1); J = curJ();
-  ok(J.edits[fp].lines.zz['13'] && (await p.evaluate(() => window.__lib().cur.folder)) === '연습곡', '다른 곡을 열면 앞 곡 남은 저장을 끝냄');
+  ok(J.edits[EK].lines.zz['13'] && (await p.evaluate(() => window.__lib().cur.folder)) === '연습곡', '다른 곡을 열면 앞 곡 남은 저장을 끝냄');
   // 11. 새 탭: 다른 기기가 고친 것을 열 때 입힘
-  otherDevice(J2 => { J2.edits[fp].lines.zz['15'] = { n: 15 }; J2.settings[key].songTitle = '다른 기기 제목'; }, '다른 기기 15마디');
+  otherDevice(J2 => { J2.edits[EK].lines.zz['15'] = { n: 15 }; J2.settings[key].songTitle = '다른 기기 제목'; }, '다른 기기 15마디');
   const q = await newPage(); await q.waitForFunction(() => window.__lib().cards.length > 0, null, { timeout: 10000 });
   await q.click('#libGrid .lib-card:has-text("아름다운나라") .lib-go'); await loaded(q, '아름다운나라'); await q.waitForTimeout(1500); await settle(q);
   ln = await T(q, 'lines'); st = await T(q, 'st');
