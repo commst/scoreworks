@@ -1,0 +1,85 @@
+// 중간 서버(server/worker.js) 시험 — 가짜 GitHub으로: 단원은 자기 악기만 열람·저장, 파트장은 모두 열람·자기 악기만 저장
+//   node test/server_test.mjs            (Node 안에서, 1초)
+//   MINIFLARE=<miniflare가 든 node_modules> node test/server_test.mjs   (Cloudflare와 같은 실행기 workerd로)
+import fs from 'node:fs'; import crypto from 'node:crypto'; import { createRequire } from 'node:module';
+const src = fs.readFileSync(new URL('../server/worker.js', import.meta.url), 'utf8');
+const sha = b => crypto.createHash('sha1').update(`blob ${b.length}\0`).update(b).digest('hex'), h = s => crypto.createHash('sha256').update(s).digest('hex');
+let F = new Map(), down = 0, calls = 0, token = 'tok', race = null, trunc = false, ro = false;
+const gone = [];   // git은 바뀐 파일의 옛 내용도 번호로 꺼낼 수 있음
+const put = (p, d) => { if (F.has(p)) gone.push(F.get(p)); F.set(p, Buffer.from(typeof d === 'string' ? d : JSON.stringify(d))); };
+const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json' } });
+async function github(req) {
+  calls++; const u = new URL(req.url); if (u.host !== 'api.github.com') throw Error('모르는 곳으로 나감: ' + u.host);
+  if (down) return J({ message: 'x' }, down); if (req.headers.get('Authorization') !== 'Bearer ' + token || !req.headers.get('User-Agent')) return J({}, 401);
+  const p = decodeURIComponent(u.pathname.replace('/repos/commst/scoreworks-library', ''));
+  if (p === '/git/trees/HEAD') return J({ truncated: trunc, tree: [...F].map(([path, b]) => ({ type: 'blob', path, sha: sha(b), size: b.length })) });
+  if (p === '/git/blobs' && req.method === 'POST') return ro ? J({}, 403) : J({ sha: 'x' }, 201);
+  let m = /^\/git\/blobs\/(\w+)$/.exec(p); if (m) { const b = [...F.values(), ...gone].find(x => sha(x) === m[1]); return b ? new Response(b) : J({}, 404); }
+  m = /^\/contents\/(.+)$/.exec(p);
+  if (m) { if (race) { const f = race; race = null; f(); }
+    const B = JSON.parse(await req.text()), old = F.get(m[1]); if (old && !B.sha) return J({}, 422); if (B.sha && (!old || sha(old) !== B.sha)) return J({}, 409);
+    if (req.method === 'DELETE') { F.delete(m[1]); return J({}); } const b = Buffer.from(B.content, 'base64'); F.set(m[1], b); return J({ content: { sha: sha(b) } }, old ? 200 : 201); }
+  return J({}, 404);
+}
+const C = { min: 'minji-code-000000000001', seo: 'seoyeon-code-0000000002', ji: 'jiwoo-code-000000000003', ha: 'hajun-code-000000000004', off: 'gone-code-0000000000005' };
+const roster = { format: 'scoreworks-members', v: 1, members: [
+  { id: 'm1', name: '민지', inst: '해금', role: 'member', h: h(C.min) }, { id: 'm2', name: '서연', inst: '해금', role: 'member', h: h(C.seo) },
+  { id: 'm3', name: '지우', inst: '해금', role: 'leader', h: h(C.ji) }, { id: 'm4', name: '하준', inst: '대금', role: 'member', h: h(C.ha) }, { id: 'm5', name: '그만둠', inst: '해금', role: 'leader', h: h(C.off), off: true } ],
+  songs: { 월광: { show: true, inst: { '월광 - 가I.pdf': '가야금' } }, '소금 협주곡 길': { show: true }, 방황: { show: false } } };
+const reset = () => { F = new Map(); for (const p of ['월광/월광 - Full Score.pdf', '월광/월광 - 해금.pdf', '월광/월광 - 대금.pdf', '월광/월광 - 가I.pdf', '월광/월광 - 이상한것.pdf', '월광/월광.pdf', '월광/보관(원본)/월광-해금.pdf', '월광/scoreworks.json',
+  '소금 협주곡 길/소금 협주곡 길 -  해금.pdf', '소금 협주곡 길/소금 협주곡 길 -  소금.pdf', '소금 협주곡 길/소금 협주곡 길 - 총보.pdf', '방황/방황 - 해금.pdf', '켜지않음/켜지않음 - 해금.pdf', 'README.md']) put(p, 'PDF ' + p); put('_단원.json', roster); };
+reset();
+let call, fresh;
+if (process.env.MINIFLARE) {
+  const { Miniflare, Response: R } = createRequire(process.env.MINIFLARE + '/x.js')('miniflare'); let mf;
+  const conv = async q => { const r = await github(q); return new R(Buffer.from(await r.arrayBuffer()), { status: r.status }); };
+  const boot = () => new Miniflare({ modules: true, script: src, compatibilityDate: '2026-01-01', bindings: { GITHUB_TOKEN: 'tok' }, outboundService: conv });
+  mf = boot(); fresh = async () => { await mf.dispose(); mf = boot(); }; call = (p, o) => mf.dispatchFetch('https://w.dev' + p, o); process.on('exit', () => mf.dispose());
+} else {
+  const real = globalThis.fetch; globalThis.fetch = (u, o) => github(new Request(u, o)); void real; let W, n = 0;
+  fresh = async () => { W = (await import('data:text/javascript;base64,' + Buffer.from(src + `\n// ${n++}`).toString('base64'))).default; }; await fresh();
+  call = (p, o) => W.fetch(new Request('https://w.dev' + p, o), { GITHUB_TOKEN: 'tok' });
+}
+let ok = 0, bad = 0; const T = (n, c, x) => { c ? ok++ : (bad++, console.log('✗', n, x === undefined ? '' : JSON.stringify(x))); };
+const as = async (c, p, m, b) => { const r = await call(p, { method: m || 'GET', headers: { Origin: 'https://commst.github.io', ...(c ? { Authorization: 'Bearer ' + c } : {}) }, body: b ? JSON.stringify(b) : undefined }); const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch (e) {} return { s: r.status, t, j, r }; };
+const names = async c => (await as(c, '/songs')).j.songs.flatMap(s => s.files.map(f => f.name)), idOf = p => sha(F.get(p));
+const full = '월광/월광 - Full Score.pdf', hae = '월광/월광 - 해금.pdf', dae = '월광/월광 - 대금.pdf';
+// 들어오기
+for (const c of [null, 'x', 'nobody-code-0000000000', C.off]) for (const p of ['/me', '/songs', '/file/' + idOf(hae)]) T('초대 없이 거절 ' + c + p, (await as(c, p)).s === 401);
+T('나', (await as(C.min, '/me')).j.inst === '해금'); T('첫 길은 내용 없음', Object.keys((await as(null, '/')).j).join() === 'app,v'); ro = true; { const c = (await as(null, '/check')).j; T('연결 확인: 읽기만 되는 토큰', c.library === true && c.write === false && c.guard === true, c); } ro = false; { const c = (await as(null, '/check')).j; T('연결 확인: 쓰기까지', c.write === true && Object.keys(c).sort().join() === 'app,guard,library,v,write', c); }
+// 열람
+T('해금 단원 목록', (await names(C.min)).sort().join('|') === ['소금 협주곡 길 -  해금.pdf', '월광 - 해금.pdf'].sort().join('|'), await names(C.min));
+T('대금 단원 목록', (await names(C.ha)).join() === '월광 - 대금.pdf', await names(C.ha));
+const lf = await names(C.ji); T('파트장은 모두(켠 곡만)', lf.length === 9 && lf.includes('월광 - Full Score.pdf') && lf.includes('월광 - 이상한것.pdf') && !lf.some(x => /방황|켜지/.test(x)), lf);
+T('자기 것 열기', (await as(C.min, '/file/' + idOf(hae))).t === 'PDF ' + hae);
+for (const p of [full, dae, '월광/월광.pdf', '월광/월광 - 이상한것.pdf', '월광/보관(원본)/월광-해금.pdf', '월광/scoreworks.json', '_단원.json', 'README.md', '방황/방황 - 해금.pdf', '소금 협주곡 길/소금 협주곡 길 -  소금.pdf']) { const r = await as(C.min, '/file/' + idOf(p)), e = await as(C.min, '/edit/' + idOf(p)); T('단원이 못 여는 것 ' + p, r.s === 404 && e.s === 404 && !/PDF/.test(r.t + e.t)); }
+T('파트장은 총보 열기', (await as(C.ji, '/file/' + idOf(full))).s === 200); T('파트장도 명단은 못 봄', (await as(C.ji, '/file/' + idOf('_단원.json'))).s === 404); T('파트장도 숨긴 곡은 못 봄', (await as(C.ji, '/file/' + idOf('방황/방황 - 해금.pdf'))).s === 404);
+// 저장
+const body = (o = {}) => ({ song: '월광', file: idOf(hae), name: '민지', data: { lines: { a: 1 } }, ...o }), before = F.size;
+let r = await as(C.min, '/edit', 'PUT', body()); const E1 = r.j, P1 = '월광/단원 편집/해금/월광 - 해금_민지.json';
+T('파일명_이름으로 저장', r.s === 200 && E1.name === '월광 - 해금_민지' && F.has(P1), r.j); T('원본 그대로', F.get(hae).toString() === 'PDF ' + hae && F.size === before + 1);
+T('한글 내용 그대로', JSON.parse(F.get(P1)).who === '민지' && JSON.parse(F.get(P1)).by === 'm1');
+T('이어서 저장', (r = await as(C.min, '/edit', 'PUT', body({ edit: E1.name, base: E1.id, data: { n: 2 } }))).s === 200 && JSON.parse(F.get(P1)).data.n === 2, r.j); const E2 = r.j;
+T('그사이 바뀐 것 위에 덮지 않음', (await as(C.min, '/edit', 'PUT', body({ edit: E1.name, base: E1.id }))).s === 409);
+T('남이 같은 이름이면 번호', (r = await as(C.seo, '/edit', 'PUT', body())).j.name === '월광 - 해금_민지 2', r.j);
+T('남의 것 위에 저장 못 함', (await as(C.seo, '/edit', 'PUT', body({ edit: E1.name, base: E2.id }))).s === 403); T('남의 것 못 지움', (await as(C.seo, '/edit', 'DELETE', { song: '월광', edit: E1.name })).s === 403);
+T('같은 악기끼리 봄', (await as(C.seo, '/edit/' + E2.id)).j.data.n === 2); T('다른 악기는 못 봄', (await as(C.ha, '/edit/' + E2.id)).s === 404 && !(await as(C.ha, '/songs')).j.songs.some(s => s.edits.length)); T('파트장은 봄', (await as(C.ji, '/edit/' + E2.id)).s === 200);
+T('단원이 다른 악기에 저장 못 함', (await as(C.min, '/edit', 'PUT', body({ file: idOf(dae) }))).s === 404); T('파트장도 총보·다른 악기에 저장 못 함', (await as(C.ji, '/edit', 'PUT', body({ file: idOf(dae) }))).s === 403 && (await as(C.ji, '/edit', 'PUT', body({ file: idOf(full) }))).s === 403);
+T('파트장 자기 악기 저장', (await as(C.ji, '/edit', 'PUT', body({ name: '지우' }))).j.name === '월광 - 해금_지우');
+r = await as(C.min, '/edit', 'PUT', body({ name: '../../../대금/x' })); T('이름으로 다른 폴더에 못 감', r.s === 200 && ![...F.keys()].some(k => /\.\.\//.test(k)) && F.has(`월광/단원 편집/해금/${r.j.name}.json`), r.j);
+for (const n of ['', ' ', '///', '...', null]) T('빈 이름 거절 ' + n, (await as(C.min, '/edit', 'PUT', body({ name: n }))).s === 400);
+T('너무 큰 것 거절', (await as(C.min, '/edit', 'PUT', body({ data: { a: 'x'.repeat(500000) } }))).s === 413); T('숨긴 곡에 저장 못 함', (await as(C.min, '/edit', 'PUT', body({ song: '방황', file: idOf('방황/방황 - 해금.pdf') }))).s === 404);
+race = () => put('월광/단원 편집/해금/월광 - 해금_동시.json', { by: 'm2' }); T('동시에 같은 이름', (r = await as(C.min, '/edit', 'PUT', body({ name: '동시' }))).j.name === '월광 - 해금_동시 2', r.j);
+const oldId = idOf(hae); put(hae, 'PDF 새 악보'); await fresh(); T('원본이 바뀐 뒤에도 내 편집본 이어서', (r = await as(C.min, '/edit', 'PUT', body({ file: oldId, edit: E1.name, base: E2.id, data: { n: 3 } }))).s === 200 && JSON.parse(F.get(P1)).fileId === oldId, r.j);
+{ const e = (await as(C.min, '/songs')).j.songs.find(s => s.folder === '월광').edits.find(x => x.name === E1.name); T('예전 악보는 그냥은 안 되고', (await as(C.min, '/file/' + oldId)).s === 404); T('내 편집본이 가리키면 예전 악보도', (await as(C.min, `/file/${oldId}?edit=${e.id}`)).t === 'PDF ' + hae);
+  T('편집본을 대도 총보·다른 악기는 안 됨', (await as(C.min, `/file/${idOf(full)}?edit=${e.id}`)).s === 404 && (await as(C.min, `/file/${idOf(dae)}?edit=${e.id}`)).s === 404); T('다른 악기 단원은 그 편집본으로도 안 됨', (await as(C.ha, `/file/${oldId}?edit=${e.id}`)).s === 404); }
+T('지우기', (await as(C.min, '/edit', 'DELETE', { song: '월광', edit: E1.name })).s === 200 && !F.has(P1));
+// 기억·명단 바뀜·탈
+calls = 0; await as(C.min, '/songs'); const c1 = calls; await as(C.min, '/songs'); T('목록은 잠깐 기억', calls === c1, [c1, calls]);
+const R2 = JSON.parse(JSON.stringify(roster)); R2.members[0].off = true; R2.members[1].role = 'leader'; put('_단원.json', R2); await fresh(); T('막으면 못 들어옴', (await as(C.min, '/songs')).s === 401); T('역할을 바꾸면 같은 링크로 총보', (await as(C.seo, '/file/' + idOf(full))).s === 200);
+put('_단원.json', '{깨짐'); await fresh(); T('명단이 깨지면 아무도 못 들어옴', (r = await as(C.ji, '/songs')).s === 503 && r.j.error === 'roster', r.j); F.delete('_단원.json'); await fresh(); T('명단이 없으면 거절', (await as(C.ji, '/songs')).s === 401);
+reset(); down = 401; await fresh(); T('토큰 탈', (r = await as(C.min, '/songs')).s === 502 && r.j.error === 'token' && (await as(null, '/check')).s === 502, r.j); down = 500; T('GitHub 탈', (await as(C.min, '/songs')).j.error === 'github'); down = 0; trunc = true; await fresh(); T('잘린 목록은 안 씀', (await as(C.min, '/songs')).s === 502); trunc = false;
+// 브라우저
+r = await call('/songs', { method: 'OPTIONS', headers: { Origin: 'https://commst.github.io' } }); T('미리 묻기', r.status === 204 && r.headers.get('access-control-allow-origin') === 'https://commst.github.io'); r = await call('/', { headers: { Origin: 'https://evil.example' } }); T('다른 사이트 허락 안 함', r.headers.get('access-control-allow-origin') === 'https://commst.github.io'); await r.text();
+T('없는 길', (await as(C.min, '/repos')).s === 404 && (await as(C.min, '/songs', 'POST')).s === 405);
+console.log(`${ok}개 통과${bad ? `, ${bad}개 실패` : ''}`); process.exit(bad ? 1 : 0);

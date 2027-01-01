@@ -26,7 +26,7 @@ const b = await chromium.launch(); const errs = [];
   // 기기 하나: net = 'ok' | 'off'(API 끊김), slowRef = ref 바꾸기 늦춤(ms), slowTree = 목록 늦춤, slowJson = 곡 설정 받기 늦춤, big = 1MB 넘는 파일처럼(contents가 내용을 비움)
   const device = async (name, tok = true) => {
     const D = { name, net: 'ok', slowRef: 0, slowTree: 0, slowJson: 0, big: false, refHits: 0 };
-    D.ctx = await b.newContext({ viewport: { width: 1280, height: 860 } });
+    D.ctx = await b.newContext({ deviceScaleFactor: +process.env.DPR || 1, viewport: { width: 1280, height: 860 } });
     await D.ctx.addInitScript(([n, tok]) => { if (tok) localStorage.setItem('hapju-gh-token', 'test-token-0123456789'); localStorage.setItem('hapju-lib-device', n); }, [name, tok]);
     const R = (u, h) => D.ctx.route(u, h);
     await R('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/**', r => { const f = r.request().url().split('pdfjs-dist@4.10.38/')[1].replace('.min.mjs', '.mjs'); r.fulfill({ path: __SWR + '/web/node_modules/pdfjs-dist/' + f, contentType: 'text/javascript' }); });
