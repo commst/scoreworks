@@ -3624,6 +3624,15 @@
 - 고친 것: 앱으로 돌아오면(visibilitychange)·새 토큰을 넣으면 연 곡을 바로 다시 저장(`libRetryNow`). 쓰기가 막힌 까닭을 GitHub 답에서 읽어 나눔(`libErrW(응답)` — 권한·토큰 기간·너무 많이 물음·그 밖은 번호와 GitHub 글). 저장 판에 [GitHub 토큰 설정]·[토큰 바꾸기]. 쓰기가 막힌 토큰은 `LIB.noWrite`에 두어 보관함 화면에도 '읽기만 됨'
 - 시험: pwlib2에 4가지 더함, pwlib4·pwlib6·pw450 1~2·pwshare·pwboot. 진짜 GitHub 토큰으로는 확인 못 함(가짜 GitHub)
 
+## 2027-01-02 (459) · 연주모드 연습 녹음 — 녹음·들어보기·앞뒤 자르기·파일로 저장
+- 사용자 요청(1-2 00:17): "연습 녹음 기능 — 연주모드에서 동작, 결과를 파일로 저장, 앞뒤를 잘라내어 편집" → 시안(https://claude.ai/artifact/WoJmHKRhsLvLGGx9SCJAJV) → "시안은 살펴봤어, 모두 이대로 구현해줘"(00:40)
+- 화면: 아래 막대 `#pfRec`(시작 한 번·끝 두 번), 멈춤 카드 줄 `#pfRecRow`, 끝 안내 `#pfRecDone`, 밝은 창 `#pfRecP`(목록·자르기·파일로 저장), 안내 줄 `#pfRecNote`, 설정 '연습 녹음'(`hapju-perform.recBtn`·`recAuto`)
+- `src/practice-rec.js`(PREC): 따라가기 마이크 `PF.mic.st`를 MediaRecorder와 함께 씀(`pfGetMic`이 녹음 쪽 스트림을 돌려주고 `pfMicDrop`은 녹음이 쓰는 것을 끄지 않음 — 마이크는 늘 하나). 5초 조각을 IndexedDB `hapju-rec`에. 마이크가 바뀌거나 끊기면 도막을 나누어 같은 녹음에 이어 담음. 화면 꺼짐으로 빠진 시간·갑자기 닫힘·자리 모자람·2시간 처리. 연주한 곳은 따라간 시각과 마디로
+- `src/rec-box.js`: 다시 압축하지 않고 소리 칸 단위로 자르고 이어 붙여 길이가 적힌 .m4a/.webm으로 씀(조각 MP4·보통 MP4·WebM을 읽음). 긴 녹음을 통째로 풀지 않음
+- 형식은 AAC(m4a) 먼저, 못 만들면 WebM. 크롬의 audio/mp4는 안에 Opus가 들어 열리지 않는 곳이 많아 뒤로
+- 사용설명서 17-8과 그림 3장(mancap16)
+- 시험: test/recbox.mjs(ffmpeg로 풀어 견줌 24가지), test/pwperform26.cjs(녹음·자르기·저장·탈), test/pwperform27.cjs(따라가며 녹음 — 마이크 하나), pwboot, pwperform 2~25(18은 손짓 영상이 없어 건너뜀). **실제 아이패드·안드로이드는 미확인** — 듣기와 녹음 동시, 공유 창, 화면 꺼짐 뒤 이어 녹음
+
 ## 2026-12-07 (264) · 휴대폰에서는 음 편집 막기
 - 사용자 결정(12-07): 휴대폰 화면은 오선 칸이 작아 손가락으로 음을 고르고 끌기 어려움 → 음 편집은 태블릿·PC에서만. 6단계(태블릿·휴대폰 손가락 편집)는 태블릿 위주로 줄임
 - 고친 것: `edPhone()`(화면 짧은 변 600px 미만 + `(pointer: coarse)` — 창 폭이 아니라 화면 크기라 PC 창을 좁혀도 편집은 됨, 휴대폰을 가로로 눕혀도 막힘). 휴대폰이면 body.no-edit로 [연습 | ✎ 편집] 스위치 숨김, `setSvEdit(true)`·`openEditor`는 안내 글(ED_PHONE_MSG)만 띄우고 멈춤, 마디 미리보기 [✎ 수정]·확인 목록 [✎ 고치기] 단추도 안 만듦. 보기·재생·연습·내보내기는 그대로

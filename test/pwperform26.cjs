@@ -1,0 +1,82 @@
+const __SWR = process.env.SW_ROOT || '/home/claude';   // 작업 공간 뿌리(샘플·pdf.js·Verovio·저장소) — 맥 등은 SW_ROOT로 바꿈
+// 459번: 연주모드 연습 녹음 — 악보만 보기로(마이크는 녹음할 때만), 가짜 마이크 = 앞 20초 440Hz·뒤 880Hz 되풀이
+//   ① [녹음] 한 번 시작·두 번 끝, 3초 지나면 되돌아감 ② 끝 안내·이름·들어보기 ③ 자르기(손잡이 끌기·+1초·칩·저장 → '이름_자름', 원본 그대로) ④ 파일로 저장(내려받은 파일을 풀어 봄 — ffmpeg)
+//   ⑤ 목록(이름 바꾸기·지우기 두 번) ⑥ 마이크 끊김 → '녹음 끊김' → [마이크 다시] → 같은 녹음에 이어서 ⑦ 나가기 = 저장 ⑧ 갑자기 닫힘 → 다시 들어오면 '지난번 녹음이 남아 있어요' ⑨ 자리 모자람
+//   ⑩ 2시간(시험은 3초) → 새 녹음으로 ⑪ 설정: 단추 숨기기·기억 ⑫ 손 잠금 · 창이 열려 있을 때 페달
+// REC_MIME=audio/mp4 node … = 크롬의 조각 MP4(안은 Opus)로 — 사파리와 같은 꼴의 파일
+// node test/pwperform26.cjs [파트보 접두어=52f7f3f4] [그림 폴더]
+const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'), { execFileSync: X } = require('child_process');
+const [pre = '52f7f3f4', shot] = process.argv.slice(2), SM = __SWR + '/samples/', T0 = Date.now();
+const pick = pre => { const t = '/tmp/pick-' + pre + '.pdf'; fs.copyFileSync(SM + fs.readdirSync(SM).find(f => f.startsWith(pre)), t); return t; };
+let bad = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m + ` [${((Date.now() - T0) / 1000).toFixed(0)}]`); if (!c) bad++; };
+const near = (a, b, e) => Math.abs(a - b) <= e, W = '/tmp/pf459.wav';
+X('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'sine=f=440:d=4', '-f', 'lavfi', '-i', 'sine=f=880:d=4', '-filter_complex', '[0][1]concat=n=2:v=0:a=1,aresample=48000,volume=3', '-ac', '1', W]);
+async function open(ctx, perf) {
+  const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => { p.errs.push(e.message); console.log('ERR', e.message); }); p.on('dialog', d => d.accept());
+  await p.route('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/**', r => { const f = r.request().url().split('pdfjs-dist@4.10.38/')[1].replace('.min.mjs', '.mjs'); r.fulfill({ path: __SWR + '/web/node_modules/pdfjs-dist/' + f, contentType: 'text/javascript' }); });
+  await p.route(/^https:\/\/(?!cdn\.jsdelivr).*/, r => r.abort());
+  await p.addInitScript(o => { window.__pfNoFs = 1; window.__recMs = 500; if (o.mime) window.__recMime = o.mime; localStorage.setItem('hapju-tips-test', '1'); if (!localStorage.getItem('hapju-perform')) localStorage.setItem('hapju-perform', JSON.stringify(o)); }, { ...perf, mime: process.env.REC_MIME || '' });
+  await p.goto('file://' + path.resolve('dist/index.html')); await p.waitForFunction(() => window.__appReady === 'ok'); await p.setInputFiles('#pdfInput', pick(pre));
+  await p.waitForFunction(() => /읽었습니다/.test(document.getElementById('fileInfo').textContent), null, { timeout: 120000 }); await p.waitForTimeout(500);
+  return p;
+}
+const enter = async p => { await p.evaluate(() => window.__pf.enter()); await p.waitForFunction(() => window.__pf.PF.on && document.querySelector('#pfStage .pf-pg canvas'), null, { timeout: 60000 }); await p.waitForTimeout(400); };
+const txt = (p, s) => p.evaluate(s => { const e = document.querySelector(s); return e && e.offsetParent !== null ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }, s);
+const all = p => p.evaluate(() => window.__rec.all()), vis = (p, s) => p.evaluate(s => { const e = document.querySelector(s); return !!e && e.getClientRects().length > 0; }, s);
+const snap = async (p, n) => { if (shot) { fs.mkdirSync(shot, { recursive: true }); await p.screenshot({ path: `${shot}/${n}.png` }); } };
+const wait = async (p, f, a, t = 8000) => { const e = Date.now() + t; for (;;) { if (await p.evaluate(f, a).catch(() => false)) return true; if (Date.now() > e) return false; await p.waitForTimeout(40); } };
+(async () => {
+  const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--use-file-for-fake-audio-capture=' + W] });
+  const ctx = await b.newContext({ viewport: { width: 1180, height: 820 }, hasTouch: true, permissions: ['microphone'], acceptDownloads: true });
+  await ctx.addInitScript(() => { window.__streams = []; const md = navigator.mediaDevices, g = md.getUserMedia.bind(md); md.getUserMedia = c => g(c).then(s => { window.__streams.push(s); return s; }); });
+  const live = p => p.evaluate(() => window.__streams.filter(s => s.getAudioTracks().some(t => t.readyState === 'live')).length);
+  let p = await open(ctx, { v: 2, src: 'hand' }); await enter(p);
+  // ①
+  ok(await txt(p, '#pfRec') === '녹음' && await live(p) === 0, '악보만 보기: 아래 막대에 [녹음], 마이크는 꺼져 있음'); await snap(p, '1-idle');
+  await p.click('#pfRec'); ok(await wait(p, () => window.__rec.t() > 1.2), '한 번 눌러 시작'); ok(/^녹음 중 ?0:0\d$/.test(await txt(p, '#pfRec')) && await live(p) === 1, `'${await txt(p, '#pfRec')}' · 마이크 켜짐`); await snap(p, '2-on');
+  const pg = await txt(p, '#pfPg'); await p.click('#pfRec'); ok(await txt(p, '#pfRec') === '한 번 더 누르면 녹음 끝', '누르면 확인 글'); await snap(p, '3-ask');
+  await p.keyboard.press('ArrowRight'); await p.waitForTimeout(3300); ok(/^녹음 중/.test(await txt(p, '#pfRec')), '3초 지나면 되돌아가고 계속 녹음'); ok(await txt(p, '#pfPg') !== pg, '녹음 중에도 쪽 넘김');
+  await wait(p, () => window.__rec.t() > 10.2, null, 12000); await p.click('#pfRec'); await p.click('#pfRec'); ok(await wait(p, () => !document.getElementById('pfRecDone').hidden), '한 번 더 눌러 끝 → 끝 안내');
+  // ②
+  let L = await all(p), m = L[0]; ok(L.length === 1 && !m.live && near(m.dur, 10.4, .8), `목록에 하나, 길이 ${m.dur.toFixed(2)}초 · ${m.size}바이트 · ${m.ext}`); ok(/_대금_\d{4}_\d{4}$/.test(m.name) && await p.inputValue('#pfRecNm') === m.name, `이름 ${m.name} · ${await txt(p, '#pfRecDoneS')}`);
+  await p.waitForTimeout(200); ok(await live(p) === 0, '끝내면 마이크도 꺼짐'); await snap(p, '4-done');
+  await p.fill('#pfRecNm', '연습/한 번'); await p.press('#pfRecNm', 'Enter'); await p.waitForTimeout(200); ok((await all(p))[0].name === '연습_한 번', '이름 고치기(쓸 수 없는 글자는 _)');
+  await p.click('#pfRecPl'); ok(await wait(p, () => window.__rec.REC.au && !window.__rec.REC.au.paused && window.__rec.REC.au.currentTime > .4), '들어보기'); ok(near(await p.evaluate(() => window.__rec.REC.au.duration), m.dur, .1), '들을 때 길이가 제대로'); await p.click('#pfRecPl'); ok(await p.evaluate(() => window.__rec.REC.au.paused), '다시 누르면 멈춤');
+  // ③
+  await p.evaluate(async id => { const r = indexedDB.open('hapju-rec'); await new Promise(z => { r.onsuccess = z; }); const t = r.result.transaction('r', 'readwrite'), s = t.objectStore('r'), q = s.get(id); q.onsuccess = () => { q.result.takes = [{ a: 4, b: 7, l: '처음 → 41' }, { a: 0, b: 3.5, l: 'C → 52' }]; s.put(q.result); }; await new Promise(z => { t.oncomplete = z; }); r.result.close(); window.__rec.REC.file = null; }, m.id);
+  await p.click('#pfRecCut'); ok(await wait(p, () => document.querySelectorAll('.rc-chips button').length === 2), '자르기 창 · 연주한 곳 칩 2개'); await snap(p, '5-trim');
+  ok((await p.evaluate(() => document.querySelector('.rc-wave path').getAttribute('d').length)) > 2000, '소리 크기 그림'); await p.click('.rc-chips button'); const S = () => p.evaluate(() => ({ ...window.__recTrim.S })); let s = await S(); ok(near(s.a, 2, .01) && near(s.b, 10, .01), `칩을 누르면 앞 2초·뒤 3초 여유(${s.a}~${s.b})`);
+  const bx = await p.evaluate(() => { const r = document.querySelector('.rc-wave').getBoundingClientRect(); return { x: r.left, w: r.width, y: r.top + 60 }; }), at = t => bx.x + t / m.dur * bx.w; await p.mouse.move(at(s.a), bx.y); await p.mouse.down(); await p.mouse.move(at(3), bx.y, { steps: 8 }); await p.mouse.up(); s = await S(); ok(near(s.a, 3, .05), `손잡이 끌기(${s.a.toFixed(2)})`);
+  await p.click('[aria-label="시작 +1초"]'); await p.click('[aria-label="끝 −1초"]'); await p.click('[aria-label="끝 −0.1"]'); s = await S(); ok(near(s.a, 4, .1) && near(s.b, 8.9, .05), `+1초·−1초·−0.1(${s.a}~${s.b})`);
+  await p.click('.rc-lis >> nth=0'); ok(await wait(p, () => window.__rec.REC.pl && !window.__rec.REC.pl.wait && window.__rec.REC.au.currentTime > 4.3), '시작부터 들어보기(4초 자리에서)'); ok(await vis(p, '.rc-now'), '듣는 자리 줄'); await p.click('.rc-lis >> nth=0');
+  await p.click('.rc-f .pf-pri'); ok(await wait(p, () => document.getElementById('pfRecP').dataset.kind === 'save'), '자른 것 저장 → 파일로 저장 창'); L = await all(p); const c = L.find(x => /_자름$/.test(x.name)); ok(L.length === 2 && c && near(c.dur, s.b - s.a, .13) && near(L.find(x => x.id === m.id).dur, m.dur, .001), `'${c && c.name}' ${c && c.dur.toFixed(2)}초, 원본은 그대로`); await wait(p, () => !document.querySelector('.rc-big').disabled); await snap(p, '6-save');
+  // ④
+  await p.evaluate(() => { const o = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { window.__dl = this.download; return o.call(this); }; });   // 시험 컴퓨터의 언어 설정이 한글이 아니면 내려받은 이름이 'download'로 나옴
+  const [dl] = await Promise.all([p.waitForEvent('download'), p.click('.rc-big')]); const f = '/tmp/pf459-dl.' + c.ext, dn = await p.evaluate(() => window.__dl); await dl.saveAs(f); const du = +X('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).toString();
+  ok(dn === `연습_한 번_자름.${c.ext}` && near(du, c.dur, .25), `내려받은 파일 ${dn} — 길이 ${du}초`); X('ffmpeg', ['-v', 'error', '-i', f, '-f', 'null', '-']);
+  // ⑤
+  ok(await wait(p, () => document.getElementById('pfRecP').dataset.kind === 'list' && document.querySelectorAll('.rc-row').length === 2), '저장하면 목록으로'); await p.waitForTimeout(200); ok(await txt(p, `.rc-row[data-id="${c.id}"] em`) === '파일로 저장함' && await txt(p, `.rc-row[data-id="${m.id}"] em`) === '이 기기에만', '저장한 것·안 한 것 표시'); await snap(p, '7-list');
+  await p.keyboard.press('ArrowRight'); const pg2 = await p.evaluate(() => document.getElementById('pfPg').textContent); await p.keyboard.press('ArrowRight'); ok(pg2 === await p.evaluate(() => document.getElementById('pfPg').textContent), '창이 열려 있으면 페달로 쪽이 안 넘어감');
+  await p.click(`.rc-row[data-id="${c.id}"] .rc-pl`); ok(await wait(p, () => window.__rec.REC.au.currentTime > .3) && await vis(p, `.rc-row[data-id="${c.id}"] .rc-seek`), '목록에서 들어보기 · 자리 막대'); await p.click(`.rc-row[data-id="${c.id}"] .rc-dots`); await p.click(`.rc-row[data-id="${c.id}"] .rc-more .btn >> nth=0`); await p.fill('.rc-in', '공연 연습'); await p.press('.rc-in', 'Enter'); await p.waitForTimeout(200); ok((await all(p)).some(x => x.name === '공연 연습'), '이름 바꾸기');
+  const d = `.rc-row[data-id="${c.id}"] .rc-more .btn >> nth=1`; await p.click(`.rc-row[data-id="${c.id}"] .rc-dots`); await p.click(d); ok((await all(p)).length === 2 && /한 번 더/.test(await p.textContent(d)), '지우기 한 번 = 확인'); await p.click(d); await p.waitForTimeout(300); ok((await all(p)).length === 1 && await p.evaluate(() => document.querySelectorAll('.rc-row').length) === 1, '두 번째에 지움'); await p.keyboard.press('Escape'); ok(!await vis(p, '#pfRecP') && await vis(p, '#pfRecDone'), 'Esc로 창 닫기 → 끝 안내로'); await p.click('#pfRecDoneX');
+  // ⑥
+  await p.click('#pfRec'); await wait(p, () => window.__rec.t() > 2); await p.evaluate(() => window.__streams.forEach(s => s.getTracks().forEach(t => t.stop()))); ok(await wait(p, () => /녹음 끊김/.test(document.getElementById('pfRec').textContent)), `마이크가 빠지면 '${await txt(p, '#pfRec')}'`); const t1 = await p.evaluate(() => window.__rec.t()); await p.waitForTimeout(800); ok(near(await p.evaluate(() => window.__rec.t()), t1, .01) && await vis(p, '#pfMiniMic'), '시간이 멈추고 [마이크 다시]'); await snap(p, '8-cut');
+  await p.click('#pfMiniMic'); ok(await wait(p, t => window.__rec.t() > t + 2, t1), '[마이크 다시] → 이어서 녹음'); ok(!await vis(p, '#pfMiniMic'), '[마이크 다시] 사라짐');
+  // ⑦
+  const t2 = await p.evaluate(() => window.__rec.t()); await p.evaluate(() => window.__pf.exit(true)); await wait(p, () => window.__rec.all().then(l => l.length === 2 && !l[0].live)); L = await all(p); ok(L.length === 2 && L[0].segs === 2 && near(L[0].dur, t2, .6), `나가면 저장 — 두 도막을 이은 길이 ${L[0].dur.toFixed(2)}초(${t2.toFixed(2)})`); await p.waitForTimeout(200); ok(await live(p) === 0, '나가면 마이크 꺼짐');
+  const pd = await p.evaluate(async id => { const F = await window.__rec.file(id); return new Promise(z => { const a = new Audio(F.url); a.onloadedmetadata = () => z(a.duration); a.onerror = () => z(-1); }); }, L[0].id); ok(near(pd, L[0].dur, .1), `이은 파일도 열림(${pd}초)`);
+  // ⑨ 자리 모자람
+  await enter(p); await p.click('#pfRec'); await wait(p, () => window.__rec.t() > 1.6); await p.evaluate(() => { window.__recFull = 1; }); ok(await wait(p, () => /자리가 모자라 녹음을 끝냈어요/.test(document.getElementById('pfRecNote').textContent)), `자리 모자람: ${await txt(p, '#pfRecNote')}`); await p.evaluate(() => { window.__recFull = 0; }); await snap(p, '9-full'); await p.click('#pfRecNote .btn'); ok(await wait(p, () => document.querySelectorAll('.rc-row').length === 3), '[녹음 목록]'); await p.keyboard.press('Escape');
+  // ⑩
+  await p.evaluate(() => { window.__recMax = 3; }); await p.click('#pfRec'); ok(await wait(p, () => window.__rec.all().then(l => l.length === 5 && l.filter(x => x.live).length === 1), null, 9000), '정해진 시간이 되면 저장하고 새 녹음으로 이어짐'); await p.evaluate(() => { window.__recMax = 0; }); ok(await live(p) === 1, '마이크는 하나 그대로'); await p.evaluate(() => window.__rec.stop('user')); await p.waitForTimeout(800); await p.evaluate(() => { const b = document.getElementById('pfRecDoneX'); if (b.offsetParent) b.click(); });
+  // ⑧
+  const n0 = (await all(p)).length; await p.click('#pfRec'); await wait(p, () => window.__rec.t() > 2.6); await p.close(); p = await open(ctx, {});
+  await p.evaluate(async () => { const r = indexedDB.open('hapju-rec'); await new Promise(z => { r.onsuccess = z; }); const t = r.result.transaction('r', 'readwrite'), s = t.objectStore('r'), q = s.getAll(); q.onsuccess = () => { for (const m of q.result) if (m.live) { m.upd -= 60000; s.put(m); } }; await new Promise(z => { t.oncomplete = z; }); r.result.close(); });
+  await enter(p); ok(await wait(p, () => /지난번 녹음이 남아 있어요/.test(document.getElementById('pfRecNote').textContent)), `갑자기 닫힘: ${await txt(p, '#pfRecNote')}`); await snap(p, '10-left'); await p.click('#pfRecNote .pf-pri'); ok(await wait(p, n => window.__rec.all().then(l => l.filter(x => !x.live).length === n + 1), n0), '[목록에 저장]'); L = await all(p); ok(L[0].dur > 1.9, `거의 끝까지 남음(${L[0].dur.toFixed(2)}초)`);
+  // ⑪ ⑫
+  await p.evaluate(() => window.__pf.setOpen(true)); await p.waitForTimeout(200); ok(/녹음 목록 \d/.test(await txt(p, '#pfRecS .pf-recl')), `설정 칸: ${await txt(p, '#pfRecS .pf-recl')}`); await p.evaluate(() => document.getElementById('pfRecS').scrollIntoView({ block: 'center' })); await snap(p, '11-set'); await p.click('#pfRecOn'); await p.evaluate(() => window.__pf.setOpen(false)); ok(!await vis(p, '#pfRec'), '설정에서 끄면 [녹음]이 안 보임'); ok(await p.evaluate(() => JSON.parse(localStorage.getItem('hapju-perform')).recBtn === false), '다음에도 그대로');
+  await p.evaluate(() => { document.getElementById('pfRecOn').click(); document.getElementById('pfLockOn').click(); }); ok(!await vis(p, '#pfRec'), '손 잠금: 평소엔 [녹음] 숨김'); await p.click('#pfLock'); await p.click('#pfRec'); await wait(p, () => window.__rec.t() > .5); await p.evaluate(() => document.getElementById('pf').classList.remove('pf-lko')); ok(await vis(p, '#pfRec') && await p.evaluate(() => getComputedStyle(document.getElementById('pfRec')).pointerEvents === 'none'), '손 잠금 중 녹음: 시간만 보이고 눌리지 않음'); await snap(p, '12-lock'); await p.evaluate(() => window.__rec.stop('user')); await p.waitForTimeout(500);
+  // 휴대폰
+  await p.evaluate(() => { document.getElementById('pfLockOn').click(); document.getElementById('pfRecDoneX').click(); }); await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(700); const over = () => p.evaluate(() => { const r = document.getElementById('pfExit').getBoundingClientRect(); return r.right <= innerWidth + 1 && document.documentElement.scrollWidth <= innerWidth; }); ok(await over(), '휴대폰: 막대가 화면 안'); await snap(p, '13-ph'); await p.click('#pfRec'); await wait(p, () => window.__rec.t() > 1.2); ok(await over() && /^\d:\d\d$/.test(await txt(p, '#pfRec')), `휴대폰 녹음 중: '${await txt(p, '#pfRec')}'`); await snap(p, '14-ph-on'); await p.evaluate(() => window.__rec.stop('user')); await wait(p, () => !document.getElementById('pfRecDone').hidden); await snap(p, '15-ph-done'); await p.click('#pfRecCut'); await wait(p, () => window.__recTrim && document.querySelector('.rc-f')); await p.waitForTimeout(200); await snap(p, '16-ph-trim'); await p.keyboard.press('Escape'); await p.evaluate(() => window.__rec.open('list')); await p.waitForTimeout(500); await snap(p, '17-ph-list');
+  ok(!p.errs.length, '오류 없음'); await b.close(); console.log(bad ? `FAIL ${bad}` : '모두 통과'); process.exit(bad ? 1 : 0);
+})().catch(e => { console.log('FAIL 멈춤', e.message.slice(0, 400)); process.exit(1); });
