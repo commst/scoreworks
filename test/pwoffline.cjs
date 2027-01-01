@@ -24,7 +24,7 @@ let fail = 0; const ok = (n, c, x = '') => { if (!c) fail++; console.log((c ? 'o
   };
   await online();
   const p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.accept());
-  await p.goto('https://commst.github.io/scoreworks/'); await p.waitForFunction(() => window.__appReady === 'ok');
+  await p.addInitScript(() => localStorage.setItem('hapju-start-guide', '1')); await p.goto('https://commst.github.io/scoreworks/'); await p.waitForFunction(() => window.__appReady === 'ok');
   await p.evaluate(() => navigator.serviceWorker.ready); await p.reload(); await p.waitForFunction(() => window.__appReady === 'ok');
   ok('서비스 워커가 화면을 맡음', await p.evaluate(() => !!navigator.serviceWorker.controller));
   const head = await p.evaluate(async () => { const m = await (await fetch('manifest.webmanifest')).json(); const i = new Image(); i.src = document.querySelector('link[rel=apple-touch-icon]').href; await i.decode(); return { name: m.name, disp: m.display, icons: m.icons.length, apple: i.naturalWidth }; });

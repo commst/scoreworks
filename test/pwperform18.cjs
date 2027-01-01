@@ -14,7 +14,7 @@ async function open(b, perms, cfg) {
   await ctx.route('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/**', r => { const f = r.request().url().split('pdfjs-dist@4.10.38/')[1].replace('.min.mjs', '.mjs'); r.fulfill({ path: __SWR + '/web/node_modules/pdfjs-dist/' + f, headers: cors }); });
   await ctx.route(/^https:\/\/(?!cdn\.jsdelivr).*/, r => r.abort());
   await p.addInitScript(u => { window.__pfGestSrc = { lib: u + '/', model: u + '/hand.task' }; }, 'http://localhost:' + srv.address().port); await p.addInitScript(o => { window.__pfNoFs = 1; localStorage.setItem('hapju-tips-test', '1'); if (!localStorage.getItem('hapju-perform')) localStorage.setItem('hapju-perform', JSON.stringify(o)); const g = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); window.__cams = []; navigator.mediaDevices.getUserMedia = c => g(c).then(s => { if (c.video) window.__cams.push(s); return s; }); }, cfg);
-  await p.goto('http://localhost:' + srv.address().port + '/'); await p.waitForFunction(() => window.__appReady === 'ok'); await p.setInputFiles('#pdfInput', pick(preS));
+  await p.addInitScript(() => localStorage.setItem('hapju-start-guide', '1')); await p.goto('http://localhost:' + srv.address().port + '/'); await p.waitForFunction(() => window.__appReady === 'ok'); await p.setInputFiles('#pdfInput', pick(preS));
   await p.waitForFunction(() => /읽었습니다/.test(document.getElementById('fileInfo').textContent), null, { timeout: 200000 }); await p.waitForTimeout(500); await p.evaluate(() => { const m = document.getElementById('msg'); if (m && !m.hidden) m.click(); });
   return p;
 }

@@ -17,7 +17,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
   await p.route(/^https:\/\/raw\.githubusercontent\.com\/.*/, r => { const path = r.request().url().split('/main/')[1].split('?')[0]; calls.push('RAW ' + path); return store[path] ? r.fulfill({ status: 200, contentType: 'application/json', body: Buffer.from(store[path], 'base64').toString('utf8') }) : r.fulfill({ status: 404, body: 'x' }); });
   await p.route(/^https:\/\/(?!cdn\.jsdelivr|api\.github|raw\.githubusercontent).*/, r => r.abort());
   await p.route('https://commst.github.io/scoreworks/**', r => { const f = r.request().url().split('/scoreworks/')[1].split('?')[0] || 'index.html'; const fp = __SWR + '/scoreplay/' + f; return fs.existsSync(fp) ? r.fulfill({ path: fp }) : r.fulfill({ status: 404, body: '' }); });
-  const open = async () => { await p.goto('https://commst.github.io/scoreworks/'); await p.setInputFiles('#pdfInput', t);
+  const open = async () => { await p.addInitScript(() => localStorage.setItem('hapju-start-guide', '1')); await p.goto('https://commst.github.io/scoreworks/'); await p.setInputFiles('#pdfInput', t);
     await p.waitForFunction(() => document.querySelectorAll('#lineList .lcard').length >= 1 && /읽었습니다/.test(document.getElementById('fileInfo').textContent), null, { timeout: 150000 }); await p.waitForTimeout(1500); };
   const tab = async tb => { await p.evaluate(() => { const m = document.getElementById('msg'); if (m && !m.hidden) m.click(); }); if (name === 'desktop') await p.click('#tab-' + tb); else { if (!(await p.evaluate(() => document.body.classList.contains('sheet-open')))) await p.click(`.dtab[data-tab="${tb}"]`); else await p.click(`.tab2[data-tab="${tb}"]`); } await p.waitForTimeout(300); };
   await open();

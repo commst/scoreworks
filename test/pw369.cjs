@@ -17,7 +17,7 @@ const dev = n => { const d = Object.assign({}, devices[n]); delete d.defaultBrow
     await p.route(u => u.href.startsWith(RAW), r => r.fulfill({ status: 200, contentType: 'application/json', headers: CORS, body: JSON.stringify(FIX) }));
     await p.route(u => u.protocol === 'https:' && !/^(cdn\.jsdelivr\.net|commst\.github\.io)$/.test(u.hostname) && !u.href.startsWith(RAW), r => r.abort());
     await p.route('https://commst.github.io/scoreworks/**', r => { const f = r.request().url().split('/scoreworks/')[1].split('?')[0] || 'index.html'; const fp = __SWR + '/scoreplay/' + f; return fs.existsSync(fp) ? r.fulfill({ path: fp }) : r.fulfill({ status: 404, body: '' }); });
-    await p.goto('https://commst.github.io/scoreworks/'); await p.waitForFunction(() => window.__appReady === 'ok'); await p.waitForTimeout(1000);
+    await p.addInitScript(() => localStorage.setItem('hapju-start-guide', '1')); await p.goto('https://commst.github.io/scoreworks/'); await p.waitForFunction(() => window.__appReady === 'ok'); await p.waitForTimeout(1000);
     const C = () => p.evaluate(() => window.__concert());
     const loaded = async (f) => { await p.waitForFunction(f => /읽었습니다/.test(document.getElementById('fileInfo').textContent) && !document.body.classList.contains('welcome') && document.getElementById('fileName').textContent.includes(f), f, { timeout: 150000 }); await p.waitForTimeout(1500); };
     const load = async (file, f) => { await p.setInputFiles('#pdfInput', file); await loaded(f); };

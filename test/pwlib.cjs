@@ -45,7 +45,7 @@ const CORS = { 'access-control-allow-origin': '*' };
     });
     await p.route(u => u.protocol === 'https:' && !/^(cdn\.jsdelivr\.net|commst\.github\.io|api\.github\.com|raw\.githubusercontent\.com)$/.test(u.hostname), r => r.abort());
     await p.route('https://commst.github.io/scoreworks/**', r => { const f = r.request().url().split('/scoreworks/')[1].split('?')[0] || 'index.html'; const fp = __SWR + '/scoreplay/' + f; return fs.existsSync(fp) ? r.fulfill({ path: fp }) : r.fulfill({ status: 404, body: '' }); });
-    await p.goto('https://commst.github.io/scoreworks/'); await p.waitForFunction(() => window.__appReady === 'ok'); await p.waitForTimeout(900); return p; };
+    await p.addInitScript(() => localStorage.setItem('hapju-start-guide', '1')); await p.goto('https://commst.github.io/scoreworks/'); await p.waitForFunction(() => window.__appReady === 'ok'); await p.waitForTimeout(900); return p; };
   const L = p => p.evaluate(() => window.__lib());
   const loaded = (p, re) => p.waitForFunction(r => /읽었습니다/.test(document.getElementById('fileInfo').textContent + document.getElementById('partsFileInfo').textContent) && !document.body.classList.contains('welcome') && new RegExp(r).test(document.getElementById('msg').textContent), re || '보관함에서', { timeout: 150000 });
   // 1. 단원 기기(토큰 없음): 탭·보관함 없음

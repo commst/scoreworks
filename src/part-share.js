@@ -419,7 +419,7 @@ function psGuide(force) {
   if (me.leader) li('users', '단원에게 다른 악보 허용하기', '곡 화면의 [단원에게 허용]에서 단원을 골라 그 곡의 총보나 다른 악기를 열어 줄 수 있어요.'); else li('users', '다른 악보가 필요하면', '관리자나 파트장이 허용해 주면 그 곡 안에 총보나 다른 악기가 함께 나와요.');
   li('cloud-off', '인터넷이 없어도', '한 번 연 악보는 그대로 열려요. 그때 저장한 것은 인터넷이 이어지면 저절로 올라가요.');
   const cl = tipNode('label', 'ps-gc'), cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = 'psGuideNo'; cb.checked = !!G[r]; cb.addEventListener('change', () => { const g = psLsJ('guide') || {}; if (cb.checked) g[r] = 1; else delete g[r]; psLs('guide', g); }); cl.append(cb, ' 다음부터 이 안내 보지 않기');
-  const ok = psBtn('btn primary', '', '시작하기', close); ok.id = 'psGuideOk'; dlg.append(ul, tipNode('p', 'ps-gn', '안내는 위의 내 이름을 누르고 [사용법 보기]에서 언제든 다시 볼 수 있어요.'), cl, ok); ok.focus();
+  const ok = psBtn('btn primary', '', '시작하기', close); ok.id = 'psGuideOk'; dlg.append(ul, psBtn('btn', 'book-open', '화면 그림으로 보기', () => { close(); sgOpen(); }), tipNode('p', 'ps-gn', '안내는 위의 내 이름을 누르고 [사용법 보기]에서 언제든 다시 볼 수 있어요.'), cl, ok); ok.focus();
 }
 function psWhoMenu() {
   const me = PS.me; if (!me) return; const { dlg, close } = psSheet(psWho(me)); dlg.append(tipNode('p', '', me.leader ? '총보와 모든 파트보를 열 수 있어요. 저장은 내 악기와 허용받은 것만 돼요.' : `${me.inst} 파트보를 열고 저장할 수 있어요.` + (PS.list.some(s => psMoreOf(s).length) ? ' 허용받은 악보는 그 곡 안에 함께 나와요.' : '')));

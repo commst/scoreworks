@@ -33,7 +33,7 @@ let mode = 'ok'; const auth = [];
     });
     await p.route(u => u.protocol === 'https:' && !/^(cdn\.jsdelivr\.net|commst\.github\.io|api\.github\.com|raw\.githubusercontent\.com)$/.test(u.hostname), r => r.abort());
     await p.route('https://commst.github.io/scoreworks/**', r => { const f = r.request().url().split('/scoreworks/')[1].split('?')[0] || 'index.html'; const fp = __SWR + '/scoreplay/' + f; return fs.existsSync(fp) ? r.fulfill({ path: fp, headers: CORS }) : r.fulfill({ status: 404, body: '' }); });
-    await p.goto('https://commst.github.io/scoreworks/'); await p.waitForFunction(() => window.__appReady === 'ok'); await p.waitForTimeout(600); return p; };
+    await p.addInitScript(() => localStorage.setItem('hapju-start-guide', '1')); await p.goto('https://commst.github.io/scoreworks/'); await p.waitForFunction(() => window.__appReady === 'ok'); await p.waitForTimeout(600); return p; };
   const L = p => p.evaluate(() => window.__lib());
   // 1. 토큰 없는 기기: 탭 없이 [관리자 · 악보 보관함]만
   const p = await newPage(); let s = await L(p);

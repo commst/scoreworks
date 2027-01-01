@@ -20,7 +20,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
     return r.abort(); });
   await p.route(/^https:\/\/(?!cdn\.jsdelivr|formsubmit|commst\.github\.io).*/, r => r.abort());
   await p.route('https://commst.github.io/scoreworks/**', r => { const f = r.request().url().split('/scoreworks/')[1].split('?')[0] || 'index.html'; const fp = __SWR + '/scoreplay/' + f; return fs.existsSync(fp) ? r.fulfill({ path: fp }) : r.fulfill({ status: 404, body: '' }); });
-  await p.goto('https://commst.github.io/scoreworks/'); await p.waitForTimeout(800);
+  await p.addInitScript(() => localStorage.setItem('hapju-start-guide', '1')); await p.goto('https://commst.github.io/scoreworks/'); await p.waitForTimeout(800);
   const vis = id => p.evaluate(id => { const e = document.getElementById(id); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; }, id);
   // 위 막대(347번): 모든 폭에서 [악보 파일]·[? 사용법] 둘만 — 신고·이력·설명서는 사용법 창 머리
   const wide = vp.width > 900;

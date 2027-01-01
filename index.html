@@ -2882,6 +2882,22 @@ body:not(.welcome) .ps-who { display: none; }
 @media (pointer: coarse) { .lib-dh { display: none; } }
 .lib-chip-tb.cf::after { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #D93025; margin-left: 2px; }
 @media (max-width: 700px) { .lib-new-z { grid-template-columns: 1fr; } .lib-tools #libNewBtn .ll { display: inline; } .lib-new { padding: 14px; } }
+/* 462번: 첫 접속 사용 안내(src/start-guide.js) — 넓으면 그림 왼쪽·글 오른쪽, 좁으면 그림 위·글 아래. 좌우로 미는 것은 브라우저 스크롤 붙이기 */
+.edit-dlg.sg-dlg { width: min(1040px, 100%); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); box-sizing: border-box; padding: 0; display: flex; flex-direction: column; overflow: hidden; border-radius: 22px; }
+.sg-nav { flex: none; display: flex; justify-content: center; gap: 6px; padding: 14px 14px 10px; } .sg-tab { min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: 600 15px/1.2 var(--font-body); white-space: nowrap; cursor: pointer; } .sg-tab:hover { background: var(--c-sunken); } .sg-tab[aria-current] { background: var(--c-primary); color: var(--accent-ink); }
+.sg-mid { position: relative; flex: 0 1 auto; min-height: 0; display: flex; } .sg-view { flex: 1; min-width: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior: contain; scrollbar-width: none; outline: 0; } .sg-view::-webkit-scrollbar { display: none; }
+.sg-page { flex: 0 0 100%; min-width: 0; box-sizing: border-box; padding: 6px 60px 14px; scroll-snap-align: start; scroll-snap-stop: always; display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 26px; align-items: center; }
+.sg-pic { display: flex; justify-content: center; min-height: 0; } .sg-pic img { display: block; max-width: 100%; max-height: calc(100vh - 190px); border-radius: 12px; box-shadow: 0 0 0 1px var(--line), 0 6px 20px #0002; -webkit-user-drag: none; user-select: none; }
+.sg-tx h2 { margin: 0 0 14px; font: 700 20px/1.35 var(--font-body); color: var(--ink); letter-spacing: 0; word-break: keep-all; } .sg-l { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; counter-reset: sg; } .sg-l li { counter-increment: sg; display: flex; gap: 10px; font-size: 15.5px; line-height: 1.5; color: var(--c-ink-2); word-break: keep-all; } .sg-l li::before { content: counter(sg); flex: none; width: 24px; height: 24px; border-radius: 50%; background: #E5484D; color: #fff; font: 700 14px/24px var(--font-num); text-align: center; } .sg-l b { color: var(--ink); font-weight: 700; } .sg-n { margin: 12px 0 0; font-size: 13.5px; color: var(--muted); word-break: keep-all; }
+.sg-h { display: none; flex: none; margin: 0; padding: 0 0 8px; text-align: center; font-size: 13px; color: var(--muted); }
+.sg-ar { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--ink); display: grid; place-items: center; cursor: pointer; } .sg-ar.l { left: 8px; } .sg-ar.r { right: 8px; } .sg-ar:disabled { visibility: hidden; } .sg-ar .ic { width: 22px; height: 22px; }
+.sg-ft { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px; border-top: 1px solid var(--line); } .sg-c { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font-size: 15px; color: var(--ink); cursor: pointer; } .sg-c input { width: 20px; height: 20px; margin: 0; accent-color: var(--c-primary); } .sg-ft .btn { min-width: 110px; min-height: 46px; font-size: 15.5px; }
+@media (max-width: 859px) { .sg-page { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, auto) auto; gap: 16px; align-content: center; } .sg-pic img { max-height: calc(100vh - 400px); } .sg-tx { justify-self: center; } }
+@media (max-width: 699px) { .sg-back { padding: 10px; } .edit-dlg.sg-dlg { max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); border-radius: 20px; } .sg-nav { gap: 2px; padding: 10px 6px 8px; } .sg-tab { padding: 0 10px; font-size: 14px; } .sg-page { padding: 4px 16px 12px; gap: 12px; align-content: start; } .sg-pic img { max-height: calc(100vh - 374px); max-height: calc(100dvh - 374px); } .sg-tx h2 { font-size: 17px; margin-bottom: 9px; } .sg-l { gap: 7px; } .sg-l li { font-size: 14.5px; line-height: 1.45; } .sg-l li::before { width: 21px; height: 21px; font-size: 12.5px; line-height: 21px; } .sg-n { margin-top: 7px; font-size: 13px; } .sg-ft { padding: 8px 14px; } .sg-c { font-size: 14px; } .sg-ft .btn { min-width: 84px; } .sg-tx { justify-self: stretch; } .sg-h { display: block; } }
+@media (max-width: 699px) and (pointer: coarse) { .sg-ar { display: none; } }   /* 휴대폰은 밀어서 — 화살표가 그림을 가리지 않게 */
+@media (max-width: 699px) and (pointer: fine) { .sg-ar { top: auto; bottom: 6px; width: 36px; height: 36px; } .sg-ar.l { left: auto; right: 54px; } }
+@media (max-width: 370px) { .sg-tab { padding: 0 7px; font-size: 13px; } .sg-c { font-size: 13px; gap: 6px; } }
+@media (min-width: 560px) and (max-height: 480px) { .sg-back { padding: 8px; } .edit-dlg.sg-dlg { max-height: calc(100vh - 16px); } .sg-nav { padding: 5px; } .sg-tab { min-height: 34px; } .sg-page { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); grid-template-rows: none; align-content: center; padding: 2px 56px 6px; gap: 18px; } .sg-pic img { max-height: calc(100vh - 128px); } .sg-tx h2 { font-size: 16px; margin-bottom: 7px; } .sg-l { gap: 5px; } .sg-l li { font-size: 14px; } .sg-ft { padding: 3px 14px; } .sg-ar { top: 50%; } }
 </style>
 </head>
 <body>
@@ -3108,7 +3124,7 @@ body:not(.welcome) .ps-who { display: none; }
 
   <div class="help-view" id="helpView" role="dialog" aria-labelledby="helpTitle">
     <div class="hv-inner">
-      <div class="lv-head"><span class="lv-title" id="helpTitle">프로그램 사용법</span><span class="row" style="gap:8px"><a class="btn manual-link" id="manualBtn3" href="https://commst.github.io/scoreworks/manual.pdf" download="ScoreWorks_사용설명서.pdf" target="_blank" rel="noopener" title="사용설명서 받기 (PDF)"><span class="hl">사용설명서 받기 (PDF)</span><span class="hs">PDF</span></a><button class="btn a2hs-btn" id="a2hsBtn2" type="button" hidden><svg class="ic" aria-hidden="true"><use href="#i-square-plus"/></svg> <span class="a2hs-l hl">홈 화면 아이콘</span><span class="hs">아이콘</span></button><button class="btn" id="histBtn" type="button" title="업데이트 이력 — 고친 것·새 기능 목록"><span class="hl">업데이트 이력</span><span class="hs">이력</span></button><button class="btn tb-report" id="reportBtn3" type="button" title="문제점 신고하기"><span class="hl">문제점 신고하기</span><span class="hs">신고</span></button><button class="btn" id="helpClose" type="button">닫기</button></span></div>
+      <div class="lv-head"><span class="lv-title" id="helpTitle">프로그램 사용법</span><span class="row" style="gap:8px"><a class="btn manual-link" id="manualBtn3" href="https://commst.github.io/scoreworks/manual.pdf" download="ScoreWorks_사용설명서.pdf" target="_blank" rel="noopener" title="사용설명서 받기 (PDF)"><span class="hl">사용설명서 받기 (PDF)</span><span class="hs">PDF</span></a><button class="btn a2hs-btn" id="a2hsBtn2" type="button" hidden><svg class="ic" aria-hidden="true"><use href="#i-square-plus"/></svg> <span class="a2hs-l hl">홈 화면 아이콘</span><span class="hs">아이콘</span></button><button class="btn" id="sgBtn" type="button" title="재생 · 편집 · 연주모드와 녹음 · 악보 보관함을 그림으로 보는 안내"><span class="hl">화면 안내</span><span class="hs">안내</span></button><button class="btn" id="histBtn" type="button" title="업데이트 이력 — 고친 것·새 기능 목록"><span class="hl">업데이트 이력</span><span class="hs">이력</span></button><button class="btn tb-report" id="reportBtn3" type="button" title="문제점 신고하기"><span class="hl">문제점 신고하기</span><span class="hs">신고</span></button><button class="btn" id="helpClose" type="button">닫기</button></span></div>
       <div class="hv-doc" id="fullHelp"><p class="hv-wait" id="hvWait">설명서를 여는 중…</p><iframe id="hvFrame" title="ScoreWorks 사용설명서" allow="fullscreen"></iframe></div>
       <footer class="app-foot"><span id="appVer"></span> · <button class="hist-link" id="histBtn2" type="button">업데이트 이력</button></footer>
     </div>
@@ -3702,7 +3718,8 @@ body:not(.welcome) .ps-who { display: none; }
 
 <template id="histTpl">
   <section class="hday"><h3>1월 2일</h3>
-      <h4>기능 업데이트 <small>8</small></h4><ul class="hlist">
+      <h4>기능 업데이트 <small>9</small></h4><ul class="hlist">
+        <li><details><summary>처음 접속하면 나오는 화면 안내</summary><p>앱을 열면 <b>재생 · 편집 · 연주모드와 녹음 · 악보 보관함</b>을 화면 그림으로 짧게 보여 줘요. 옆으로 밀거나 화살표를 눌러 넘겨요. <b>[다음부터 이 안내 보지 않기]</b>를 체크하면 더 나오지 않고, <b>[프로그램 사용법]</b>의 <b>[화면 안내]</b>로 다시 볼 수 있어요.</p></details></li>
         <li><details><summary>단원에게 다른 악보 허용하기</summary><p>관리자와 파트장이 단원을 골라 <b>특정 곡의 총보나 다른 악기</b> 악보를 열어 줄 수 있어요. <b>열람만</b>과 <b>열람과 편집</b> 중에서 고르고, 언제든 거둘 수 있어요. 허용받은 악보는 단원의 그 곡 안에 함께 나오고, 고치면 지금처럼 ‘파일명_이름’으로 저장돼요.</p></details></li>
         <li><details><summary>악보함 사용법 안내</summary><p>초대 링크로 들어온 단원과 파트장에게 <b>할 수 있는 일에 맞는 사용법</b>이 먼저 나와요. <b>[다음부터 이 안내 보지 않기]</b>를 체크하면 더 나오지 않고, 위의 내 이름을 누르면 다시 볼 수 있어요.</p></details></li>
         <li><details><summary>단원 명단 정렬</summary><p>관리자의 단원 명단에서 <b>이름 · 악기 · 역할</b> 제목을 누르면 그 차례로 정렬하고, 한 번 더 누르면 거꾸로 정렬해요.</p></details></li>
@@ -23708,7 +23725,7 @@ function psGuide(force) {
   if (me.leader) li('users', '단원에게 다른 악보 허용하기', '곡 화면의 [단원에게 허용]에서 단원을 골라 그 곡의 총보나 다른 악기를 열어 줄 수 있어요.'); else li('users', '다른 악보가 필요하면', '관리자나 파트장이 허용해 주면 그 곡 안에 총보나 다른 악기가 함께 나와요.');
   li('cloud-off', '인터넷이 없어도', '한 번 연 악보는 그대로 열려요. 그때 저장한 것은 인터넷이 이어지면 저절로 올라가요.');
   const cl = tipNode('label', 'ps-gc'), cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = 'psGuideNo'; cb.checked = !!G[r]; cb.addEventListener('change', () => { const g = psLsJ('guide') || {}; if (cb.checked) g[r] = 1; else delete g[r]; psLs('guide', g); }); cl.append(cb, ' 다음부터 이 안내 보지 않기');
-  const ok = psBtn('btn primary', '', '시작하기', close); ok.id = 'psGuideOk'; dlg.append(ul, tipNode('p', 'ps-gn', '안내는 위의 내 이름을 누르고 [사용법 보기]에서 언제든 다시 볼 수 있어요.'), cl, ok); ok.focus();
+  const ok = psBtn('btn primary', '', '시작하기', close); ok.id = 'psGuideOk'; dlg.append(ul, psBtn('btn', 'book-open', '화면 그림으로 보기', () => { close(); sgOpen(); }), tipNode('p', 'ps-gn', '안내는 위의 내 이름을 누르고 [사용법 보기]에서 언제든 다시 볼 수 있어요.'), cl, ok); ok.focus();
 }
 function psWhoMenu() {
   const me = PS.me; if (!me) return; const { dlg, close } = psSheet(psWho(me)); dlg.append(tipNode('p', '', me.leader ? '총보와 모든 파트보를 열 수 있어요. 저장은 내 악기와 허용받은 것만 돼요.' : `${me.inst} 파트보를 열고 저장할 수 있어요.` + (PS.list.some(s => psMoreOf(s).length) ? ' 허용받은 악보는 그 곡 안에 함께 나와요.' : '')));
@@ -23946,6 +23963,55 @@ function psBoot() {
   let w = innerWidth >= 700; window.addEventListener('resize', () => { const n = innerWidth >= 700; if (n !== w) { w = n; psRenderSoft(); } });
 }
 window.__ps = { S: PS, links: () => psLinks(), flush: () => psFlush(), load: () => psLoad(true), ms: n => { PS_SAVE_MS = n; }, qr: psQr, ros: () => PS.ros, rosFlush: psRosFlush, parse: psParse };
+
+// ---------- 462번: 첫 접속 사용 안내(사용자 1-2) — 재생 / 편집 / 연주모드·녹음 / 악보 보관함을 화면 그림 한 장씩, 좌우로 밀어 넘김 ----------
+// 첫 화면일 때 앱을 열 때마다(같은 탭에서 새로 고침은 빼고) 한 번. [다음부터 이 안내 보지 않기] = 이 기기에서 그만(hapju-start-guide). [프로그램 사용법]의 [화면 안내]로 언제든 다시
+// 초대 링크로 들어온 단원·파트장(PS.me)은 역할별 사용법(psGuide)이 먼저 — 그것을 그만 보기로 한 뒤에만 이 안내가 저절로 나옴(둘이 겹치거나 잇달아 뜨지 않게)
+// 그림 guide/*.webp(-m = 휴대폰)는 tools/manual/capguide.cjs로 찍음. 한 파일 판(file://)에서는 저절로 뜨지 않음(화면 시험도 이 판)
+var SG_KEY = 'hapju-start-guide', SG_WIDE = '(min-width: 700px)';
+var SG = [
+  { k: 'play', t: '재생', h: '악보대로 들어 보기', l: ['<b>▶</b>를 누르면 악보대로 소리가 나요', '<b>속도</b>를 느리게, 빠르게 바꿔요', '<b>마디</b>를 누르면 그 마디부터 들려요'] },
+  { k: 'edit', t: '편집', h: '틀린 음 고치기', l: ['<b>[편집]</b>을 켜고 고칠 음을 눌러요', '<b>음표판</b>에서 길이와 높이를 바꿔요', '<b>[저장]</b>하면 원본은 그대로, 편집본이 따로 남아요'], n: '편집은 태블릿이나 컴퓨터에서 할 수 있어요.' },
+  { k: 'perform', t: '연주모드·녹음', h: '종이 악보 대신 펼쳐 놓고 연주하기', l: ['<b>[연주모드]</b>에서 <b>시작</b>을 누르고 연주해요', '<b>연주 소리</b>를 듣고 쪽이 저절로 넘어가요', '<b>[녹음]</b>을 누르면 연습이 녹음돼요'] },
+  { k: 'library', t: '악보 보관함', h: '내 악보 모아 보기', l: ['<b>초대 링크</b>로 들어오면 내 악기 악보가 모여 있어요', '<b>▶</b>를 누르면 악보가 바로 열려요', '내 PDF는 <b>[이 기기에서 열기]</b>로 열어요'] }
+];
+function sgOff(v) { try { if (v === undefined) return localStorage.getItem(SG_KEY) === '1'; if (v) localStorage.setItem(SG_KEY, '1'); else localStorage.removeItem(SG_KEY); } catch (e) {} return false; }
+function sgOpen() {
+  if (document.querySelector('.sg-back')) return;
+  const was = document.activeElement, back = tipNode('div', 'edit-back sg-back'), dlg = tipNode('div', 'edit-dlg sg-dlg'), nav = tipNode('div', 'sg-nav'), view = tipNode('div', 'sg-view'), base = /^https?:/.test(location.href) ? location.href : 'https://commst.github.io/scoreworks/';
+  dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', 'ScoreWorks 사용 안내'); view.tabIndex = -1;
+  let at = 0, to = -1, tt = 0; const tabs = [], pages = [];
+  const go = (i, now) => { i = Math.max(0, Math.min(SG.length - 1, i)); set(i); const x = pages[i].offsetLeft - pages[0].offsetLeft; if (now || matchMedia('(prefers-reduced-motion: reduce)').matches || !('scrollBehavior' in view.style)) view.scrollLeft = x; else { to = i; clearTimeout(tt); tt = setTimeout(() => { to = -1; }, 900); view.scrollTo({ left: x, behavior: 'smooth' }); } };   // to: 미끄러지는 동안 지나치는 안내를 지금 것으로 잡지 않게(빠르게 두 번 누를 때)
+  const set = i => { at = i; tabs.forEach((b, k) => { if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }); pages.forEach((p, k) => p.setAttribute('aria-hidden', String(k !== i))); prev.disabled = !i; next.disabled = i === SG.length - 1; };
+  const arrow = (ic, lab, d) => { const b = tipNode('button', 'sg-ar ' + (d < 0 ? 'l' : 'r')); b.type = 'button'; b.innerHTML = IC(ic); b.setAttribute('aria-label', lab); b.addEventListener('click', () => go(at + d)); return b; };
+  const prev = arrow('chevron-left', '앞 안내', -1), next = arrow('chevron-right', '다음 안내', 1);
+  SG.forEach((s, i) => {
+    const b = tipNode('button', 'sg-tab', s.t); b.type = 'button'; b.addEventListener('click', () => go(i)); tabs.push(b); nav.append(b);
+    const p = tipNode('section', 'sg-page'), pic = document.createElement('picture'), src = document.createElement('source'), img = document.createElement('img'), tx = tipNode('div', 'sg-tx'), ol = tipNode('ol', 'sg-l');
+    p.setAttribute('aria-label', s.t); src.media = SG_WIDE; src.srcset = new URL('guide/' + s.k + '.webp', base).href; img.src = new URL('guide/' + s.k + '-m.webp', base).href; img.alt = s.t + ' 화면'; img.draggable = false; img.addEventListener('error', () => { pic.hidden = true; });   // 그림을 못 받으면 글만
+    pic.className = 'sg-pic'; pic.append(src, img); tx.append(tipNode('h2', '', s.h)); for (const t of s.l) { const li = tipNode('li', ''), q = tipNode('span', ''); q.innerHTML = t; li.append(q); ol.append(li); } tx.append(ol); if (s.n) tx.append(tipNode('p', 'sg-n', s.n)); p.append(pic, tx); pages.push(p); view.append(p);
+  });
+  const lab = tipNode('label', 'sg-c'), cb = document.createElement('input'), ok = tipNode('button', 'btn primary', '닫기'), ft = tipNode('div', 'sg-ft'), mid = tipNode('div', 'sg-mid');
+  cb.type = 'checkbox'; cb.id = 'sgNo'; cb.checked = sgOff(); cb.addEventListener('change', () => sgOff(cb.checked)); lab.append(cb, ' 다음부터 이 안내 보지 않기'); ok.type = 'button'; ok.id = 'sgClose';
+  const onSize = () => go(at, true), close = () => { back.remove(); document.removeEventListener('keydown', key, true); removeEventListener('resize', onSize); if (was && was.isConnected && was.focus) was.focus(); };
+  const key = ev => {
+    if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); close(); return; }
+    if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') { ev.preventDefault(); ev.stopPropagation(); go(at + (ev.key === 'ArrowRight' ? 1 : -1)); return; }
+    if (ev.key === 'Tab') { const f = [...dlg.querySelectorAll('button:not(:disabled), input')], i = f.indexOf(document.activeElement); if (i < 0 || (ev.shiftKey ? !i : i === f.length - 1)) { ev.preventDefault(); f[ev.shiftKey ? f.length - 1 : 0].focus(); } }
+  };
+  for (const e of ['touchstart', 'pointerdown', 'wheel']) view.addEventListener(e, () => { to = -1; }, { passive: true });
+  view.addEventListener('scroll', () => { if (to >= 0) return; const i = Math.round(view.scrollLeft / (view.clientWidth || 1)); if (i !== at && pages[i] && Math.abs(view.scrollLeft - i * view.clientWidth) < view.clientWidth * .2) set(i); }, { passive: true });
+  ok.addEventListener('click', close); back.addEventListener('click', ev => { if (ev.target === back) close(); }); document.addEventListener('keydown', key, true); addEventListener('resize', onSize);
+  mid.append(view, prev, next); ft.append(lab, ok); dlg.append(nav, mid, tipNode('p', 'sg-h', '옆으로 밀면 다음 안내가 나와요'), ft); back.append(dlg); document.body.append(back); set(0); ok.focus({ preventScroll: true });
+}
+function sgAuto() {   // 저절로 띄울 때인지
+  const B = document.body.classList; let seen = ''; try { seen = sessionStorage.getItem(SG_KEY) || ''; } catch (e) {}
+  if (!/^https?:$/.test(location.protocol) || sgOff() || seen || hasRealScore() || !B.contains('welcome') || B.contains('help-open') || document.querySelector('.edit-back')) return false;
+  if (PS.join || /#join=/.test(location.hash) || (PS.me && !(psLsJ('guide') || {})[PS.me.leader ? 'leader' : 'member'])) return false;
+  try { sessionStorage.setItem(SG_KEY, '1'); } catch (e) {} sgOpen(); return true;
+}
+window.__sg = { open: sgOpen, auto: sgAuto };
+if ($('sgBtn')) $('sgBtn').addEventListener('click', sgOpen);
 
 // ---------- 398번: GitHub 악보 보관함 ----------
 // 관리자(저장 토큰을 넣은 기기)는 비공개 저장소(기본 commst/scoreworks-library)에 곡 이름 폴더마다 올려 둔 총보·파트보를 파일 창 없이 바로 연다.
@@ -28513,7 +28579,7 @@ a2hsSync();
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2027-01-02 08:37';
+const APP_VERSION = '2027-01-02 08:58';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();
@@ -28712,7 +28778,7 @@ themeApply(themeGet());
 window.__theme = { get: themeGet, set: themeSet, list: () => THEMES.map(t => t.k) };
 setTimeout(() => loadPerc(), 300);   // 277번: 가벼운 판 — 장구·타악 녹음을 미리 받아 둠
 window.__appReady = 'ok'; { const bm = $('bootMsg'); if (bm) bm.hidden = true; }
-sessBoot();
+sessBoot().then(() => setTimeout(sgAuto, 400), () => {});   // 462번: 첫 접속 사용 안내
 </script>
 
 </body>

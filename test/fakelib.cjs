@@ -60,7 +60,7 @@ const b = await chromium.launch(); const errs = [];
     await R(u => u.hostname === 'cdn.jsdelivr.net' && !/pdfjs-dist/.test(u.pathname), r => r.abort());
     await R('https://commst.github.io/scoreworks/**', r => { const f = r.request().url().split('/scoreworks/')[1].split('?')[0].split('#')[0] || 'index.html'; const fp = f === 'index.html' ? APP : __SWR + '/scoreplay/' + f; return fs.existsSync(fp) ? r.fulfill({ path: fp }) : r.fulfill({ status: 404, body: '' }); });
     D.page = async (wait = true) => { const p = D.p = await D.ctx.newPage(); p.on('pageerror', e => errs.push(name + ': ' + e.message)); D.dlg = []; p.on('dialog', d => { D.dlg.push(d.message()); d.accept().catch(() => {}); });
-      await p.goto('https://commst.github.io/scoreworks/'); await p.waitForFunction(() => window.__appReady === 'ok'); await p.evaluate(() => window.__libT.ms(700));
+      await p.addInitScript(() => localStorage.setItem('hapju-start-guide', '1')); await p.goto('https://commst.github.io/scoreworks/'); await p.waitForFunction(() => window.__appReady === 'ok'); await p.evaluate(() => window.__libT.ms(700));
       if (tok && wait) await p.waitForFunction(() => window.__lib().cards.length > 0, null, { timeout: 10000 }).catch(() => {}); return p; };
     D.reload = async () => { await D.p.close(); return D.page(); };
     D.T = (fn, ...a) => D.p.evaluate(([f, a]) => window.__libT[f](...a), [fn, a]);

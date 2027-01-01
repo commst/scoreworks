@@ -55,7 +55,7 @@ const pubPuts = [];
     await p.route(u => u.protocol === 'https:' && !/^(cdn\.jsdelivr\.net|commst\.github\.io|api\.github\.com|raw\.githubusercontent\.com)$/.test(u.hostname), r => r.abort());
     await p.route('https://commst.github.io/scoreworks/**', r => { const f = r.request().url().split('/scoreworks/')[1].split('?')[0] || 'index.html'; const fp = __SWR + '/scoreplay/' + f; return fs.existsSync(fp) ? r.fulfill({ path: fp }) : r.fulfill({ status: 404, body: '' }); });
     await p.addInitScript(() => { localStorage.setItem('hapju-gh-token', 'test-token'); });
-    await p.goto('https://commst.github.io/scoreworks/'); await p.waitForFunction(() => window.__appReady === 'ok'); await p.waitForTimeout(800);
+    await p.addInitScript(() => localStorage.setItem('hapju-start-guide', '1')); await p.goto('https://commst.github.io/scoreworks/'); await p.waitForFunction(() => window.__appReady === 'ok'); await p.waitForTimeout(800);
     await p.evaluate(() => window.__libT.ms(1200)); return p; };
   const T = (p, fn, ...a) => p.evaluate(([f, a]) => window.__libT[f](...a), [fn, a]);
   const waitN = async (n, ms) => { const t0 = Date.now(); while (nCommits() < n && Date.now() - t0 < (ms || 15000)) await new Promise(r => setTimeout(r, 200)); return nCommits(); };

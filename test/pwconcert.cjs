@@ -19,7 +19,7 @@ const CORS = { 'access-control-allow-origin': '*' };
     await p.route(u => u.href.startsWith(API), r => { const q = r.request(); if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: { ...CORS, 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET,PUT' } }); if (q.method() === 'PUT') { puts.push(JSON.parse(q.postData())); return r.fulfill({ status: 201, contentType: 'application/json', headers: CORS, body: '{}' }); } return r.fulfill({ status: 404, headers: CORS, body: '{}' }); });
     await p.route(u => u.protocol === 'https:' && !/^(cdn\.jsdelivr\.net|commst\.github\.io)$/.test(u.hostname) && !u.href.startsWith(RAW) && !u.href.startsWith(API), r => r.abort());
     await p.route('https://commst.github.io/scoreworks/**', r => { const f = r.request().url().split('/scoreworks/')[1].split('?')[0] || 'index.html'; const fp = __SWR + '/scoreplay/' + f; return fs.existsSync(fp) ? r.fulfill({ path: fp }) : r.fulfill({ status: 404, body: '' }); });
-    await p.goto('https://commst.github.io/scoreworks/'); await p.waitForFunction(() => window.__appReady === 'ok'); await p.waitForTimeout(800); return p; };
+    await p.addInitScript(() => localStorage.setItem('hapju-start-guide', '1')); await p.goto('https://commst.github.io/scoreworks/'); await p.waitForFunction(() => window.__appReady === 'ok'); await p.waitForTimeout(800); return p; };
   const C = p => p.evaluate(() => window.__concert());
   const p = await newPage(); let c = await C(p);
   ok(c.shown && c.items.length === 2 && c.items.every(x => !x.go && !x.now), '첫 화면: 연주회 곡 2개(연 적 없으면 [열기] 없음) ' + JSON.stringify(c.items));

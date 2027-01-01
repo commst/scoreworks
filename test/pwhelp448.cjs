@@ -8,7 +8,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
   await new Promise(k => srv.listen(0, k)); const U = `http://127.0.0.1:${srv.address().port}/scoreworks/`, b = await chromium.launch(); const dv = n => { const d = Object.assign({}, devices[n]); delete d.defaultBrowserType; return d; };
   const one = async ([nm, o]) => {
     const c = await b.newContext(o), p = await c.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message)); await c.route(u => !/127\.0\.0\.1/.test(u.hostname), r => r.abort());
-    await p.goto(U); await p.waitForTimeout(700); ok(nm + ' 열기 전에는 설명서를 받지 않음', !(await p.getAttribute('#hvFrame', 'src')));
+    await p.addInitScript(() => localStorage.setItem('hapju-start-guide', '1')); await p.goto(U); await p.waitForTimeout(700); ok(nm + ' 열기 전에는 설명서를 받지 않음', !(await p.getAttribute('#hvFrame', 'src')));
     await p.click('#helpBtn'); await p.waitForFunction(() => document.getElementById('hvWait').textContent === ''); const f = p.frame({ url: /manual/ }); ok(nm + ' 창 안에 설명서', await f.isVisible('#v-home h1'));
     const g = await p.evaluate(() => { const r = document.getElementById('hvFrame').getBoundingClientRect(), h = document.querySelector('#helpView .lv-head'); return { h: r.height / innerHeight, head: h.offsetHeight, over: [...h.querySelectorAll('.btn')].some(x => { const q = x.getBoundingClientRect(); return q.width && (q.right > innerWidth + 1 || q.left < -1 || x.scrollWidth > x.clientWidth + 1); }) || document.documentElement.scrollWidth > innerWidth + 1 }; });
     ok(nm + ' 설명서가 화면을 채우고 단추가 넘치지 않음', g.h > .78 && !g.over && g.head < 64, JSON.stringify(g)); if (SHOT) await p.screenshot({ path: `${SHOT}/app_${nm}.png` });

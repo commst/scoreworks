@@ -30,7 +30,7 @@ async function open(b, ua, vp, o = {}) {
   await p.route('https://commst.github.io/**', r => { const u = r.request().url(); if (u === URL0 || u.startsWith(URL0 + '?') || u.startsWith(URL0 + '#')) return r.fulfill({ path: html, contentType: 'text/html; charset=utf-8' }); const f = path.join(__dirname, '..', u.slice(URL0.length).split('?')[0]); try { require('fs').accessSync(f); return r.fulfill({ path: f }); } catch (e) { return r.abort(); } });
   if (o.standalone) await p.addInitScript(() => Object.defineProperty(navigator, 'standalone', { get: () => true }));
   await p.addInitScript(() => { window.__clip = ''; try { Object.defineProperty(navigator, 'clipboard', { get: () => ({ writeText: t => { window.__clip = t; return Promise.resolve(); } }) }); } catch (e) {} });
-  await p.goto(o.file ? 'file://' + html : URL0);
+  await p.addInitScript(() => localStorage.setItem('hapju-start-guide', '1')); await p.goto(o.file ? 'file://' + html : URL0);
   await p.waitForFunction(() => window.__appReady === 'ok', null, { timeout: 20000 });
   return { ctx, p, errs };
 }

@@ -3,7 +3,7 @@
 //  - 판 번호가 고정된 CDN(pdf.js·Verovio·pdf-lib·lamejs·글꼴): 기억한 것 먼저(같은 주소는 내용이 바뀌지 않음)
 //  - 녹음(banks/): 기억한 것 먼저. 녹음이 바뀌면 build.py가 아래 BANKS(녹음 파일 해시)를 바꿔 새로 받게 함
 //  - 사용설명서(manual.pdf, 368번): 인터넷 먼저(설명서가 바뀌면 새 판), 끊겼으면 한 번 열 때 기억한 판. PDF 보기가 쪼개 받는 응답(Range → 206)은 기억하지 않고 통째로 한 번 따로 받아 기억
-//  - HTML 설명서(manual/, 448번): 글은 앱을 처음 열 때 미리 받아 두고, 열 때마다 인터넷 먼저. 그림은 본 것만 기억
+//  - HTML 설명서(manual/, 448번): 글은 앱을 처음 열 때 미리 받아 두고, 열 때마다 인터넷 먼저. 그림은 본 것만 기억. 첫 접속 사용 안내 그림(guide/, 462번)도 같음
 //  - version.json·settings/·GitHub API·문제점 신고(POST)·그 밖의 주소는 손대지 않음
 // 원본은 src/sw.js — build.py가 저장소 맨 위 sw.js로 씀(직접 고치지 말 것)
 const BANKS = '/*__BANKS_HASH__*/';
@@ -37,7 +37,7 @@ self.addEventListener('fetch', e => {
     if (rel.startsWith('fonts/')) { e.respondWith(cacheFirst(req, C_FONT, true)); return; }
     if (rel.startsWith('icons/') || rel === 'manifest.webmanifest') { e.respondWith(cacheFirst(req, C_APP, true)); return; }
     if (rel === 'manual/' || rel === 'manual/index.html') { e.respondWith(netFirst(req, C_APP, 4000, 'manual/index.html')); return; }
-    if (rel.startsWith('manual/img/')) { e.respondWith(netFirst(req, C_APP, 4000, rel)); return; }
+    if (rel.startsWith('manual/img/') || rel.startsWith('guide/')) { e.respondWith(netFirst(req, C_APP, 4000, rel)); return; }
     if (rel === 'manual.pdf') { e.respondWith(manualPdf(req)); return; }
     return;
   }

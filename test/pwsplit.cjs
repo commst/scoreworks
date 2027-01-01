@@ -18,7 +18,7 @@ async function run(b, blockPerc) {
     const ct = /\.html$/.test(f) ? 'text/html' : /\.m?js$/.test(f) ? 'text/javascript' : /\.json$/.test(f) ? 'application/json' : /\.mp3$/.test(f) ? 'audio/mpeg' : 'application/octet-stream';
     if (fs.existsSync(f) && fs.statSync(f).isFile()) r.fulfill({ path: f, contentType: ct }); else r.fulfill({ status: 404, body: 'no' });
   });
-  await p.goto('http://sw.test/index.html'); await p.waitForFunction(() => window.__appReady === 'ok', null, { timeout: 30000 });
+  await p.addInitScript(() => localStorage.setItem('hapju-start-guide', '1')); await p.goto('http://sw.test/index.html'); await p.waitForFunction(() => window.__appReady === 'ok', null, { timeout: 30000 });
   const tag = blockPerc ? '[perc 막음] ' : '';
   if (!blockPerc) {
     ok('가벼운 판 크기 3MB 아래', fs.statSync(REPO + '/index.html').size < 3e6, (fs.statSync(REPO + '/index.html').size / 1e6).toFixed(2) + 'MB');

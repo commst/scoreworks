@@ -18,7 +18,7 @@ const APP = process.env.APP || 'index.html', REPO = process.env.REPO || require(
   await p.addInitScript(() => { window.__lt = []; try { new PerformanceObserver(l => { for (const e of l.getEntries()) window.__lt.push([Math.round(e.startTime), Math.round(e.duration)]); }).observe({ type: 'longtask', buffered: true }); } catch (e) {} });
   const cdp = await ctx.newCDPSession(p);
   if (process.env.CPU) await cdp.send('Emulation.setCPUThrottlingRate', { rate: +process.env.CPU });
-  await p.goto('http://sw.test/' + APP); await p.waitForTimeout(1500);
+  await p.addInitScript(() => localStorage.setItem('hapju-start-guide', '1')); await p.goto('http://sw.test/' + APP); await p.waitForTimeout(1500);
   const prof = async (fn, label) => {
     await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 200 }); await cdp.send('Profiler.start');
     const lt0 = await p.evaluate(() => window.__lt.length), T0 = Date.now();
