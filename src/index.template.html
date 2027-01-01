@@ -3621,7 +3621,8 @@ body.lib-notok #libTok { margin-top: 8px; } body.lib-notok .lib-tok-form { margi
         <li><details><summary>메모 넣은 PDF는 늘 새 파일로</summary><p><b>[💾 메모 넣은 PDF 저장]</b>은 이제 연 PDF를 바꾸지 않고 <b>이름_메모.pdf</b>로 저장해요. 같은 창에서 다시 저장하면 그 새 파일에 이어서 저장해요. 보관함에 총보를 새로 넣어도 옛 총보는 <b>‘예전 악보’</b>로 옮겨 그대로 남아요.</p></details></li>
         <li><details><summary>내보내는 파일 이름에 편집본 이름</summary><p>편집본을 보면서 음원·MusicXML·MIDI·PDF를 저장하면 파일 이름에 <b>편집본 이름</b>이 붙어요. 원본을 볼 때는 지금처럼 곡 이름이에요. 컴퓨터는 <b>Ctrl+S</b>로도 저장해요.</p></details></li>
       </ul>
-      <details class="hbug"><summary>버그 수정 <small>83건</small></summary><ul class="hlist">
+      <details class="hbug"><summary>버그 수정 <small>84건</small></summary><ul class="hlist">
+        <li><details><summary>보관함: 토큰 권한을 고친 뒤에도 ‘저장하지 못했어요’가 남던 것</summary><p>GitHub에서 토큰을 고치고 앱으로 돌아오거나 새 토큰을 넣으면 <b>바로 다시 저장</b>해요(전에는 5분을 기다렸어요). 그래도 막히면 까닭과 할 일을 알려 주고, 저장 표시를 누르면 <b>[GitHub 토큰 설정]</b>·<b>[토큰 바꾸기]</b>가 나와요.</p></details></li>
         <li><details><summary>도돌이 안의 코다를 건너뛰지 않던 것</summary><p>D.S. 없이 도돌이표와 코다 기호만 있는 악보(<b>아름다운 나라</b>)에서 두 번째에도 코다로 가지 않고 끝까지 이어서 연주했어요. 이제 두 번째에 <b>47마디 다음 바로 70마디</b>로 넘어가요. 코다 기호가 마디 앞에 있으면 그 마디는 치지 않고, 뒤에 있으면 그 마디까지 쳐요.</p></details></li>
         <li><details><summary>악센트(&gt;)가 거의 다 빠져 있던 것</summary><p>음과 반대쪽에 적힌 악센트를 읽지 못해, 악보에 있는 <b>악센트 열 개 가운데 아홉 개</b>쯤이 재생과 인식 악보에 없었어요. 점·줄과 함께 적힌 악센트, ^, 쐐기표도 이제 읽어요.</p></details></li>
         <li><details><summary>줄이 바뀐 첫 음이 안 울리던 것</summary><p>그 줄 끝에 다음 줄로 넘어가는 붙임줄이 있으면 <b>그 줄의 첫 음</b>까지 이어진 음으로 읽어 치지 않았어요. 특히 타악에서 많았어요.</p></details></li>
@@ -14330,9 +14331,21 @@ function libErr(st, what) {
   if (st === 404) return what ? `'${what}' 파일을 보관함에서 찾지 못했습니다. [새로 고침] 뒤 다시 해 주세요.` : `보관함 저장소(${repo})를 찾지 못했습니다. 저장소 이름이 맞는지, 저장 토큰의 저장소 선택에 이 저장소가 들어 있는지 확인해 주세요.`;
   return `보관함에서 받지 못했습니다 (${st || '인터넷 연결'})`;
 }
-function libErrW(st) {   // 406번: 올리기(쓰기)가 막힌 때 — 읽기용 알림('읽을 수 없습니다')이 아니라 쓰기 권한을 알려 줌
-  if (st === 403 || st === 404) return `이 토큰으로는 보관함 저장소(${LIB.repo || libRepo()})에 저장할 수 없습니다. 토큰의 Contents 권한을 Read and write로 바꿔 주세요(GitHub → Settings → Developer settings → Fine-grained tokens → 그 토큰 → Edit).`;
-  return libErr(st);
+async function libErrW(r) {   // 406번: 올리기(쓰기)가 막힌 때 — 읽기용 알림('읽을 수 없습니다')이 아니라 쓰기 권한을 알려 줌. 458번: GitHub이 보낸 까닭을 읽어 나눔(r = 응답)
+  const st = r.status; let why = ''; try { why = String((await r.json()).message || ''); } catch (e) {}
+  const er = m => Object.assign(new Error(m), { code: st });
+  if (/rate limit|abuse/i.test(why)) return er('GitHub에 짧은 시간에 너무 많이 물어 잠시 막혔습니다. 몇 분 뒤 저절로 다시 저장합니다. 토큰은 괜찮습니다.');
+  if (st === 403 || st === 404) {
+    LIB.noWrite = ghToken(); LIB.canWrite = false;   // '읽기만 됨'을 보관함 화면에도(저장소 정보의 permissions는 사람의 권한이라 토큰이 읽기만 되어도 된다고 나옴)
+    return Object.assign(er(`이 기기에 넣은 토큰은 보관함 저장소(${LIB.repo || libRepo()})를 읽을 수는 있지만 저장할 수 없습니다. GitHub에서 이 기기에 넣은 바로 그 토큰을 [Edit]으로 열어 ① Contents를 Read and write로 ② 맨 아래 [Update]까지 눌렀는지 확인한 뒤 [지금 저장]을 눌러 주세요. 토큰이 여럿이라 헷갈리면 새로 만들어 [토큰 바꾸기]로 넣으면 됩니다.`), { tok: true });
+  }
+  if (st === 401) return Object.assign(er(libErr(st)), { tok: true });
+  return er(`보관함에 올리지 못했습니다 (GitHub ${st}${why ? ': ' + why.slice(0, 120) : ''}). 잠시 뒤 저절로 다시 저장합니다.`);
+}
+// 458번: 저장하지 못한 것이 남아 있으면 바로 다시(토큰을 바꾸거나 GitHub에 다녀온 때 — 전에는 5분 뒤에야 다시 해서, 고친 뒤에도 '저장하지 못했어요'가 남아 있었음)
+function libRetryNow() {
+  const c = LIB.cur; if (!c || c.wait || LIB.saving || !libOn() || !libAuto() || (LIB.st !== 'err' && LIB.st !== 'pend') || !libSyncGet(c.folder).pend) return;
+  LIB.retryAt = Date.now(); libSaveNow();
 }
 const libTitle = s => (LIB.idx && LIB.idx.songs && LIB.idx.songs[s.folder] && LIB.idx.songs[s.folder].title) || s.folder;
 const libMime = n => /\.pdf$/i.test(n) ? 'application/pdf' : '';
@@ -14449,7 +14462,7 @@ function libLoad(force) {
     try {
       let r = await libApi('');
       if (!r.ok) { LIB.code = r.status; throw new Error(libErr(r.status)); }
-      const info = await r.json(); LIB.branch = info.default_branch || 'main'; LIB.priv = !!info.private; LIB.url = info.html_url || `https://github.com/${LIB.repo}`; LIB.canWrite = !info.permissions || !!info.permissions.push;
+      const info = await r.json(); LIB.branch = info.default_branch || 'main'; LIB.priv = !!info.private; LIB.url = info.html_url || `https://github.com/${LIB.repo}`; LIB.canWrite = (!info.permissions || !!info.permissions.push) && LIB.noWrite !== ghToken();
       r = await libApi(`git/trees/${encodeURIComponent(LIB.branch)}?recursive=1`);
       let tree = [];
       if (r.ok) tree = (await r.json()).tree || [];
@@ -14463,7 +14476,7 @@ function libLoad(force) {
       LIB.err = e && e.message && !/fetch|network|load failed/i.test(e.message) ? e.message : '인터넷에 연결하지 못했습니다.';
       LIB.offline = !LIB.code; if (LIB.code === 401 || LIB.code === 403 || LIB.code === 404) libLs('bad', '1');
     } finally { await libCachedKeys(); LIB.busy = null; libRender(); }
-    if (!LIB.err) libFlushLeft();   // 450번: 지난번에 올리지 못한 곡
+    if (!LIB.err) { libRetryNow(); libFlushLeft(); }   // 450번: 지난번에 올리지 못한 곡 · 458번: 지금 연 곡도(새 토큰을 넣은 뒤)
   })();
   return LIB.busy;
 }
@@ -14945,14 +14958,14 @@ async function libFresh(s) {
 }
 async function libCommit(head, files, msg) {   // 'retry' = 그사이 다른 커밋이 먼저 올라감
   let r = await libApi('git/trees', { method: 'POST', body: { base_tree: head.tree, tree: files.map(([path, content]) => ({ path, mode: '100644', type: 'blob', content })) } });
-  if (!r.ok) throw Object.assign(new Error(libErrW(r.status)), { code: r.status });
+  if (!r.ok) throw await libErrW(r);
   const tree = (await r.json()).sha;
   r = await libApi('git/commits', { method: 'POST', body: { message: msg, tree, parents: [head.commit] } });
-  if (!r.ok) throw Object.assign(new Error(libErrW(r.status)), { code: r.status });
+  if (!r.ok) throw await libErrW(r);
   const sha = (await r.json()).sha;
   r = await libApi(`git/refs/heads/${encodeURIComponent(LIB.branch)}`, { method: 'PATCH', body: { sha, force: false } });
   if (r.status === 422 || r.status === 409) return 'retry';
-  if (!r.ok) throw Object.assign(new Error(libErrW(r.status)), { code: r.status });
+  if (!r.ok) throw await libErrW(r);
   return sha;
 }
 // 449번: 음 수정 두 벌(from → to)에서 달라진 마디만 lines에 입힘 — 저장하는 사이에 이 기기에서 더 고친 마디(keep)는 그대로 둠. 되돌리기 기록에도 같은 것을 입혀,
@@ -15060,6 +15073,7 @@ async function libSaveRun(cur, L, B) {
       const o = I.songs[f] || {}; I.songs[f] = Object.assign(o, libSumOf(J), { title: cur.title, saved: now, by: dev, sinceShare: (o.sinceShare || 0) + 1 });
       const nc = await libCommit(head, [[`${f}/${LIB_SONG_JSON}`, txt], [LIB_INDEX, JSON.stringify(I, null, 1)]], `${cur.title}: ${what} · ${dev}`);
       if (nc === 'retry') { if (tries < 3) continue; throw Object.assign(new Error('그사이 보관함이 계속 바뀌어 저장하지 못했습니다. 잠시 뒤 다시 저장합니다.'), { code: 409 }); }   // 406번: 인터넷 없음(code 0)으로 알리던 것
+      LIB.noWrite = ''; LIB.canWrite = true;
       let sha = await libGitSha(txt); if (!sha) { const g = await libGetJson(`${f}/${LIB_SONG_JSON}`, nc); sha = g ? g.sha : ''; }
       libJsonSet(sha, J); LIB.idx = I;
       const s = LIB.songs.find(x => x.folder === f); if (s) s.json = { sha, path: `${f}/${LIB_SONG_JSON}` };
@@ -15072,6 +15086,7 @@ async function libSaveRun(cur, L, B) {
   } catch (e) {
     const off = !e || !e.code;   // 인터넷 없음 → 이 기기에 둠(pend 그대로) · 나중에 다시
     libSyncSet(f, { pend: true }); if (LIB.cur === cur) cur.dirty = true; else libLeftPut(cur, L, B);
+    LIB.stTok = !off && !!(e.tok || e.code === 401 || e.code === 403 || e.code === 404);
     show(off ? 'pend' : 'err', off ? '인터넷에 연결하지 못해 이 기기에 두었습니다. 인터넷이 되면 저절로 올립니다.' : (e.message || '보관함에 저장하지 못했습니다.'));
     if (LIB.cur === cur) { clearTimeout(LIB.retry); LIB.retry = setTimeout(() => { if (LIB.cur === cur && libSyncGet(f).pend && libAuto()) libSaveNow(); }, off ? 60000 : 5 * 60000); }
   } finally {
@@ -15143,6 +15158,11 @@ function libPopRender() {
   const sv = tipNode('button', 'btn'); sv.type = 'button'; sv.innerHTML = IC('cloud-upload'); sv.append(' 지금 저장'); sv.disabled = st === 'busy' || (st === 'ok' && !LIB.dirty); sv.addEventListener('click', () => libSaveNow());
   const go = tipNode('button', 'btn ghost'); go.type = 'button'; go.innerHTML = IC('history'); go.append(' 곡 페이지 · 저장 기록'); go.addEventListener('click', () => { libPop(false); libShow(cur.folder); });
   row.append(sv, go); p.append(row);
+  if (st === 'err' && LIB.stTok) {   // 458번: 토큰 때문에 막혔을 때 바로 갈 곳
+    const tr = tipNode('div', 'lib-pop-b'), gl = tipNode('a', 'btn'); gl.style.textDecoration = 'none'; gl.href = 'https://github.com/settings/personal-access-tokens'; gl.target = '_blank'; gl.rel = 'noopener'; gl.innerHTML = IC('external-link'); gl.append(' GitHub 토큰 설정');
+    const tc = tipNode('button', 'btn ghost'); tc.type = 'button'; tc.append('토큰 바꾸기'); tc.addEventListener('click', () => { libPop(false); libShow(''); $('libTokChange').click(); });
+    tr.append(gl, tc); p.append(tr);
+  }
   const au = tipNode('label', 'lib-pop-au'), cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = libLs('auto') !== 'off';
   cb.addEventListener('change', () => { libLs('auto', cb.checked ? null : 'off'); if (cb.checked && LIB.dirty) libDirty(); libPopRender(); });
   au.append(cb, ' 고치고 10초 뒤 저절로 저장'); p.append(au);
@@ -15283,7 +15303,8 @@ async function libCatchUp(cur) {
 }
 window.addEventListener('online', () => { const c = LIB.cur; if (c && c.stale) libCatchUp(c); else if (c && libSyncGet(c.folder).pend && libAuto()) libSaveNow(); libFlushLeft(); });
 document.addEventListener('visibilitychange', () => {   // 450번: 저절로 저장을 껐으면 가려질 때도 올리지 않음 · 올리기 전에 앱이 닫힐 수 있어 지금 것을 이 기기에도 적어 둠
-  if (document.visibilityState !== 'hidden' || !LIB.cur || !(LIB.timer || LIB.dirty) || !libAuto() || LIB.cur.wait) return;
+  if (document.visibilityState === 'visible') { if (LIB.st === 'err' && Date.now() - (LIB.retryAt || 0) > 10000) libRetryNow(); return; }   // 458번: GitHub에서 토큰을 고치고 돌아오면 바로 다시 저장
+  if (!LIB.cur || !(LIB.timer || LIB.dirty) || !libAuto() || LIB.cur.wait) return;
   libLeftPut(LIB.cur, libLocal(), libBaseMem(LIB.cur.folder)); libSaveNow();
 });
 $('libChip').addEventListener('click', ev => { ev.stopPropagation(); libPop($('libPop').hidden); });
@@ -15353,7 +15374,7 @@ function libTokSave() {
   if (!v) { libTokMsg('토큰을 붙여 넣어 주세요.'); $('libTokIn').focus(); return; }
   if (/\s/.test(v) || v.length < 20) { libTokMsg('토큰이 아닌 것 같아요. github_pat_로 시작하는 긴 글자를 통째로 붙여 넣어 주세요.'); return; }
   try { localStorage.setItem(GH_TOKEN_KEY, v); } catch (e) { libTokMsg(storeFailMsg(e, '토큰을')); return; }
-  $('libTokIn').value = ''; libTokMsg(''); LIB.tokEdit = false; LIB.wantTok = false; LIB.at = 0; LIB.err = ''; LIB.code = 0; libLs('bad', null); libLs('tab', 'lib');
+  $('libTokIn').value = ''; libTokMsg(''); LIB.tokEdit = false; LIB.wantTok = false; LIB.at = 0; LIB.err = ''; LIB.code = 0; LIB.noWrite = ''; libLs('bad', null); libLs('tab', 'lib');
   ghSaveVis(); libGo('lib');   // 탭·[저장] 칸 단추를 맞추고 보관함을 다시 받음 — 결과는 상태 줄에
   showMsg('액세스 토큰을 이 기기에 저장했습니다. 보관함을 확인합니다.');
 }
@@ -15431,7 +15452,7 @@ function libB64(u8) { let b = ''; for (let i = 0; i < u8.length; i += 0x8000) b 
 async function libEnsureInit() {   // 빈 저장소: README.md를 contents API로 넣어 첫 커밋(브랜치)을 만듦
   try { return await libHead(); } catch (e) { if (e.code !== 409 && e.code !== 404) throw e; }
   const r = await libApi(`contents/README.md`, { method: 'PUT', body: { message: '악보 보관함 시작 · ' + libDevice(), content: b64utf8(LIB_README) } });
-  if (!r.ok && r.status !== 422) throw Object.assign(new Error(libErrW(r.status)), { code: r.status });
+  if (!r.ok && r.status !== 422) throw await libErrW(r);
   return libHead();
 }
 async function libNewGo() {
@@ -15451,7 +15472,7 @@ async function libNewGo() {
       x.data = await x.f.arrayBuffer();
       const r = await libApi('git/blobs', { method: 'POST', body: { content: libB64(new Uint8Array(x.data)), encoding: 'base64' } });
       if (r.status === 409 && !inited) { inited = true; await libEnsureInit(); i--; continue; }   // 빈 저장소는 blob도 받지 않음 — README로 시작한 뒤 다시
-      if (!r.ok) throw Object.assign(new Error(libErrW(r.status)), { code: r.status });
+      if (!r.ok) throw await libErrW(r);
       x.sha = (await r.json()).sha; done += x.f.size;
     }
     const tree = list.map(x => ({ path: x.path, mode: '100644', type: 'blob', sha: x.sha }));
@@ -15463,14 +15484,14 @@ async function libNewGo() {
     for (let tries = 0; ; tries++) {
       const head = await libEnsureInit();
       let r = await libApi('git/trees', { method: 'POST', body: { base_tree: head.tree, tree } });
-      if (!r.ok) throw Object.assign(new Error(libErrW(r.status)), { code: r.status });
+      if (!r.ok) throw await libErrW(r);
       const t = (await r.json()).sha;
       r = await libApi('git/commits', { method: 'POST', body: { message: `${folder}: ${old ? '파일 더하기' : '새 곡 넣기'}(${what}) · ${libDevice()}`, tree: t, parents: [head.commit] } });
-      if (!r.ok) throw Object.assign(new Error(libErrW(r.status)), { code: r.status });
+      if (!r.ok) throw await libErrW(r);
       const c = (await r.json()).sha;
       r = await libApi(`git/refs/heads/${encodeURIComponent(LIB.branch)}`, { method: 'PATCH', body: { sha: c, force: false } });
       if ((r.status === 422 || r.status === 409) && tries < 3) continue;
-      if (!r.ok) throw Object.assign(new Error(libErrW(r.status)), { code: r.status });
+      if (!r.ok) throw await libErrW(r);
       break;
     }
     for (const x of list) { try { await libPut({ sha: x.sha, name: x.f.name }, x.data); } catch (e) {} }   // 올린 파일은 이 기기에도(바로 열림)
