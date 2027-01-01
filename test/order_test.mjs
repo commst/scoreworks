@@ -24,3 +24,16 @@ show('세뇨 없는 D.S.', mk(4, { 4: { ds: true } }), '1-4, 1-4');
 const b = mk(12);
 console.log(JSON.stringify(parseOrderText('1-4, 1-12, 9', b).order?.map(i => i + 1).join(' ')), parseOrderText('3-1', b).error, parseOrderText('1-20', b).error, parseOrderText('a', b).error);
 show('괄호에 겹세로줄', mk(6, { 1: { repeatStart: true }, 4: { volta: [1], repeatEnd: true }, 5: { volta: [2], sectionStart: true } }), '1-4, 1-3, 5-6');
+// 457번: 도돌이 안의 코다 기호(D.S.·D.C. 없음) — 두 번째에 코다로. 기호가 마디 앞이면 그 마디는 연주하지 않음(아름다운나라 48·70마디)
+const R = (a, z, t, c, x = {}) => mk(12, { [a]: { repeatStart: true }, [z]: { repeatEnd: true, ...(x.end || {}) }, [t]: { toCoda: true, ...(x.t || {}) }, [c]: { codaStart: true, ...(x.c || {}) } });
+show('도돌이 + 코다(마디 앞)', R(3, 8, 6, 9, { t: { toCodaPre: true } }), '1-8, 3-5, 9-12');
+show('도돌이 + 코다(마디 끝)', R(3, 8, 6, 9), '1-8, 3-6, 9-12');
+show('세 번 도돌이 + 코다', R(3, 8, 6, 9, { t: { toCodaPre: true }, end: { repeatTimes: 3 } }), '1-8, 3-8, 3-5, 9-12');
+show('도돌이 첫 마디에 코다 기호', R(3, 8, 3, 10, { t: { toCodaPre: true, repeatStart: true } }), '1-8, 10-12');
+show('도돌이 밖의 코다 기호', R(3, 8, 2, 9, { t: { toCodaPre: true } }), '1-8, 3-12');
+show('코다가 도돌이 안(짝이 아님)', R(3, 8, 5, 7), '1-8, 3-12');
+show('1·2번 괄호가 있으면 괄호대로', mk(8, { 1: { repeatStart: true }, 2: { toCoda: true }, 4: { volta: [1], repeatEnd: true }, 5: { volta: [2] }, 7: { codaStart: true } }), '1-4, 1-3, 5-8');
+show('도돌이 + D.S. al Coda(코다는 D.S. 뒤에만)', mk(12, { 2: { segno: true, repeatStart: true }, 4: { toCoda: true }, 6: { repeatEnd: true }, 9: { ds: true }, 10: { codaStart: true } }), '1-6, 2-9, 2-4, 10-12');
+show('D.S. al Coda(기호가 마디 앞)', mk(10, { 3: { segno: true }, 5: { toCoda: true, toCodaPre: true }, 8: { ds: true }, 9: { codaStart: true } }), '1-8, 3-4, 9-10');
+show('코다 뒤의 도돌이는 그대로', mk(12, { 2: { repeatStart: true }, 4: { toCoda: true, toCodaPre: true }, 6: { repeatEnd: true }, 7: { codaStart: true }, 8: { repeatStart: true }, 10: { repeatEnd: true } }), '1-6, 2-3, 7-10, 8-12');
+show('반복 끔 + 코다', R(3, 8, 6, 9, { t: { toCodaPre: true } }), '1-12', { repeats: false });

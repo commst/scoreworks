@@ -2687,9 +2687,10 @@ export function parseScore(pages, opts = {}) {
   });
 
   // 코다: To Coda 글자가 없으면 코다 기호 두 개 중 앞은 To Coda, 뒤는 코다 시작
+  // 457번: 기호가 마디 앞쪽에 있으면 그 마디를 연주하지 않고 바로 코다로(toCodaPre) — 아름다운나라 48마디. 뒤쪽이면 그 마디를 마치고
   codaSigns.sort((a, b) => a.mi - b.mi);
-  if (!measures.some(m => m.toCoda) && codaSigns.length >= 2) {
-    const c = codaSigns.shift(); measures[c.mi].toCoda = true; addLabel(measures[c.mi], 'To Coda');
+  if (!measures.some(m => m.toCoda) && codaSigns.some(c => c.mi !== codaSigns[0].mi)) {
+    const c = codaSigns.shift(), m = measures[c.mi]; m.toCoda = true; m.toCodaSym = true; if (c.pre) m.toCodaPre = true; addLabel(m, 'To Coda');
   }
   for (const c of codaSigns) if (!measures[c.mi].toCoda && !measures[c.mi].codaStart) { measures[c.mi].codaStart = true; addLabel(measures[c.mi], 'Coda'); }
 
@@ -2709,6 +2710,8 @@ export function parseScore(pages, opts = {}) {
       return { mi: base + k, frac: Math.max(0, Math.min(1, (x - m.x0) / Math.max(1, m.x1 - m.x0))) };
     };
     const mAt = x => measures[posAt(x).mi];
+    // 457번: x가 마디 앞쪽인지 — 음자리표·조표가 앞에 붙은 단 첫 마디가 있어 첫 음(온쉼표 말고)부터 마디 끝까지의 앞 절반으로 봄
+    const early = (p, x) => { const m = measures[p.mi], ns = m.notes.filter(n => !n.grace && !(n.rest && n.x > (m.x0 + m.x1) / 2 - 12)), x0 = ns.length ? Math.min(...ns.map(n => n.x)) : m.x0; return p.frac < 1 && (x - x0) / Math.max(1, m.x1 - x0) < 0.5; };
     // 기호 바로 위·아래 음표 (25pt 안). 시간 위치를 그 음표에 맞춘다
     const nearNote = (p, x) => {
       const c = measures[p.mi].notes.filter(n => !n.grace && Math.abs(n.x - x) < 25);
@@ -2808,7 +2811,7 @@ export function parseScore(pages, opts = {}) {
     for (const g of sg) {
       if (!sameSys(staffOf(g.oy)) || g.oy > tTop) continue;
       if (g.code === SEGNO) { const m = mAt(cx(g) + 3); m.segno = true; addLabel(m, 'Segno'); }
-      if (CODA_CODES.has(g.code)) codaSigns.push({ mi: posAt(cx(g) + 3).mi });
+      if (CODA_CODES.has(g.code) && !(g.code === 222 && /special/i.test(g.font || ''))) { const p = posAt(cx(g) + 3); codaSigns.push({ mi: p.mi, pre: early(p, cx(g)) }); }   // 457번: Opus Special의 222는 꾸밈음 빗금(프론티어·미락흘 — 코다가 아님)
     }
 
     // 1·2번 괄호: 오선 위 가로선 + 왼쪽 아래 "1." 같은 숫자
@@ -2952,8 +2955,8 @@ export function parseScore(pages, opts = {}) {
       if (wordsOnly) { if (isWords()) pushWords(); else hit = false; }
       else if (/(^|[^A-Za-z])D\.\s?S\.?|^D\.?S\.?$|달\s*세뇨/.test(t)) { const m = mAt(r.x1 - 2); m.ds = true; addLabel(m, 'D.S.'); }
       else if (/(^|[^A-Za-z])D\.\s?C\.?|^D\.?C\.?$|다\s*카\s*포/.test(t)) { const m = mAt(r.x1 - 2); m.dc = true; addLabel(m, 'D.C.'); }
-      else if (/to\s*coda|코다로/i.test(t)) { const m = mAt(r.x1 - 2); m.toCoda = true; addLabel(m, 'To Coda'); }
-      else if (/^coda$|^코다$/i.test(t)) codaSigns.push({ mi: posAt(r.x0 + 2).mi });
+      else if (/to\s*coda|코다로/i.test(t)) { const p = posAt(r.x1 - 2), m = measures[p.mi]; m.toCoda = true; if (early(p, r.x1 - 2)) m.toCodaPre = true; addLabel(m, 'To Coda'); }
+      else if (/^coda$|^코다$/i.test(t)) { const p = posAt(r.x0 + 2); codaSigns.push({ mi: p.mi, pre: early(p, r.x0 + 2) }); }
       else if (/^fine\.?$|^피네$/i.test(t)) { const m = mAt(r.x1 - 2); m.fine = true; addLabel(m, 'Fine'); }
       else if (/^(a tempo|in tempo|tempo i\b|tempo primo)|(원래|처음)\s*빠르기/i.test(t)) { marks.push({ type: 'atempo', a: at(r.x0 + 2) }); addLabel(mAt(r.x0), 'a tempo'); }
       // 'poco a poco accel.', 'molto rit.'처럼 앞에 꾸밈말이 붙은 것도. allargando(점점 느리고 넓게)는 rit.와 같이, stringendo는 accel.와 같이
@@ -3426,9 +3429,9 @@ export function resolveBars(measures, systemNumbers = []) {
       const at = measures[j]._first, e = out[at];
       e.barLen = measures[j]._tsLen || e.barLen;
       e.warnings = e.warnings.filter(w => !/보다 김/.test(w));
-      const tail = { repeatEnd: e.repeatEnd, ds: e.ds, dc: e.dc, fine: e.fine, toCoda: e.toCoda };
-      Object.assign(e, { repeatEnd: false, ds: false, dc: false, fine: false, toCoda: false });
-      const add = Array.from({ length: k }, (_, q) => ({ ...e, ...(q === k - 1 ? tail : {}), number: e.number + 1 + q, events: [], note: '쉼', kind: 'rest', labels: [], segno: false, codaStart: false,
+      const tc = e.toCoda && !e.toCodaPre, tail = { repeatEnd: e.repeatEnd, ds: e.ds, dc: e.dc, fine: e.fine, toCoda: tc };   // 마디 앞의 코다 기호는 첫 마디에 그대로
+      Object.assign(e, { repeatEnd: false, ds: false, dc: false, fine: false, toCoda: e.toCoda && !tc });
+      const add = Array.from({ length: k }, (_, q) => ({ ...e, ...(q === k - 1 ? tail : {}), number: e.number + 1 + q, events: [], note: '쉼', kind: 'rest', labels: [], segno: false, codaStart: false, toCodaPre: false,
         repeatStart: false, sectionStart: false, fermata: false, warnings: q === 0 ? ['마디선이 숨겨져 있어 온쉼표마다 마디를 나눠 읽음'] : [], tempoMarks: [], timesigChange: false }));
       // 늘려 읽은 마디의 뒤쪽 음은 나눈 마디로 옮긴다
       const L = e.barLen;
@@ -3572,7 +3575,7 @@ export function resolveBars(measures, systemNumbers = []) {
     m._tsLen = tsLen;
     m._first = out.length; m._count = m.kind === 'multirest' ? m.multirest : 1; m.timesigLen = barLen.v;
     const flags = (k, cnt) => ({ segno: !!m.segno && k === 0, codaStart: !!m.codaStart && k === 0, volta: m.volta || null,
-      ds: !!m.ds && k === cnt - 1, dc: !!m.dc && k === cnt - 1, fine: !!m.fine && k === cnt - 1, toCoda: !!m.toCoda && k === cnt - 1,
+      ds: !!m.ds && k === cnt - 1, dc: !!m.dc && k === cnt - 1, fine: !!m.fine && k === cnt - 1, toCoda: !!m.toCoda && k === (m.toCodaPre ? 0 : cnt - 1), toCodaPre: !!m.toCodaPre && k === 0, toCodaSym: !!m.toCodaSym,
       labels: k === 0 ? (m.labels || []).slice() : [] });
     if (m.kind === 'multirest') {
       for (let k = 0; k < m.multirest; k++) {
@@ -3707,6 +3710,7 @@ export function resolveMarks(measures, marks) {
 
 // 연주 순서: 도돌이표, 1·2번 괄호, D.S./D.C., 코다, Fine
 // D.S.·D.C.로 돌아간 뒤에는 도돌이표를 반복하지 않고 마지막 괄호를 연주한다(일반 관례)
+// 코다: D.S.·D.C. 뒤, 또는 도돌이만 있는 악보(뒤에 D.S.·D.C.가 없음)에서는 도돌이 안의 코다 기호를 마지막 번에 만났을 때 코다로(457번)
 export function playbackOrder(bars, { from = 1, to = Infinity, repeats = true } = {}) {
   const N = bars.length;
   const vmax = new Array(N).fill(0);
@@ -3722,7 +3726,14 @@ export function playbackOrder(bars, { from = 1, to = Infinity, repeats = true } 
     for (let i = 0; i < N; i++) if (!bars[i].volta || bars[i].volta.includes(vmax[i])) order.push(i);
   } else {
     const segno = bars.findIndex(b => b.segno);
-    const coda = bars.findIndex(b => b.codaStart);
+    const codaAfter = i => bars.findIndex((b, k) => k > i && b.codaStart);
+    // 도돌이 안의 코다 기호: 몇 번째에 건너뛰는지(0 = 건너뛰지 않음). 1·2번 괄호가 있으면 괄호가 두 번째 길이라 쓰지 않음
+    const hopPass = i => {
+      if (bars.some((b, k) => k >= i && (b.ds || b.dc))) return 0;
+      const e = bars.findIndex((b, k) => k >= i && b.repeatEnd);
+      if (e < 0 || codaAfter(i) <= e || bars.slice(i, e + 2).some(b => b.volta)) return 0;
+      return Math.max(2, bars[e].repeatTimes || 2);
+    };
     // explicit: 지난 도돌이 끝 뒤에 점이 있는 도돌이 시작(repeatStart)을 만났는지. 만났으면 그 뒤의 겹세로줄(박자 바뀜 등)을 시작으로 보지 않는다
     let i = 0, back = 0, pass = 1, after = false, landed = true, guard = 0, explicit = false;
     const used = new Set();
@@ -3734,14 +3745,16 @@ export function playbackOrder(bars, { from = 1, to = Infinity, repeats = true } 
       const ep = after ? (vmax[i] || pass) : pass;
       if (b.volta && !b.volta.includes(ep)) { i++; continue; }
       if (!b.volta && !justLanded && pass > 1 && order.length && bars[order[order.length - 1]].volta) { pass = 1; back = i; explicit = false; }
-      order.push(i);
+      const hop = b.toCoda && (after || (pass > 1 && pass === hopPass(i))) ? codaAfter(i) : -1;
+      if (hop < 0 || !b.toCodaPre) order.push(i);
+      else { i = hop; back = hop; pass = 1; landed = true; explicit = false; continue; }
       if (b.repeatEnd && !after) {
         const total = b.volta ? Math.max(2, vmax[i]) : (b.repeatTimes >= 1 ? b.repeatTimes : 2);   // repeatTimes: MusicXML <repeat times> — 그 구간을 모두 몇 번 (1·2번 괄호가 있으면 괄호 번호가 먼저)
         if (pass < total) { pass++; i = back; landed = true; continue; }
       }
       if (b.repeatEnd) { back = i + 1; pass = 1; explicit = false; }
       if (after && b.fine) break;
-      if (after && b.toCoda && coda > i) { i = coda; back = coda; landed = true; continue; }
+      if (hop > i) { i = hop; back = hop; pass = 1; landed = true; explicit = false; continue; }
       if ((b.ds || b.dc) && !used.has(i)) {
         used.add(i); after = true;
         i = b.ds && segno >= 0 ? segno : 0; back = i; pass = 1; landed = true; explicit = false; continue;

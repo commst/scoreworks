@@ -80,4 +80,12 @@ const m = (k, bar = '', first = att(1)) => `<measure number="${k}">${k === 1 ? f
   check('time-only 재생(첫 회차 새로, 둘째 회차 이음)', plan.notes.map(x => [x.midis[0], Math.round(x.dur)]), [[60, 4], [60, 4], [60, 8], [60, 4], [62, 4]]); }
 
 console.log(fail ? `${fail}개 실패` : '모두 통과');
+// 457번. 도돌이 안의 코다: 기호만 마디 앞에(tocoda) → 그 마디 앞에서, 글자 To Coda가 마디 끝에 → 그 마디까지, tocoda 없이 기호 둘 → 앞의 것이 '코다로'
+{ const B = (loc, x) => `<barline location="${loc}"><repeat direction="${x}"/></barline>`, cd = (a = '', w = '') => `<direction>${w ? `<direction-type><words>${w}</words></direction-type>` : ''}<direction-type><coda/></direction-type>${a ? `<sound ${a}/>` : ''}</direction>`;
+  const song = (pre, post, c5) => hdr([`<measure number="1">${att(1)}${n('C', 4)}</measure><measure number="2">${B('left', 'forward')}${n('C', 4)}</measure><measure number="3">${pre}${n('C', 4)}${post}</measure><measure number="4">${n('C', 4)}${B('right', 'backward')}</measure><measure number="5">${c5}${n('C', 4)}</measure><measure number="6">${n('C', 4)}</measure>`]);
+  const ord = async x => { const bars = analyzeXmlLine(await load(x), 0).bars; return playbackOrder(bars).map(k => bars[k].number).join(' '); };
+  check('코다 기호 마디 앞(tocoda)', await ord(song(cd('tocoda="coda"'), '', cd('coda="coda"'))), '1 2 3 4 2 5 6');
+  check('To Coda 글자 마디 끝', await ord(song('', cd('tocoda="coda"', 'To Coda'), cd('coda="coda"'))), '1 2 3 4 2 3 5 6');
+  check('코다 기호 둘뿐(tocoda 없음)', await ord(song(cd(), '', cd())), '1 2 3 4 2 5 6'); }
+
 process.exit(fail ? 1 : 0);

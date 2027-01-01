@@ -3621,7 +3621,8 @@ body.lib-notok #libTok { margin-top: 8px; } body.lib-notok .lib-tok-form { margi
         <li><details><summary>메모 넣은 PDF는 늘 새 파일로</summary><p><b>[💾 메모 넣은 PDF 저장]</b>은 이제 연 PDF를 바꾸지 않고 <b>이름_메모.pdf</b>로 저장해요. 같은 창에서 다시 저장하면 그 새 파일에 이어서 저장해요. 보관함에 총보를 새로 넣어도 옛 총보는 <b>‘예전 악보’</b>로 옮겨 그대로 남아요.</p></details></li>
         <li><details><summary>내보내는 파일 이름에 편집본 이름</summary><p>편집본을 보면서 음원·MusicXML·MIDI·PDF를 저장하면 파일 이름에 <b>편집본 이름</b>이 붙어요. 원본을 볼 때는 지금처럼 곡 이름이에요. 컴퓨터는 <b>Ctrl+S</b>로도 저장해요.</p></details></li>
       </ul>
-      <details class="hbug"><summary>버그 수정 <small>82건</small></summary><ul class="hlist">
+      <details class="hbug"><summary>버그 수정 <small>83건</small></summary><ul class="hlist">
+        <li><details><summary>도돌이 안의 코다를 건너뛰지 않던 것</summary><p>D.S. 없이 도돌이표와 코다 기호만 있는 악보(<b>아름다운 나라</b>)에서 두 번째에도 코다로 가지 않고 끝까지 이어서 연주했어요. 이제 두 번째에 <b>47마디 다음 바로 70마디</b>로 넘어가요. 코다 기호가 마디 앞에 있으면 그 마디는 치지 않고, 뒤에 있으면 그 마디까지 쳐요.</p></details></li>
         <li><details><summary>악센트(&gt;)가 거의 다 빠져 있던 것</summary><p>음과 반대쪽에 적힌 악센트를 읽지 못해, 악보에 있는 <b>악센트 열 개 가운데 아홉 개</b>쯤이 재생과 인식 악보에 없었어요. 점·줄과 함께 적힌 악센트, ^, 쐐기표도 이제 읽어요.</p></details></li>
         <li><details><summary>줄이 바뀐 첫 음이 안 울리던 것</summary><p>그 줄 끝에 다음 줄로 넘어가는 붙임줄이 있으면 <b>그 줄의 첫 음</b>까지 이어진 음으로 읽어 치지 않았어요. 특히 타악에서 많았어요.</p></details></li>
         <li><details><summary>붙임줄·이음줄을 뒤바꿔 읽던 것</summary><p>길게 휜 붙임줄이나 아주 짧은 붙임줄을 놓쳐 <b>다시 치거나</b>, 높이가 다른 음의 이음줄을 붙임줄로 보아 <b>안 치던</b> 곳 약 500곳을 고쳤어요(달빛항해 양금·대금, 월광 해금).</p></details></li>
@@ -16863,7 +16864,7 @@ function buildMusicXml(xo) {
       const L = Math.round(b.barLen.v * W);
       if (b.segno) addTop(bi, 0, `<direction placement="above"><direction-type><segno/></direction-type><sound segno="segno"/></direction>`);
       if (b.codaStart) addTop(bi, 0, `<direction placement="above"><direction-type><coda/></direction-type><sound coda="coda"/></direction>`);
-      if (b.toCoda) addTop(bi, L, `<direction placement="above"><direction-type><words>To Coda</words></direction-type><direction-type><coda/></direction-type><sound tocoda="coda"/></direction>`);
+      if (b.toCoda) addTop(bi, b.toCodaPre ? 0 : L, `<direction placement="above">${b.toCodaPre && b.toCodaSym ? '' : '<direction-type><words>To Coda</words></direction-type>'}<direction-type><coda/></direction-type><sound tocoda="coda"/></direction>`);   // 457번: 마디 앞의 코다 기호는 그 자리에 기호만(악보와 같게)
       if (b.fine) addTop(bi, L, `<direction placement="above"><direction-type><words font-style="italic">Fine</words></direction-type><sound fine="yes"/></direction>`);
       if (b.ds) addTop(bi, L, `<direction placement="above"><direction-type><words font-style="italic">D.S.</words></direction-type><sound dalsegno="segno"/></direction>`);
       if (b.dc) addTop(bi, L, `<direction placement="above"><direction-type><words font-style="italic">D.C.</words></direction-type><sound dacapo="yes"/></direction>`);

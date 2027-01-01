@@ -3629,7 +3629,8 @@ body.lib-notok #libTok { margin-top: 8px; } body.lib-notok .lib-tok-form { margi
         <li><details><summary>메모 넣은 PDF는 늘 새 파일로</summary><p><b>[💾 메모 넣은 PDF 저장]</b>은 이제 연 PDF를 바꾸지 않고 <b>이름_메모.pdf</b>로 저장해요. 같은 창에서 다시 저장하면 그 새 파일에 이어서 저장해요. 보관함에 총보를 새로 넣어도 옛 총보는 <b>‘예전 악보’</b>로 옮겨 그대로 남아요.</p></details></li>
         <li><details><summary>내보내는 파일 이름에 편집본 이름</summary><p>편집본을 보면서 음원·MusicXML·MIDI·PDF를 저장하면 파일 이름에 <b>편집본 이름</b>이 붙어요. 원본을 볼 때는 지금처럼 곡 이름이에요. 컴퓨터는 <b>Ctrl+S</b>로도 저장해요.</p></details></li>
       </ul>
-      <details class="hbug"><summary>버그 수정 <small>82건</small></summary><ul class="hlist">
+      <details class="hbug"><summary>버그 수정 <small>83건</small></summary><ul class="hlist">
+        <li><details><summary>도돌이 안의 코다를 건너뛰지 않던 것</summary><p>D.S. 없이 도돌이표와 코다 기호만 있는 악보(<b>아름다운 나라</b>)에서 두 번째에도 코다로 가지 않고 끝까지 이어서 연주했어요. 이제 두 번째에 <b>47마디 다음 바로 70마디</b>로 넘어가요. 코다 기호가 마디 앞에 있으면 그 마디는 치지 않고, 뒤에 있으면 그 마디까지 쳐요.</p></details></li>
         <li><details><summary>악센트(&gt;)가 거의 다 빠져 있던 것</summary><p>음과 반대쪽에 적힌 악센트를 읽지 못해, 악보에 있는 <b>악센트 열 개 가운데 아홉 개</b>쯤이 재생과 인식 악보에 없었어요. 점·줄과 함께 적힌 악센트, ^, 쐐기표도 이제 읽어요.</p></details></li>
         <li><details><summary>줄이 바뀐 첫 음이 안 울리던 것</summary><p>그 줄 끝에 다음 줄로 넘어가는 붙임줄이 있으면 <b>그 줄의 첫 음</b>까지 이어진 음으로 읽어 치지 않았어요. 특히 타악에서 많았어요.</p></details></li>
         <li><details><summary>붙임줄·이음줄을 뒤바꿔 읽던 것</summary><p>길게 휜 붙임줄이나 아주 짧은 붙임줄을 놓쳐 <b>다시 치거나</b>, 높이가 다른 음의 이음줄을 붙임줄로 보아 <b>안 치던</b> 곳 약 500곳을 고쳤어요(달빛항해 양금·대금, 월광 해금).</p></details></li>
@@ -7593,9 +7594,10 @@ function parseScore(pages, opts = {}) {
   });
 
   // 코다: To Coda 글자가 없으면 코다 기호 두 개 중 앞은 To Coda, 뒤는 코다 시작
+  // 457번: 기호가 마디 앞쪽에 있으면 그 마디를 연주하지 않고 바로 코다로(toCodaPre) — 아름다운나라 48마디. 뒤쪽이면 그 마디를 마치고
   codaSigns.sort((a, b) => a.mi - b.mi);
-  if (!measures.some(m => m.toCoda) && codaSigns.length >= 2) {
-    const c = codaSigns.shift(); measures[c.mi].toCoda = true; addLabel(measures[c.mi], 'To Coda');
+  if (!measures.some(m => m.toCoda) && codaSigns.some(c => c.mi !== codaSigns[0].mi)) {
+    const c = codaSigns.shift(), m = measures[c.mi]; m.toCoda = true; m.toCodaSym = true; if (c.pre) m.toCodaPre = true; addLabel(m, 'To Coda');
   }
   for (const c of codaSigns) if (!measures[c.mi].toCoda && !measures[c.mi].codaStart) { measures[c.mi].codaStart = true; addLabel(measures[c.mi], 'Coda'); }
 
@@ -7615,6 +7617,8 @@ function parseScore(pages, opts = {}) {
       return { mi: base + k, frac: Math.max(0, Math.min(1, (x - m.x0) / Math.max(1, m.x1 - m.x0))) };
     };
     const mAt = x => measures[posAt(x).mi];
+    // 457번: x가 마디 앞쪽인지 — 음자리표·조표가 앞에 붙은 단 첫 마디가 있어 첫 음(온쉼표 말고)부터 마디 끝까지의 앞 절반으로 봄
+    const early = (p, x) => { const m = measures[p.mi], ns = m.notes.filter(n => !n.grace && !(n.rest && n.x > (m.x0 + m.x1) / 2 - 12)), x0 = ns.length ? Math.min(...ns.map(n => n.x)) : m.x0; return p.frac < 1 && (x - x0) / Math.max(1, m.x1 - x0) < 0.5; };
     // 기호 바로 위·아래 음표 (25pt 안). 시간 위치를 그 음표에 맞춘다
     const nearNote = (p, x) => {
       const c = measures[p.mi].notes.filter(n => !n.grace && Math.abs(n.x - x) < 25);
@@ -7714,7 +7718,7 @@ function parseScore(pages, opts = {}) {
     for (const g of sg) {
       if (!sameSys(staffOf(g.oy)) || g.oy > tTop) continue;
       if (g.code === SEGNO) { const m = mAt(cx(g) + 3); m.segno = true; addLabel(m, 'Segno'); }
-      if (CODA_CODES.has(g.code)) codaSigns.push({ mi: posAt(cx(g) + 3).mi });
+      if (CODA_CODES.has(g.code) && !(g.code === 222 && /special/i.test(g.font || ''))) { const p = posAt(cx(g) + 3); codaSigns.push({ mi: p.mi, pre: early(p, cx(g)) }); }   // 457번: Opus Special의 222는 꾸밈음 빗금(프론티어·미락흘 — 코다가 아님)
     }
 
     // 1·2번 괄호: 오선 위 가로선 + 왼쪽 아래 "1." 같은 숫자
@@ -7858,8 +7862,8 @@ function parseScore(pages, opts = {}) {
       if (wordsOnly) { if (isWords()) pushWords(); else hit = false; }
       else if (/(^|[^A-Za-z])D\.\s?S\.?|^D\.?S\.?$|달\s*세뇨/.test(t)) { const m = mAt(r.x1 - 2); m.ds = true; addLabel(m, 'D.S.'); }
       else if (/(^|[^A-Za-z])D\.\s?C\.?|^D\.?C\.?$|다\s*카\s*포/.test(t)) { const m = mAt(r.x1 - 2); m.dc = true; addLabel(m, 'D.C.'); }
-      else if (/to\s*coda|코다로/i.test(t)) { const m = mAt(r.x1 - 2); m.toCoda = true; addLabel(m, 'To Coda'); }
-      else if (/^coda$|^코다$/i.test(t)) codaSigns.push({ mi: posAt(r.x0 + 2).mi });
+      else if (/to\s*coda|코다로/i.test(t)) { const p = posAt(r.x1 - 2), m = measures[p.mi]; m.toCoda = true; if (early(p, r.x1 - 2)) m.toCodaPre = true; addLabel(m, 'To Coda'); }
+      else if (/^coda$|^코다$/i.test(t)) { const p = posAt(r.x0 + 2); codaSigns.push({ mi: p.mi, pre: early(p, r.x0 + 2) }); }
       else if (/^fine\.?$|^피네$/i.test(t)) { const m = mAt(r.x1 - 2); m.fine = true; addLabel(m, 'Fine'); }
       else if (/^(a tempo|in tempo|tempo i\b|tempo primo)|(원래|처음)\s*빠르기/i.test(t)) { marks.push({ type: 'atempo', a: at(r.x0 + 2) }); addLabel(mAt(r.x0), 'a tempo'); }
       // 'poco a poco accel.', 'molto rit.'처럼 앞에 꾸밈말이 붙은 것도. allargando(점점 느리고 넓게)는 rit.와 같이, stringendo는 accel.와 같이
@@ -8332,9 +8336,9 @@ function resolveBars(measures, systemNumbers = []) {
       const at = measures[j]._first, e = out[at];
       e.barLen = measures[j]._tsLen || e.barLen;
       e.warnings = e.warnings.filter(w => !/보다 김/.test(w));
-      const tail = { repeatEnd: e.repeatEnd, ds: e.ds, dc: e.dc, fine: e.fine, toCoda: e.toCoda };
-      Object.assign(e, { repeatEnd: false, ds: false, dc: false, fine: false, toCoda: false });
-      const add = Array.from({ length: k }, (_, q) => ({ ...e, ...(q === k - 1 ? tail : {}), number: e.number + 1 + q, events: [], note: '쉼', kind: 'rest', labels: [], segno: false, codaStart: false,
+      const tc = e.toCoda && !e.toCodaPre, tail = { repeatEnd: e.repeatEnd, ds: e.ds, dc: e.dc, fine: e.fine, toCoda: tc };   // 마디 앞의 코다 기호는 첫 마디에 그대로
+      Object.assign(e, { repeatEnd: false, ds: false, dc: false, fine: false, toCoda: e.toCoda && !tc });
+      const add = Array.from({ length: k }, (_, q) => ({ ...e, ...(q === k - 1 ? tail : {}), number: e.number + 1 + q, events: [], note: '쉼', kind: 'rest', labels: [], segno: false, codaStart: false, toCodaPre: false,
         repeatStart: false, sectionStart: false, fermata: false, warnings: q === 0 ? ['마디선이 숨겨져 있어 온쉼표마다 마디를 나눠 읽음'] : [], tempoMarks: [], timesigChange: false }));
       // 늘려 읽은 마디의 뒤쪽 음은 나눈 마디로 옮긴다
       const L = e.barLen;
@@ -8478,7 +8482,7 @@ function resolveBars(measures, systemNumbers = []) {
     m._tsLen = tsLen;
     m._first = out.length; m._count = m.kind === 'multirest' ? m.multirest : 1; m.timesigLen = barLen.v;
     const flags = (k, cnt) => ({ segno: !!m.segno && k === 0, codaStart: !!m.codaStart && k === 0, volta: m.volta || null,
-      ds: !!m.ds && k === cnt - 1, dc: !!m.dc && k === cnt - 1, fine: !!m.fine && k === cnt - 1, toCoda: !!m.toCoda && k === cnt - 1,
+      ds: !!m.ds && k === cnt - 1, dc: !!m.dc && k === cnt - 1, fine: !!m.fine && k === cnt - 1, toCoda: !!m.toCoda && k === (m.toCodaPre ? 0 : cnt - 1), toCodaPre: !!m.toCodaPre && k === 0, toCodaSym: !!m.toCodaSym,
       labels: k === 0 ? (m.labels || []).slice() : [] });
     if (m.kind === 'multirest') {
       for (let k = 0; k < m.multirest; k++) {
@@ -8613,6 +8617,7 @@ function resolveMarks(measures, marks) {
 
 // 연주 순서: 도돌이표, 1·2번 괄호, D.S./D.C., 코다, Fine
 // D.S.·D.C.로 돌아간 뒤에는 도돌이표를 반복하지 않고 마지막 괄호를 연주한다(일반 관례)
+// 코다: D.S.·D.C. 뒤, 또는 도돌이만 있는 악보(뒤에 D.S.·D.C.가 없음)에서는 도돌이 안의 코다 기호를 마지막 번에 만났을 때 코다로(457번)
 function playbackOrder(bars, { from = 1, to = Infinity, repeats = true } = {}) {
   const N = bars.length;
   const vmax = new Array(N).fill(0);
@@ -8628,7 +8633,14 @@ function playbackOrder(bars, { from = 1, to = Infinity, repeats = true } = {}) {
     for (let i = 0; i < N; i++) if (!bars[i].volta || bars[i].volta.includes(vmax[i])) order.push(i);
   } else {
     const segno = bars.findIndex(b => b.segno);
-    const coda = bars.findIndex(b => b.codaStart);
+    const codaAfter = i => bars.findIndex((b, k) => k > i && b.codaStart);
+    // 도돌이 안의 코다 기호: 몇 번째에 건너뛰는지(0 = 건너뛰지 않음). 1·2번 괄호가 있으면 괄호가 두 번째 길이라 쓰지 않음
+    const hopPass = i => {
+      if (bars.some((b, k) => k >= i && (b.ds || b.dc))) return 0;
+      const e = bars.findIndex((b, k) => k >= i && b.repeatEnd);
+      if (e < 0 || codaAfter(i) <= e || bars.slice(i, e + 2).some(b => b.volta)) return 0;
+      return Math.max(2, bars[e].repeatTimes || 2);
+    };
     // explicit: 지난 도돌이 끝 뒤에 점이 있는 도돌이 시작(repeatStart)을 만났는지. 만났으면 그 뒤의 겹세로줄(박자 바뀜 등)을 시작으로 보지 않는다
     let i = 0, back = 0, pass = 1, after = false, landed = true, guard = 0, explicit = false;
     const used = new Set();
@@ -8640,14 +8652,16 @@ function playbackOrder(bars, { from = 1, to = Infinity, repeats = true } = {}) {
       const ep = after ? (vmax[i] || pass) : pass;
       if (b.volta && !b.volta.includes(ep)) { i++; continue; }
       if (!b.volta && !justLanded && pass > 1 && order.length && bars[order[order.length - 1]].volta) { pass = 1; back = i; explicit = false; }
-      order.push(i);
+      const hop = b.toCoda && (after || (pass > 1 && pass === hopPass(i))) ? codaAfter(i) : -1;
+      if (hop < 0 || !b.toCodaPre) order.push(i);
+      else { i = hop; back = hop; pass = 1; landed = true; explicit = false; continue; }
       if (b.repeatEnd && !after) {
         const total = b.volta ? Math.max(2, vmax[i]) : (b.repeatTimes >= 1 ? b.repeatTimes : 2);   // repeatTimes: MusicXML <repeat times> — 그 구간을 모두 몇 번 (1·2번 괄호가 있으면 괄호 번호가 먼저)
         if (pass < total) { pass++; i = back; landed = true; continue; }
       }
       if (b.repeatEnd) { back = i + 1; pass = 1; explicit = false; }
       if (after && b.fine) break;
-      if (after && b.toCoda && coda > i) { i = coda; back = coda; landed = true; continue; }
+      if (hop > i) { i = hop; back = hop; pass = 1; landed = true; explicit = false; continue; }
       if ((b.ds || b.dc) && !used.has(i)) {
         used.add(i); after = true;
         i = b.ds && segno >= 0 ? segno : 0; back = i; pass = 1; landed = true; explicit = false; continue;
@@ -9560,9 +9574,11 @@ async function loadMusicXml(bytes, fileName = '') {
     const words = []; const seenW = new Set();
     for (const p of parts) for (const w of (p.measures[i] ? p.measures[i].words : [])) if (/^(rit|rall|allarg|slent|accel|string|a tempo|in tempo|tempo i|tempo primo)|점점\s*(느리게|빠르게)|D\.\s?S|D\.\s?C|dal\s*segno|da\s*capo|^fine|to\s*coda/i.test(w.text) && !seenW.has(w.text)) { seenW.add(w.text); words.push(w); }
     const reh = [...new Set(parts.flatMap(p => p.measures[i] ? p.measures[i].rehearsal : []))];
-    const flags = {}; for (const p of parts) { const f = p.measures[i] && p.measures[i].flags; if (f) for (const k of ['segno', 'coda', 'ds', 'dc', 'fine', 'toCoda', 'repeatStart', 'repeatEnd']) if (f[k]) flags[k] = true; if (f && f.repeatTimes && !flags.repeatTimes) flags.repeatTimes = f.repeatTimes; if (f && f.volta && !flags.volta) flags.volta = f.volta; }
+    const flags = {}; for (const p of parts) { const f = p.measures[i] && p.measures[i].flags; if (f) for (const k of ['segno', 'coda', 'ds', 'dc', 'fine', 'toCoda', 'codaPre', 'repeatStart', 'repeatEnd']) if (f[k]) flags[k] = true; if (f && f.repeatTimes && !flags.repeatTimes) flags.repeatTimes = f.repeatTimes; if (f && f.volta && !flags.volta) flags.volta = f.volta; }
     return { tempo: withT ? withT.measures[i].tempo : [], words, rehearsal: reh, flags };
   });
+  // 457번: To Coda 표시 없이 코다 기호만 둘 이상이면 앞의 것이 '코다로'(PDF를 읽을 때와 같게)
+  if (!glob.some(g => g.flags.toCoda || g.words.some(w => /to\s*coda/i.test(w.text)))) { const c = glob.filter(g => g.flags.coda); if (c.length >= 2) c[0].flags.toCoda = true; }
   // 줄: 파트의 오선마다 하나 (큰보표 = 윗줄·아랫줄)
   const lines = [];
   parts.forEach((p, pi) => {
@@ -9643,7 +9659,7 @@ function mxReadPart(p, name) {
           for (const wd of mxKids(dt, 'words')) M.words.push({ t: off, text: wd.text.trim() });
           for (const r of mxKids(dt, 'rehearsal')) M.rehearsal.push(r.text.trim());
           if (mxKid(dt, 'segno')) M.flags.segno = true;
-          if (mxKid(dt, 'coda')) M.flags.coda = true;
+          if (mxKid(dt, 'coda')) { M.flags.coda = true; if (off.v === 0 && !mxKids(el, 'direction-type').some(d => mxKids(d, 'words').some(w => /coda/i.test(w.text)))) M.flags.codaPre = true; }   // 457번: 마디 앞에 기호만 있으면 그 마디 앞에서 코다로
         }
         const snd = mxKid(el, 'sound');
         if (snd) { if (snd.attrs.tempo && !mxKids(el, 'direction-type').some(dt => mxKid(dt, 'metronome'))) M.tempo.push({ t: off, unit: 'quarter', bpm: +snd.attrs.tempo, fromSound: true });
@@ -9744,7 +9760,7 @@ function analyzeXmlLine(sc, line = null) {
     }
     if (f.segno) labels.push('Segno'); if (f.ds) labels.push('D.S.'); if (f.dc) labels.push('D.C.'); if (f.fine) labels.push('Fine'); if (f.toCoda) labels.push('To Coda');
     if (f.volta) labels.push(f.volta.join(',') + '.');
-    bars.push({ segno: !!f.segno, codaStart: !!f.coda && !f.toCoda, volta: f.volta || null, ds: !!f.ds, dc: !!f.dc, fine: !!f.fine, toCoda: !!f.toCoda, labels,
+    bars.push({ segno: !!f.segno, codaStart: !!f.coda && !f.toCoda, volta: f.volta || null, ds: !!f.ds, dc: !!f.dc, fine: !!f.fine, toCoda: !!f.toCoda, toCodaPre: !!f.toCoda && !!f.codaPre, toCodaSym: !!f.toCoda && !!f.codaPre, labels,
       number: bi + 1, timesig: M.timesig.slice(), barLen: M.len, src: bi, repeatStart: !!f.repeatStart, repeatEnd: !!f.repeatEnd, repeatTimes: f.repeatEnd && f.repeatTimes ? f.repeatTimes : null, sectionStart: false, fermata: !!f.fermata,
       note: ev.length ? '' : '쉼', kind: ev.length ? 'normal' : 'rest', warnings: [], tempoMarks, timesigChange: prevTs != null && prevTs !== tsKey, tsInferred: false, events: ev });
     prevTs = tsKey;
@@ -25168,7 +25184,7 @@ function buildMusicXml(xo) {
       const L = Math.round(b.barLen.v * W);
       if (b.segno) addTop(bi, 0, `<direction placement="above"><direction-type><segno/></direction-type><sound segno="segno"/></direction>`);
       if (b.codaStart) addTop(bi, 0, `<direction placement="above"><direction-type><coda/></direction-type><sound coda="coda"/></direction>`);
-      if (b.toCoda) addTop(bi, L, `<direction placement="above"><direction-type><words>To Coda</words></direction-type><direction-type><coda/></direction-type><sound tocoda="coda"/></direction>`);
+      if (b.toCoda) addTop(bi, b.toCodaPre ? 0 : L, `<direction placement="above">${b.toCodaPre && b.toCodaSym ? '' : '<direction-type><words>To Coda</words></direction-type>'}<direction-type><coda/></direction-type><sound tocoda="coda"/></direction>`);   // 457번: 마디 앞의 코다 기호는 그 자리에 기호만(악보와 같게)
       if (b.fine) addTop(bi, L, `<direction placement="above"><direction-type><words font-style="italic">Fine</words></direction-type><sound fine="yes"/></direction>`);
       if (b.ds) addTop(bi, L, `<direction placement="above"><direction-type><words font-style="italic">D.S.</words></direction-type><sound dalsegno="segno"/></direction>`);
       if (b.dc) addTop(bi, L, `<direction placement="above"><direction-type><words font-style="italic">D.C.</words></direction-type><sound dacapo="yes"/></direction>`);
@@ -27130,7 +27146,7 @@ a2hsSync();
 // ---------- 판 번호와 새 판 알림 ----------
 // 빌드할 때 판 번호(만든 날짜·시각)를 넣는다. 웹 주소(GitHub Pages)에서 열었을 때는 version.json을 가끔 확인해
 // 열어 둔 화면보다 새 판이 올라와 있으면 '새로 고침' 안내를 띄운다
-const APP_VERSION = '2027-01-01 11:29';
+const APP_VERSION = '2027-01-01 12:48';
 $('appVer').textContent = APP_VERSION && !APP_VERSION.startsWith('/*') ? `ScoreWorks ${APP_VERSION} 판` : 'ScoreWorks';
 {
   const hosted = (() => { try { return window.top === window && /^https?:/.test(location.href) && !/claude\.ai|claudeusercontent/.test(location.host); } catch (e) { return false; } })();

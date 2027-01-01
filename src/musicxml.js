@@ -104,9 +104,11 @@ export async function loadMusicXml(bytes, fileName = '') {
     const words = []; const seenW = new Set();
     for (const p of parts) for (const w of (p.measures[i] ? p.measures[i].words : [])) if (/^(rit|rall|allarg|slent|accel|string|a tempo|in tempo|tempo i|tempo primo)|점점\s*(느리게|빠르게)|D\.\s?S|D\.\s?C|dal\s*segno|da\s*capo|^fine|to\s*coda/i.test(w.text) && !seenW.has(w.text)) { seenW.add(w.text); words.push(w); }
     const reh = [...new Set(parts.flatMap(p => p.measures[i] ? p.measures[i].rehearsal : []))];
-    const flags = {}; for (const p of parts) { const f = p.measures[i] && p.measures[i].flags; if (f) for (const k of ['segno', 'coda', 'ds', 'dc', 'fine', 'toCoda', 'repeatStart', 'repeatEnd']) if (f[k]) flags[k] = true; if (f && f.repeatTimes && !flags.repeatTimes) flags.repeatTimes = f.repeatTimes; if (f && f.volta && !flags.volta) flags.volta = f.volta; }
+    const flags = {}; for (const p of parts) { const f = p.measures[i] && p.measures[i].flags; if (f) for (const k of ['segno', 'coda', 'ds', 'dc', 'fine', 'toCoda', 'codaPre', 'repeatStart', 'repeatEnd']) if (f[k]) flags[k] = true; if (f && f.repeatTimes && !flags.repeatTimes) flags.repeatTimes = f.repeatTimes; if (f && f.volta && !flags.volta) flags.volta = f.volta; }
     return { tempo: withT ? withT.measures[i].tempo : [], words, rehearsal: reh, flags };
   });
+  // 457번: To Coda 표시 없이 코다 기호만 둘 이상이면 앞의 것이 '코다로'(PDF를 읽을 때와 같게)
+  if (!glob.some(g => g.flags.toCoda || g.words.some(w => /to\s*coda/i.test(w.text)))) { const c = glob.filter(g => g.flags.coda); if (c.length >= 2) c[0].flags.toCoda = true; }
   // 줄: 파트의 오선마다 하나 (큰보표 = 윗줄·아랫줄)
   const lines = [];
   parts.forEach((p, pi) => {
@@ -187,7 +189,7 @@ function mxReadPart(p, name) {
           for (const wd of mxKids(dt, 'words')) M.words.push({ t: off, text: wd.text.trim() });
           for (const r of mxKids(dt, 'rehearsal')) M.rehearsal.push(r.text.trim());
           if (mxKid(dt, 'segno')) M.flags.segno = true;
-          if (mxKid(dt, 'coda')) M.flags.coda = true;
+          if (mxKid(dt, 'coda')) { M.flags.coda = true; if (off.v === 0 && !mxKids(el, 'direction-type').some(d => mxKids(d, 'words').some(w => /coda/i.test(w.text)))) M.flags.codaPre = true; }   // 457번: 마디 앞에 기호만 있으면 그 마디 앞에서 코다로
         }
         const snd = mxKid(el, 'sound');
         if (snd) { if (snd.attrs.tempo && !mxKids(el, 'direction-type').some(dt => mxKid(dt, 'metronome'))) M.tempo.push({ t: off, unit: 'quarter', bpm: +snd.attrs.tempo, fromSound: true });
@@ -288,7 +290,7 @@ export function analyzeXmlLine(sc, line = null) {
     }
     if (f.segno) labels.push('Segno'); if (f.ds) labels.push('D.S.'); if (f.dc) labels.push('D.C.'); if (f.fine) labels.push('Fine'); if (f.toCoda) labels.push('To Coda');
     if (f.volta) labels.push(f.volta.join(',') + '.');
-    bars.push({ segno: !!f.segno, codaStart: !!f.coda && !f.toCoda, volta: f.volta || null, ds: !!f.ds, dc: !!f.dc, fine: !!f.fine, toCoda: !!f.toCoda, labels,
+    bars.push({ segno: !!f.segno, codaStart: !!f.coda && !f.toCoda, volta: f.volta || null, ds: !!f.ds, dc: !!f.dc, fine: !!f.fine, toCoda: !!f.toCoda, toCodaPre: !!f.toCoda && !!f.codaPre, toCodaSym: !!f.toCoda && !!f.codaPre, labels,
       number: bi + 1, timesig: M.timesig.slice(), barLen: M.len, src: bi, repeatStart: !!f.repeatStart, repeatEnd: !!f.repeatEnd, repeatTimes: f.repeatEnd && f.repeatTimes ? f.repeatTimes : null, sectionStart: false, fermata: !!f.fermata,
       note: ev.length ? '' : '쉼', kind: ev.length ? 'normal' : 'rest', warnings: [], tempoMarks, timesigChange: prevTs != null && prevTs !== tsKey, tsInferred: false, events: ev });
     prevTs = tsKey;
