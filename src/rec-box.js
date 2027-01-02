@@ -137,7 +137,14 @@ async function rbToWebm(blobs, cfg, F) {
   return new Blob([hd, Uint8Array.from([0x18, 0x53, 0x80, 0x67]), rbLen(sn), info, cfg, q].concat(cl.map(c => c.b)), { type: 'audio/webm' });
 }
 // WebM 트랙 정보에서 번호를 1로, 크롬이 적는 늘 다른 값(TrackUID)은 견줄 때 빼야 함 → 코덱 칸(CodecPrivate)만 견줌
-function rbCodec(S) { if (S.kind !== 'webm') return S.cfg; const b = S.cfg; for (let i = 0; i + 2 < b.length; i++) if (b[i] === 0x63 && b[i + 1] === 0xA2) return b.slice(i); return b; }
+// MP4(AAC)는 소리 틀(통로 수·표본 수·AudioSpecificConfig)만 — 평균 비트 수처럼 도막마다 다를 수 있는 값 때문에 나뉘지 않게(463번)
+function rbAac(c) {
+  const e = rbBoxes(c, 16, c.length)[0]; if (!e || e.t !== 'mp4a') return null; let i = e.s; while (i + 4 <= e.e && rbTag(c, i) !== 'esds') i++; if (i + 4 > e.e) return null;
+  const len = o => { let v = 0, n = 0, x; do { x = c[o + n++]; v = (v << 7) | (x & 127); } while (x & 128 && n < 4); return { v, n }; };
+  let p = i + 8; if (c[p] !== 3) return null; p += 1 + len(p + 1).n; const fl = c[p + 2]; p += 3 + (fl & 128 ? 2 : 0) + (fl & 64 ? 1 + c[p + 3 + (fl & 128 ? 2 : 0)] : 0) + (fl & 32 ? 2 : 0);
+  if (c[p] !== 4) return null; p += 1 + len(p + 1).n + 13; if (c[p] !== 5) return null; const l = len(p + 1); p += 1 + l.n; return rbCat([c.slice(e.s + 16, e.s + 18), c.slice(e.s + 24, e.s + 28), c.slice(p, p + l.v)]);
+}
+function rbCodec(S) { if (S.kind !== 'webm') return rbAac(S.cfg) || S.cfg; const b = S.cfg; for (let i = 0; i + 2 < b.length; i++) if (b[i] === 0x63 && b[i + 1] === 0xA2) return b.slice(i); return b; }
 const rbTime = S => S.dur.reduce((a, d) => a + d, 0) / S.rate;
 // 도막들(blobs) → 길이가 적힌 파일 하나. t0·t1(초)를 주면 그 사이만. 결과 { blob, ext, dur, used(붙인 도막 수) } — 못 읽으면 null
 //   도막마다 소리 틀(표본 수·통로)이 다르면 한 파일에 담을 수 없어 같은 것까지만(used) — 나머지는 부르는 쪽이 따로

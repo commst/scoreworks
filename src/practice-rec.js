@@ -4,7 +4,7 @@
 //   녹음 쪽 탈은 여기서만 끝냄(try) — 따라가기·쪽 넘기기는 그대로(사용자 12-29: 공연 중 오동작이 없어야 함)
 //   녹음 하나 = 도막(마이크가 끊겼다 이어지면 새 도막)마다 조각들. 파일은 들을 때·저장할 때 src/rec-box.js가 길이를 적어 하나로 만듦(다시 압축하지 않음)
 //   r(녹음): { id, name, at, mime, ext, live(녹음 중), upd, T(초), dur, size, n(조각 수), segs, takes[{ a, b, l }], saved } · c(조각): 'id|000001' → { b, s(도막), p(소리 크기 1초 20칸) }
-const PREC = { r: null, n: 0, busy: false, iv: 0, pan: null, pl: null, au: null, file: null, ask: 0, note: null, done: null, last: Promise.resolve() };
+const PREC = { r: null, n: 0, busy: false, iv: 0, pan: null, pl: null, au: null, file: null, ask: 0, note: null, done: null, last: Promise.resolve(), ren: Promise.resolve(), pend: null, lent: null };
 const REC_PK = 20, REC_MAX = 7200, REC_BPS = 128000;
 function recDb() { return new Promise((res, rej) => { if (!window.indexedDB) { rej(new Error('IndexedDB 없음')); return; } const q = indexedDB.open('hapju-rec', 1); q.onupgradeneeded = () => { q.result.createObjectStore('r', { keyPath: 'id' }); q.result.createObjectStore('c'); }; q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); q.onblocked = () => rej(new Error('blocked')); }); }
 async function recTx(mode, fn) {
@@ -13,9 +13,9 @@ async function recTx(mode, fn) {
   finally { db.close(); }
 }
 const recRange = id => IDBKeyRange.bound(id + '|', id + '|\uffff');
-const recGet = id => recTx('readonly', r => r.get(id));
+const recGet = async id => { await PREC.ren; return recTx('readonly', r => r.get(id)); };   // 463번: 이름을 적는 중이면 끝난 뒤에(아이패드에서 이름을 고치고 바로 [앞뒤 자르기]를 누르면 앞 이름이 나왔음)
 const recPutMeta = m => recTx('readwrite', r => r.put(m));
-const recAll = async () => ((await recTx('readonly', r => r.getAll())) || []).sort((a, b) => b.at - a.at);
+const recAll = async () => (await PREC.ren, ((await recTx('readonly', r => r.getAll())) || []).sort((a, b) => b.at - a.at));
 const recDel = async id => { if (PREC.file && PREC.file.id === id) recFileDrop(); await recTx('readwrite', (r, c) => { r.delete(id); c.delete(recRange(id)); }); recCount(); };
 async function recCount() { try { PREC.n = (await recAll()).filter(m => !m.live).length; } catch (e) { PREC.n = 0; } recUI(); }
 const rec2 = v => String(v).padStart(2, '0');
@@ -37,8 +37,8 @@ function recMime() {
 }
 const recLive = st => { const t = st && st.getAudioTracks()[0]; return !!t && t.readyState === 'live'; };
 // 따라가기가 마이크를 끄려 할 때: 녹음 중이면 그대로 둠(녹음이 끝나면 여기서 끔) · 따라가기가 마이크를 켜려 할 때: 녹음이 쓰는 것을 함께
-function recKeep(st) { return !!(PREC.r && st && PREC.r.st === st && recLive(st)); }
-function recStream() { const s = PREC.r && PREC.r.st; return s && recLive(s) && !s.getAudioTracks()[0].muted ? s : null; }
+function recKeep(st) { return !!(st && ((PREC.r && PREC.r.st === st) || PREC.pend === st) && recLive(st)); }   // pend(463번): 녹음을 막 시작하는 중(저장 자리를 여는 사이)에 쓰는 마이크
+function recStream() { const s = PREC.r && PREC.r.st; return s && recLive(s) && !s.getAudioTracks()[0].muted ? (PREC.lent = s) : null; }
 const recT = R => R.T0 + (R.seg ? Math.max(0, (performance.now() - R.seg.t0) / 1000 - R.seg.gap) : 0);
 // ---- 시작·도막·조각
 async function recStart(auto) {
@@ -58,14 +58,16 @@ async function recStart(auto) {
       try { st = await pfGetMic(); } catch (e) { pfToast('마이크를 쓰지 못했어요 — 주소창의 마이크 허락을 확인해 주세요', 3500); return; } finally { if (fe && g !== 'granted' && PF.on) PF.fsLater = true; }
       if (!PF.on || (PF.mic && recLive(PF.mic.st))) { st.getTracks().forEach(t => t.stop()); st = null; if (!PF.on) return; st = PF.mic.st; }
     }
-    await recNew(st);
+    PREC.pend = st; recDoneHide(); recFileDrop(); if (!await recNew(st, null)) { const q = st; PREC.pend = null; if (!(PF.on && PF.mic && PF.mic.st === q)) q.getTracks().forEach(t => t.stop()); return; }   // 463번: 시작하는 사이에 연주모드를 나갔으면 그만둠(예전엔 나간 뒤에 녹음이 시작돼 마이크가 켜진 채 남았음)
     pfToast(PF.src === 'play' ? '녹음을 시작했어요 — 이어폰을 쓰면 앱 소리 없이 내 연주만 담겨요' : '녹음을 시작했어요', PF.src === 'play' ? 3500 : 1800);
   } catch (e) { console.warn('연습 녹음', e); PREC.r = null; if (st && !(PF.mic && PF.mic.st === st)) st.getTracks().forEach(t => t.stop()); pfToast('녹음을 시작하지 못했어요 — 이 브라우저의 저장 공간을 쓸 수 없어요', 3500); }
-  finally { PREC.busy = false; recUI(); }
+  finally { PREC.busy = false; PREC.pend = null; recUI(); }
 }
-async function recNew(st) {
+// prev = 지금 녹음(2시간이 되어 이어 갈 때). 준비하는 사이 나가거나 끝냈으면 null
+async function recNew(st, prev) {
   const at = Date.now(), id = 'R' + at.toString(36) + Math.random().toString(36).slice(2, 6), mime = recMime();
   const m = { id, name: await recUniq(recName(at)), at, mime, ext: /webm/.test(mime) ? 'webm' : 'm4a', live: true, upd: at, T: 0, dur: 0, size: 0, n: 0, segs: 0, takes: [], saved: false }; await recPutMeta(m);
+  if (!PF.on || PREC.r !== prev) { await recDel(id).catch(() => {}); return null; }
   const R = { id, m, st, T0: 0, seg: null, q: Promise.resolve(), pk: [], sent: 0, tap: null, tapN: 0, cut: null, bad: 0, tk: null, mu: 0 };
   recSeg(R); PREC.r = R; recTap(R); clearInterval(PREC.iv); PREC.iv = setInterval(recTick, 250); recPanClose(true); return R;
 }
@@ -95,7 +97,7 @@ function recTap(R) {
     const node = ac.createMediaStreamSource(R.st), sp = ac.createScriptProcessor(2048, 1, 1), mute = ac.createGain(), w = Math.round(ac.sampleRate / REC_PK); mute.gain.value = 0; let n = 0, mx = 0;
     sp.onaudioprocess = ev => {
       const x = ev.inputBuffer.getChannelData(0); R.tapN += x.length / ac.sampleRate; if (!R.seg) return;
-      const want = Math.floor(recT(R) * REC_PK); if (R.pk.length < want - 10) while (R.pk.length < want) R.pk.push(0);
+      const want = Math.floor(recT(R) * REC_PK); if (!R.hold && R.pk.length < want - 10) while (R.pk.length < want) R.pk.push(0);
       for (let i = 0; i < x.length; i++) { const v = x[i] < 0 ? -x[i] : x[i]; if (v > mx) mx = v; if (++n >= w) { if (R.pk.length <= want + 10) R.pk.push(Math.min(255, Math.round(Math.sqrt(mx) * 255))); n = 0; mx = 0; } }
     };
     node.connect(sp); sp.connect(mute); mute.connect(ac.destination); R.tap = { ac, node, sp, mine, st: R.st };
@@ -119,7 +121,7 @@ function recTick() {
     if (!R.tap || R.tap.st !== R.st || R.tap.ac.state === 'closed') recTap(R); else if (R.tap.mine) pfAcWake(R.tap.ac);
     recTake(R);
     if (recT(R) >= (window.__recMax || REC_MAX) && R.seg && !R.roll) {   // 2시간: 새 녹음으로 저절로 이어짐
-      R.roll = true; const st = R.st; PREC.busy = true; recNew(st).then(() => { PREC.busy = false; recEnd(R, 'roll'); pfToast('2시간이 되어 저장하고, 새 녹음으로 이어서 녹음해요', 3500); recUI(); }, e => { console.warn('연습 녹음', e); PREC.busy = false; recStop('err'); });
+      R.roll = true; const st = R.st; PREC.busy = true; recNew(st, R).then(N => { PREC.busy = false; if (!N) return; recEnd(R, 'roll'); pfToast('2시간이 되어 저장하고, 새 녹음으로 이어서 녹음해요', 3500); recUI(); }, e => { console.warn('연습 녹음', e); PREC.busy = false; recStop('err'); });
     }
   } catch (e) { console.warn('연습 녹음', e); if ((R.errs = (R.errs || 0) + 1) > 8) { R.errs = 0; recStop('err'); return; } }
   recUI();
@@ -138,12 +140,12 @@ function recTake(R, end) {
 // 다른 앱·화면 꺼짐: 그동안 들어온 소리(조각 크기·소리 칸)가 모자라면 빠진 만큼 알림
 function recVis() {
   const R = PREC.r; if (!R) return; const ask = () => { try { if (R.seg && R.seg.mr.state === 'recording') R.seg.mr.requestData(); } catch (e) {} };
-  if (document.visibilityState === 'hidden') { ask(); R.hid = null; const T = recT(R); setTimeout(() => { if (PREC.r === R && document.visibilityState === 'hidden' && !R.hid) recHid(R, T); }, 0); R.hid0 = { t: performance.now(), T }; return; }
-  const h = R.hid || (R.hid0 && { ...R.hid0, size: null, tap: R.tapN }); R.hid = R.hid0 = null; if (!h) return; const gone = (performance.now() - h.t) / 1000; if (gone < 2) return;
+  if (document.visibilityState === 'hidden') { ask(); R.hid = null; R.hold = true; const T = recT(R); setTimeout(() => { if (PREC.r === R && document.visibilityState === 'hidden' && !R.hid) recHid(R, T); }, 0); R.hid0 = { t: performance.now(), T }; return; }
+  const h = R.hid || (R.hid0 && { ...R.hid0, size: null, tap: R.tapN }); R.hid = R.hid0 = null; if (!h) { R.hold = false; return; } const gone = (performance.now() - h.t) / 1000; if (gone < 2) { R.hold = false; return; }
   ask(); setTimeout(() => R.q.then(() => {
-    if (PREC.r !== R) return; const bps = h.T > 5 && h.size ? h.size / h.T : REC_BPS / 8, got = Math.min(gone, Math.max(R.tapN - h.tap, h.size == null ? 0 : (R.m.size - h.size) / bps)); if (got >= gone * 0.7) return;
-    const gap = gone - got; if (R.seg && R.seg.t0 < h.t) R.seg.gap += gap; else R.T0 = Math.max(0, R.T0 - gap);
-    recNote('gap', 'triangle-alert', `${recMS(h.T + got)}부터 ${recKo(gap)}는 녹음되지 않았어요. 지금부터 이어서 녹음해요.`, [['알겠어요', recNoteOff]], 20000);
+    if (document.visibilityState !== 'hidden') R.hold = false; if (PREC.r !== R) return; const bps = h.T > 5 && h.size ? h.size / h.T : REC_BPS / 8, got = Math.min(gone, Math.max(R.tapN - h.tap, h.size == null ? 0 : (R.m.size - h.size) / bps)); if (got >= gone * 0.7) return;
+    const gap = Math.max(0, recT(R) - h.T - got); if (R.seg && R.seg.t0 < h.t) R.seg.gap += gap; else R.T0 = Math.max(0, R.T0 - gap);
+    recNote('gap', 'triangle-alert', `${recMS(h.T + got)}부터 ${recKo(gone - got)}는 녹음되지 않았어요. 지금부터 이어서 녹음해요.`, [['알겠어요', recNoteOff]], 20000);
   }), 700);
 }
 function recHid(R, T) { R.hid = { t: R.hid0 ? R.hid0.t : performance.now(), T, size: R.m.size, tap: R.tapN }; }
@@ -154,17 +156,17 @@ function recStop(why) {
 }
 function recEnd(R, why) {
   try { recTake(R, true); } catch (e) {}
-  const T = recT(R); recSegEnd(R); recTapOff(R); if (!(PF.mic && PF.mic.st === R.st) && !(PREC.r && PREC.r.st === R.st)) setTimeout(() => R.st.getTracks().forEach(t => t.stop()), 0);
+  const T = recT(R); recSegEnd(R); recTapOff(R); const off = () => { if (!(PF.mic && PF.mic.st === R.st) && !(PREC.r && PREC.r.st === R.st) && PREC.pend !== R.st) R.st.getTracks().forEach(t => t.stop()); }; setTimeout(off, why !== 'exit' && PF.src === 'mic' && !PF.mic && PREC.lent === R.st ? 5000 : 0);   // 463번: 따라가기가 이 마이크를 막 받아 여는 중이면 끄지 않음(끄면 '마이크 끊김')
   if (PF.src !== 'mic') $('pfMiniMic').hidden = true; recNoteOff('gap'); recUI();
   const run = why !== 'exit' && pfRunning();
   return PREC.last = (async () => {
     await R.ends; await R.q; const m = await recSettle(R.m, T).catch(e => { console.warn('연습 녹음 끝내기', e); return R.m; }); await recCount();
     if (why === 'roll') return m;
     if (!m) { if (PF.on) pfToast('녹음된 소리가 없어요', 2200); return null; }
-    if (why === 'full') recNote('full', 'triangle-alert', `기기에 자리가 모자라 녹음을 끝냈어요. ${recMS(m.dur)}까지 저장했어요.`, [['녹음 목록', () => { recNoteOff(); recPanOpen('list'); }, 'audio-lines']]);
+    if (why === 'full') recNote('full', 'triangle-alert', `기기에 자리가 모자라 녹음을 끝냈어요. ${recMS(m.dur)}까지 저장했어요.`, [['녹음 목록', () => { recNoteOff(); recPanOpen('list'); }, 'audio-lines']], 30000);
     else if (why === 'exit' || !PF.on) showMsg(`녹음을 저장했어요(${recKo(m.dur)}) — 연주모드 [설정] → [녹음 목록]에서 듣고 자르고 파일로 저장할 수 있어요.`);
     else if (why === 'err') pfToast('녹음이 멈췄어요 — 여기까지는 [녹음 목록]에 저장했어요', 4000);
-    else if (run || pfRunning()) pfToast(PF.src === 'mic' ? '녹음을 저장했어요. 멈춤을 누르면 [녹음 목록]에서 볼 수 있어요' : '녹음을 저장했어요. [설정]의 [녹음 목록]에서 볼 수 있어요', 3500);
+    else if (PREC.r || PREC.busy || run || pfRunning()) pfToast(PF.src === 'mic' ? '녹음을 저장했어요. 멈춤을 누르면 [녹음 목록]에서 볼 수 있어요' : '녹음을 저장했어요. [설정]의 [녹음 목록]에서 볼 수 있어요', 3500);
     else recDoneShow(m);
     return m;
   })();
@@ -173,11 +175,14 @@ function recEnd(R, why) {
 async function recSettle(m, T) {
   const D = await recLoad(m.id); if (!D.blobs.length) { await recDel(m.id); return null; }
   const f = await rbMake(D.blobs).catch(() => null); m.live = false; m.dur = f ? f.dur : T || m.T; m.T = m.dur; m.size = D.size;
-  if (f && f.dur < 0.5) { await recDel(m.id); return null; }
+  if (f && f.dur < 0.5) {
+    if (f.used >= D.blobs.length) { await recDel(m.id); return null; }
+    await recTx('readwrite', (r, c) => { for (const x of D.raw) if (x.v.s < D.segs[f.used]) c.delete(x.k); }); return recSettle(m, T);   // 463번: 첫 도막만 아주 짧고 뒤 도막은 소리 틀이 다르면(시작하자마자 이어폰을 바꿈) 통째로 지워지던 것
+  }
   if (f && f.used < D.blobs.length) {
     const lim = f.used, at = m.at + Math.round(m.dur * 1000), m2 = { ...m, id: m.id + 'b', name: await recUniq(m.name + '_이어서'), at, takes: [], live: true, n: 0, size: 0, segs: 0 }; let k = 0;
     await recTx('readwrite', (r, c) => { for (const x of D.raw) if (x.v.s >= D.segs[lim]) { c.delete(x.k); c.put({ ...x.v, s: x.v.s - D.segs[lim] }, m2.id + '|' + String(++k).padStart(6, '0')); m.size -= x.v.b.byteLength; } m2.n = k; r.put(m2); });
-    m.segs = lim; await recPutMeta(m); await recSettle(m2, 0);
+    m.segs = lim; await recPutMeta(m); if (await recSettle(m2, 0)) m.cont = true;
   }
   m.takes = m.takes.filter(t => t.a < m.dur - 1).map(t => ({ ...t, b: Math.min(t.b, m.dur) })); await recPutMeta(m); return m;
 }
@@ -242,7 +247,7 @@ function recUI() {
   for (const e of document.querySelectorAll('.pf-recn')) pfT(e, `녹음 목록${PREC.n ? ' ' + PREC.n : ''}`);
 }
 // '▶ 시작하면 녹음도 함께'(설정)
-function recAuto() { if (PF.recAuto && PF.on && !PREC.r && !PREC.busy) recStart(true); if (PREC.done) recDoneHide(); recPlayStop(); }
+function recAuto() { if (PF.recAuto && PF.on && !PREC.r && !PREC.busy) recStart(true); if (PREC.done) recDoneHide(); recNoteOff('left'); recPlayStop(); }
 // ---- 안내 줄(빠진 곳·자리 모자람·남은 녹음)
 function recNote(kind, icon, text, btns, ms) {
   const n = $('pfRecNote'); clearTimeout(PREC.noteT); PREC.note = kind; n.textContent = ''; const s = document.createElement('span'); s.className = 'rc-ic'; s.innerHTML = IC(icon); n.append(s, tipNode('b', '', text));
@@ -257,7 +262,7 @@ async function recEnter() {
     for (const m of L) {
       if (Date.now() - m.upd < 12000) { wait = true; continue; }   // 다른 창에서 녹음 중이거나 막 닫힌 것 — 잠시 뒤 다시
       if (!m.n) { await recDel(m.id); continue; } if (!PF.on || PREC.r) return;
-      recNote('left', 'audio-lines', `지난번 녹음이 남아 있어요 · ${m.name} · ${recMS(m.T)}`, [['지우기', async b => { if (!recSure(b)) return; recNoteOff(); await recDel(m.id).catch(() => {}); recEnter(); }], ['목록에 저장', async () => { recNoteOff(); const r = await recSettle(m, m.T).catch(() => null); await recCount(); pfToast(r ? '목록에 저장했어요' : '담긴 소리가 없어 지웠어요', 2200); recEnter(); }]]); $('pfRecNote').lastChild.classList.add('pf-pri'); return;
+      recNote('left', 'audio-lines', `지난번 녹음이 남아 있어요 · ${m.name} · ${recMS(m.T)}`, [['지우기', async b => { if (!recSure(b)) return; recNoteOff(); await recDel(m.id).catch(() => {}); recEnter(); }], ['목록에 저장', async () => { recNoteOff(); const r = await recSettle(m, m.T).catch(() => null); await recCount(); pfToast(r ? '목록에 저장했어요' : '담긴 소리가 없어 지웠어요', 2200); recEnter(); }]]); $('pfRecNote').lastChild.classList.add('pf-pri'); return;   // 다시 연주하면 접음(pfStatus) — 다음에 들어올 때 또 나옴
     }
     if (wait) setTimeout(() => { if (PF.on && !PREC.note) recEnter(); }, 13000);
   } catch (e) { console.warn('연습 녹음 목록', e); }
@@ -265,15 +270,15 @@ async function recEnter() {
 // 지우기: 두 번 눌러야
 function recSure(b) { if (b.dataset.sure) return true; b.dataset.sure = '1'; const s = b.querySelector('span') || b, t = s.textContent; s.textContent = '한 번 더 누르면 지워요'; b.classList.add('rc-red'); setTimeout(() => { if (!b.isConnected) return; delete b.dataset.sure; s.textContent = t; b.classList.remove('rc-red'); }, 3000); return false; }
 // ---- 끝 안내(멈춤일 때)
-function recDoneShow(m) { PREC.done = m; pfT('pfRecDoneS', `${recKo(m.dur)} · ${recMB(m.size)}`); $('pfRecNm').value = m.name; $('pfRecDone').hidden = false; $('pf').classList.add('pf-rdone'); recHush(); recPlUI(); }
+function recDoneShow(m) { PREC.done = m; pfT('pfRecDoneS', `${recKo(m.dur)} · ${recMB(m.size)}${m.cont ? ' · 마이크가 바뀐 뒤는 [녹음 목록]의 ‘이어서’에' : ''}`); $('pfRecNm').value = m.name; $('pfRecDone').hidden = false; $('pf').classList.add('pf-rdone'); recHush(); recPlUI(); }
 function recDoneHide() { if (!PREC.done) return; recDoneName(); PREC.done = null; $('pfRecDone').hidden = true; $('pf').classList.remove('pf-rdone'); if (PREC.pl && PREC.pl.tag === 'done') recPlayStop(); }
 function recDoneName() { const m = PREC.done; if (m) $('pfRecNm').value = recRename(m, $('pfRecNm').value); }
-function recRename(m, v) { v = recClean(v); if (!v || v === m.name) return m.name; m.name = v; if (PREC.file && PREC.file.id === m.id) PREC.file.m.name = v; recGet(m.id).then(x => { if (x) { x.name = v; return recPutMeta(x); } }).catch(e => console.warn('이름', e)); return v; }
+function recRename(m, v) { v = recClean(v); if (!v || v === m.name) return m.name; m.name = v; if (PREC.file && PREC.file.id === m.id) PREC.file.m.name = v; PREC.ren = PREC.ren.then(() => recTx('readwrite', r => { const q = r.get(m.id); q.addEventListener('success', () => { const x = q.result; if (x) { x.name = v; r.put(x); } }); })).catch(e => console.warn('이름', e)); return v; }
 // ---- 밝은 창: 목록·자르기·파일로 저장
 // back: 닫으면 돌아갈 창
 function recPanOpen(kind, id, back) {
-  recPlayStop(); recHush(); if (PREC.done) recDoneName(); PREC.pan = { kind, id, back: back || null }; const p = $('pfRecP'); p.hidden = false; p.dataset.kind = kind; const el = $('pfRecIn'); el.textContent = ''; el.scrollTop = 0;
-  (kind === 'list' ? recList : kind === 'trim' ? recTrimUI : recSaveUI)(el, id).catch(e => { console.warn('연습 녹음 창', e); el.textContent = ''; el.append(recHead('열지 못했어요', '이 녹음을 읽을 수 없어요.')); });
+  recPlayStop(); recHush(); if (PREC.done) recDoneName(); const P = PREC.pan = { kind, id, back: back || null }, p = $('pfRecP'); p.hidden = false; p.dataset.kind = kind; const el = $('pfRecIn'); el.textContent = ''; el.scrollTop = 0;
+  (kind === 'list' ? recList : kind === 'trim' ? recTrimUI : recSaveUI)(el, id, P).catch(e => { console.warn('연습 녹음 창', e); if (PREC.pan !== P) return; el.textContent = ''; el.append(recHead('열지 못했어요', '이 녹음을 읽을 수 없어요.')); });
   setTimeout(() => { const x = el.querySelector('.rc-x'); if (x && !p.hidden) x.focus({ preventScroll: true }); }, 30);
 }
 function recPanClose(all) { const P = PREC.pan; if (!P) return; recPlayStop(); PREC.pan = null; $('pfRecP').hidden = true; $('pfRecIn').textContent = ''; if (all !== true && P.back) recPanOpen(P.back.kind, P.back.id, P.back.back); else if (PREC.done) recGet(PREC.done.id).then(m => { if (!m) { PREC.done && ($('pfRecNm').value = PREC.done.name); recDoneHide(); } else if (PREC.done) { PREC.done = m; $('pfRecNm').value = m.name; } }).catch(() => {}); }
@@ -281,8 +286,8 @@ function recBtn(t, icon, cls, f, al) { const b = document.createElement('button'
 function recPlB(tag, id, t, cls, rng) { const b = recBtn(t, 'play', cls, () => { const r = rng ? rng() : []; recPlay(id, tag, r[0], r[1]); }, t || '들어보기'); b.dataset.rpl = tag; b.dataset.t = t || ''; return b; }
 const recDiv = (cls, ...k) => { const d = document.createElement('div'); d.className = cls; d.append(...k); return d; };
 function recHead(t, s) { const h = recDiv('pf-set-h', recDiv('', tipNode('h2', '', t), tipNode('p', '', s)), recBtn('', 'x', 'rc-x', recPanClose, '닫기')); h.firstChild.lastChild.id = 'pfRecSub'; return h; }
-async function recList(el) {
-  const L = (await recAll()).filter(m => !m.live); if (!PREC.pan || PREC.pan.kind !== 'list') return;
+async function recList(el, id, P) {
+  const L = (await recAll()).filter(m => !m.live); if (PREC.pan !== P) return;
   el.append(recHead('녹음 목록', '녹음은 이 기기의 브라우저 안에 있어요. 오래 둘 것은 파일로 저장하세요.')); const box = recDiv('rc-list'), here = () => ({ kind: 'list', back: PREC.pan && PREC.pan.back });
   if (!L.length) box.append(tipNode('p', 'rc-none', '아직 녹음이 없어요. 아래 막대 [● 녹음]을 누르면 시작해요.'));
   for (const m of L) {
@@ -300,8 +305,8 @@ async function recList(el) {
 // 소리 크기 그림: 칸(1초 20개) → 세로줄 n개
 function recPath(pk, t0, t1, n, w) { let d = ''; const s = (t1 - t0) * REC_PK / n; for (let i = 0; i < n; i++) { const a = Math.floor(t0 * REC_PK + i * s), b = Math.max(a + 1, Math.ceil(t0 * REC_PK + (i + 1) * s)); let m = 0; for (let k = Math.max(0, a); k < b && k < pk.length; k++) if (pk[k] > m) m = pk[k]; const v = m / 255, h = Math.max(a >= 0 && a < pk.length ? 1 : 0, v * v * 0.6 * 46 + v * 0.4 * 46); if (h) d += `M${((i + 0.5) * w / n).toFixed(1)} ${(50 - h).toFixed(1)}V${(50 + h).toFixed(1)}`; } return d; }
 const recSvg = (w, sw, al) => { const d = document.createElement('div'); d.innerHTML = `<svg role="img" aria-label="${al}" width="100%" height="100%" viewBox="0 0 ${w} 100" preserveAspectRatio="none"><path stroke="#5D6FC8" stroke-width="${sw}" fill="none"/></svg>`; return d.firstChild; };
-async function recTrimUI(el, id) {
-  el.append(recHead('앞뒤 자르기', '녹음을 여는 중이에요')); const F = await recFile(id); if (!PREC.pan || PREC.pan.kind !== 'trim' || PREC.pan.id !== id) return;
+async function recTrimUI(el, id, P) {
+  el.append(recHead('앞뒤 자르기', '녹음을 여는 중이에요')); const F = await recFile(id); if (PREC.pan !== P) return;
   const D = F.dur, S = { a: 0, b: D, cur: -1 }, min = Math.min(1, D / 2); pfT('pfRecSub', `${F.m.name} · ${recMS(D)}`);
   const T = (F.m.takes || []).filter(t => t.b - t.a >= 3), chips = [], body = recDiv('rc-tb'); el.append(body);
   if (T.length) {
@@ -323,7 +328,7 @@ async function recTrimUI(el, id) {
   } body.append(zs);
   const len = tipNode('b', '', ''), go = recBtn('자른 것 저장', 'scissors', 'pf-pri', async b => {
     if (b.disabled) return; b.disabled = true; recPlayStop(); const back = PREC.pan && PREC.pan.back;
-    try { const m = await recTrim(id, S.a, S.b); if (PREC.pan && PREC.pan.kind === 'trim') recPanOpen('save', m.id, back && back.kind === 'list' ? back : { kind: 'list' }); pfToast('자른 것을 목록에 저장했어요 — 원본은 그대로예요', 2500); }
+    try { const m = await recTrim(id, S.a, S.b); if (PREC.pan === P) recPanOpen('save', m.id, back && back.kind === 'list' ? back : { kind: 'list' }); pfToast('자른 것을 목록에 저장했어요 — 원본은 그대로예요', 2500); }
     catch (e) { console.warn('자르기', e); b.disabled = false; pfToast(/Quota/.test(e && e.name) ? '기기에 자리가 모자라 저장하지 못했어요' : '자르지 못했어요 — 원본은 그대로예요', 3500); }
   }); el.append(recDiv('rc-f', recDiv('rc-ft', len, tipNode('small', '', `원본 ${recMS(D)} 녹음은 그대로 두고, 자른 것을 새로 저장해요`)), recBtn('처음대로', 'rotate-ccw', '', () => { S.a = 0; S.b = D; S.cur = -1; draw(); recPlayStop(); }), go));
   function draw() {
@@ -332,14 +337,14 @@ async function recTrimUI(el, id) {
     pfT(len, `남는 길이 ${recMS(S.b - S.a)} · ${recMB(F.m.size * (S.b - S.a) / D)}`); chips.forEach((c, i) => c.setAttribute('aria-pressed', String(i === S.cur)));
   } draw(); window.__recTrim = { S, set };   // 시험용
 }
-async function recSaveUI(el, id) {
-  const m = await recGet(id); if (!m || !PREC.pan || PREC.pan.id !== id) return; const cut = /_자름/.test(m.name);
+async function recSaveUI(el, id, P) {
+  const m = await recGet(id); if (PREC.pan !== P) return; if (!m) throw new Error('없는 녹음'); const cut = /_자름/.test(m.name);
   const i = document.createElement('input'); i.type = 'text'; i.id = 'pfRecFn'; i.className = 'rc-in big'; i.value = m.name; i.maxLength = 100; const lb = tipNode('label', 'rc-h', '파일 이름'); lb.setAttribute('for', 'pfRecFn'); const ext = tipNode('b', 'rc-ext', '.' + m.ext);
   const dl = recBtn('이 기기에 파일로 저장', 'download', 'pf-pri rc-big', () => act(false)), sh = recBtn('카톡·메일로 보내기', 'share', 'rc-big', () => act(true)); dl.disabled = sh.disabled = true; sh.hidden = true;
   el.append(recHead('파일로 저장', `${cut ? '자른 녹음' : '원본 녹음'} · ${recMS(m.dur)} · ${recMB(m.size)}`), recDiv('rc-sv', lb, recDiv('rc-fn', i, ext), tipNode('p', '', '곡_악기_날짜_시각으로 미리 넣어 둬요. 고쳐도 돼요.')), recDiv('rc-2', dl, sh));
-  const F = await recFile(id); if (!PREC.pan || PREC.pan.kind !== 'save' || PREC.pan.id !== id) return; ext.textContent = '.' + F.ext; const file = () => new File([F.blob], (recClean(i.value) || m.name) + '.' + F.ext, { type: F.blob.type });
+  const F = await recFile(id); if (PREC.pan !== P) return; ext.textContent = '.' + F.ext; const file = () => new File([F.blob], (recClean(i.value) || m.name) + '.' + F.ext, { type: F.blob.type });
   dl.disabled = sh.disabled = false; try { sh.hidden = !(navigator.share && navigator.canShare && navigator.canShare({ files: [file()] })); } catch (e) {}
-  const done = t => { const nm = recRename(m, i.value); recGet(id).then(x => { if (x) { x.saved = true; x.name = nm; return recPutMeta(x); } }).catch(() => {}).then(() => { if (PREC.pan && PREC.pan.kind === 'save' && PREC.pan.id === id) recPanClose(); }); pfToast(t, 2200); };
+  const done = t => { const nm = recRename(m, i.value); recGet(id).then(x => { if (x) { x.saved = true; x.name = nm; return recPutMeta(x); } }).catch(() => {}).then(() => { if (PREC.pan === P) recPanClose(); }); pfToast(t, 2200); };
   function act(send) {
     const f = file();
     if (!send) { const a = document.createElement('a'), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 120000); done('파일로 저장했어요'); return; }

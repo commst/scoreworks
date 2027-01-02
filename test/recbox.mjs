@@ -25,5 +25,6 @@ for (const [f, nm, e] of [['a.mp4', '조각 MP4(AAC)', .03], ['b.mp4', '조각 M
   const j = await rbMake([rd(f), rd(f)]), jf = await save(j, 'j-' + f); ok(j.used === 2 && near(probe(jf), 40, .2) && near(pitch(jf).len, 40, .2), `${nm}: 두 도막 이어 붙이기 ${probe(jf)}초`);
 }
 const m = await rbMake([rd('a.mp4'), rd('d.mp4'), rd('a.mp4')]); ok(m.used === 1 && near(m.dur, 20, .1), `소리 틀이 다른 도막(48k·44.1k)은 섞지 않음(used ${m.used})`);
+ff('-i', 's.wav', '-c:a', 'aac', '-b:a', '64k', '-movflags', 'frag_keyframe+empty_moov+default_base_moof', 'e.mp4'); const m2 = await rbMake([rd('a.mp4'), rd('e.mp4')]), m2f = await save(m2, 'm2'); ok(m2.used === 2 && near(pitch(m2f).len, 40, .2), `비트 수만 다른 도막은 하나로(used ${m2.used}) — 463번`);
 ok(await rbMake([new Blob(['hello world!!'])]) === null, '녹음이 아닌 것은 null');
 fs.rmSync(D, { recursive: true }); console.log(bad ? `FAIL ${bad}` : '모두 통과'); process.exit(bad ? 1 : 0);

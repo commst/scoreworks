@@ -3721,6 +3721,16 @@ body:not(.welcome) .ps-who { display: none; }
         <li><details><summary>관리자: 단원이 저장한 편집본 보기</summary><p>보관함 곡 페이지에 <b>단원 편집본</b>이 악기별로 나와요. 열어 보거나 <b>관리자 편집본으로 복사</b>할 수 있어요. 편집본의 [단원에게 공유]는 그 악기 악보함에도 올라가요.</p></details></li>
         <li><details><summary>연주모드 연습 녹음</summary><p>연주모드 아래 막대 <b>[● 녹음]</b>을 누르면 연습을 녹음해요. 멈추거나 마디를 옮겨도 이어서 녹음하고, 끝낼 때는 <b>두 번</b> 눌러요. 끝나면 <b>들어보기</b>, <b>앞뒤 자르기</b>, <b>파일로 저장</b>(카톡·메일로 보내기)을 할 수 있어요. ‘처음 → 41’처럼 <b>연주한 곳</b>을 누르면 그 부분만 골라져요. 자른 것은 새로 저장되고 원본은 그대로예요. 멈춤 카드나 [설정]의 <b>[녹음 목록]</b>에서 다시 볼 수 있어요. 녹음은 이 기기에만 있으니 오래 둘 것은 파일로 저장하세요.</p></details></li>
       </ul>
+      <details class="hbug"><summary>버그 수정 <small>8건</small></summary><ul class="hlist">
+        <li><details><summary>연습 녹음: 시작하자마자 나가면 마이크가 켜진 채 남던 것</summary><p>[녹음]을 누르고 마이크가 켜지는 사이에 연주모드를 나가면, 나간 뒤에 녹음이 시작되어 <b>마이크가 계속 켜져 있었어요</b>. 이제 바로 꺼져요.</p></details></li>
+        <li><details><summary>연습 녹음: 고친 이름이 되돌아가던 것</summary><p>녹음 이름을 고치고 바로 <b>[앞뒤 자르기]</b>나 <b>[파일로 저장]</b>을 누르면 앞 이름으로 나왔어요.</p></details></li>
+        <li><details><summary>연습 녹음: 화면이 꺼졌다 켜지면 시간이 뒤로 가던 것</summary><p>전화나 화면 꺼짐으로 마이크가 막혔다 돌아오면 <b>녹음 시간이 줄어들고</b> 소리 그림과 ‘연주한 곳’이 어긋날 수 있었어요.</p></details></li>
+        <li><details><summary>연습 녹음: 시작하자마자 마이크를 바꾸면 녹음이 지워지던 것</summary><p>시작하고 0.5초 안에 이어폰 등으로 마이크가 바뀌면 <b>그 뒤 녹음까지 통째로</b> 지워질 수 있었어요.</p></details></li>
+        <li><details><summary>연습 녹음: 한 녹음이 둘로 나뉠 수 있던 것</summary><p>마이크를 다시 켠 뒤 소리 모양이 같은데도 파일이 나뉠 수 있어 하나로 이어요. 꼭 나눠야 하면 <b>‘이어서’</b>가 붙은 녹음이 따로 있다고 알려 줘요.</p></details></li>
+        <li><details><summary>연습 녹음: 마디를 눌러 시작하면 함께 녹음되지 않던 것</summary><p>‘▶ 시작하면 녹음도 함께’를 켰을 때, 앱 연주·빠르기대로에서는 <b>마디를 눌러 시작하면</b> 녹음이 되지 않았어요.</p></details></li>
+        <li><details><summary>연습 녹음: 안내가 악보를 가리던 것</summary><p>‘지난번 녹음이 남아 있어요’와 앞 녹음의 끝 안내가 <b>연주하거나 새로 녹음하는 동안</b>에도 남아 있었어요. 이제 시작하면 접혀요.</p></details></li>
+        <li><details><summary>연습 녹음: 녹음을 끝낼 때 따라가기 마이크까지 꺼질 수 있던 것</summary><p>녹음하다가 ‘소리 듣고 따라가기’로 바꾸는 순간 녹음을 끝내면 <b>‘마이크 끊김’</b>이 될 수 있었어요.</p></details></li>
+      </ul></details>
   </section>
   <section class="hday"><h3>1월 1일</h3>
       <h4>기능 업데이트 <small>4</small></h4><ul class="hlist">
@@ -6010,6 +6020,7 @@ function pfStatus(s, x) {
   pfTempo(); if (!PF_RUN.includes(s) && s !== 'micx' && s !== 'wait') pfExitSure(false);   // 421번: 따라가기가 끝나면 '한 번 더' 그만
   if (s === 'err') pfToast(t);
   if (PREC.done && (PF_RUN.includes(s) || s === 'wait')) recDoneHide();   // 459번: 다시 연주하면 녹음 끝 안내는 접음
+  if (PREC.note === 'left' && (PF_RUN.includes(s) || s === 'wait')) recNoteOff();   // 463번: '지난번 녹음이 남아 있어요'가 연주하는 동안 악보 위를 가리던 것
   $('pfMiniMic').hidden = !(PF.mx || (s === 'err' && PF.src === 'mic') || (PF.src !== 'mic' && PREC.r && PREC.r.cut != null && !PREC.r.seg));   // 419번: 처음 켤 때 마이크를 쓰지 못했어도(허락·다른 기기가 가져감) 여기서 다시 — 예전엔 설정에서 넘기기 방법을 바꿨다 돌아와야 했음
   pfRestMark(); pfPauseCard(); pfTapCard();
 }
@@ -6750,6 +6761,7 @@ function pfShowBar(k) {   // 453번: 악보만 보기는 마커가 없으니 그
 }
 function pfFrom(k) {
   if (PF.src === 'hand') { pfShowBar(k); return; }
+  if (PF.src !== 'mic' && !state.playing) recAuto();   // 463번: 앱 연주·빠르기대로에서 마디를 눌러 시작하면 '▶ 시작하면 녹음도 함께'가 듣지 않던 것
   PF.hold = null; PF.zPanned = false; PF.zp = 0; pfZBackSync();   // 392번: 직접 고른 자리는 바로 따라감(손으로 옮겨 쉬던 중이어도)
   const ord = pfOrder(); let i = -1, bi = Infinity; const cur = PF.pos ? PF.pos.i : 0;
   ord.forEach((x, j) => { if (x === k && Math.abs(j - cur) < bi) { bi = Math.abs(j - cur); i = j; } }); if (i < 0) { if (PF.src === 'play' || PF.src === 'beat') { playFromBar(state.bars[k].number); pfToast(`${state.bars[k].number}마디부터 따라갑니다`); } return; }   // 437번: 구간 밖 마디를 누르면 구간을 넓혀 거기부터

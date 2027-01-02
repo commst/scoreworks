@@ -1,6 +1,6 @@
 # ScoreWorks(옛 이름 합주연습기) 인수인계 메모
 
-새 대화에서 이어 작업할 때 먼저 읽는 문서입니다. 무엇을 왜 고쳤는지는 CHANGELOG.md, 사용법·구성·빌드는 README.md에 있습니다. 이 문서는 **작업 규칙, 작업 환경, 샘플 목록, 검사 순서, 남은 과제**만 모았습니다. (마지막 갱신: 2027-01-01, CHANGELOG 462번까지)
+새 대화에서 이어 작업할 때 먼저 읽는 문서입니다. 무엇을 왜 고쳤는지는 CHANGELOG.md, 사용법·구성·빌드는 README.md에 있습니다. 이 문서는 **작업 규칙, 작업 환경, 샘플 목록, 검사 순서, 남은 과제**만 모았습니다. (마지막 갱신: 2027-01-02, CHANGELOG 463번까지)
 
 ## ★ 첫 접속 화면 안내(2027-01-02, 462)
 - `src/start-guide.js`(build.py가 `/*__STARTGUIDE__*/`에), 그림 `guide/`. **재생·편집·연주모드·악보함 화면 모양이 바뀌면 `node tools/manual/capguide.cjs`로 그림을 다시 찍을 것**(빨강 번호도 함께 찍힘 — 글은 start-guide.js의 `SG`)
@@ -21,6 +21,7 @@
 
 ## ★ 연주모드 연습 녹음(2027-01-02, 459)
 - 코드는 `src/practice-rec.js`(화면·저장)·`src/rec-box.js`(파일 자르기·이어 붙이기), 연주모드와 닿는 곳은 '459번' 주석. **녹음 중 마이크를 새로 켜지 말 것** — `pfGetMic()`이 녹음이 쓰는 것을 돌려줌(`pfGetMic(true)`만 새로)
+- 463번 버그 점검: 기다린(await) 뒤에는 늘 `PF.on`·`PREC.r`을 다시 볼 것, 이름·목록은 `recGet`·`recAll`로만 읽을 것(적는 중인 이름을 기다림). 시험 `node test/pwperform28.cjs`(35초, `HTML=`로 다른 판과 견줌)
 - 녹음 쪽 오류는 따라가기에 번지지 않게 try로 막음. 마이크를 끄는 곳을 더하면 꼭 `pfMicDrop`을 거칠 것
 - 실제 기기에서 볼 것: 아이패드에서 듣기+녹음 동시, 안드로이드 파일 꼴, 카톡 보내기, 화면 꺼짐 뒤 이어 녹음
 - 시험: `node test/recbox.mjs`(ffmpeg), `node test/pwperform26.cjs`(40초, `REC_MIME=audio/mp4`로 조각 MP4도), `node test/pwperform27.cjs`(70초)

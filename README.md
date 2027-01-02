@@ -569,6 +569,7 @@ python3 tools/gen_outline_templates.py <fonts 폴더> src/outline-templates.js
 | `node test/pwperform20.cjs [총보 접두어=9203ad49] [html]` | 439번 내 악기가 큰 기준 소리(고르기·바꾸기·고르지 않음·혼자 연습)와 조율 맞추기가 앱에 이어졌는지(약 30초) |
 | `node test/pw443.cjs [html] [midi,rest,race,grand,tut]` | 443번 버그 다시 나지 않는지(약 1분): MIDI에서 소리 끈 성부, 연주모드 '2nd time only' 쉼 표시·순서 바꾼 뒤·준비 중 내 악기·전주 안내, 큰보표 두 줄 |
 | `node test/pwtimeonly.cjs [접두어,…] [html]` | 441·442번 'N time only' 줄은 재생에서 그 차례에만, 차례마다 다른 셈여림·rit.(달빛항해 새·예전 총보, 월광 총보·대금 파트보, 홀로아리랑), 범위 고르기·반복 끔, 연주모드 기준 소리는 그대로(약 40초). 글자만 살피기: `node test/_only.mjs <PDF…>` |
+| `node test/pwperform28.cjs [파트보]` | 463번 연습 녹음 버그 — 시작하는 사이 나가기, 이름 고치고 바로 자르기, 화면 꺼짐 시각, 짧은 첫 도막, 안내 접기, 마디 눌러 시작(ffmpeg 필요, `HTML=`) |
 | `node test/pwperform27.cjs [총보] [그림]` | 459번 연습 녹음 — 따라가며 함께: 마이크 하나, 멈춤 카드·연주한 곳, 따라가는 중 끝내기, [마이크 다시]·악보만 보기로 바꿔도 이어 녹음, ▶와 함께 |
 | `node test/pwperform26.cjs [파트보] [그림]` | 459번 연습 녹음 — 시작·두 번 끝, 끝 안내, 자르기, 내려받은 파일, 목록, 마이크 끊김·갑자기 닫힘·자리 모자람·2시간, 손 잠금, 휴대폰(ffmpeg 필요) |
 | `node test/recbox.mjs` | 459번 녹음 파일 읽기·자르기·이어 붙이기(ffmpeg로 풀어 확인) |
