@@ -496,7 +496,14 @@ function psCode() { const u = new Uint8Array(18); crypto.getRandomValues(u); ret
 async function psSha(s) { const d = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))); return [...d].map(b => b.toString(16).padStart(2, '0')).join(''); }
 function psLinkUrl(code) { return 'https://commst.github.io/scoreworks/#join=' + code + '.' + String((PS.ros && PS.ros.server) || '').replace(/^https:\/\//, ''); }
 function psNewRos() { return { format: 'scoreworks-members', v: 1, server: '', members: [], songs: {} }; }
-async function psRosTake(tree) {   // libLoad가 파일 목록을 받은 뒤
+async function psRosTake(tree) { await psRosRead(tree); psRosKeep(); }   // libLoad가 파일 목록을 받은 뒤
+// 465번: 확인된 서버 주소는 이 기기에도 적어 둠(hapju-ps-srv) — 보관함에 저장하지 못했어도 새로 고친 뒤 다시 묻지 않고, 목록을 받을 때마다 다시 저장해 봄
+function psRosKeep() {
+  const srv = psLs('srv'); if (PS.rosBusy || PS.rosBad || PS.rosNet) return;
+  if (PS.ros && PS.ros.server && !PS.rosQ.length) { psLs('srv', null); return; }
+  if (PS.rosQ.length) { clearTimeout(PS.rosT); PS.rosT = setTimeout(psRosFlush, 0); } else if (srv) psRosEdit(J => { if (!J.server) J.server = srv; }, '단원 공유 서버 연결', 0);
+}
+async function psRosRead(tree) {
   const t = (tree || []).find(t => t.type === 'blob' && PS_CLS.nfc(t.path) === PS_ROSTER); PS.rosBad = PS.rosNet = false; if (!t) { if (!PS.rosQ.length && !PS.rosBusy) PS.ros = null; return; }
   try { const J = await libJson(t.sha); if (!J || J.format !== 'scoreworks-members' || !Array.isArray(J.members)) throw Object.assign(new Error(), { ros: 1 }); if (!J.songs || typeof J.songs !== 'object') J.songs = {}; if (!PS.rosQ.length && !PS.rosBusy) PS.ros = J; } catch (e) { if (PS.ros) return; if (e && (e.bad || !e.code && e.ros)) PS.rosBad = true; else PS.rosNet = true; }   // 463번: 인터넷이 끊겨 못 받은 것을 '파일이 깨졌다'고 하지 않게
 }
@@ -511,7 +518,7 @@ async function psRosFlush() {
       const nc = await libCommit(head, [[PS_ROSTER, JSON.stringify(J, null, 1)]], [...new Set(Q.map(q => q.msg))].slice(0, 4).join(' · ') + ' · ' + libDevice()); if (nc === 'retry') { if (n < 4) continue; throw new Error('그사이 보관함이 계속 바뀌어 저장하지 못했습니다.'); }
       for (const q of PS.rosQ) q.fn(J); PS.ros = J; break;
     }
-    ok = true; PS.rosMsg = '';
+    ok = true; PS.rosMsg = ''; psLs('srv', null); LIB.noWrite = ''; LIB.canWrite = true;
   } catch (e) { PS.rosQ = Q.concat(PS.rosQ); PS.rosMsg = (e && e.code !== 0 && e.message && !/fetch|network|load failed/i.test(e.message) ? e.message : '인터넷에 연결하지 못했습니다.') + ' 이 화면의 바뀐 것은 아직 단원에게 닿지 않았습니다.'; }
   finally { PS.rosBusy = false; } for (const r of W) r(ok); if (ok && PS.rosQ.length) { clearTimeout(PS.rosT); PS.rosT = setTimeout(psRosFlush, 300); } psAdminRender();
 }
@@ -527,6 +534,10 @@ function psAdminRender(soft) {
   if (PS.rosBad) { v.append(tipNode('div', 'lib-msg err', `보관함의 ${PS_ROSTER} 파일을 읽지 못했습니다. GitHub에서 이 파일의 History를 열어 이전 것으로 되돌려 주세요.`)); return; }
   if (PS.rosNet && !PS.ros) { const m = tipNode('div', 'lib-msg err', '단원 명단을 받지 못했습니다. 인터넷을 확인해 주세요. '); m.append(psBtn('btn', 'refresh-cw', '다시 받기', () => libLoad(true).then(() => psAdminRender()))); v.append(m); return; }
   if (psSrvOld()) { const m = psCard('triangle-alert', 'warn', '서버 코드를 새 것으로 바꿔 주세요', "Cloudflare의 서버가 예전 코드라 '다른 악보 허용'이 아직 되지 않습니다. 새 코드를 복사해 Cloudflare의 Edit code에 모두 지우고 붙여 넣은 뒤 Deploy를 누르면 됩니다. 토큰과 초대 링크는 그대로 쓸 수 있습니다."), b = tipNode('div', 'lib-act'); b.append(psCodeBtn(), psBtn('btn', 'refresh-cw', '바꿨어요', () => { PS.srvAsk = ''; PS.srvV = 0; psSrvCheck(); psAdminRender(); })); m.append(b); v.append(m); }
+  if (PS.rosMsg) {   // 465번: 아래 작은 글씨로만 알리던 것을 맨 위 카드로
+    const no = LIB.noWrite && LIB.noWrite === ghToken(), m = psCard('triangle-alert', 'warn', '보관함에 저장하지 못했습니다', no ? `이 기기에 넣은 GitHub 토큰이 보관함 저장소(${libRepo()})를 읽기만 할 수 있습니다. Cloudflare 서버에 넣은 토큰이 아니라, 이 앱에 넣은 토큰을 고쳐야 합니다. GitHub에서 그 토큰을 눌러 [Edit] → Repository permissions의 Contents를 Read and write로 바꾸고 맨 아래 [Update]를 누른 뒤, 여기서 [다시 저장]을 눌러 주세요.` : PS.rosMsg), b = tipNode('div', 'lib-act'), a = tipNode('a', 'btn'); m.classList.add('ps-nosave');
+    a.href = 'https://github.com/settings/personal-access-tokens'; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = IC('external-link'); a.append(' GitHub 토큰 열기'); if (no) b.append(a); b.append(psBtn('btn primary', 'refresh-cw', '다시 저장', psRosFlush)); m.append(b); v.append(m);
+  }
   const st = tipNode('p', 'ps-rs', ''); st.setAttribute('role', 'status'); ({ songs: psASongs, people: psAPeople, server: psAServer })[PS.ap](v); if (PS.ap !== 'server') v.append(st); psRosState(); if (!PS.rosMsg && !PS.rosBusy && !PS.rosQ.length) st.textContent = '';
 }
 const psSet = (J, f) => (Object.prototype.hasOwnProperty.call(J.songs, f) && J.songs[f]) || (J.songs[f] = { show: false });
@@ -594,7 +605,7 @@ function psCodeBtn() {
   const cp = psBtn('btn', 'copy', '서버 코드 복사', async () => { try { const r = await fetch(new URL('server/worker.js', /^https?:/.test(location.href) ? location.href : 'https://commst.github.io/scoreworks/'), { cache: 'no-store' }); if (!r.ok) throw new Error(); const t = await r.text(); await navigator.clipboard.writeText(t); cp.innerHTML = IC('check'); cp.append(' 복사했어요'); } catch (e) { const A = a('https://commst.github.io/scoreworks/server/worker.js', 'external-link', '코드 열기'); cp.replaceWith(A); showMsg('코드를 바로 복사하지 못했습니다. [코드 열기]에서 모두 골라 복사해 주세요.'); } }); return cp;
 }
 function psAServer(v) {
-  const w = tipNode('section', 'lib-box ps-srv'), srv = PS.ros && PS.ros.server; w.append(tipNode('h3', 'ps-h2', srv ? '서버가 연결되어 있습니다' : '처음 한 번만 하면 됩니다'), tipNode('p', 'lib-hint', '관리자 한 사람만 합니다. 단원과 파트장은 가입할 것이 없습니다.')); const ol = tipNode('ol', 'ps-steps');
+  const w = tipNode('section', 'lib-box ps-srv'), srv = PS.ros && PS.ros.server; w.append(tipNode('h3', 'ps-h2', srv ? (PS.rosMsg ? '서버 주소는 확인했습니다(보관함에 아직 저장 안 됨)' : '서버가 연결되어 있습니다') : '처음 한 번만 하면 됩니다'), tipNode('p', 'lib-hint', '관리자 한 사람만 합니다. 단원과 파트장은 가입할 것이 없습니다.')); const ol = tipNode('ol', 'ps-steps');
   const step = (h, ps, act) => { const li = tipNode('li', ''), t = tipNode('div', 'ps-sd'); t.append(tipNode('b', '', h)); for (const p of ps) { const e = tipNode('p', ''); e.innerHTML = p; t.append(e); } li.append(t); if (act) li.append(act); ol.append(li); return t; }, a = (href, ic, t) => { const e = tipNode('a', 'btn'); e.href = href; e.target = '_blank'; e.rel = 'noopener'; if (ic) e.innerHTML = IC(ic); e.append((ic ? ' ' : '') + t); return e; };
   step('Cloudflare에 가입하기', ['이메일로 가입하고 무료 요금제를 고릅니다. 이미 가입했으면 로그인만 합니다.'], a('https://dash.cloudflare.com/?to=/:account/workers-and-pages', 'external-link', 'Cloudflare 열기'));
   const cp = psCodeBtn();
@@ -613,7 +624,7 @@ async function psCheck(t) {
     let c = null; try { c = await (await psApi('/check', {}, no)).json(); } catch (e) { R[0] = false; throw new Error(e.code === 'no-token' ? '서버에 비밀 값 GITHUB_TOKEN이 없습니다. 3번대로 넣고 [Deploy]를 눌러 주세요(이름의 대문자·밑줄까지 같아야 합니다).' : e.code === 'token' ? `서버가 보관함을 열지 못했습니다. 토큰을 만들 때 ${libRepo()} 저장소를 골랐는지, 토큰을 통째로 붙여 넣었는지 확인해 주세요.` : e.message); }
     R[0] = !!c.library; R[1] = !!c.write; R[3] = !!c.guard; try { await psApi('/songs', {}, no); R[2] = false; } catch (e) { R[2] = e.status === 401; }
     if (!R[1]) throw new Error('읽기는 되지만 저장이 안 됩니다. GitHub에서 그 토큰의 Contents 권한을 Read and write로 바꿔 주세요.'); if (!R[2] || !R[3]) throw new Error('서버가 허락되지 않은 악보를 막지 못합니다. 2번의 서버 코드를 다시 붙여 넣어 주세요.');
-    K.r = R; PS.srvV = j.v; PS.srvIn = ''; const ok = (PS.ros && PS.ros.server) === srv || await psRosEdit(J => { J.server = srv; }, '단원 공유 서버 연결', 0); K.ok = ok; K.msg = ok ? '모두 됩니다. 이제 보여 줄 곡을 켜고 단원을 초대하세요.' : '서버는 되지만 주소를 보관함에 저장하지 못했습니다. ' + PS.rosMsg;
+    K.r = R; PS.srvV = j.v; PS.srvIn = ''; psLs('srv', srv); const ok = ((PS.ros && PS.ros.server) === srv && !PS.rosQ.length && !PS.rosBusy) || await psRosEdit(J => { J.server = srv; }, '단원 공유 서버 연결', 0); K.ok = ok; K.msg = ok ? '모두 됩니다. 이제 보여 줄 곡을 켜고 단원을 초대하세요.' : '서버는 잘 됩니다. 다만 이 기기가 보관함에 저장하지 못해 아직 단원을 초대할 수 없습니다. 위의 안내를 봐 주세요.';
   } catch (e) { K.r = R; K.msg = e.message; } K.busy = false; psAdminRender();
 }
 // ---- 곡 페이지: 단원 편집본 ----
