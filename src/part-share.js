@@ -522,7 +522,7 @@ async function psRosFlush() {
   } catch (e) { PS.rosQ = Q.concat(PS.rosQ); PS.rosMsg = (e && e.code !== 0 && e.message && !/fetch|network|load failed/i.test(e.message) ? e.message : '인터넷에 연결하지 못했습니다.') + ' 이 화면의 바뀐 것은 아직 단원에게 닿지 않았습니다.'; }
   finally { PS.rosBusy = false; } for (const r of W) r(ok); if (ok && PS.rosQ.length) { clearTimeout(PS.rosT); PS.rosT = setTimeout(psRosFlush, 300); } psAdminRender();
 }
-function psRosState() { const e = document.querySelector('#psAdmin .ps-rs'); if (!e) return; e.textContent = ''; e.className = 'ps-rs' + (PS.rosMsg ? ' err' : ''); if (PS.rosMsg) { e.append(PS.rosMsg + ' ', psBtn('btn', '', '다시 저장', psRosFlush)); } else if (PS.rosBusy || PS.rosQ.length) e.append('저장하는 중…'); else e.append('저장됨'); }
+function psRosState() { const e = document.querySelector('#psAdmin .ps-rs'); if (!e) return; e.textContent = ''; e.className = 'ps-rs' + (PS.rosMsg ? ' err' : ''); if (PS.rosMsg) { if (document.querySelector('#psAdmin .ps-nosave')) { e.className = 'ps-rs'; return; } e.append(PS.rosMsg + ' ', psBtn('btn', '', '다시 저장', psRosFlush)); } else if (PS.rosBusy || PS.rosQ.length) e.append('저장하는 중…'); else e.append('저장됨'); }
 function psAdminShow(page) {
   PS.ap = page || ''; const on = !!PS.ap; $('psAdmin').hidden = !on; if (on) { psSrvCheck(); LIB.song = null; $('libHome').hidden = true; $('libSong').hidden = true; PS.link = null; PS.form = null; PS.openFiles = ''; psAdminRender(); psTop(); }
 }
