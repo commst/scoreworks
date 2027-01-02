@@ -11,7 +11,7 @@ var PS_CLS = (() => {
 /*__CLASSIFY__*/
   return { INSTS, classify, nfc, stemOf, cleanName };
 })();
-var PS_ROSTER = '_단원.json', PS_DIR = '단원 편집', PS_SAVE_MS = 4000, PS_WAIT_MS = 30000, PS_SERVER_V = 3;
+var PS_ROSTER = '_단원.json', PS_DIR = '단원 편집', PS_SAVE_MS = 4000, PS_WAIT_MS = 30000, PS_SERVER_V = 4;
 var PS = { me: null, list: [], at: 0, busy: null, err: '', gone: false, off: false, dels: [], page: 'home', song: null, join: null, cur: null, recs: new Map(), t: 0, st: '', stAt: 0, stMsg: '', flushing: null, applying: false, opening: false, q: '',
   ap: '', ros: null, rosBusy: false, rosMsg: '', rosQ: [], rosT: 0, link: null, form: null, chk: null, openFiles: '' };
 function psLs(k, v) { try { if (v === undefined) return localStorage.getItem('hapju-ps-' + k) || ''; if (v === null) localStorage.removeItem('hapju-ps-' + k); else localStorage.setItem('hapju-ps-' + k, typeof v === 'string' ? v : JSON.stringify(v)); return true; } catch (e) { return v === undefined ? '' : false; } }
@@ -575,7 +575,7 @@ function psAdminDraw(v) {
   for (const [p, t, i] of [['songs', '보여 줄 곡', 'eye'], ['people', '단원 명단', 'users'], ['server', '서버 설정', 'key-round']]) if (p !== PS.ap && (srv || p !== 'server') && !(p === 'server' && psLead())) rt.append(psBtn('btn', i === 'eye' ? 'list' : i, t, () => psAdminShow(p)));
   if (PS.rosBad) { v.append(tipNode('div', 'lib-msg err', `보관함의 ${PS_ROSTER} 파일을 읽지 못했습니다. GitHub에서 이 파일의 History를 열어 이전 것으로 되돌려 주세요.`)); return; }
   if (PS.rosNet && !PS.ros) { const m = tipNode('div', 'lib-msg err', '단원 명단을 받지 못했습니다. 인터넷을 확인해 주세요. '); m.append(psBtn('btn', 'refresh-cw', '다시 받기', () => libLoad(true).then(() => psAdminRender()))); v.append(m); return; }
-  if (psSrvOld()) { const m = psCard('triangle-alert', 'warn', '서버 코드를 새 것으로 바꿔 주세요', "Cloudflare의 서버가 예전 코드라 새 기능이 아직 되지 않습니다(파트장이 관리자처럼 모든 악보를 열고 저장하기, 다른 악보 허용). 새 코드를 복사해 Cloudflare의 Edit code에 모두 지우고 붙여 넣은 뒤 Deploy를 누르면 됩니다. 토큰과 초대 링크는 그대로 쓸 수 있습니다."), b = tipNode('div', 'lib-act'); b.append(psCodeBtn(), psBtn('btn', 'refresh-cw', '바꿨어요', () => { PS.srvAsk = ''; PS.srvV = 0; psSrvCheck(); psAdminRender(); })); m.append(b); v.append(m); }
+  if (psSrvOld()) { const m = psCard('triangle-alert', 'warn', '서버 코드를 새 것으로 바꿔 주세요', "Cloudflare의 서버가 예전 코드라 새 기능이 아직 되지 않습니다(파트장이 관리자처럼 모든 악보를 열고 저장하기, 파일 이름 맨 뒤의 악기로 나누기). 새 코드를 복사해 Cloudflare의 Edit code에 모두 지우고 붙여 넣은 뒤 Deploy를 누르면 됩니다. 토큰과 초대 링크는 그대로 쓸 수 있습니다."), b = tipNode('div', 'lib-act'); b.append(psCodeBtn(), psBtn('btn', 'refresh-cw', '바꿨어요', () => { PS.srvAsk = ''; PS.srvV = 0; psSrvCheck(); psAdminRender(); })); m.append(b); v.append(m); }
   if (PS.rosMsg) {   // 465번: 아래 작은 글씨로만 알리던 것을 맨 위 카드로
     const no = !psLead() && LIB.noWrite && LIB.noWrite === ghToken(), m = psCard('triangle-alert', 'warn', '보관함에 저장하지 못했습니다', no ? `이 앱에 넣은 토큰(…${ghToken().slice(-4)})으로 저장하려 했는데 GitHub이 거절했습니다. 읽기만 되는 토큰이거나, 권한을 고친 토큰과 다른 토큰입니다(Cloudflare 서버에 넣은 토큰과는 별개). 새 토큰을 만들어 바꾸는 것이 가장 빠릅니다: 저장소는 ${GH_REPO.split('/')[1]}와 ${libRepo().split('/')[1]} 둘을 고르고, Contents는 Read and write로 합니다. 적은 것은 이 기기에 남아 있어, 바꾸면 저절로 저장됩니다. (${LIB.noWhy || ''})` : PS.rosMsg), b = tipNode('div', 'lib-act'), a = tipNode('a', 'btn'); m.classList.add('ps-nosave');
     a.href = PS_GH_TOKEN('ScoreWorks app', '앱에 넣는 토큰 — 저장소 둘'); a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = IC('external-link'); a.append(' 새 토큰 만들기'); if (no) b.append(a, psBtn('btn', 'key-round', '토큰 바꾸기', () => { psAdminShow(''); libShowSong(null); libRender(); $('libTokChange').click(); $('libTok').scrollIntoView({ block: 'center' }); })); b.append(psBtn('btn primary', 'refresh-cw', '다시 저장', psRosFlush)); m.append(b); v.append(m);
@@ -597,7 +597,7 @@ function psPick(s, f, label) {
 }
 function psInstSet(s, f, inst) { const F = PS_CLS.nfc(s.folder), N = PS_CLS.nfc(f.name); psRosEdit(J => { const o = psSet(J, F); (o.inst || (o.inst = {}))[N] = inst; }, `'${f.name}'은(는) ${inst}`); }
 function psASongs(v) {
-  v.append(tipNode('p', 'ps-lead', '켠 곡만 단원에게 보입니다. 파트장은 켜지 않은 곡까지 모두 봅니다. 보관함에 파트보를 새로 올리면 따로 보내지 않아도 바로 새 악보로 열립니다.')); const cc = libConcertSongs(), R = (PS.ros && PS.ros.songs) || {}, L = cc.concat(LIB.songs.filter(s => !cc.includes(s))), show = s => !!(R[PS_CLS.nfc(s.folder)] || {}).show;
+  v.append(tipNode('p', 'ps-lead', '켠 곡만 단원에게 보입니다. 파트장은 켜지 않은 곡까지 모두 봅니다. 보관함에 파트보를 새로 올리면 따로 보내지 않아도 바로 새 악보로 열립니다. 파일 이름을 \'곡이름_악기\'나 \'곡이름 - 악기\'로 하면 그 악기 단원에게 보입니다.')); const cc = libConcertSongs(), R = (PS.ros && PS.ros.songs) || {}, L = cc.concat(LIB.songs.filter(s => !cc.includes(s))), show = s => !!(R[PS_CLS.nfc(s.folder)] || {}).show;
   if (!(PS.ros && PS.ros.server)) { const m = tipNode('div', 'lib-msg'); m.append('아직 서버를 연결하지 않아 단원에게는 보이지 않습니다. ', psBtn('btn', '', '서버 연결하기', () => psAdminShow('server'))); v.append(m); }
   const box = tipNode('div', 'ps-tbl'), un = []; box.setAttribute('role', 'list'); const hd = tipNode('div', 'ps-tr ps-th'); for (const t of ['곡', '파트보', '확인할 것', '단원에게']) hd.append(tipNode('span', '', t)); hd.setAttribute('aria-hidden', 'true'); box.append(hd);
   for (const s of L) {

@@ -30,4 +30,5 @@ Cloudflare 화면의 글자는 가끔 바뀝니다. 비슷한 이름의 단추�
 
 - 시험: `node test/server_test.mjs`(96가지). 진짜 Workers 실행기로는 `MINIFLARE=<miniflare가 든 node_modules> node test/server_test.mjs`
 - 서버 코드를 새 것으로 바꾸기: Worker의 **Edit code**에서 모두 지우고 새 코드를 붙여 넣은 뒤 **Deploy**. 토큰·주소·초대 링크는 그대로입니다. 앱이 예전 코드인지 알아보고 관리자 화면에 알려 줍니다.
+- 이름이 `곡이름_악기`나 `곡이름 - 악기`로 끝나면 그 악기만 봅니다(4판). 아니면 이름 전체에서 찾습니다.
 - 파일 이름에서 악기를 가려내는 규칙은 `worker.js`에만 있고 build.py가 앱에 그대로 옮겨 넣습니다. 규칙을 고치면 **서버에도 새 코드를 다시 붙여 넣어야** 합니다.

@@ -3,7 +3,7 @@
 //       Settings → Variables and Secrets에 비밀 값 GITHUB_TOKEN(보관함 저장소 하나만, Contents 읽기·쓰기)을 넣음. 자세한 것은 server/README.md
 // 원칙: 모르는 것은 내주지 않음 — 명단에 없으면 거절, 켜지 않은 곡은 없는 것으로, 악기를 모르는 파일·총보는 파트장에게만. 파트장은 보관함 전체를 관리자처럼 쓰지만, 토큰은 서버 안에만 있음.
 // export는 default 하나만: 다른 것을 내보내면 Cloudflare가 Worker로 받지 않음(시험은 test/server_test.mjs가 이 글을 읽어 붙여 씀)
-const VERSION = 3;                // 2: 특정 곡의 총보·다른 악기를 사람마다 허용(461번) · 3: 파트장은 서버 설정 말고는 관리자와 같음(469번 — /gh 길)
+const VERSION = 4;                // 2: 특정 곡의 총보·다른 악기를 사람마다 허용(461번) · 3: 파트장은 서버 설정 말고는 관리자와 같음(469번 — /gh 길) · 4: 파일 이름 맨 뒤의 악기 먼저(471번)
 const DEF_REPO = 'commst/scoreworks-library', DEF_ORIGIN = 'https://commst.github.io', DEF_PUB = 'commst/scoreworks';   // DEF_PUB: 단원에게 공유하는 곡 설정(settings/)이 있는 공개 저장소
 const ROSTER = '_단원.json', EDIT_DIR = '단원 편집', FULL = '총보';
 const KEEP_MS = 30000;            // 목록·명단을 기억하는 시간: 명단에서 막으면 늦어도 30초 뒤부터 막힘
@@ -33,8 +33,13 @@ function classify(file, folder) {
   const names = [F, F.replace(/\(.*?\)/g, ' ').trim(), F.replace(/\s+/g, '')].filter(x => x.length >= 2).sort((a, b) => b.length - a.length);
   for (const n of names) if (t.startsWith(n)) { t = t.slice(n.length); break; }   // '소금 협주곡 길 - 해금'의 앞 '소금'은 곡 이름
   t = t.replace(/[가-힣0-9]+\s*(?:협주곡|산조|독주곡|중주)/g, ' ');
-  return { full: false, insts: INSTS.filter(i => INST_RE[i].test(t)) };
+  const of = x => INSTS.filter(i => INST_RE[i].test(x)), seg = t.split(/[-_–—]/).filter(x => x.trim());
+  // 471번: '…_악기' · '… - 악기'로 끝나면 그 악기만(앞의 곡 이름에 든 악기는 안 봄). '피리-태평소'처럼 앞 칸도 악기 이름뿐이면 함께
+  let k = seg.length - 1; if (k > 0 && of(seg[k]).length) { while (k > 0 && only(seg[k - 1])) k--; t = seg.slice(k).join(' '); }
+  return { full: false, insts: of(t) };
 }
+/** 악기 이름(과 번호)뿐인 칸인지 */
+function only(x) { let s = x, hit = false; for (const i of INSTS) if (INST_RE[i].test(s)) { hit = true; s = s.replace(new RegExp(INST_RE[i].source, 'gi'), ' '); } return hit && !/[가-힣a-z]/i.test(s.replace(/[대소저](?=\s)/g, '')); }
 
 // ---------- GitHub ----------
 class Fail extends Error { constructor(status, code, more) { super(code); this.status = status; this.code = code; this.more = more; } }
