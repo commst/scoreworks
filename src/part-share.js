@@ -527,16 +527,25 @@ async function psRosFlush() {
       const nc = await libCommit(head, [[PS_ROSTER, JSON.stringify(J, null, 1)]], [...new Set(Q.map(q => q.msg))].slice(0, 4).join(' · ') + ' · ' + libDevice()); if (nc === 'retry') { if (n < 4) continue; throw new Error('그사이 보관함이 계속 바뀌어 저장하지 못했습니다.'); }
       PS.rosBase = JSON.parse(JSON.stringify(J)); for (const q of PS.rosQ) q.fn(J); PS.ros = J; psDraftPut(); break;
     }
-    ok = true; PS.rosMsg = ''; psLs('srv', null); LIB.noWrite = ''; LIB.canWrite = true;
+    ok = PS.rosDid = true; PS.rosMsg = ''; psLs('srv', null); LIB.noWrite = ''; LIB.canWrite = true;
   } catch (e) { PS.rosQ = Q.concat(PS.rosQ); PS.rosMsg = (e && e.code !== 0 && e.message && !/fetch|network|load failed/i.test(e.message) ? e.message : '인터넷에 연결하지 못했습니다.') + ' 이 화면의 바뀐 것은 아직 단원에게 닿지 않았습니다.'; }
   finally { PS.rosBusy = false; } for (const r of W) r(ok); if (ok && PS.rosQ.length) { clearTimeout(PS.rosT); PS.rosT = setTimeout(psRosFlush, 300); } psAdminRender();
 }
-function psRosState() { const e = document.querySelector('#psAdmin .ps-rs'); if (!e) return; e.textContent = ''; e.className = 'ps-rs' + (PS.rosMsg ? ' err' : ''); if (PS.rosMsg) { if (document.querySelector('#psAdmin .ps-nosave')) { e.className = 'ps-rs'; return; } e.append(PS.rosMsg + ' ', psBtn('btn', '', '다시 저장', psRosFlush)); } else if (PS.rosBusy || PS.rosQ.length) e.append('저장하는 중…'); else e.append('저장됨'); }
+function psRosState() { const e = document.querySelector('#psAdmin .ps-rs'); if (!e) return; e.textContent = ''; e.className = 'ps-rs' + (PS.rosMsg ? ' err' : ''); if (PS.rosMsg) { if (document.querySelector('#psAdmin .ps-nosave')) { e.className = 'ps-rs'; return; } e.append(PS.rosMsg + ' ', psBtn('btn', '', '다시 저장', psRosFlush)); } else if (PS.rosBusy || PS.rosQ.length) e.append('저장하는 중…'); else if (PS.rosDid) e.append('저장됨'); }
 function psAdminShow(page) {
   PS.ap = page || ''; const on = !!PS.ap; $('psAdmin').hidden = !on; if (on) { psSrvCheck(); LIB.song = null; $('libHome').hidden = true; $('libSong').hidden = true; PS.link = null; PS.form = null; PS.openFiles = ''; psAdminRender(); psTop(); }
 }
+// 467번: 이름을 적는 중이면 '새로 초대하기' 칸은 그대로 두고 둘레만 새로 그림 — 전에는 저장이 끝날 때마다 통째로 다시 그려, 적던 글자와 포커스가 사라졌음
 function psAdminRender(soft) {
-  const v = $('psAdmin'); if (!v || v.hidden) return; if (soft && v.contains(document.activeElement) && /INPUT|SELECT/.test(document.activeElement.tagName)) { psRosState(); return; }
+  const v = $('psAdmin'); if (!v || v.hidden) return; const was = document.activeElement, A = !PS.reform && PS.ap === 'people' && v.querySelector('.ps-inv');
+  if (A && A.contains(was) && A.psFor === (PS.form || '')) {
+    const n = tipNode('div', ''); psAdminDraw(n); const two = A.parentElement, t2 = n.querySelector('.ps-two');
+    if (t2) { while (A.nextSibling) A.nextSibling.remove(); while (t2.children[1]) two.append(t2.children[1]); for (const e of [...v.children]) if (e !== two) e.remove(); let after = false; for (const e of [...n.children]) { if (e === t2) { after = true; continue; } if (after) v.append(e); else v.insertBefore(e, two); } psRosState(); return; }
+  }
+  const again = PS.reform; PS.reform = false; if (soft && v.contains(document.activeElement) && /INPUT|SELECT/.test(document.activeElement.tagName)) { psRosState(); return; }
+  const id = v.contains(was) && /INPUT|SELECT/.test(was.tagName) ? was.id : ''; psAdminDraw(v); psRosState(); const f = again ? $('psInvName') : id && $(id); if (f) f.focus({ preventScroll: true });
+}
+function psAdminDraw(v) {
   const T = { songs: '단원에게 보여 줄 곡', people: '단원 명단', server: '서버 연결하기' }[PS.ap]; v.textContent = ''; const nav = tipNode('nav', 'lib-crumb'); nav.append(psBtn('lib-back', 'chevron-left', '악보 보관함', () => { psAdminShow(''); libShowSong(null); libRender(); }), tipNode('span', 'lib-sep', '/'), tipNode('b', '', T)); const rt = tipNode('span', 'ps-nr'); nav.append(rt); v.append(nav);
   const srv = PS.ros && PS.ros.server; if (PS.ap === 'people' && srv) rt.append(psChipEl('check', '서버 연결됨', 'ps-new'));
   for (const [p, t, i] of [['songs', '보여 줄 곡', 'eye'], ['people', '단원 명단', 'users'], ['server', '서버 설정', 'key-round']]) if (p !== PS.ap && (srv || p !== 'server')) rt.append(psBtn('btn', i === 'eye' ? 'list' : i, t, () => psAdminShow(p)));
@@ -547,7 +556,7 @@ function psAdminRender(soft) {
     const no = LIB.noWrite && LIB.noWrite === ghToken(), m = psCard('triangle-alert', 'warn', '보관함에 저장하지 못했습니다', no ? `이 기기에 넣은 GitHub 토큰이 보관함 저장소(${libRepo()})를 읽기만 할 수 있습니다. 적은 것은 이 기기에 남아 있고, 저장되면 그대로 이어집니다. Cloudflare 서버에 넣은 토큰이 아니라, 이 앱에 넣은 토큰을 고쳐야 합니다. GitHub에서 그 토큰을 눌러 [Edit] → Repository permissions의 Contents를 Read and write로 바꾸고 맨 아래 [Update]를 누른 뒤, 여기서 [다시 저장]을 눌러 주세요.` : PS.rosMsg), b = tipNode('div', 'lib-act'), a = tipNode('a', 'btn'); m.classList.add('ps-nosave');
     a.href = 'https://github.com/settings/personal-access-tokens'; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = IC('external-link'); a.append(' GitHub 토큰 열기'); if (no) b.append(a); b.append(psBtn('btn primary', 'refresh-cw', '다시 저장', psRosFlush)); m.append(b); v.append(m);
   }
-  const st = tipNode('p', 'ps-rs', ''); st.setAttribute('role', 'status'); ({ songs: psASongs, people: psAPeople, server: psAServer })[PS.ap](v); if (PS.ap !== 'server') v.append(st); psRosState(); if (!PS.rosMsg && !PS.rosBusy && !PS.rosQ.length) st.textContent = '';
+  const st = tipNode('p', 'ps-rs', ''); st.setAttribute('role', 'status'); ({ songs: psASongs, people: psAPeople, server: psAServer })[PS.ap](v); if (PS.ap !== 'server') v.append(st);
 }
 const psSet = (J, f) => (Object.prototype.hasOwnProperty.call(J.songs, f) && J.songs[f]) || (J.songs[f] = { show: false });
 function psInstsOf(s, f) {   // 이 파일이 어느 악기 단원에게 보이는지 — 서버와 같은 규칙(build.py가 server/worker.js에서 그대로 가져옴)
@@ -587,11 +596,11 @@ async function psInvite(m) {   // 초대 코드(새로): 표(h)만 명단에, �
 }
 function psAPeople(v) {
   if (!(PS.ros && PS.ros.server)) { const m = tipNode('div', 'lib-msg'); m.append('먼저 서버를 연결해야 초대 링크를 만들 수 있습니다. ', psBtn('btn primary', '', '서버 연결하기', () => psAdminShow('server'))); v.append(m); return; }
-  const M = PS.ros.members, ed = PS.form && M.find(x => x.id === PS.form), two = tipNode('div', 'ps-two'), A = tipNode('form', 'lib-box ps-inv'), nf = tipNode('div', 'ps-f'), nl = tipNode('label', 'ps-l', '이름'), ni = document.createElement('input'); nl.htmlFor = 'psInvName'; ni.id = 'psInvName'; ni.maxLength = 20; ni.autocomplete = 'off'; ni.value = ed ? ed.name : ''; nf.append(nl, ni);
+  const M = PS.ros.members, ed = PS.form && M.find(x => x.id === PS.form), two = tipNode('div', 'ps-two'), A = Object.assign(tipNode('form', 'lib-box ps-inv'), { psFor: PS.form || '' }), nf = tipNode('div', 'ps-f'), nl = tipNode('label', 'ps-l', '이름'), ni = document.createElement('input'); nl.htmlFor = 'psInvName'; ni.id = 'psInvName'; ni.maxLength = 20; ni.autocomplete = 'off'; ni.value = ed ? ed.name : ''; nf.append(nl, ni);
   const [iw, is] = psSel('psInvInst', '악기', PS_CLS.INSTS.map(x => [x, x]), ed ? ed.inst : PS.lastInst || '해금'), [rw, rs] = psSel('psInvRole', '역할', [['member', '단원'], ['leader', '파트장']], ed ? ed.role || 'member' : 'member'), er = tipNode('p', 'lib-tok-m', ''), fr = tipNode('div', 'ps-fr'); fr.append(iw, rw); er.setAttribute('role', 'alert');
   const go = psBtn('btn primary', ed ? 'check' : 'link', ed ? '바꾸기' : '초대 링크 만들기'); go.type = 'submit'; A.append(tipNode('h3', '', ed ? `${ed.name} 님 바꾸기` : '새로 초대하기'), nf, fr, tipNode('p', 'lib-hint', '단원은 자기 악기 파트보만, 파트장은 총보와 모든 파트보를 봅니다. 저장은 둘 다 자기 악기만 됩니다. 특정 곡의 다른 악보는 명단의 [다른 악보]에서 더 허용할 수 있습니다.'), er, go); if (ed) { A.append(tipNode('p', 'lib-hint', '링크는 그대로 쓸 수 있고, 30초쯤 뒤부터 바뀐 대로 보입니다.'), psBtn('btn ghost', '', '취소', () => { PS.form = null; psAdminRender(); })); }
-  A.addEventListener('submit', ev => { ev.preventDefault(); const name = PS_CLS.cleanName(ni.value), inst = is.value, role = rs.value; if (!name) { er.textContent = '이름을 적어 주세요.'; ni.focus(); return; } if (M.some(x => x !== ed && x.name === name && x.inst === inst)) { er.textContent = `${inst}에 같은 이름이 있습니다. 구별되게 적어 주세요(예: ${name}2).`; ni.focus(); return; } PS.lastInst = inst;
-    if (ed) { const id = ed.id; PS.form = null; try { document.activeElement.blur(); } catch (e) {} psRosEdit(J => { const o = J.members.find(x => x.id === id); if (o) Object.assign(o, { name, inst, role }); }, `${name} 바꿈`, 0); } else { const r = new Uint8Array(6); crypto.getRandomValues(r); try { document.activeElement.blur(); } catch (e) {} psInvite({ id: 'm' + [...r].map(b => b.toString(36)).join('').slice(0, 8), name, inst, role }); } });
+  A.addEventListener('submit', ev => { ev.preventDefault(); const name = PS_CLS.cleanName(ni.value), inst = is.value, role = rs.value; if (!name) { er.textContent = '이름을 적어 주세요.'; ni.focus(); return; } if (PS.ros.members.some(x => x.id !== (ed && ed.id) && x.name === name && x.inst === inst)) { er.textContent = `${inst}에 같은 이름이 있습니다. 구별되게 적어 주세요(예: ${name}2).`; ni.focus(); return; } PS.lastInst = inst;
+    if (ed) { const id = ed.id; PS.form = null; try { document.activeElement.blur(); } catch (e) {} psRosEdit(J => { const o = J.members.find(x => x.id === id); if (o) Object.assign(o, { name, inst, role }); }, `${name} 바꿈`, 0); } else { const r = new Uint8Array(6); crypto.getRandomValues(r); PS.reform = true; psInvite({ id: 'm' + [...r].map(b => b.toString(36)).join('').slice(0, 8), name, inst, role }); } });
   two.append(A); const LN = PS.link && M.find(x => x.id === PS.link.id), code = LN && psCodes()[LN.id];
   if (LN && code) {
     const B = tipNode('section', 'lib-box ps-lk'), url = psLinkUrl(code), q = tipNode('div', 'ps-qr'), t = tipNode('div', 'ps-lt'), ld = LN.role === 'leader'; q.innerHTML = psQrSvg(url); q.setAttribute('role', 'img'); q.setAttribute('aria-label', '초대 링크 QR'); const cp = psBtn('btn primary', 'copy', '링크 복사', async () => { let ok = false; try { await navigator.clipboard.writeText(url); ok = true; } catch (e) { inp.select(); try { ok = document.execCommand('copy'); } catch (x) {} } cp.innerHTML = IC(ok ? 'check' : 'copy'); cp.append(ok ? ' 복사했어요' : ' 아래 링크를 길게 눌러 복사하세요'); }), inp = document.createElement('input'); inp.readOnly = true; inp.value = url; inp.className = 'ps-url'; inp.setAttribute('aria-label', '초대 링크'); inp.addEventListener('focus', () => inp.select());
