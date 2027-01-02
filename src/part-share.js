@@ -11,8 +11,8 @@ var PS_CLS = (() => {
 /*__CLASSIFY__*/
   return { INSTS, classify, nfc, stemOf, cleanName };
 })();
-var PS_ROSTER = '_단원.json', PS_DIR = '단원 편집', PS_SAVE_MS = 4000, PS_SERVER_V = 2;
-var PS = { me: null, list: [], at: 0, busy: null, err: '', gone: false, off: false, page: 'home', song: null, join: null, cur: null, recs: new Map(), t: 0, st: '', stAt: 0, stMsg: '', flushing: null, applying: false, opening: false, q: '',
+var PS_ROSTER = '_단원.json', PS_DIR = '단원 편집', PS_SAVE_MS = 4000, PS_WAIT_MS = 30000, PS_SERVER_V = 2;
+var PS = { me: null, list: [], at: 0, busy: null, err: '', gone: false, off: false, dels: [], page: 'home', song: null, join: null, cur: null, recs: new Map(), t: 0, st: '', stAt: 0, stMsg: '', flushing: null, applying: false, opening: false, q: '',
   ap: '', ros: null, rosBusy: false, rosMsg: '', rosQ: [], rosT: 0, link: null, form: null, chk: null, openFiles: '' };
 function psLs(k, v) { try { if (v === undefined) return localStorage.getItem('hapju-ps-' + k) || ''; if (v === null) localStorage.removeItem('hapju-ps-' + k); else localStorage.setItem('hapju-ps-' + k, typeof v === 'string' ? v : JSON.stringify(v)); return true; } catch (e) { return v === undefined ? '' : false; } }
 function psLsJ(k) { try { return JSON.parse(psLs(k) || 'null'); } catch (e) { return null; } }
@@ -28,10 +28,13 @@ function psWho(me) { return me.name + ' · ' + me.inst + (me.leader ? ' 파트�
 // ---------- 서버 ----------
 var PS_ERR = { invite: '이 초대 링크로는 더 열 수 없어요. 관리자에게 새 링크를 받아 주세요.', none: '악보함에서 찾지 못했어요. 관리자가 곡을 숨겼거나 파일이 바뀌었을 수 있어요.', 'not-mine': '다른 사람이 저장한 것은 바꿀 수 없어요.', 'not-my-part': '이 악보에 저장하는 것은 허용되어 있지 않아요.', 'not-leader': '파트장만 할 수 있어요.', big: '편집본이 너무 커서 저장하지 못했어요. 펜 필기를 줄여 주세요.', name: '이름을 적어 주세요.',
   token: '서버가 보관함을 열지 못하고 있어요. 관리자에게 알려 주세요(서버의 토큰 확인).', 'no-token': '서버에 아직 토큰이 들어 있지 않아요. 관리자에게 알려 주세요.', roster: '단원 명단 파일을 읽지 못했어요. 관리자에게 알려 주세요.', github: '보관함이 잠시 답하지 않아요. 조금 뒤 저절로 다시 해요.', busy: '여럿이 함께 저장하고 있어 잠시 뒤 다시 해요.' };
+function psOffErr() { return Object.assign(new Error('인터넷이 없거나 서버가 멈춰 있어요.'), { off: true, code: 'off' }); }
+async function psJson(path, o, me) { const r = await psApi(path, o, me); try { return await r.json(); } catch (e) { throw psOffErr(); } }   // 463번: 답을 받다가 끊기거나 와이파이 로그인 화면이 대신 온 것도 '인터넷 없음'으로(전에는 다시 올리지 않았음)
 async function psApi(path, o, me) {
   o = o || {}; me = me || PS.me; const H = {}; if (me && me.code) H.Authorization = 'Bearer ' + me.code; if (o.body) H['Content-Type'] = 'application/json';
-  let r; try { r = await fetch((o.srv || me.srv) + path, { method: o.method || 'GET', headers: H, body: o.body ? JSON.stringify(o.body) : undefined, cache: 'no-store' }); }
-  catch (e) { throw Object.assign(new Error('인터넷이 없거나 서버가 멈춰 있어요.'), { off: true, code: 'off' }); }
+  const ac = typeof AbortController === 'function' ? new AbortController() : null, tm = ac && setTimeout(() => ac.abort(), PS_WAIT_MS);   // 463번: 답이 없는 인터넷(연결만 된 와이파이)에서 끝없이 기다리지 않게 — 답이 오기 시작하면 한도 없음
+  let r; try { r = await fetch((o.srv || me.srv) + path, { method: o.method || 'GET', headers: H, body: o.body ? JSON.stringify(o.body) : undefined, cache: 'no-store', signal: ac ? ac.signal : undefined }); }
+  catch (e) { throw psOffErr(); } finally { clearTimeout(tm); }
   if (r.ok) return r;
   let j = null; try { j = await r.json(); } catch (e) {}
   const c = (j && j.error) || '';   // 모르는 답(서버가 잠시 멈춤·하루 한도)은 '이어지면 다시'로
@@ -48,23 +51,30 @@ function psLoad(force) {
   PS.busy = (async () => {
     const me = PS.me;
     try {
-      const j = await (await psApi('/songs')).json(); if (PS.me !== me) return;
+      const j = await psJson('/songs'); if (PS.me !== me) return;
       const first = !psLs('seen'); Object.assign(me, { id: j.me.id, name: j.me.name, inst: j.me.inst, leader: !!j.me.leader }); psLs('me', me);
-      PS.list = (Array.isArray(j.songs) ? j.songs : []).filter(s => s && s.folder && Array.isArray(s.files)); for (const l of Object.values(psLinks())) if (l.uid === me.id && l.base && l.at > Date.now() - 90000) psOverlay(l);   // 방금 저장한 것은 목록에 늦게 나올 수 있음
-      PS.v = +j.v || 1; PS.at = PS.listAt = Date.now(); PS.err = ''; if (PS.cur) { const q = PS.list.find(x => x.folder === PS.cur.song), f = q && q.files.find(x => x.id === PS.cur.file.id); if (f) { PS.cur.file = Object.assign({}, PS.cur.file, { save: f.save }); } else if (q && PS.cur.file.by && q.save) PS.cur.file = Object.assign({}, PS.cur.file, { save: q.save.includes(PS.cur.file.save) ? PS.cur.file.save : '' }); }   // 허용이 바뀌었으면 열어 둔 악보에도 PS.off = false; PS.gone = false;
+      PS.list = (Array.isArray(j.songs) ? j.songs : []).filter(s => s && s.folder && Array.isArray(s.files)); if (PS.dels.length) for (const s of PS.list) s.edits = (s.edits || []).filter(e => !PS.dels.includes(e.id)); for (const l of Object.values(psLinks())) if (l.uid === me.id && l.base && l.at > Date.now() - 90000) psOverlay(l);   // 방금 저장한 것은 목록에 늦게 나올 수 있음
+      PS.v = +j.v || 1; PS.at = PS.listAt = Date.now(); PS.err = ''; PS.off = false; PS.gone = false; psCurSync();   // 463번: off·gone을 되돌리는 글이 주석 뒤에 있어, 한 번 끊기거나 막힌 뒤에는 다시 이어져도 저장을 올리지 않았음
       if (first) psLs('seen', PS.list.reduce((o, s) => { for (const f of s.files) o[f.id] = 1; return o; }, {}));
-      psLs('list', { id: me.id, at: PS.at, songs: PS.list });
+      psListKeep();
     } catch (e) { if (PS.me !== me) return; PS.err = e.message; PS.off = !!e.off; psGone(e); }
     finally { try { await libCachedKeys(); } catch (e) {} PS.busy = null; if (LIB.tab && !PS.join) psTab(LIB.tab); else psRender(); }
+    if (PS.me !== me) { if (psOn()) psLoad(true); return; }   // 463번: 받는 사이에 다른 사람 링크로 바뀜 → 그 사람 목록을 새로
     psGuide(); psEdsLoad(); if (!PS.err) psFlush();
   })();
   psRender(); return PS.busy;
+}
+function psListKeep() { if (PS.me && PS.at) psLs('list', { id: PS.me.id, at: PS.at, songs: PS.list }); }   // 463번: 저장·지운 뒤에도 — 인터넷 없이 다시 열 때 옛 목록의 옛 편집본으로 되돌아가지 않게
+// 열어 둔 악보의 저장 허용을 새 목록에 맞춤. 원본이 새 악보로 바뀌었으면 old(새 이름으로 저장할 자리가 없음)
+function psCurSync() {
+  const c = PS.cur, s = c && PS.list.find(x => x.folder === c.song); if (!s) return; const f = s.files.find(x => x.id === c.file.id);
+  c.file = f ? Object.assign({}, c.file, { save: f.save, old: undefined, by: undefined }) : Object.assign({}, c.file, { save: '', old: 1 });
 }
 // 편집본 내용(번호 = 내용의 sha라 바뀌지 않음): 메모리 → 이 기기 → 서버
 async function psRec(id) {
   if (PS.recs.has(id)) return PS.recs.get(id);
   let R = null; try { R = await sessTx('readonly', st => st.get('me:' + id)); } catch (e) {}
-  if (!R) { R = await (await psApi('/edit/' + id)).json(); if (!R || R.format !== 'scoreworks-member-edit' || !R.data) R = { bad: true }; else try { await sessTx('readwrite', st => st.put(R, 'me:' + id)); } catch (e) {} }
+  if (!R) { R = await psJson('/edit/' + id); if (!R || R.format !== 'scoreworks-member-edit' || !R.data) R = { bad: true }; else try { await sessTx('readwrite', st => st.put(R, 'me:' + id)); } catch (e) {} }
   PS.recs.set(id, R); return R;
 }
 function psRecPut(id, R) { PS.recs.set(id, R); sessTx('readwrite', st => st.put(R, 'me:' + id)).catch(() => {}); }
@@ -72,7 +82,7 @@ async function psEdsLoad() {   // 목록에 보일 것(누구 것·고친 음 �
   if (PS.edsBusy || !psOn()) return; PS.edsBusy = true;
   try {
     const ids = PS.list.flatMap(s => s.edits || []).map(e => e.id).filter(id => !PS.recs.has(id)); let n = 0;
-    const run = async () => { while (ids.length) { const id = ids.shift(); try { await psRec(id); n++; } catch (e) { if (!e.off) PS.recs.set(id, { bad: true }); else ids.length = 0; } } };
+    const run = async () => { while (ids.length) { const id = ids.shift(); try { await psRec(id); n++; } catch (e) { if (e.code === 'none') PS.recs.set(id, { bad: true }); else ids.length = 0; } } };
     await Promise.all([run(), run(), run(), run()]); if (n) psRender();
     if (PS.at && !PS.err) { const keep = new Set(PS.list.flatMap(s => s.edits || []).map(e => e.id).concat(Object.values(psLinks()).map(l => l.base))); const ks = await sessTx('readonly', st => st.getAllKeys(IDBKeyRange.bound('me:', 'me:\uffff'))); const old = (ks || []).filter(k => !keep.has(String(k).slice(3))); if (old.length) await sessTx('readwrite', st => { for (const k of old) st.delete(k); }); }
   } catch (e) {} finally { PS.edsBusy = false; }
@@ -81,15 +91,18 @@ async function psFile(f, prog) {
   let v = null; try { v = await sessTx('readonly', st => st.get('lf:' + f.id)); } catch (e) {}
   if (v && v.data) { if (prog) prog(1); return new File([v.data], f.name, { type: libMime(f.name) }); }
   const r = await psApi('/file/' + f.id + (f.by ? '?edit=' + f.by : '')); let data;
-  if (r.body && r.body.getReader && prog) { const rd = r.body.getReader(), P = []; let got = 0; for (;;) { const x = await rd.read(); if (x.done) break; P.push(x.value); got += x.value.length; prog(f.size ? Math.min(1, got / f.size) : 0); } data = await new Blob(P).arrayBuffer(); } else data = await r.arrayBuffer();
+  try { if (r.body && r.body.getReader && prog) { const rd = r.body.getReader(), P = []; let got = 0; for (;;) { const x = await rd.read(); if (x.done) break; P.push(x.value); got += x.value.length; prog(f.size ? Math.min(1, got / f.size) : 0); } data = await new Blob(P).arrayBuffer(); } else data = await r.arrayBuffer(); } catch (e) { throw psOffErr(); }
+  if (!data.byteLength || (f.size && data.byteLength !== f.size)) throw psOffErr();   // 463번: 받다가 잘린 파일을 기억하지 않게(다음부터 깨진 악보가 열림)
   try { await libPut({ sha: f.id, name: f.name }, data); } catch (e) { console.warn('악보 기억', e); }
   return new File([data], f.name, { type: libMime(f.name) });
 }
 
 // ---------- 내 편집본 ↔ 서버 ----------
 // links[이 기기 편집본 번호] = { uid 누구, song, inst, file, fileId, fp, key, who 적은 이름, name 저장된 이름, base 맞춘 편집본 번호, js 맞춘 내용 표, pend 올릴 것, del 지울 것, at }
-function psLinks() { if (!PS.links) PS.links = psLsJ('links') || {}; return PS.links; }
-function psLinksSave() { psLs('links', PS.links || {}); }
+function psLinks() { if (!PS.links) { PS.links = psLsJ('links') || {}; PS.linkKs = new Set(Object.keys(PS.links)); } return PS.links; }
+function psLinksSave() {   // 463번: 다른 창(탭)에서 새로 저장한 것의 기록을 지우지 않게 — 이 창이 모르던 것은 받아들이고, 이 창에서 지운 것만 뺌
+  const L = psLinks(); for (const [k, l] of Object.entries(psLsJ('links') || {})) if (!L[k] && !PS.linkKs.has(k)) L[k] = l; PS.linkKs = new Set(Object.keys(L)); psLs('links', L);
+}
 function psPend() { const id = PS.me && PS.me.id; return Object.values(psLinks()).filter(l => l.uid === id && (l.pend || l.del)).length; }
 function psCur() { return psOn() && PS.cur && state.score && settingsKey() === PS.cur.key ? PS.cur : null; }
 // 이 파일을 고쳐 저장하면 들어갈 자리(내 악기 | 허용받은 악기·'총보'), 저장할 수 없으면 ''. 서버가 파일마다 알려 줌(save) — 예전 서버면 내 악기만
@@ -108,42 +121,50 @@ function psData(l, ed) {
   if (M.memosAt) { d.memos = M.memos; d.memosAt = M.memosAt; if (M.inks) d.inks = M.inks; } return d;
 }
 const psHash = d => ghHash({ l: d.lines, m: d.memos || {}, i: d.inks || {} });
-function psOverlay(l) { const s = PS.list.find(x => x.folder === l.song); if (!s || (s.save && !l.del && !s.save.includes(l.inst))) return; s.edits = (s.edits || []).filter(e => !(e.inst === l.inst && e.name === l.name)); if (!l.del) s.edits.push({ id: l.base, name: l.name, inst: l.inst, size: 0 }); s.edits.sort((a, b) => a.name.localeCompare(b.name, 'ko')); }
+function psOverlay(l) { const s = PS.list.find(x => x.folder === l.song); if (!s || (s.save && !l.del && !s.save.includes(l.inst))) return; s.edits = (s.edits || []).filter(e => !(e.inst === l.inst && e.name === l.name)); if (!l.del) s.edits.push({ id: l.base, name: l.name, inst: l.inst, size: 0 }); s.edits.sort((a, b) => a.name.localeCompare(b.name, 'ko')); psListKeep(); }
 function psDirty() {
   if (!psOn() || PS.applying) return; const c = psCur(), l = c && psLinkOf(state.edId); if (!l) { libChip(); return; }
   const d = psData(l, state.edId); if (!d || (!l.pend && psHash(d) === l.js)) return;
   l.pend = 1; psLinksSave(); psState('wait'); clearTimeout(PS.t); PS.t = setTimeout(psFlush, PS_SAVE_MS);
 }
-function psState(st, msg) { PS.st = st; PS.stMsg = msg || ''; if (st === 'ok') PS.stAt = Date.now(); libChip(); if (!$('libPop').hidden) psPopRender(); }
+function psState(st, msg) { PS.st = st; PS.stEd = state.edId; PS.stMsg = msg || ''; if (st === 'ok') PS.stAt = Date.now(); libChip(); if (!$('libPop').hidden) psPopRender(); }
 function psFlush() {
   clearTimeout(PS.t); PS.t = 0; if (!psOn() || PS.gone) return Promise.resolve(); if (PS.flushing) { PS.again = true; return PS.flushing; }
   return PS.flushing = (async () => {
     await null; let er = null;   // (할 일이 없어 바로 끝나도 아래 PS.flushing = null이 대입 뒤에 오게)
     for (const [ed, l] of Object.entries(psLinks())) {
-      if (!PS.me || l.uid !== PS.me.id || !(l.pend || l.del)) continue; const on = () => psCur() && state.edId === ed; if (on()) psState('busy');
+      if (!PS.me || l.uid !== PS.me.id || !(l.pend || l.del)) continue; if (l.del && l.after) { const a = psLinks()[l.after]; if (a && !a.base) continue; }   // 463번: 이름 바꾸기 — 새 이름이 올라간 뒤에만 앞 이름 것을 지움
+      const on = () => psCur() && state.edId === ed; if (on()) psState('busy');
       try { await psPush(ed, l); psLinksSave(); if (on()) psState(l.pend ? 'wait' : 'ok'); }
       catch (e) { er = e; psLinksSave(); psGone(e); if (on()) psState(e.off ? 'pend' : 'err', e.off ? '인터넷이 없거나 서버가 멈춰 이 기기에 두었어요. 이어지면 저절로 올려요.' : e.message + ' 고친 것은 이 기기에 그대로 있어요.'); if (e.off || e.code === 'invite') break; }
     }
     PS.flushing = null; const more = PS.again; PS.again = false;
-    clearTimeout(PS.retry); if (er && er.off) PS.retry = setTimeout(psFlush, 60000); else if (!er && (more || psPend())) PS.t = setTimeout(psFlush, PS_SAVE_MS);
+    clearTimeout(PS.retry); if (er && (er.off || /^(token|no-token|roster)$/.test(er.code))) PS.retry = setTimeout(psFlush, er.off ? 60000 : 300000);   // 463번: 서버의 토큰 문제는 관리자가 고치면 저절로 이어지게
+    else if (!er && (more || psPend())) PS.t = setTimeout(psFlush, PS_SAVE_MS);
     psRenderSoft();
   })();
 }
+// 463번: 새로 올리다 답을 못 받고 끊긴 것(l.sent = 그때 보낸 내용) — 실은 저장되었으면 그것을 내 것으로 이음(전에는 같은 것이 '… 2'로 하나 더 생겼음)
+async function psAdopt(l) {
+  const j = await psJson('/songs'), s = (j.songs || []).find(x => x.folder === l.song), used = new Set(Object.values(psLinks()).map(x => x.base)); for (const e of (s && s.edits) || []) { if (e.inst !== l.inst || used.has(e.id)) continue; let R; try { R = await psRec(e.id); } catch (x) { if (x.code === 'none') continue; throw x; } if (psWasSent(l, R)) { l.base = e.id; psNamed(l, e.name); return true; } } delete l.sent; return false;
+}
+const psWasSent = (l, R) => !!(l.sent && !l.base && psMineRec(R) && R.fileId === l.fileId && psHash(R.data) === l.sent);
+function psNamed(l, name) { if (l.name === name) return; l.name = name; const ed = Object.keys(psLinks()).find(k => psLinks()[k] === l), e = ed && edRec(l.fp).E[ed]; if (edLive(e)) { e.name = name; try { edStore(l.fp); } catch (x) {} edBar(); } }
 async function psPush(ed, l) {
-  if (l.del) { try { await psApi('/edit', { method: 'DELETE', body: { song: l.song, edit: l.name, inst: l.inst } }); } catch (e) { if (e.code !== 'none') throw e; } psOverlay(l); delete psLinks()[ed]; return; }
+  if (l.del) { try { await psApi('/edit', { method: 'DELETE', body: { song: l.song, edit: l.name, inst: l.inst } }); } catch (e) { if (e.code !== 'none') throw e; } PS.dels.push(l.base); psOverlay(l); delete psLinks()[ed]; return; }
   let gone = '';
   for (let n = 0; ; n++) {
     const d = psData(l, ed); if (!d) { delete psLinks()[ed]; return; }
     const h = psHash(d); l.cut = 0; if (JSON.stringify(d).length > 380000 && d.inks) { delete d.inks; l.cut = 1; }   // 펜 필기가 아주 많으면 필기는 이 기기에만
-    let j; try { j = await (await psApi('/edit', { method: 'PUT', body: Object.assign({ song: l.song, file: l.fileId, name: l.who, data: d }, l.base ? { edit: l.name, base: l.base, inst: l.inst } : {}) })).json(); }
+    let j; try { if (!l.base && l.sent && await psAdopt(l)) continue; if (!l.base) { l.sent = psHash(d); psLinksSave(); } j = await psJson('/edit', { method: 'PUT', body: Object.assign({ song: l.song, file: l.fileId, name: l.who, data: d }, l.base ? { edit: l.name, base: l.base, inst: l.inst } : {}) }); }
     catch (e) {
       if (n > 3) throw e;
       if (e.code === 'changed' && e.now) { const R = await psRec(e.now); if (R.bad) throw e; await psMergeIn(ed, l, R); l.base = e.now; continue; }   // 내 다른 기기에서 먼저 저장함 → 마디마다 합쳐 다시
-      if (e.code === 'none' && l.base) { gone = l.base; l.base = ''; continue; }   // 다른 기기에서 지웠는데 여기서 더 고침 → 새로 저장
+      if (e.code === 'none' && l.base) { gone = l.base; l.base = ''; delete l.sent; continue; }   // 다른 기기에서 지웠는데 여기서 더 고침 → 새로 저장
       if (gone) l.base = gone; throw e;   // 곡이 숨겨진 것이면 다시 보일 때 이어서
     }
     psRecPut(j.id, { format: 'scoreworks-member-edit', v: 1, song: l.song, file: l.file, fileId: l.fileId, inst: l.inst, name: j.name, by: PS.me.id, who: PS.me.name, at: new Date().toISOString(), data: d });
-    const was = l.name; l.base = j.id; l.js = h; l.at = Date.now(); if (j.name !== was) { l.name = j.name; psOverlay(Object.assign({}, l, { name: was, del: 1 })); const e = edRec(l.fp).E[ed]; if (edLive(e)) { e.name = j.name; try { edStore(l.fp); } catch (x) {} edBar(); } }
+    const was = l.name; l.base = j.id; l.js = h; l.at = Date.now(); delete l.sent; if (j.name !== was) { l.name = j.name; psOverlay(Object.assign({}, l, { name: was, del: 1 })); const e = edRec(l.fp).E[ed]; if (edLive(e)) { e.name = j.name; try { edStore(l.fp); } catch (x) {} edBar(); } }
     psOverlay(l); const now = psData(l, ed); l.pend = now && psHash(now) !== h ? 1 : 0;
     if (l.cut && !l.cutTold) { l.cutTold = 1; showMsg('펜 필기가 많아 악보함에는 음과 메모만 올렸어요. 필기는 이 기기에 그대로 있어요.'); }
     return;
@@ -181,32 +202,33 @@ async function psOpen(s, f, o) {   // o: { ed: 편집본(목록의 것) | '' 원
   } catch (e) { loadProgEnd(); const m = e.off ? '아직 이 기기에 받아 두지 않은 악보예요. 인터넷이 되면 다시 열어 주세요.' : e.message || '악보를 열지 못했습니다.'; psGone(e); psRender(); const sm = document.querySelector('#psView .lib-smsg'); if (sm) sm.textContent = m; showMsg(m); }
   finally { PS.opening = false; PS.pending = false; libTopbar(); }
 }
-function psKeyMap(key, song, f) { const M = psLsJ('keys') || {}; delete M[key]; M[key] = { song, id: f.id, name: f.name, full: !!f.full, insts: f.insts || [], by: f.by, save: f.save }; const ks = Object.keys(M); for (const k of ks.slice(0, Math.max(0, ks.length - 200))) delete M[k]; psLs('keys', M); }
+function psKeyMap(key, song, f) { const M = psLsJ('keys') || {}; delete M[key]; M[key] = { song, id: f.id, name: f.name, full: !!f.full, insts: f.insts || [], by: f.by, save: f.save, old: f.old }; const ks = Object.keys(M); for (const k of ks.slice(0, Math.max(0, ks.length - 200))) delete M[k]; psLs('keys', M); }
 function psAfterLoad() {   // 새로 고침·최근 연 악보로 다시 연 것: 다시 악보함 곡으로 이음
   if (PS.join) { setTimeout(() => { if (PS.join) { setFiles(true); libTab('lib'); } }, 0); return; }   // 초대 링크로 들어왔는데 보던 악보가 다시 열림
   if (!psOn() || PS.pending) return; const key = settingsKey(), K = key && (psLsJ('keys') || {})[key]; if (!K) { if (PS.cur && PS.cur.key !== key) PS.cur = null; return; } if (PS.cur && PS.cur.key === key) return;
-  const c = PS.cur = { song: K.song, file: { id: K.id, name: K.name, full: K.full, insts: K.insts, by: K.by, save: K.save }, key, fp: edFps()[0] || '' };
-  psLoad(false).then(() => { if (PS.cur === c && psCur()) return psInstall(undefined).then(() => psState(psPend() ? 'wait' : 'ok')); }).catch(() => {});
+  const c = PS.cur = { song: K.song, file: { id: K.id, name: K.name, full: K.full, insts: K.insts, by: K.by, save: K.save, old: K.old }, key, fp: edFps()[0] || '' };
+  psLoad(false).then(() => { psCurSync(); if (PS.cur === c && psCur()) return psInstall(undefined).then(() => psState(psPend() ? 'wait' : 'ok')); }).catch(() => {});
 }
 // 이 악보로 만든 편집본들을 이 기기 기록에 넣음(내 것은 이어서 고칠 수 있게, 다른 사람 것은 보기만)
 async function psInstall(want) {
-  const c = psCur(), s = c && PS.list.find(x => x.folder === c.song); if (!c || !c.fp) return; const fp = c.fp, r = edRec(fp), L = psLinks(), seen = new Set(); let pick = want === '' ? '' : null, ch = 0;
+  const c = psCur(), s = c && PS.list.find(x => x.folder === c.song); if (!c || !c.fp) return; const fp = c.fp, r = edRec(fp), L = psLinks(), seen = new Set(), fresh = PS.at && !PS.err; let pick = want === '' ? '' : null, ch = 0, miss = false;
   PS.applying = true;
   try {
     for (const e of (s && s.edits) || []) {
-      let R; try { R = await psRec(e.id); } catch (x) { continue; } if (psCur() !== c) return; if (R.bad || R.fileId !== c.file.id || R.data.fp !== fp) continue;
+      let R; try { R = await psRec(e.id); } catch (x) { miss = true; continue; } if (psCur() !== c) return; if (R.bad || R.fileId !== c.file.id || R.data.fp !== fp) continue;
       let id;
       if (psMineRec(R)) {
-        id = Object.keys(L).find(k => L[k].uid === PS.me.id && L[k].song === c.song && L[k].inst === e.inst && L[k].name === e.name); if (id && L[id].del) continue;
+        id = Object.keys(L).find(k => L[k].uid === PS.me.id && L[k].song === c.song && L[k].inst === e.inst && L[k].name === e.name) || Object.keys(L).find(k => L[k].uid === PS.me.id && L[k].song === c.song && L[k].inst === e.inst && psWasSent(L[k], R)); if (id && L[id].del) continue; if (id) psNamed(L[id], e.name);
         if (!id || !edLive(r.E[id])) { if (id) delete L[id]; id = edNewId() + ch; r.E[id] = { name: e.name, title: R.data.title || '', file: R.file, updated: R.at, lines: libClone(R.data.lines) || {} }; L[id] = { uid: PS.me.id, song: c.song, inst: e.inst, file: R.file, fileId: R.fileId, fp, key: c.key, who: PS.me.name, name: e.name, base: '', js: '', pend: 0, at: 0 }; }
-        const l = L[id]; if (l.base !== e.id) { const upd = !l.pend; await psMergeIn(id, l, R); l.base = e.id; l.js = psHash(R.data); const d = psData(l, id); l.pend = d && psHash(d) !== l.js ? 1 : 0; if (upd && edLive(r.E[id])) r.E[id].updated = R.at; ch++; }
+        const l = L[id]; if (l.base !== e.id && (fresh || !l.base)) {   // 463번: 목록을 새로 못 받았으면(인터넷 없음) 옛 목록의 옛 편집본으로 되돌리지 않음
+          const upd = !l.pend; await psMergeIn(id, l, R); l.base = e.id; l.js = psHash(R.data); const d = psData(l, id); l.pend = d && psHash(d) !== l.js ? 1 : 0; if (upd && edLive(r.E[id])) r.E[id].updated = R.at; ch++; }
       } else {
         id = psFid(c.song, e); const js = JSON.stringify(R.data.lines || {}); if (!edLive(r.E[id]) || r.E[id].orig !== js) { r.E[id] = { name: e.name, title: R.data.title || '', file: R.file, lines: JSON.parse(js), orig: js, rcv: 1 }; ch++; if (state.edId === id) pick = pick == null ? id : pick; }
         Object.assign(r.E[id], { by: R.who || '', who: R.who || '', updated: R.at, at0: R.at });
       }
       seen.add(id); if (want && want.id === e.id) pick = id;
     }
-    if (s && PS.at && !PS.err) for (const id of Object.keys(r.E)) {   // 지운 것·이제 안 보이는 것
+    if (s && fresh && !miss) for (const id of Object.keys(r.E)) {   // 지운 것·이제 안 보이는 것
       if (seen.has(id)) continue; const l = L[id]; if (!psForeign(id) && !(l && l.uid === PS.me.id && l.base && !l.pend && l.at < Date.now() - 90000 && l.fileId === c.file.id)) continue;
       if (state.edId === id) pick = pick == null ? '' : pick; delete r.E[id]; if (l) delete L[id]; if (r.cur === id) r.cur = ''; ch++;
     }
@@ -229,7 +251,7 @@ function psFork() {
 // ---------- 이름 붙여 저장 ----------
 function psSheet(title, label) {
   const back = tipNode('div', 'edit-back ps-back'), dlg = tipNode('div', 'edit-dlg ps-dlg'); dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', label || title);
-  const close = () => { back.remove(); document.removeEventListener('keydown', esc, true); }, esc = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } };
+  const close = () => { back.remove(); document.removeEventListener('keydown', esc, true); }, esc = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } }; back.psClose = close;
   back.addEventListener('click', ev => { if (ev.target === back) close(); }); document.addEventListener('keydown', esc, true); if (title) dlg.append(tipNode('h2', '', title)); back.append(dlg); document.body.append(back); return { dlg, close };
 }
 function psFullName(c, who, but) {
@@ -258,8 +280,8 @@ function psRename(ed) {
   const l = psLinkOf(ed), c = psCur(); if (!l || !c) return; edPop(false);
   psNameAsk({ title: '이름 바꾸기', ok: '바꾸기', but: l.name, done: async (who, full) => {
     if (full === l.name) return; const old = { ...l };
-    if (PS.flushing) await PS.flushing; l.who = who; l.name = full; l.base = ''; l.pend = 1; edRename(ed, full);
-    if (old.base) psLinks()['x' + edNewId()] = { ...old, del: 1, pend: 0 };   // 새 이름으로 올린 뒤 앞 이름 것을 지움
+    if (PS.flushing) await PS.flushing; l.who = who; l.name = full; l.base = ''; delete l.sent; l.pend = 1; edRename(ed, full);
+    if (old.base) psLinks()['x' + edNewId()] = { ...old, del: 1, pend: 0, after: ed };   // 새 이름으로 올린 뒤 앞 이름 것을 지움
     psLinksSave(); await psFlush(); showMsg(`이름을 '${l.name}'(으)로 바꿨어요.` + (l.base ? '' : ' 이어지면 악보함에도 바뀌어요.'));
   } });
 }
@@ -276,22 +298,23 @@ function psEdSub(x) { if (!psCur()) return ''; const l = psLinkOf(x.id); return 
 function psEdActs(cur, btn) {
   const c = psCur(); if (!c) { if (!psForeign(cur)) return false; btn('관리자 편집본으로 복사', 'copy', () => edAskSave(), 'primary'); return true; }
   if (cur === ED_DRAFT) return false; const nm = edNameOf(cur);
-  if (psLinkOf(cur)) { btn('PDF 받기', 'download', psPdf); btn('이름 바꾸기', 'pencil', () => psRename(cur)); btn('지우기', 'trash-2', () => { if (!confirm(`'${nm}'을(를) 지울까요? 악보함에서도 지워집니다. 원본은 그대로 남습니다.`)) return; edPop(false); psDelete(cur); showMsg(`'${nm}'을(를) 지우고 원본으로 돌아왔습니다.`); }, 'ghost'); return true; }
-  if (!cur || psForeign(cur)) { btn('PDF 받기', 'download', psPdf); if (psCanSave(c.file)) btn('내 이름으로 저장', 'save', () => edAskSave()); return true; }
+  if (psLinkOf(cur)) { btn('PDF 받기', 'download', psPdf); if (!c.file.old) btn('이름 바꾸기', 'pencil', () => psRename(cur)); btn('지우기', 'trash-2', () => { if (!confirm(`'${nm}'을(를) 지울까요? 악보함에서도 지워집니다. 원본은 그대로 남습니다.`)) return; edPop(false); psDelete(cur); showMsg(`'${nm}'을(를) 지우고 원본으로 돌아왔습니다.`); }, 'ghost'); return true; }
+  if (!cur || psForeign(cur)) { btn(cur || /\.pdf$/i.test(c.file.name) ? 'PDF 받기' : '악보 파일 받기', 'download', psPdf); if (psCanSave(c.file)) btn('내 이름으로 저장', 'save', () => edAskSave()); return true; }
   return false;
 }
-function psEdHint(cur) { const c = psCur(); if (!c) return ''; return psLinkOf(cur) ? `PDF도 ${edNameOf(cur)}.pdf로 받아져요.` : psForeign(cur) ? (psCanSave(c.file) ? '고치면 이 편집본은 그대로 두고 내 이름으로 새로 저장해요.' : '고치면 이 기기에만 남아요.') : !cur && !psCanSave(c.file) ? '이 악보는 열람만 돼요. 고치면 이 기기에만 남아요.' : ''; }
-function psWhy() { const c = psCur(); return c && !psCanSave(c.file) ? '이 악보는 열람만 허용되어 있어, 고친 것은 이 기기에만 남고 악보함에는 저장되지 않아요.' : ''; }
+function psEdHint(cur) { const c = psCur(); if (!c) return ''; return psLinkOf(cur) ? `PDF도 ${edNameOf(cur)}.pdf로 받아져요.` : psForeign(cur) ? (psCanSave(c.file) ? '고치면 이 편집본은 그대로 두고 내 이름으로 새로 저장해요.' : '고치면 이 기기에만 남아요.') : !cur && c.file.old ? '원본이 새 악보로 바뀌기 전의 악보예요. 고치면 이 기기에만 남아요.' : !cur && !psCanSave(c.file) ? '이 악보는 열람만 돼요. 고치면 이 기기에만 남아요.' : ''; }
+function psWhy() { const c = psCur(); return c && c.file.old ? '원본 악보가 새로 바뀌어, 예전 악보를 새 이름으로 고쳐 저장하면 이 기기에만 남아요. 악보함에 저장하려면 곡 페이지에서 새 악보를 열어 고쳐 주세요.' : c && !psCanSave(c.file) ? '이 악보는 열람만 허용되어 있어, 고친 것은 이 기기에만 남고 악보함에는 저장되지 않아요.' : ''; }
 // 위 막대의 저장 표시(보관함 것과 같은 자리)
+const psSt = l => PS.stEd === state.edId && PS.st && (PS.st !== 'ok' || !l.pend) ? PS.st : l.pend ? 'wait' : 'ok';   // 463번: 다른 편집본의 '저장 못 함'이 이어 보이지 않게
 function psChip(b) {
   const c = psCur(), l = c && psLinkOf(state.edId); b.hidden = !l; document.body.classList.toggle('lib-cur', !!l); if (!l) { libPop(false); return; }
-  const st = PS.st && (PS.st !== 'ok' || !l.pend) ? PS.st : l.pend ? 'wait' : 'ok', t = { ok: psBoxName() + '에 저장됨', wait: '곧 저장', busy: '저장 중…', pend: '올릴 것 있음', err: '저장 못 함' }[st];
-  b.className = 'lib-chip-tb st-' + st; b.innerHTML = IC(LIB_ST[st][0]); b.append(tipNode('span', 'll', t)); b.title = PS.stMsg || t; b.setAttribute('aria-label', '악보함 저장 상태: ' + t);
+  const st = psSt(l), t = { ok: psBoxName() + '에 저장됨', wait: '곧 저장', busy: '저장 중…', pend: '올릴 것 있음', err: '저장 못 함' }[st];
+  b.className = 'lib-chip-tb st-' + st; b.innerHTML = IC(LIB_ST[st][0]); b.append(tipNode('span', 'll', t)); b.title = (PS.stEd === state.edId && PS.stMsg) || t; b.setAttribute('aria-label', '악보함 저장 상태: ' + t);
 }
 function psPopRender() {
-  const p = $('libPop'), l = psCur() && psLinkOf(state.edId); if (!l) { libPop(false); return; } p.textContent = ''; const st = PS.st || 'ok', hd = tipNode('div', 'lib-pop-h st-' + st), ic = tipNode('span', 'lib-pop-i'), tt = tipNode('div', ''); ic.innerHTML = IC((LIB_ST[st] || LIB_ST.ok)[0]);
+  const p = $('libPop'), l = psCur() && psLinkOf(state.edId); if (!l) { libPop(false); return; } p.textContent = ''; const st = psSt(l), hd = tipNode('div', 'lib-pop-h st-' + st), ic = tipNode('span', 'lib-pop-i'), tt = tipNode('div', ''); ic.innerHTML = IC((LIB_ST[st] || LIB_ST.ok)[0]);
   tt.append(tipNode('h2', '', { ok: psBoxName() + '에 저장됨', wait: '곧 저장해요', busy: '저장하는 중…', pend: '이 기기에 두었어요', err: '저장하지 못했어요' }[st] || ''), tipNode('span', 'lib-pop-s', l.name)); hd.append(ic, tt); p.append(hd);
-  if (PS.stMsg) p.append(tipNode('p', 'lib-pop-m', PS.stMsg)); p.append(tipNode('p', 'lib-pop-n', `고치면 몇 초 뒤 저절로 저장해요. ${l.inst === '총보' ? '파트장과 관리자, 총보를 허용받은 단원이' : l.inst + ' 단원과 파트장, 관리자가'} 봐요.`));
+  if (PS.stMsg && PS.stEd === state.edId) p.append(tipNode('p', 'lib-pop-m', PS.stMsg)); p.append(tipNode('p', 'lib-pop-n', `고치면 몇 초 뒤 저절로 저장해요. ${l.inst === '총보' ? '파트장과 관리자, 총보를 허용받은 단원이' : l.inst + ' 단원과 파트장, 관리자가'} 봐요.`));
   const r = tipNode('div', 'lib-pop-b'), sv = psBtn('btn', 'cloud-upload', '지금 저장', () => psFlush()); sv.disabled = st === 'busy' || !l.pend; r.append(sv, psBtn('btn ghost', 'folder-open', '곡 페이지', () => { libPop(false); psShow(PS.cur && PS.cur.song); })); p.append(r);
 }
 
@@ -328,7 +351,7 @@ const psOwn = s => s.files.filter(f => !f.full && f.insts.includes(PS.me.inst));
 const psMoreOf = s => [...new Set(s.files.filter(f => !f.insts.includes(PS.me.inst)).flatMap(f => f.full ? ['총보'] : f.insts))];   // 내 악기 말고 이 곡에서 허용받은 것
 function psMain(s) { return psOwn(s)[0] || s.files.find(f => f.full) || s.files[0]; }
 function psMy(s) { return psEds(s).filter(x => psMineRec(x.R) && !psStale(s, x.R)).sort((a, b) => String(b.R.at).localeCompare(String(a.R.at))); }
-function psEdOpen(s, x, perform) { const R = x.R; if (!R) return; const f = s.files.find(f => f.id === R.fileId) || { id: R.fileId, name: R.file, size: 0, full: R.inst === '총보', insts: [R.inst], by: x.e.id, save: s.save ? (s.save.includes(R.inst) ? R.inst : '') : undefined }; psOpen(s, f, { ed: x.e, perform }); }
+function psEdOpen(s, x, perform) { const R = x.R; if (!R) return; const f = s.files.find(f => f.id === R.fileId) || { id: R.fileId, name: R.file, size: 0, full: R.inst === '총보', insts: [R.inst], by: x.e.id, save: '', old: 1 }; psOpen(s, f, { ed: x.e, perform }); }
 function psMyMain(s) { const o = psOwn(s).length; return psMy(s).filter(x => !o || x.e.inst === PS.me.inst); }   // ▶는 내 악기 것부터
 function psPlay(s, perform) { const m = psMyMain(s)[0]; if (m) psEdOpen(s, m, perform); else psOpen(s, psMain(s), { ed: '', perform }); }
 const psNo = f => PS.gone && !LIB.cached.has(f.id);   // 초대가 끝난 뒤: 받아 둔 것만
@@ -385,8 +408,9 @@ function psSongRender(v, s) {
 }
 // ---- 초대 링크로 들어오기 ----
 async function psJoin(P) {
+  document.querySelectorAll('.ps-back').forEach(b => b.psClose());   // 463번: 이름 창에서 엔터로 링크를 넣으면 창이 그대로 초대 화면을 가렸음
   PS.join = { code: P.code, srv: P.srv, st: 'busy' }; const J = PS.join; if (state.score && !document.body.classList.contains('welcome')) setFiles(true); libTab('lib'); psTop();
-  if (!libOn()) try { const m = await (await psApi('/me', {}, J)).json(); if (!m || !m.id || !PS_CLS.INSTS.includes(m.inst)) throw Object.assign(new Error('초대 링크를 확인하지 못했어요.'), { code: 'bad' }); J.me = { srv: J.srv, code: J.code, id: String(m.id), name: String(m.name || '단원'), inst: m.inst, leader: !!m.leader }; J.st = 'ok'; } catch (e) { J.st = e.code === 'invite' ? 'gone' : 'err'; J.msg = e.message; }
+  if (!libOn()) try { const m = await psJson('/me', {}, J); if (!m || !m.id || !PS_CLS.INSTS.includes(m.inst)) throw Object.assign(new Error('초대 링크를 확인하지 못했어요.'), { code: 'bad' }); J.me = { srv: J.srv, code: J.code, id: String(m.id), name: String(m.name || '단원'), inst: m.inst, leader: !!m.leader }; J.st = 'ok'; } catch (e) { J.st = e.code === 'invite' ? 'gone' : 'err'; J.msg = e.message; }
   else J.st = 'admin';
   if (PS.join === J) { if (J.st === 'ok' && PS.me && PS.me.id === J.me.id && PS.me.srv === J.me.srv) { psAccept(); return; } psTab('lib'); }   // 같은 사람의 (새) 링크면 바로
 }
@@ -423,7 +447,7 @@ function psGuide(force) {
 }
 function psWhoMenu() {
   const me = PS.me; if (!me) return; const { dlg, close } = psSheet(psWho(me)); dlg.append(tipNode('p', '', me.leader ? '총보와 모든 파트보를 열 수 있어요. 저장은 내 악기와 허용받은 것만 돼요.' : `${me.inst} 파트보를 열고 저장할 수 있어요.` + (PS.list.some(s => psMoreOf(s).length) ? ' 허용받은 악보는 그 곡 안에 함께 나와요.' : '')));
-  const P = tipNode('div', 'ps-wm'); dlg.append(P); P.append(psBtn('btn primary', 'folder-open', psBoxName() + '으로', () => { close(); psShow(null); }), psBtn('btn', 'circle-help', '사용법 보기', () => { close(); psGuide(true); }), psBtn('btn', 'link', '다른 초대 링크 붙여 넣기', ev => { ev.currentTarget.remove(); psPasteBox(dlg, '바꾸기').focus(); dlg.querySelector('.ps-paste .btn').addEventListener('click', () => { if (PS.join) close(); }); }),
+  const P = tipNode('div', 'ps-wm'); dlg.append(P); P.append(psBtn('btn primary', 'folder-open', psBoxName() + '으로', () => { close(); psShow(null); }), psBtn('btn', 'circle-help', '사용법 보기', () => { close(); psGuide(true); }), psBtn('btn', 'link', '다른 초대 링크 붙여 넣기', ev => { ev.currentTarget.remove(); psPasteBox(dlg, '바꾸기').focus(); }),
     psBtn('btn ghost', 'x', '이 기기에서 나가기', () => { const n = psPend(); if (!confirm(`이 기기에서 ${me.name} 님의 악보함을 닫을까요?\n다시 쓰려면 초대 링크를 다시 열어야 합니다.` + (n ? `\n아직 올리지 않은 편집본 ${n}개는 이 기기에 남아 있다가 다시 들어오면 올라갑니다.` : ''))) return; close(); PS.me = null; PS.list = []; PS.cur = null; PS.at = 0; psLs('me', null); psLs('list', null); psWhoSync(); libChip(); libTopbar(); libTab(''); edBar(); showMsg('이 기기에서 나왔습니다.'); }));
 }
 
@@ -453,8 +477,8 @@ function psGrantSheet(o) {
 }
 const psWhats = F => [F.some(c => c.full) ? '총보' : ''].concat(PS_CLS.INSTS.filter(i => F.some(c => !c.full && c.insts.includes(i)))).filter(Boolean);
 async function psGrantLeader(s) {   // 파트장: 서버에 부탁해 명단에 적음
-  let P; try { P = (await (await psApi('/people')).json()).people; } catch (e) { showMsg(e.message); return; }
-  psGrantSheet({ song: s.folder, songs: PS.list.map(x => ({ folder: x.folder, name: x.folder, whats: psWhats(x.files) })), people: () => P, put: async (p, song, what, edit) => { P = (await (await psApi('/grant', { method: 'PUT', body: { id: p.id, song, what, edit } })).json()).people; } });
+  let P; try { P = (await psJson('/people')).people; } catch (e) { showMsg(e.message); return; }
+  psGrantSheet({ song: s.folder, songs: PS.list.map(x => ({ folder: x.folder, name: x.folder, whats: psWhats(x.files) })), people: () => P, put: async (p, song, what, edit) => { P = (await psJson('/grant', { method: 'PUT', body: { id: p.id, song, what, edit } })).people; } });
 }
 function psMores(m) { return (Array.isArray(m.more) ? m.more : []).filter(g => g && g.song && g.what); }
 function psGrantAdmin(o) {   // 관리자: 명단을 바로 고침
@@ -473,8 +497,8 @@ async function psSha(s) { const d = new Uint8Array(await crypto.subtle.digest('S
 function psLinkUrl(code) { return 'https://commst.github.io/scoreworks/#join=' + code + '.' + String((PS.ros && PS.ros.server) || '').replace(/^https:\/\//, ''); }
 function psNewRos() { return { format: 'scoreworks-members', v: 1, server: '', members: [], songs: {} }; }
 async function psRosTake(tree) {   // libLoad가 파일 목록을 받은 뒤
-  const t = (tree || []).find(t => t.type === 'blob' && PS_CLS.nfc(t.path) === PS_ROSTER); PS.rosBad = false; if (!t) { PS.ros = null; return; }
-  try { const J = await libJson(t.sha); if (!J || J.format !== 'scoreworks-members' || !Array.isArray(J.members)) throw new Error(); if (!J.songs || typeof J.songs !== 'object') J.songs = {}; if (!PS.rosQ.length && !PS.rosBusy) PS.ros = J; } catch (e) { if (e && e.bad !== false && !PS.ros) PS.rosBad = true; }
+  const t = (tree || []).find(t => t.type === 'blob' && PS_CLS.nfc(t.path) === PS_ROSTER); PS.rosBad = PS.rosNet = false; if (!t) { if (!PS.rosQ.length && !PS.rosBusy) PS.ros = null; return; }
+  try { const J = await libJson(t.sha); if (!J || J.format !== 'scoreworks-members' || !Array.isArray(J.members)) throw Object.assign(new Error(), { ros: 1 }); if (!J.songs || typeof J.songs !== 'object') J.songs = {}; if (!PS.rosQ.length && !PS.rosBusy) PS.ros = J; } catch (e) { if (PS.ros) return; if (e && (e.bad || !e.code && e.ros)) PS.rosBad = true; else PS.rosNet = true; }   // 463번: 인터넷이 끊겨 못 받은 것을 '파일이 깨졌다'고 하지 않게
 }
 // 명단 고치기: 화면에 먼저 보이고, 잠깐 모았다가 커밋 하나로(다른 기기가 먼저 고쳤으면 그 위에 다시)
 function psRosEdit(fn, msg, wait) { if (!PS.ros) PS.ros = psNewRos(); fn(PS.ros); PS.rosQ.push({ fn, msg }); PS.rosMsg = ''; clearTimeout(PS.rosT); const p = new Promise(res => { (PS.rosW || (PS.rosW = [])).push(res); }); PS.rosT = setTimeout(psRosFlush, wait === undefined ? 1200 : wait); psAdminRender(); return p; }
@@ -501,6 +525,7 @@ function psAdminRender(soft) {
   const srv = PS.ros && PS.ros.server; if (PS.ap === 'people' && srv) rt.append(psChipEl('check', '서버 연결됨', 'ps-new'));
   for (const [p, t, i] of [['songs', '보여 줄 곡', 'eye'], ['people', '단원 명단', 'users'], ['server', '서버 설정', 'key-round']]) if (p !== PS.ap && (srv || p !== 'server')) rt.append(psBtn('btn', i === 'eye' ? 'list' : i, t, () => psAdminShow(p)));
   if (PS.rosBad) { v.append(tipNode('div', 'lib-msg err', `보관함의 ${PS_ROSTER} 파일을 읽지 못했습니다. GitHub에서 이 파일의 History를 열어 이전 것으로 되돌려 주세요.`)); return; }
+  if (PS.rosNet && !PS.ros) { const m = tipNode('div', 'lib-msg err', '단원 명단을 받지 못했습니다. 인터넷을 확인해 주세요. '); m.append(psBtn('btn', 'refresh-cw', '다시 받기', () => libLoad(true).then(() => psAdminRender()))); v.append(m); return; }
   if (psSrvOld()) { const m = psCard('triangle-alert', 'warn', '서버 코드를 새 것으로 바꿔 주세요', "Cloudflare의 서버가 예전 코드라 '다른 악보 허용'이 아직 되지 않습니다. 새 코드를 복사해 Cloudflare의 Edit code에 모두 지우고 붙여 넣은 뒤 Deploy를 누르면 됩니다. 토큰과 초대 링크는 그대로 쓸 수 있습니다."), b = tipNode('div', 'lib-act'); b.append(psCodeBtn(), psBtn('btn', 'refresh-cw', '바꿨어요', () => { PS.srvAsk = ''; PS.srvV = 0; psSrvCheck(); psAdminRender(); })); m.append(b); v.append(m); }
   const st = tipNode('p', 'ps-rs', ''); st.setAttribute('role', 'status'); ({ songs: psASongs, people: psAPeople, server: psAServer })[PS.ap](v); if (PS.ap !== 'server') v.append(st); psRosState(); if (!PS.rosMsg && !PS.rosBusy && !PS.rosQ.length) st.textContent = '';
 }
@@ -653,7 +678,8 @@ function psBoot() {
   const inv = $('psInvBtn'), box = $('psInvBox'), open = () => { if (!box.childNodes.length) { const c = psCard('folder-open', '', '초대 링크 붙여 넣기', '아이폰은 홈 화면 앱과 사파리가 기억을 따로 해요. 받은 링크를 한 번만 붙여 넣으면 돼요.'); psPasteBox(c, '악보함 열기'); c.append(psBtn('btn ghost', '', '닫기', () => { box.hidden = true; psLs('noinv', '1'); })); box.append(c); } box.hidden = false; }; inv.addEventListener('click', open);
   const hash = () => { const P = psParse(location.hash); if (P) { psJoin(P); return true; } return false; }; window.addEventListener('hashchange', hash);
   if (!hash()) { libTab(''); if (psOn()) psLoad(false); else if (!libOn() && !psLs('noinv') && A2HS_IOS && (navigator.standalone || matchMedia('(display-mode: standalone)').matches)) open(); }
-  window.addEventListener('online', () => { if (psOn()) { PS.at = 0; psLoad(true).then(psFlush); } }); document.addEventListener('visibilitychange', () => { if (!psOn()) return; if (document.visibilityState === 'hidden') { if (psPend()) psFlush(); } else if (!$('psView').hidden && Date.now() - PS.at > 60000) psLoad(true); });
+  window.addEventListener('online', () => { if (psOn()) { PS.at = 0; psLoad(true).then(psFlush); } }); document.addEventListener('visibilitychange', () => { if (!psOn()) return; if (document.visibilityState === 'hidden') { if (psPend()) psFlush(); } else if (!$('psView').hidden && Date.now() - PS.at > 60000) psLoad(true); else if (psPend()) psFlush(); });
   let w = innerWidth >= 700; window.addEventListener('resize', () => { const n = innerWidth >= 700; if (n !== w) { w = n; psRenderSoft(); } });
 }
-window.__ps = { S: PS, links: () => psLinks(), flush: () => psFlush(), load: () => psLoad(true), ms: n => { PS_SAVE_MS = n; }, qr: psQr, ros: () => PS.ros, rosFlush: psRosFlush, parse: psParse };
+window.__psHash = () => psOn() ? '#join=' + PS.me.code + '.' + PS.me.srv.replace(/^https:\/\//, '') : '';   // 463번: 카카오톡 안에서 이미 들어온 뒤 [브라우저로 열기]를 눌러도 초대가 이어지게
+window.__ps = { S: PS, wait: n => { PS_WAIT_MS = n; }, links: () => psLinks(), flush: () => psFlush(), load: () => psLoad(true), ms: n => { PS_SAVE_MS = n; }, qr: psQr, ros: () => PS.ros, rosFlush: psRosFlush, parse: psParse };
