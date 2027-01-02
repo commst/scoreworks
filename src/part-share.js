@@ -1,6 +1,6 @@
 // ---------- 460번: 단원별 파트보 공유 ----------
 // 보관함(비공개 저장소) 앞에 중간 서버(server/worker.js, Cloudflare Worker)를 두고, 단원·파트장은 사람마다 받은 초대 링크로 자기 악기 파트보만(파트장은 모두) 열고
-// 고친 것을 '<파일 이름>_<이름>'으로 저장함. 원본은 늘 그대로. 관리자는 지금처럼 자기 토큰으로 GitHub에 바로 닿고, 이 파일의 아래쪽 '관리자' 화면에서 명단·보여 줄 곡을 정함.
+// 고친 것을 '<파일 이름>_<이름>'으로 저장함(파트장은 469번부터 관리자 화면 그대로 — psLead). 원본은 늘 그대로. 관리자는 지금처럼 자기 토큰으로 GitHub에 바로 닿고, 이 파일의 아래쪽 '관리자' 화면에서 명단·보여 줄 곡을 정함.
 //   링크 = https://…/scoreworks/#join=<초대 코드>.<서버 주소>   (#뒤는 어디에도 보내지지 않음)
 //   단원 편집본 = <곡>/단원 편집/<악기>/<이름>.json  { format:'scoreworks-member-edit', file, fileId, inst, name, by, who, at, data:{ fp, title, lines, memos, memosAt, inks } }
 //   명단 = 보관함 맨 위 _단원.json { format:'scoreworks-members', server, members:[{id,name,inst,role,h,off}], songs:{ 곡: { show, inst:{ 파일: 악기 } } } }  (h = 초대 코드의 sha256 — 코드 자체는 관리자 기기에만)
@@ -11,13 +11,15 @@ var PS_CLS = (() => {
 /*__CLASSIFY__*/
   return { INSTS, classify, nfc, stemOf, cleanName };
 })();
-var PS_ROSTER = '_단원.json', PS_DIR = '단원 편집', PS_SAVE_MS = 4000, PS_WAIT_MS = 30000, PS_SERVER_V = 2;
+var PS_ROSTER = '_단원.json', PS_DIR = '단원 편집', PS_SAVE_MS = 4000, PS_WAIT_MS = 30000, PS_SERVER_V = 3;
 var PS = { me: null, list: [], at: 0, busy: null, err: '', gone: false, off: false, dels: [], page: 'home', song: null, join: null, cur: null, recs: new Map(), t: 0, st: '', stAt: 0, stMsg: '', flushing: null, applying: false, opening: false, q: '',
   ap: '', ros: null, rosBusy: false, rosMsg: '', rosQ: [], rosT: 0, link: null, form: null, chk: null, openFiles: '' };
 function psLs(k, v) { try { if (v === undefined) return localStorage.getItem('hapju-ps-' + k) || ''; if (v === null) localStorage.removeItem('hapju-ps-' + k); else localStorage.setItem('hapju-ps-' + k, typeof v === 'string' ? v : JSON.stringify(v)); return true; } catch (e) { return v === undefined ? '' : false; } }
 function psLsJ(k) { try { return JSON.parse(psLs(k) || 'null'); } catch (e) { return null; } }
 PS.me = (o => o && o.srv && o.code && o.inst ? o : null)(psLsJ('me'));
 function psOn() { return !!PS.me && !libOn(); }
+// 469번: 파트장은 서버 설정 말고는 관리자와 같음 — 서버 코드 3판부터 관리자 화면(보관함)을 그대로 쓰고, libApi가 GitHub 대신 서버의 /gh 길로 물음. 예전 서버면 앞의 파트장 화면(psOn)
+function psLead() { return !!(PS.me && PS.me.leader && PS.me.sv >= 3 && !PS.gone) && !ghOwn(); }
 function psUi() { return !!PS.join || psOn(); }
 function psBtn(cls, ic, text, fn) { const b = tipNode('button', cls); b.type = 'button'; if (ic) b.innerHTML = IC(ic); if (text) b.append((ic ? ' ' : '') + text); if (fn) b.addEventListener('click', fn); return b; }
 function psIco(ic, cls) { const s = tipNode('span', 'lib-ei' + (cls ? ' ' + cls : '')); s.innerHTML = IC(ic); return s; }
@@ -43,6 +45,21 @@ async function psApi(path, o, me) {
 function psParse(t) {   // 초대 링크(또는 링크가 든 글) → { code, srv }
   const m = /#join=([\w-]{20,200})\.([a-z0-9][a-z0-9.-]*\.[a-z]{2,})(?![\w.-])/i.exec(String(t || '').trim()); return m ? { code: m[1], srv: 'https://' + m[2].toLowerCase() } : null;
 }
+// 파트장이 서버에 물은 답(libApi): 초대가 끝났거나 단원으로 바뀌었으면 화면을 바꿈
+async function psLeadRes(r) {
+  if (r.ok || ![401, 403, 404].includes(r.status)) return r; let j = null; try { j = await r.clone().json(); } catch (e) {} const c = j && j.error, me = PS.me; if (c !== 'invite' && c !== 'not-leader') return r;
+  setTimeout(() => { if (PS.me === me && psLead()) { if (c === 'invite') PS.gone = true; else { me.leader = false; psLs('me', me); } psTurn(); } }, 0); return r;
+}
+// 파트장 화면(관리자와 같음) ↔ 단원 화면을 갈아탐
+function psTurn() {
+  LIB.at = 0; LIB.err = ''; LIB.code = 0; if (!psLead()) { clearTimeout(LIB.timer); LIB.timer = 0; LIB.cur = null; PS.ap = ''; $('psAdmin').hidden = true; } else { PS.cur = null; libLs('bad', null); }
+  LIB.song = null; ghSaveVis(); libTopbar(); libTab(''); if (psLead()) { libLoad(true); psFlush(); } else if (psOn()) psLoad(true);
+}
+function psLeadLoaded() { psGuide(); psMe(); }
+async function psMe() {   // 이름·악기·역할이 바뀌었는지(앱을 연 뒤 한 번)
+  const me = PS.me; if (PS.meAt && PS.meAt === me) return; PS.meAt = me; let j; try { j = await psJson('/me'); } catch (e) { PS.meAt = null; if (PS.me === me && psGone(e)) psTurn(); return; }
+  if (PS.me !== me || !j || !j.id) return; const was = psLead(); Object.assign(me, { name: String(j.name || me.name), inst: PS_CLS.INSTS.includes(j.inst) ? j.inst : me.inst, leader: !!j.leader, sv: +j.v || 0 }); psLs('me', me); psWhoSync(); if (was !== psLead()) psTurn();
+}
 function psGone(e) { if (e && e.code === 'invite' && PS.me) { PS.gone = true; return true; } return false; }
 function psLoad(force) {
   if (!psOn()) return Promise.resolve(); if (PS.busy) return PS.busy;
@@ -52,15 +69,15 @@ function psLoad(force) {
     const me = PS.me;
     try {
       const j = await psJson('/songs'); if (PS.me !== me) return;
-      const first = !psLs('seen'); Object.assign(me, { id: j.me.id, name: j.me.name, inst: j.me.inst, leader: !!j.me.leader }); psLs('me', me);
+      const first = !psLs('seen'); Object.assign(me, { id: j.me.id, name: j.me.name, inst: j.me.inst, leader: !!j.me.leader, sv: +j.v || 0 }); psLs('me', me);
       PS.list = (Array.isArray(j.songs) ? j.songs : []).filter(s => s && s.folder && Array.isArray(s.files)); if (PS.dels.length) for (const s of PS.list) s.edits = (s.edits || []).filter(e => !PS.dels.includes(e.id)); for (const l of Object.values(psLinks())) if (l.uid === me.id && l.base && l.at > Date.now() - 90000) psOverlay(l);   // 방금 저장한 것은 목록에 늦게 나올 수 있음
       PS.v = +j.v || 1; PS.at = PS.listAt = Date.now(); PS.err = ''; PS.off = false; PS.gone = false; psCurSync();   // 463번: off·gone을 되돌리는 글이 주석 뒤에 있어, 한 번 끊기거나 막힌 뒤에는 다시 이어져도 저장을 올리지 않았음
       if (first) psLs('seen', PS.list.reduce((o, s) => { for (const f of s.files) o[f.id] = 1; return o; }, {}));
       psListKeep();
     } catch (e) { if (PS.me !== me) return; PS.err = e.message; PS.off = !!e.off; psGone(e); }
-    finally { try { await libCachedKeys(); } catch (e) {} PS.busy = null; if (LIB.tab && !PS.join) psTab(LIB.tab); else psRender(); }
+    finally { try { await libCachedKeys(); } catch (e) {} PS.busy = null; if (psLead()) { if (!PS.join) psTurn(); } else if (LIB.tab && !PS.join) psTab(LIB.tab); else psRender(); }
     if (PS.me !== me) { if (psOn()) psLoad(true); return; }   // 463번: 받는 사이에 다른 사람 링크로 바뀜 → 그 사람 목록을 새로
-    psGuide(); psEdsLoad(); if (!PS.err) psFlush();
+    if (psLead()) return; psGuide(); psEdsLoad(); if (!PS.err) psFlush();
   })();
   psRender(); return PS.busy;
 }
@@ -129,7 +146,7 @@ function psDirty() {
 }
 function psState(st, msg) { PS.st = st; PS.stEd = state.edId; PS.stMsg = msg || ''; if (st === 'ok') PS.stAt = Date.now(); libChip(); if (!$('libPop').hidden) psPopRender(); }
 function psFlush() {
-  clearTimeout(PS.t); PS.t = 0; if (!psOn() || PS.gone) return Promise.resolve(); if (PS.flushing) { PS.again = true; return PS.flushing; }
+  clearTimeout(PS.t); PS.t = 0; if (!(psOn() || psLead()) || PS.gone) return Promise.resolve(); if (PS.flushing) { PS.again = true; return PS.flushing; }
   return PS.flushing = (async () => {
     await null; let er = null;   // (할 일이 없어 바로 끝나도 아래 PS.flushing = null이 대입 뒤에 오게)
     for (const [ed, l] of Object.entries(psLinks())) {
@@ -326,7 +343,7 @@ function psTab(t) {
   const lb = $('lvTabLib'); lb.innerHTML = IC('folder-open'); lb.append(' ' + psBoxName()); lb.setAttribute('aria-pressed', String(t === 'lib')); $('lvTabFiles').setAttribute('aria-pressed', String(t !== 'lib'));
   psWhoSync(); psRender();
 }
-function psWhoSync() { const b = $('psWho'); if (!b) return; const on = psOn() && !PS.join; b.hidden = !on; document.body.classList.toggle('ps-on', on); if (on) { b.textContent = psWho(PS.me); b.classList.toggle('lead', !!PS.me.leader); b.title = '초대받은 사람 — 누르면 링크 바꾸기·나가기'; } }
+function psWhoSync() { const b = $('psWho'); if (!b) return; const ld = psLead(), on = (psOn() || ld) && !PS.join; b.hidden = !on; document.body.classList.toggle('ps-on', on); document.body.classList.toggle('ps-lead', ld); if (on) { b.textContent = psWho(PS.me); b.classList.toggle('lead', !!PS.me.leader); b.title = '초대받은 사람 — 누르면 링크 바꾸기·나가기'; } }
 function psShow(song) { setFiles(true); psLs('tab', null); PS.page = song && PS.list.some(s => s.folder === song) ? 'song' : 'home'; PS.song = PS.page === 'song' ? song : null; libTab('lib'); psLoad(false); psTop(); }
 function psTop() { const v = $('loadView'); if (v) v.scrollTop = 0; try { if (document.body.classList.contains('welcome')) scrollTo(0, 0); } catch (e) {} }
 function psRenderSoft() { const v = $('psView'); if (v && !v.hidden && !v.contains(document.activeElement && document.activeElement.tagName === 'INPUT' ? document.activeElement : null)) psRender(); }
@@ -371,7 +388,7 @@ function psNotes(v) {   // 막히거나 달라진 때 알림 카드
 }
 function psHomeRender(v) {
   psNotes(v); const L = PS.list, cc = psConcert(), rest = L.filter(s => !cc.includes(s)).sort((a, b) => a.folder.localeCompare(b.folder, 'ko')), wide = innerWidth >= 700;
-  if (!L.length) { v.append(tipNode('div', 'lib-msg' + (PS.busy ? ' busy' : ''), PS.busy ? '악보함을 여는 중…' : PS.err ? '아직 받아 둔 목록이 없어요.' : `아직 볼 수 있는 ${PS.me.inst} 악보가 없어요. 관리자가 곡을 켜면 여기에 보여요.`)); return; }
+  if (!L.length) { v.append(tipNode('div', 'lib-msg' + (PS.busy ? ' busy' : ''), PS.busy ? '악보함을 여는 중…' : PS.err ? '아직 받아 둔 목록이 없어요.' : `아직 볼 수 있는 ${PS.me.inst} 악보가 없어요. 관리자가 곡을 켜면 여기에 보여요.` + (PS.me.leader ? ' 관리자가 Cloudflare의 서버 코드를 새 것으로 바꾸면 켜지 않은 곡까지 모두 보여요.' : ''))); return; }
   if (cc.length) { const sec = tipNode('section', 'lib-sec'), h = tipNode('div', 'lib-sh'), d = ccDateText(CC.S.date); h.append(tipNode('h3', 'ps-h', CC.S.title || '이번 연주회')); if (d) { const c = tipNode('span', 'lib-cdate'); c.innerHTML = IC('calendar'); c.append(' ' + d); h.append(c); } const ul = tipNode('ol', wide ? 'ps-cards' : 'ps-list'); cc.forEach((s, i) => ul.append(psRow(s, i + 1, wide))); sec.append(h, ul); v.append(sec); }
   if (rest.length) {
     const sec = tipNode('section', 'lib-sec'), h = tipNode('div', 'lib-sh'); h.append(tipNode('h3', 'ps-h2', cc.length ? '다른 곡' : '곡'), tipNode('span', 'lib-n', rest.length + '곡')); const ul = tipNode('ul', 'ps-list');
@@ -410,14 +427,14 @@ function psSongRender(v, s) {
 async function psJoin(P) {
   document.querySelectorAll('.ps-back').forEach(b => b.psClose());   // 463번: 이름 창에서 엔터로 링크를 넣으면 창이 그대로 초대 화면을 가렸음
   PS.join = { code: P.code, srv: P.srv, st: 'busy' }; const J = PS.join; if (state.score && !document.body.classList.contains('welcome')) setFiles(true); libTab('lib'); psTop();
-  if (!libOn()) try { const m = await psJson('/me', {}, J); if (!m || !m.id || !PS_CLS.INSTS.includes(m.inst)) throw Object.assign(new Error('초대 링크를 확인하지 못했어요.'), { code: 'bad' }); J.me = { srv: J.srv, code: J.code, id: String(m.id), name: String(m.name || '단원'), inst: m.inst, leader: !!m.leader }; J.st = 'ok'; } catch (e) { J.st = e.code === 'invite' ? 'gone' : 'err'; J.msg = e.message; }
+  if (!ghOwn()) try { const m = await psJson('/me', {}, J); if (!m || !m.id || !PS_CLS.INSTS.includes(m.inst)) throw Object.assign(new Error('초대 링크를 확인하지 못했어요.'), { code: 'bad' }); J.me = { srv: J.srv, code: J.code, id: String(m.id), name: String(m.name || '단원'), inst: m.inst, leader: !!m.leader, sv: +m.v || 0 }; J.st = 'ok'; } catch (e) { J.st = e.code === 'invite' ? 'gone' : 'err'; J.msg = e.message; }
   else J.st = 'admin';
   if (PS.join === J) { if (J.st === 'ok' && PS.me && PS.me.id === J.me.id && PS.me.srv === J.me.srv) { psAccept(); return; } psTab('lib'); }   // 같은 사람의 (새) 링크면 바로
 }
 function psJoinEnd() { PS.join = null; if (/#join=/.test(location.hash)) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; } document.body.classList.remove('ps-join'); }
 function psAccept() {
   const J = PS.join; if (!J || !J.me) return; const other = !PS.me || PS.me.id !== J.me.id || PS.me.srv !== J.me.srv; PS.me = J.me; if (!psLs('me', PS.me)) { showMsg('이 기기에 초대를 기억하지 못했어요. 비공개(시크릿) 창이면 보통 창에서 열어 주세요.'); }
-  if (other) { PS.list = []; PS.cur = null; psLs('list', null); psLs('who', null); psLs('seen', null); } PS.at = 0; PS.err = ''; PS.gone = false; PS.page = 'home'; psLs('tab', null); psJoinEnd(); libTab('lib'); psLoad(true); psTop();
+  if (other) { PS.list = []; PS.cur = null; psLs('list', null); psLs('who', null); psLs('seen', null); } PS.at = 0; PS.err = ''; PS.gone = false; PS.page = 'home'; psLs('tab', null); psJoinEnd(); if (other) { LIB.cur = null; LIB.song = null; } libLs('tab', null); psTurn(); psTop();
 }
 function psJoinRender(v) {
   const J = PS.join, me = J.me, b = tipNode('div', 'ps-joinb'); v.append(b);
@@ -429,26 +446,33 @@ function psJoinRender(v) {
   if (PS.me && PS.me.id !== me.id) { const n = psPend(), c = psCard('users', '', '다른 사람의 링크예요', `이 링크는 ${me.name} 님(${me.inst})의 것이에요. 이 기기는 지금 ${PS.me.name} 님(${PS.me.inst})으로 쓰고 있어요.` + (n ? ` ${PS.me.name} 님의 아직 올리지 않은 편집본이 ${n}개 있어, 바꾸면 다시 ${PS.me.name} 님으로 들어올 때 올라가요.` : '')), a = tipNode('div', 'lib-act'); a.append(psBtn('btn primary', '', `${PS.me.name}(으)로 계속`, end), psBtn('btn', '', `${me.name}(으)로 바꾸기`, psAccept)); c.append(a); b.append(c); return; }
   const ic = tipNode('span', 'ps-ji'); ic.innerHTML = IC('link'); b.append(ic, tipNode('h2', '', `${me.name} 님, ${psBoxName(me)}에 초대받았어요`), tipNode('p', 'ps-jp', me.leader ? `늘봄 ${me.inst} 파트장이 쓰는 악보함이에요.` : `늘봄 ${me.inst} 단원이 함께 쓰는 악보함이에요.`));
   const ul = tipNode('ul', 'lib-box ps-jl'), li = (i, t) => { const e = tipNode('li', ''); e.innerHTML = IC(i); e.append(tipNode('span', '', t)); ul.append(e); };
-  if (me.leader) { li('check', '총보와 모든 파트보를 열 수 있어요'); li('check', `고친 ${me.inst} 악보를 내 이름을 붙여 저장할 수 있어요`); li('lock', '총보와 다른 악기는 악보함에 저장되지 않아요'); } else { li('check', `${me.inst} 파트보를 바로 열고 연주모드로 볼 수 있어요`); li('check', '고친 악보를 내 이름을 붙여 저장할 수 있어요'); li('lock', '다른 악기 파트보와 총보는 열리지 않아요'); }
+  if (me.leader && me.sv >= 3) { li('check', '총보와 모든 파트보를 열고 고쳐 저장할 수 있어요'); li('check', '단원을 초대하고, 단원에게 보여 줄 곡을 고를 수 있어요'); li('lock', '서버 설정만 관리자가 해요'); } else if (me.leader) { li('check', '총보와 모든 파트보를 열 수 있어요'); li('check', `고친 ${me.inst} 악보를 내 이름을 붙여 저장할 수 있어요`); li('lock', '총보와 다른 악기는 악보함에 저장되지 않아요'); } else { li('check', `${me.inst} 파트보를 바로 열고 연주모드로 볼 수 있어요`); li('check', '고친 악보를 내 이름을 붙여 저장할 수 있어요'); li('lock', '다른 악기 파트보와 총보는 열리지 않아요'); }
   b.append(ul, psBtn('btn primary ps-go', 'folder-open', psBoxName(me) + ' 열기', psAccept), tipNode('p', 'lib-hint', `이 기기에 기억해 두어 다음부터는 바로 열려요. ${me.name} 님만 쓰는 링크이니 다른 사람에게 보내지 마세요.`));
 }
 // 들어온 단원·파트장에게 역할에 맞는 사용법(앱을 열 때마다 한 번, [다음부터 이 안내 보지 않기]를 체크하면 이 기기에서 그 역할은 그만). 이름 단추의 [사용법 보기]로 다시 볼 수 있음
 function psGuide(force) {
-  const me = PS.me; if (!me || PS.join) return; const r = me.leader ? 'leader' : 'member', G = psLsJ('guide') || {}; if (!force && (G[r] || PS.guided === r || PS.gone || PS.err || PS.opening || PS.pending || psCur() || $('psView').hidden || !$('psView').getClientRects().length || document.querySelector('.ps-back'))) return;
+  const me = PS.me; if (!me || PS.join) return; const r = psLead() ? 'lead' : me.leader ? 'leader' : 'member', G = psLsJ('guide') || {}; if (!force && (G[r] || PS.guided === r || PS.gone || PS.err || PS.opening || PS.pending || psCur() || !$(psLead() ? 'libView' : 'psView').getClientRects().length || document.querySelector('.ps-back'))) return;
   PS.guided = r; const { dlg, close } = psSheet(me.leader ? `${me.name} 님, 파트장 악보함 사용법` : `${me.name} 님, ${me.inst} 악보함 사용법`, '사용법'); dlg.classList.add('ps-gd'); const ul = tipNode('ul', 'ps-gu');
   const li = (i, h, x) => { const e = tipNode('li', ''), d = tipNode('div', ''); d.append(tipNode('b', '', h), tipNode('p', '', x)); e.append(psIco(i), d); ul.append(e); };
+  if (psLead()) {
+    li('play', '악보 열기', '보관함의 모든 곡이 보여요. 곡의 ▶를 누르면 총보가 열리고, 곡 이름을 누르면 파트보와 편집본을 골라 열 수 있어요.');
+    li('pencil', '고치고 저장하기', '음을 고치고 [저장]을 눌러 이름을 정하면 편집본으로 저장돼요. 원본은 바뀌지 않아요. 음 고치기는 태블릿이나 컴퓨터에서 할 수 있어요.');
+    li('users', '단원 초대하기', '[단원 공유] → [단원 명단]에서 이름과 악기를 적고 초대 링크를 만들어 카카오톡으로 보내요. 막거나 다른 악보를 허용하는 것도 여기서 해요.');
+    li('list', '단원에게 보여 줄 곡', "[단원 공유] → [보여 줄 곡]에서 켠 곡만 단원에게 보여요.");
+    li('key-round', '관리자와 다른 점', '서버 설정만 관리자가 해요. 나머지는 모두 같아요. 바꾼 것은 모두에게 적용되고, 저장 기록에 내 이름이 남아요.');
+  } else {
   li('play', '악보 열기', me.leader ? `곡의 ▶를 누르면 ${me.inst} 파트보가 바로 열려요. 곡 이름을 누르면 총보와 모든 파트보, 편집본을 골라 열 수 있어요.` : '곡의 ▶를 누르면 내 파트보가 바로 열려요. 곡 이름을 누르면 원본과 편집본을 골라 열 수 있어요.');
   li('music', '연습하고 연주하기', '악보를 연 뒤 재생하면 악보대로 소리가 나요. [연주모드]에서는 악보가 화면에 꽉 차고 쪽이 넘어가요.');
   li('pencil', '고치면 내 이름으로 저장', `음을 고치고 [저장]을 누르면 '파일명_이름'으로 저장돼요. 원본과 다른 사람 것은 바뀌지 않아요. 음 고치기는 태블릿이나 컴퓨터에서 할 수 있어요.`);
   if (me.leader) li('users', '단원에게 다른 악보 허용하기', '곡 화면의 [단원에게 허용]에서 단원을 골라 그 곡의 총보나 다른 악기를 열어 줄 수 있어요.'); else li('users', '다른 악보가 필요하면', '관리자나 파트장이 허용해 주면 그 곡 안에 총보나 다른 악기가 함께 나와요.');
-  li('cloud-off', '인터넷이 없어도', '한 번 연 악보는 그대로 열려요. 그때 저장한 것은 인터넷이 이어지면 저절로 올라가요.');
+  li('cloud-off', '인터넷이 없어도', '한 번 연 악보는 그대로 열려요. 그때 저장한 것은 인터넷이 이어지면 저절로 올라가요.'); }
   const cl = tipNode('label', 'ps-gc'), cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = 'psGuideNo'; cb.checked = !!G[r]; cb.addEventListener('change', () => { const g = psLsJ('guide') || {}; if (cb.checked) g[r] = 1; else delete g[r]; psLs('guide', g); }); cl.append(cb, ' 다음부터 이 안내 보지 않기');
   const ok = psBtn('btn primary', '', '시작하기', close); ok.id = 'psGuideOk'; dlg.append(ul, psBtn('btn', 'book-open', '화면 그림으로 보기', () => { close(); sgOpen(); }), tipNode('p', 'ps-gn', '안내는 위의 내 이름을 누르고 [사용법 보기]에서 언제든 다시 볼 수 있어요.'), cl, ok); ok.focus();
 }
 function psWhoMenu() {
-  const me = PS.me; if (!me) return; const { dlg, close } = psSheet(psWho(me)); dlg.append(tipNode('p', '', me.leader ? '총보와 모든 파트보를 열 수 있어요. 저장은 내 악기와 허용받은 것만 돼요.' : `${me.inst} 파트보를 열고 저장할 수 있어요.` + (PS.list.some(s => psMoreOf(s).length) ? ' 허용받은 악보는 그 곡 안에 함께 나와요.' : '')));
-  const P = tipNode('div', 'ps-wm'); dlg.append(P); P.append(psBtn('btn primary', 'folder-open', psBoxName() + '으로', () => { close(); psShow(null); }), psBtn('btn', 'circle-help', '사용법 보기', () => { close(); psGuide(true); }), psBtn('btn', 'link', '다른 초대 링크 붙여 넣기', ev => { ev.currentTarget.remove(); psPasteBox(dlg, '바꾸기').focus(); }),
-    psBtn('btn ghost', 'x', '이 기기에서 나가기', () => { const n = psPend(); if (!confirm(`이 기기에서 ${me.name} 님의 악보함을 닫을까요?\n다시 쓰려면 초대 링크를 다시 열어야 합니다.` + (n ? `\n아직 올리지 않은 편집본 ${n}개는 이 기기에 남아 있다가 다시 들어오면 올라갑니다.` : ''))) return; close(); PS.me = null; PS.list = []; PS.cur = null; PS.at = 0; psLs('me', null); psLs('list', null); psWhoSync(); libChip(); libTopbar(); libTab(''); edBar(); showMsg('이 기기에서 나왔습니다.'); }));
+  const me = PS.me; if (!me) return; const { dlg, close } = psSheet(psWho(me)); dlg.append(tipNode('p', '', psLead() ? '서버 설정 말고는 관리자와 똑같이 쓸 수 있어요.' : me.leader ? '총보와 모든 파트보를 열 수 있어요. 저장은 내 악기와 허용받은 것만 돼요.' : `${me.inst} 파트보를 열고 저장할 수 있어요.` + (PS.list.some(s => psMoreOf(s).length) ? ' 허용받은 악보는 그 곡 안에 함께 나와요.' : '')));
+  const P = tipNode('div', 'ps-wm'); dlg.append(P); P.append(psBtn('btn primary', 'folder-open', (psLead() ? '악보 보관함' : psBoxName()) + '으로', () => { close(); if (psLead()) libShow(''); else psShow(null); }), psBtn('btn', 'circle-help', '사용법 보기', () => { close(); psGuide(true); }), psBtn('btn', 'link', '다른 초대 링크 붙여 넣기', ev => { ev.currentTarget.remove(); psPasteBox(dlg, '바꾸기').focus(); }),
+    psBtn('btn ghost', 'x', '이 기기에서 나가기', () => { const n = psPend(); if (!confirm(`이 기기에서 ${me.name} 님의 악보함을 닫을까요?\n다시 쓰려면 초대 링크를 다시 열어야 합니다.` + (n ? `\n아직 올리지 않은 편집본 ${n}개는 이 기기에 남아 있다가 다시 들어오면 올라갑니다.` : ''))) return; close(); const ld = psLead(); PS.me = null; PS.list = []; PS.cur = null; PS.at = 0; psLs('me', null); psLs('list', null); if (ld) { psTurn(); libLs('list', null); LIB.songs = []; PS.ros = null; } psWhoSync(); libChip(); libTopbar(); libTab(''); edBar(); showMsg('이 기기에서 나왔습니다.'); }));
 }
 
 // ---------- 특정 곡의 총보·다른 악기를 사람마다 허용(461번) ----------
@@ -483,10 +507,10 @@ async function psGrantLeader(s) {   // 파트장: 서버에 부탁해 명단에 
 function psMores(m) { return (Array.isArray(m.more) ? m.more : []).filter(g => g && g.song && g.what); }
 function psGrantAdmin(o) {   // 관리자: 명단을 바로 고침
   const R = (PS.ros && PS.ros.songs) || {}, songs = LIB.songs.map(s => ({ folder: PS_CLS.nfc(s.folder), name: libTitle(s), whats: psWhats(psFiles(s).map(f => psInstsOf(s, f))), off: !(R[PS_CLS.nfc(s.folder)] || {}).show }));
-  psGrantSheet({ ...o, songs, people: () => PS.ros.members.filter(m => !m.off).map(m => ({ id: m.id, name: m.name, inst: m.inst, leader: m.role === 'leader', more: psMores(m) })), put: (p, song, what, edit) => psRosEdit(J => { const x = J.members.find(y => y.id === p.id); if (!x) return; x.more = psMores(x).filter(g => !(PS_CLS.nfc(g.song) === song && g.what === what)); if (edit !== null) x.more.push({ song, what, edit, by: '관리자', at: new Date().toISOString() }); if (!x.more.length) delete x.more; }, `${p.name}(${p.inst})에게 '${song}' ${what} ${edit === null ? '허용 거둠' : edit ? '열람·편집 허용' : '열람 허용'}`, 0) });
+  psGrantSheet({ ...o, songs, people: () => PS.ros.members.filter(m => !m.off).map(m => ({ id: m.id, name: m.name, inst: m.inst, leader: m.role === 'leader', more: psMores(m) })), put: (p, song, what, edit) => psRosEdit(J => { const x = J.members.find(y => y.id === p.id); if (!x) return; x.more = psMores(x).filter(g => !(PS_CLS.nfc(g.song) === song && g.what === what)); if (edit !== null) x.more.push({ song, what, edit, by: psLead() ? libDevice() : '관리자', at: new Date().toISOString() }); if (!x.more.length) delete x.more; }, `${p.name}(${p.inst})에게 '${song}' ${what} ${edit === null ? '허용 거둠' : edit ? '열람·편집 허용' : '열람 허용'}`, 0) });
 }
 // 서버에 붙여 넣은 코드가 예전 것인지(관리자 화면을 열 때 한 번 물음)
-function psSrvCheck() { const srv = PS.ros && PS.ros.server; if (!srv || PS.srvAsk === srv) return; PS.srvAsk = srv; PS.srvV = 0; psApi('/', {}, { srv, code: '' }).then(r => r.json()).then(j => { if (j && j.app === 'scoreworks') { PS.srvV = +j.v || 1; if (PS.srvV < PS_SERVER_V) psAdminRender(true); } }).catch(() => { PS.srvAsk = ''; }); }
+function psSrvCheck() { if (psLead()) return; const srv = PS.ros && PS.ros.server; if (!srv || PS.srvAsk === srv) return; PS.srvAsk = srv; PS.srvV = 0; psApi('/', {}, { srv, code: '' }).then(r => r.json()).then(j => { if (j && j.app === 'scoreworks') { PS.srvV = +j.v || 1; if (PS.srvV < PS_SERVER_V) psAdminRender(true); } }).catch(() => { PS.srvAsk = ''; }); }
 const psSrvOld = () => PS.srvV > 0 && PS.srvV < PS_SERVER_V;
 
 // ---------- 관리자: 단원 공유(서버 연결 · 보여 줄 곡 · 단원 명단 · 단원 편집본) ----------
@@ -548,12 +572,12 @@ function psAdminRender(soft) {
 function psAdminDraw(v) {
   const T = { songs: '단원에게 보여 줄 곡', people: '단원 명단', server: '서버 연결하기' }[PS.ap]; v.textContent = ''; const nav = tipNode('nav', 'lib-crumb'); nav.append(psBtn('lib-back', 'chevron-left', '악보 보관함', () => { psAdminShow(''); libShowSong(null); libRender(); }), tipNode('span', 'lib-sep', '/'), tipNode('b', '', T)); const rt = tipNode('span', 'ps-nr'); nav.append(rt); v.append(nav);
   const srv = PS.ros && PS.ros.server; if (PS.ap === 'people' && srv) rt.append(psChipEl('check', '서버 연결됨', 'ps-new'));
-  for (const [p, t, i] of [['songs', '보여 줄 곡', 'eye'], ['people', '단원 명단', 'users'], ['server', '서버 설정', 'key-round']]) if (p !== PS.ap && (srv || p !== 'server')) rt.append(psBtn('btn', i === 'eye' ? 'list' : i, t, () => psAdminShow(p)));
+  for (const [p, t, i] of [['songs', '보여 줄 곡', 'eye'], ['people', '단원 명단', 'users'], ['server', '서버 설정', 'key-round']]) if (p !== PS.ap && (srv || p !== 'server') && !(p === 'server' && psLead())) rt.append(psBtn('btn', i === 'eye' ? 'list' : i, t, () => psAdminShow(p)));
   if (PS.rosBad) { v.append(tipNode('div', 'lib-msg err', `보관함의 ${PS_ROSTER} 파일을 읽지 못했습니다. GitHub에서 이 파일의 History를 열어 이전 것으로 되돌려 주세요.`)); return; }
   if (PS.rosNet && !PS.ros) { const m = tipNode('div', 'lib-msg err', '단원 명단을 받지 못했습니다. 인터넷을 확인해 주세요. '); m.append(psBtn('btn', 'refresh-cw', '다시 받기', () => libLoad(true).then(() => psAdminRender()))); v.append(m); return; }
-  if (psSrvOld()) { const m = psCard('triangle-alert', 'warn', '서버 코드를 새 것으로 바꿔 주세요', "Cloudflare의 서버가 예전 코드라 '다른 악보 허용'이 아직 되지 않습니다. 새 코드를 복사해 Cloudflare의 Edit code에 모두 지우고 붙여 넣은 뒤 Deploy를 누르면 됩니다. 토큰과 초대 링크는 그대로 쓸 수 있습니다."), b = tipNode('div', 'lib-act'); b.append(psCodeBtn(), psBtn('btn', 'refresh-cw', '바꿨어요', () => { PS.srvAsk = ''; PS.srvV = 0; psSrvCheck(); psAdminRender(); })); m.append(b); v.append(m); }
+  if (psSrvOld()) { const m = psCard('triangle-alert', 'warn', '서버 코드를 새 것으로 바꿔 주세요', "Cloudflare의 서버가 예전 코드라 새 기능이 아직 되지 않습니다(파트장이 관리자처럼 모든 악보를 열고 저장하기, 다른 악보 허용). 새 코드를 복사해 Cloudflare의 Edit code에 모두 지우고 붙여 넣은 뒤 Deploy를 누르면 됩니다. 토큰과 초대 링크는 그대로 쓸 수 있습니다."), b = tipNode('div', 'lib-act'); b.append(psCodeBtn(), psBtn('btn', 'refresh-cw', '바꿨어요', () => { PS.srvAsk = ''; PS.srvV = 0; psSrvCheck(); psAdminRender(); })); m.append(b); v.append(m); }
   if (PS.rosMsg) {   // 465번: 아래 작은 글씨로만 알리던 것을 맨 위 카드로
-    const no = LIB.noWrite && LIB.noWrite === ghToken(), m = psCard('triangle-alert', 'warn', '보관함에 저장하지 못했습니다', no ? `이 앱에 넣은 토큰(…${ghToken().slice(-4)})으로 저장하려 했는데 GitHub이 거절했습니다. 읽기만 되는 토큰이거나, 권한을 고친 토큰과 다른 토큰입니다(Cloudflare 서버에 넣은 토큰과는 별개). 새 토큰을 만들어 바꾸는 것이 가장 빠릅니다: 저장소는 ${GH_REPO.split('/')[1]}와 ${libRepo().split('/')[1]} 둘을 고르고, Contents는 Read and write로 합니다. 적은 것은 이 기기에 남아 있어, 바꾸면 저절로 저장됩니다. (${LIB.noWhy || ''})` : PS.rosMsg), b = tipNode('div', 'lib-act'), a = tipNode('a', 'btn'); m.classList.add('ps-nosave');
+    const no = !psLead() && LIB.noWrite && LIB.noWrite === ghToken(), m = psCard('triangle-alert', 'warn', '보관함에 저장하지 못했습니다', no ? `이 앱에 넣은 토큰(…${ghToken().slice(-4)})으로 저장하려 했는데 GitHub이 거절했습니다. 읽기만 되는 토큰이거나, 권한을 고친 토큰과 다른 토큰입니다(Cloudflare 서버에 넣은 토큰과는 별개). 새 토큰을 만들어 바꾸는 것이 가장 빠릅니다: 저장소는 ${GH_REPO.split('/')[1]}와 ${libRepo().split('/')[1]} 둘을 고르고, Contents는 Read and write로 합니다. 적은 것은 이 기기에 남아 있어, 바꾸면 저절로 저장됩니다. (${LIB.noWhy || ''})` : PS.rosMsg), b = tipNode('div', 'lib-act'), a = tipNode('a', 'btn'); m.classList.add('ps-nosave');
     a.href = PS_GH_TOKEN('ScoreWorks app', '앱에 넣는 토큰 — 저장소 둘'); a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = IC('external-link'); a.append(' 새 토큰 만들기'); if (no) b.append(a, psBtn('btn', 'key-round', '토큰 바꾸기', () => { psAdminShow(''); libShowSong(null); libRender(); $('libTokChange').click(); $('libTok').scrollIntoView({ block: 'center' }); })); b.append(psBtn('btn primary', 'refresh-cw', '다시 저장', psRosFlush)); m.append(b); v.append(m);
   }
   const st = tipNode('p', 'ps-rs', ''); st.setAttribute('role', 'status'); ({ songs: psASongs, people: psAPeople, server: psAServer })[PS.ap](v); if (PS.ap !== 'server') v.append(st);
@@ -573,7 +597,7 @@ function psPick(s, f, label) {
 }
 function psInstSet(s, f, inst) { const F = PS_CLS.nfc(s.folder), N = PS_CLS.nfc(f.name); psRosEdit(J => { const o = psSet(J, F); (o.inst || (o.inst = {}))[N] = inst; }, `'${f.name}'은(는) ${inst}`); }
 function psASongs(v) {
-  v.append(tipNode('p', 'ps-lead', '켠 곡만 단원과 파트장에게 보입니다. 보관함에 파트보를 새로 올리면 따로 보내지 않아도 바로 새 악보로 열립니다.')); const cc = libConcertSongs(), R = (PS.ros && PS.ros.songs) || {}, L = cc.concat(LIB.songs.filter(s => !cc.includes(s))), show = s => !!(R[PS_CLS.nfc(s.folder)] || {}).show;
+  v.append(tipNode('p', 'ps-lead', '켠 곡만 단원에게 보입니다. 파트장은 켜지 않은 곡까지 모두 봅니다. 보관함에 파트보를 새로 올리면 따로 보내지 않아도 바로 새 악보로 열립니다.')); const cc = libConcertSongs(), R = (PS.ros && PS.ros.songs) || {}, L = cc.concat(LIB.songs.filter(s => !cc.includes(s))), show = s => !!(R[PS_CLS.nfc(s.folder)] || {}).show;
   if (!(PS.ros && PS.ros.server)) { const m = tipNode('div', 'lib-msg'); m.append('아직 서버를 연결하지 않아 단원에게는 보이지 않습니다. ', psBtn('btn', '', '서버 연결하기', () => psAdminShow('server'))); v.append(m); }
   const box = tipNode('div', 'ps-tbl'), un = []; box.setAttribute('role', 'list'); const hd = tipNode('div', 'ps-tr ps-th'); for (const t of ['곡', '파트보', '확인할 것', '단원에게']) hd.append(tipNode('span', '', t)); hd.setAttribute('aria-hidden', 'true'); box.append(hd);
   for (const s of L) {
@@ -597,14 +621,14 @@ async function psInvite(m) {   // 초대 코드(새로): 표(h)만 명단에, �
 function psAPeople(v) {
   if (!(PS.ros && PS.ros.server)) { const m = tipNode('div', 'lib-msg'); m.append('먼저 서버를 연결해야 초대 링크를 만들 수 있습니다. ', psBtn('btn primary', '', '서버 연결하기', () => psAdminShow('server'))); v.append(m); return; }
   const M = PS.ros.members, ed = PS.form && M.find(x => x.id === PS.form), two = tipNode('div', 'ps-two'), A = Object.assign(tipNode('form', 'lib-box ps-inv'), { psFor: PS.form || '' }), nf = tipNode('div', 'ps-f'), nl = tipNode('label', 'ps-l', '이름'), ni = document.createElement('input'); nl.htmlFor = 'psInvName'; ni.id = 'psInvName'; ni.maxLength = 20; ni.autocomplete = 'off'; ni.value = ed ? ed.name : ''; nf.append(nl, ni);
-  const [iw, is] = psSel('psInvInst', '악기', PS_CLS.INSTS.map(x => [x, x]), ed ? ed.inst : PS.lastInst || '해금'), [rw, rs] = psSel('psInvRole', '역할', [['member', '단원'], ['leader', '파트장']], ed ? ed.role || 'member' : 'member'), er = tipNode('p', 'lib-tok-m', ''), fr = tipNode('div', 'ps-fr'); fr.append(iw, rw); er.setAttribute('role', 'alert');
-  const go = psBtn('btn primary', ed ? 'check' : 'link', ed ? '바꾸기' : '초대 링크 만들기'); go.type = 'submit'; A.append(tipNode('h3', '', ed ? `${ed.name} 님 바꾸기` : '새로 초대하기'), nf, fr, tipNode('p', 'lib-hint', '단원은 자기 악기 파트보만, 파트장은 총보와 모든 파트보를 봅니다. 저장은 둘 다 자기 악기만 됩니다. 특정 곡의 다른 악보는 명단의 [다른 악보]에서 더 허용할 수 있습니다.'), er, go); if (ed) { A.append(tipNode('p', 'lib-hint', '링크는 그대로 쓸 수 있고, 30초쯤 뒤부터 바뀐 대로 보입니다.'), psBtn('btn ghost', '', '취소', () => { PS.form = null; psAdminRender(); })); }
+  const [iw, is] = psSel('psInvInst', '악기', PS_CLS.INSTS.map(x => [x, x]), ed ? ed.inst : PS.lastInst || '해금'), [rw, rs] = psSel('psInvRole', '역할', [['member', '단원'], ['leader', '파트장']], ed ? ed.role || 'member' : 'member'), self = psLead() && ed && ed.id === PS.me.id, er = tipNode('p', 'lib-tok-m', ''), fr = tipNode('div', 'ps-fr'); fr.append(iw, rw); if (self) rs.disabled = true; er.setAttribute('role', 'alert');
+  const go = psBtn('btn primary', ed ? 'check' : 'link', ed ? '바꾸기' : '초대 링크 만들기'); go.type = 'submit'; A.append(tipNode('h3', '', ed ? `${ed.name} 님 바꾸기` : '새로 초대하기'), nf, fr, tipNode('p', 'lib-hint', '단원은 자기 악기 파트보만 열고 저장합니다. 파트장은 서버 설정 말고는 관리자와 똑같이 모든 악보를 열고 저장하며, 단원을 초대할 수 있습니다. 특정 곡의 다른 악보는 명단의 [다른 악보]에서 더 허용할 수 있습니다.'), er, go); if (ed) { A.append(tipNode('p', 'lib-hint', '링크는 그대로 쓸 수 있고, 30초쯤 뒤부터 바뀐 대로 보입니다.'), psBtn('btn ghost', '', '취소', () => { PS.form = null; psAdminRender(); })); }
   A.addEventListener('submit', ev => { ev.preventDefault(); const name = PS_CLS.cleanName(ni.value), inst = is.value, role = rs.value; if (!name) { er.textContent = '이름을 적어 주세요.'; ni.focus(); return; } if (PS.ros.members.some(x => x.id !== (ed && ed.id) && x.name === name && x.inst === inst)) { er.textContent = `${inst}에 같은 이름이 있습니다. 구별되게 적어 주세요(예: ${name}2).`; ni.focus(); return; } PS.lastInst = inst;
     if (ed) { const id = ed.id; PS.form = null; try { document.activeElement.blur(); } catch (e) {} psRosEdit(J => { const o = J.members.find(x => x.id === id); if (o) Object.assign(o, { name, inst, role }); }, `${name} 바꿈`, 0); } else { const r = new Uint8Array(6); crypto.getRandomValues(r); PS.reform = true; psInvite({ id: 'm' + [...r].map(b => b.toString(36)).join('').slice(0, 8), name, inst, role }); } });
   two.append(A); const LN = PS.link && M.find(x => x.id === PS.link.id), code = LN && psCodes()[LN.id];
   if (LN && code) {
     const B = tipNode('section', 'lib-box ps-lk'), url = psLinkUrl(code), q = tipNode('div', 'ps-qr'), t = tipNode('div', 'ps-lt'), ld = LN.role === 'leader'; q.innerHTML = psQrSvg(url); q.setAttribute('role', 'img'); q.setAttribute('aria-label', '초대 링크 QR'); const cp = psBtn('btn primary', 'copy', '링크 복사', async () => { let ok = false; try { await navigator.clipboard.writeText(url); ok = true; } catch (e) { inp.select(); try { ok = document.execCommand('copy'); } catch (x) {} } cp.innerHTML = IC(ok ? 'check' : 'copy'); cp.append(ok ? ' 복사했어요' : ' 아래 링크를 길게 눌러 복사하세요'); }), inp = document.createElement('input'); inp.readOnly = true; inp.value = url; inp.className = 'ps-url'; inp.setAttribute('aria-label', '초대 링크'); inp.addEventListener('focus', () => inp.select());
-    t.append(tipNode('b', '', ld ? '이 링크로는 총보와 모든 파트보가 열립니다.' : `이 링크로는 ${LN.inst} 파트보만 열립니다.`), tipNode('p', PS.rosMsg ? 'lib-tok-m' : '', PS.rosMsg ? '아직 보관함에 저장되지 않아 이 링크는 열리지 않습니다. 위의 안내대로 저장한 뒤 보내 주세요.' : `${LN.name} 님에게 카카오톡으로 보내거나, 만났을 때 QR을 찍게 하세요.`), cp, psBtn('btn', 'qr-code', 'QR 크게 보기', () => { const { dlg, close } = psSheet(`${LN.name} 님(${LN.inst})`, 'QR 크게 보기'); dlg.classList.add('ps-qrb'); const b = tipNode('div', 'ps-qr'); b.innerHTML = psQrSvg(url); dlg.append(b, psBtn('btn', '', '닫기', close)); }), inp);
+    t.append(tipNode('b', '', ld ? '이 링크로는 모든 악보를 열고 고치며 단원도 초대할 수 있습니다.' : `이 링크로는 ${LN.inst} 파트보만 열립니다.`), tipNode('p', PS.rosMsg ? 'lib-tok-m' : '', PS.rosMsg ? '아직 보관함에 저장되지 않아 이 링크는 열리지 않습니다. 위의 안내대로 저장한 뒤 보내 주세요.' : `${LN.name} 님에게 카카오톡으로 보내거나, 만났을 때 QR을 찍게 하세요.`), cp, psBtn('btn', 'qr-code', 'QR 크게 보기', () => { const { dlg, close } = psSheet(`${LN.name} 님(${LN.inst})`, 'QR 크게 보기'); dlg.classList.add('ps-qrb'); const b = tipNode('div', 'ps-qr'); b.innerHTML = psQrSvg(url); dlg.append(b, psBtn('btn', '', '닫기', close)); }), inp);
     const g = tipNode('div', 'ps-lg'); g.append(q, t); B.append(tipNode('h3', '', `${LN.name} 님(${LN.inst})의 초대 링크`), g); two.append(B);
   } else two.append(Object.assign(psCard('link', '', '초대 링크', '이름과 악기를 적고 [초대 링크 만들기]를 누르면 여기에 링크와 QR이 나옵니다. 링크는 사람마다 하나씩이라, 한 사람만 막거나 바꿀 수 있어요.'), {}));
   v.append(two); const box = tipNode('div', 'ps-tbl ps-ppl'), hd = tipNode('div', 'ps-tr ps-th'); const SO = psLsJ('sort') || { k: 'inst', d: 1 }; for (const [k, t] of [['name', '이름'], ['inst', '악기'], ['role', '역할']]) { const on = SO.k === k, x = tipNode('button', 'ps-so' + (on ? ' on' : '')); x.type = 'button'; x.append(t); if (on) x.insertAdjacentHTML('beforeend', IC(SO.d > 0 ? 'chevron-up' : 'chevron-down')); x.setAttribute('aria-label', `${t}별 정렬` + (on ? SO.d > 0 ? ' (지금: 차례로)' : ' (지금: 거꾸로)' : '')); x.dataset.k = k; x.addEventListener('click', () => { psLs('sort', { k, d: on ? -SO.d : 1 }); psAdminRender(); const y = document.querySelector(`.ps-so[data-k=${k}]`); if (y) y.focus(); }); hd.append(x); } hd.append(tipNode('span', '', '')); box.append(hd); box.setAttribute('role', 'list');
@@ -613,7 +637,7 @@ function psAPeople(v) {
     const r = tipNode('div', 'ps-tr' + (m.off ? ' off' : '')), act = tipNode('span', 'ps-act'), ro = tipNode('span', ''), who = `${m.name} 님(${m.inst})`; r.setAttribute('role', 'listitem'); ro.append(m.off ? psChipEl('', '막음', 'ps-bad') : psChipEl('', m.role === 'leader' ? '파트장' : '단원', m.role === 'leader' ? 'ps-new' : 'ps-mem'));
     const b = (t, fn, cls) => { const x = psBtn('btn' + (cls ? ' ' + cls : ''), '', t, fn); x.setAttribute('aria-label', `${m.name} ${t}`); act.append(x); };
     if (m.off) { b('다시 열기', () => psRosEdit(J => { const o = J.members.find(x => x.id === m.id); if (o) delete o.off; }, `${m.name} 다시 열기`, 0)); b('명단에서 빼기', () => { if (confirm(`${who}을(를) 명단에서 뺄까요? 저장한 편집본은 그대로 남습니다.`)) psRosEdit(J => { J.members = J.members.filter(x => x.id !== m.id); }, `${m.name} 명단에서 뺌`, 0); }, 'ghost ps-red'); }
-    else { if (C[m.id]) b('링크 보기', () => { PS.link = { id: m.id }; psAdminRender(); psTop(); }); b('다른 악보', () => psGrantAdmin({ person: m.id })); b('바꾸기', () => { PS.form = m.id; psAdminRender(); psTop(); $('psInvName').focus(); }); b('새 링크', () => { if (confirm(`${who}의 링크를 새로 만들까요?\n앞서 보낸 링크는 더 열리지 않아, 새 링크를 다시 보내야 합니다.`)) { psInvite({ id: m.id, name: m.name, inst: m.inst, role: m.role }); psTop(); } }); b('막기', () => { if (confirm(`${who}을(를) 막을까요?\n30초쯤 뒤부터 이 링크로 열거나 저장할 수 없습니다. 이미 받아 둔 악보는 그 기기에 남습니다.`)) psRosEdit(J => { const o = J.members.find(x => x.id === m.id); if (o) o.off = true; }, `${m.name} 막음`, 0); }, 'ghost ps-red'); }
+    else { if (C[m.id]) b('링크 보기', () => { PS.link = { id: m.id }; psAdminRender(); psTop(); }); b('다른 악보', () => psGrantAdmin({ person: m.id })); b('바꾸기', () => { PS.form = m.id; psAdminRender(); psTop(); $('psInvName').focus(); }); if (!(psLead() && m.id === PS.me.id)) { b('새 링크', () => { if (confirm(`${who}의 링크를 새로 만들까요?\n앞서 보낸 링크는 더 열리지 않아, 새 링크를 다시 보내야 합니다.`)) { psInvite({ id: m.id, name: m.name, inst: m.inst, role: m.role }); psTop(); } }); b('막기', () => { if (confirm(`${who}을(를) 막을까요?\n30초쯤 뒤부터 이 링크로 열거나 저장할 수 없습니다. 이미 받아 둔 악보는 그 기기에 남습니다.`)) psRosEdit(J => { const o = J.members.find(x => x.id === m.id); if (o) o.off = true; }, `${m.name} 막음`, 0); }, 'ghost ps-red'); } }
     const nm = tipNode('span', 'ps-td1'), mo = psMores(m); nm.append(tipNode('b', '', m.name)); if (mo.length && !m.off) nm.append(tipNode('small', '', '+ ' + mo.slice(0, 3).map(g => `${g.song} ${g.what}${g.edit ? '' : '(열람만)'}`).join(', ') + (mo.length > 3 ? ` 외 ${mo.length - 3}개` : ''))); r.append(nm, tipNode('span', '', m.inst), ro, act); box.append(r);
   }
   if (!M.length) box.append(tipNode('p', 'lib-hint', '아직 초대한 사람이 없습니다.')); v.append(box);
@@ -706,9 +730,9 @@ function psBoot() {
   $('psWho').addEventListener('click', psWhoMenu); $('psAdmBtn').addEventListener('click', () => psAdminShow(PS.ros && PS.ros.server ? 'songs' : 'server'));
   const inv = $('psInvBtn'), box = $('psInvBox'), open = () => { if (!box.childNodes.length) { const c = psCard('folder-open', '', '초대 링크 붙여 넣기', '아이폰은 홈 화면 앱과 사파리가 기억을 따로 해요. 받은 링크를 한 번만 붙여 넣으면 돼요.'); psPasteBox(c, '악보함 열기'); c.append(psBtn('btn ghost', '', '닫기', () => { box.hidden = true; psLs('noinv', '1'); })); box.append(c); } box.hidden = false; }; inv.addEventListener('click', open);
   const hash = () => { const P = psParse(location.hash); if (P) { psJoin(P); return true; } return false; }; window.addEventListener('hashchange', hash);
-  if (!hash()) { libTab(''); if (psOn()) psLoad(false); else if (!libOn() && !psLs('noinv') && A2HS_IOS && (navigator.standalone || matchMedia('(display-mode: standalone)').matches)) open(); }
+  if (psLead()) ghSaveVis(); if (!hash()) { libTab(''); if (psOn()) psLoad(false); else if (psLead()) { if (LIB.tab !== 'lib') psMe(); else libLoad(false); if (psPend()) psFlush(); } else if (!libOn() && !psLs('noinv') && A2HS_IOS && (navigator.standalone || matchMedia('(display-mode: standalone)').matches)) open(); }
   window.addEventListener('online', () => { if (psOn()) { PS.at = 0; psLoad(true).then(psFlush); } }); document.addEventListener('visibilitychange', () => { if (!psOn()) return; if (document.visibilityState === 'hidden') { if (psPend()) psFlush(); } else if (!$('psView').hidden && Date.now() - PS.at > 60000) psLoad(true); else if (psPend()) psFlush(); });
   let w = innerWidth >= 700; window.addEventListener('resize', () => { const n = innerWidth >= 700; if (n !== w) { w = n; psRenderSoft(); } });
 }
-window.__psHash = () => psOn() ? '#join=' + PS.me.code + '.' + PS.me.srv.replace(/^https:\/\//, '') : '';   // 463번: 카카오톡 안에서 이미 들어온 뒤 [브라우저로 열기]를 눌러도 초대가 이어지게
+window.__psHash = () => psOn() || psLead() ? '#join=' + PS.me.code + '.' + PS.me.srv.replace(/^https:\/\//, '') : '';   // 463번: 카카오톡 안에서 이미 들어온 뒤 [브라우저로 열기]를 눌러도 초대가 이어지게
 window.__ps = { S: PS, wait: n => { PS_WAIT_MS = n; }, links: () => psLinks(), flush: () => psFlush(), load: () => psLoad(true), ms: n => { PS_SAVE_MS = n; }, qr: psQr, ros: () => PS.ros, rosFlush: psRosFlush, parse: psParse };

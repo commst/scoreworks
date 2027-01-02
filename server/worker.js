@@ -1,10 +1,10 @@
 // ScoreWorks 중간 서버 (Cloudflare Worker) — 악보 보관함 앞에서 초대 링크를 보고 허락된 악보만 내줌
 // 설치: Cloudflare [Workers & Pages]에서 Worker를 만들고 이 파일 전체를 붙여 넣은 뒤,
 //       Settings → Variables and Secrets에 비밀 값 GITHUB_TOKEN(보관함 저장소 하나만, Contents 읽기·쓰기)을 넣음. 자세한 것은 server/README.md
-// 원칙: 모르는 것은 내주지 않음 — 명단에 없으면 거절, 켜지 않은 곡은 없는 것으로, 악기를 모르는 파일·총보는 파트장에게만.
+// 원칙: 모르는 것은 내주지 않음 — 명단에 없으면 거절, 켜지 않은 곡은 없는 것으로, 악기를 모르는 파일·총보는 파트장에게만. 파트장은 보관함 전체를 관리자처럼 쓰지만, 토큰은 서버 안에만 있음.
 // export는 default 하나만: 다른 것을 내보내면 Cloudflare가 Worker로 받지 않음(시험은 test/server_test.mjs가 이 글을 읽어 붙여 씀)
-const VERSION = 2;                // 2: 특정 곡의 총보·다른 악기를 사람마다 허용(461번)
-const DEF_REPO = 'commst/scoreworks-library', DEF_ORIGIN = 'https://commst.github.io';
+const VERSION = 3;                // 2: 특정 곡의 총보·다른 악기를 사람마다 허용(461번) · 3: 파트장은 서버 설정 말고는 관리자와 같음(469번 — /gh 길)
+const DEF_REPO = 'commst/scoreworks-library', DEF_ORIGIN = 'https://commst.github.io', DEF_PUB = 'commst/scoreworks';   // DEF_PUB: 단원에게 공유하는 곡 설정(settings/)이 있는 공개 저장소
 const ROSTER = '_단원.json', EDIT_DIR = '단원 편집', FULL = '총보';
 const KEEP_MS = 30000;            // 목록·명단을 기억하는 시간: 명단에서 막으면 늦어도 30초 뒤부터 막힘
 const MAX_EDIT = 400 * 1024;      // 편집본 하나의 크기 한도(무료 요금제의 계산 시간 10ms 안에 들게)
@@ -91,7 +91,7 @@ function songsFor(u, M) {
     if (t.type !== 'blob') continue;
     const seg = t.path.split('/'); if (seg.length < 2) continue;
     const folder = seg[0], F = nfc(folder), set = Object.prototype.hasOwnProperty.call(M.roster.songs, F) ? M.roster.songs[F] : null;
-    if (/^[_.]/.test(folder) || !set || set.show !== true) continue;
+    if (/^[_.]/.test(folder) || (!u.leader && (!set || set.show !== true))) continue;   // 숨긴 곡도 파트장에게는 보임(469번)
     let s = by.get(folder); if (!s) by.set(folder, s = { folder, files: [], edits: [], R: rights(u, F) });
     const name = seg[seg.length - 1];
     if (seg.length === 4 && nfc(seg[1]) === EDIT_DIR) {
@@ -100,7 +100,7 @@ function songsFor(u, M) {
       continue;
     }
     if (!SCORE_EXT.test(name) || /^[_.]/.test(name) || seg.slice(1, -1).some(x => /^[_.]/.test(x) || SKIP_DIR.test(nfc(x)))) continue;
-    const ov = set.inst && Object.prototype.hasOwnProperty.call(set.inst, nfc(name)) ? [].concat(set.inst[nfc(name)]) : null;   // 관리자가 고른 악기
+    const ov = set && set.inst && Object.prototype.hasOwnProperty.call(set.inst, nfc(name)) ? [].concat(set.inst[nfc(name)]) : null;   // 관리자가 고른 악기
     const c = ov ? { full: ov.includes('총보'), insts: ov.includes('총보') ? [] : ov.filter(x => INSTS.includes(x)) } : classify(name, folder);
     if (u.leader || (c.full ? s.R.see.has(FULL) : c.insts.some(x => s.R.see.has(x)))) s.files.push({ id: t.sha, name: nfc(name), size: t.size || 0, full: c.full, insts: c.insts, save: saveIn(c, u, s.R) });
   }
@@ -162,7 +162,7 @@ async function grant(env, u, B) {   // B: { id 단원, song, what, edit: true �
     if (!J || J.format !== 'scoreworks-members' || !Array.isArray(J.members)) throw new Fail(503, 'roster');
     const me = J.members.find(x => x && x.id === u.id), o = J.members.find(x => x && x.id === B.id); if (!me || me.off || me.role !== 'leader') throw new Fail(403, 'not-leader');   // 그사이 바뀐 것까지
     if (!o || o.off || o.role === 'leader' || o.id === u.id) throw new Fail(404, 'none');
-    if (B.edit !== null && !songsFor(u, M).some(s => s.folder === song)) throw new Fail(404, 'none');   // 숨긴 곡은 허용 못 함(거두는 것은 됨)
+    if (B.edit !== null && !(Object.prototype.hasOwnProperty.call(M.roster.songs, song) && (M.roster.songs[song] || {}).show === true && songsFor(u, M).some(s => s.folder === song))) throw new Fail(404, 'none');   // 숨긴 곡은 허용 못 함(거두는 것은 됨)
     const L = (Array.isArray(o.more) ? o.more : []).filter(g => !(g && nfc(g.song) === song && g.what === what)); if (B.edit !== null) { if (L.length >= 200) throw new Fail(400, 'bad'); L.push({ song, what, edit: B.edit, by: `${u.name}(${u.inst} 파트장)`, at: new Date().toISOString() }); }
     if (L.length) o.more = L; else delete o.more;
     const ro = M.tree.find(t => t.type === 'blob' && nfc(t.path) === ROSTER), r = await gh(env, '/contents/' + encPath(ro.path), { method: 'PUT', body: JSON.stringify({ message: `${u.name}(${u.inst}): ${o.name}(${o.inst})에게 '${song}' ${what} ${B.edit === null ? '허용 거둠' : B.edit ? '열람·편집 허용' : '열람 허용'}`, content: b64(JSON.stringify(J, null, 1)), sha: M.rosterSha }) });
@@ -171,6 +171,24 @@ async function grant(env, u, B) {   // B: { id 단원, song, what, edit: true �
     if (r.body) await r.body.cancel();
   }
   throw new Fail(409, 'busy');
+}
+
+// ---------- 파트장: 관리자와 같은 화면(469번) — 앱이 GitHub에 묻는 것을 서버의 토큰으로 대신 물어 줌. 앱이 쓰는 길만 ----------
+const LIB_WAYS = { GET: /^(?:|\/git\/ref\/heads\/[^/]+|\/git\/commits\/[0-9a-f]{40}|\/git\/trees\/[^/]+|\/git\/blobs\/[0-9a-f]{40}|\/contents\/.+|\/commits)$/, POST: /^\/git\/(?:blobs|trees|commits)$/, PUT: /^\/contents\/README\.md$/, PATCH: /^\/git\/refs\/heads\/[^/]+$/ };
+const PUB_WAYS = { GET: /^(?:\/contents\/settings\/[\w.-]+\.json|\/git\/blobs\/[0-9a-f]{40})$/, PUT: /^\/contents\/settings\/[\w.-]+\.json$/ };
+async function proxy(req, env, u, U) {
+  if (!u.leader) throw new Fail(403, 'not-leader');
+  const lib = env.REPO || DEF_REPO, pub = env.PUBLIC_REPO || DEF_PUB, all = U.pathname.slice('/gh/repos/'.length), repo = [lib, pub].find(r => all === r || all.startsWith(r + '/')); if (!repo) throw new Fail(404, 'none');
+  const path = all.slice(repo.length); let d = ''; try { d = decodeURIComponent(path); } catch (e) { throw new Fail(400, 'bad'); }
+  const way = (repo === lib ? LIB_WAYS : PUB_WAYS)[req.method]; if (!way || !way.test(path) || d.split(/[/\\]/).some(x => x === '..' || x === '.')) throw new Fail(404, 'none');
+  let body; if (req.method !== 'GET') body = await req.arrayBuffer();   // 악보 PDF는 읽지 않고 그대로 넘김
+  const tag = `${u.name}(${u.inst} 파트장)`, J = () => { try { const j = JSON.parse(new TextDecoder().decode(body)); if (j && typeof j === 'object') return j; } catch (e) {} throw new Fail(400, 'bad'); };
+  if (req.method === 'PATCH') { const j = J(); if (!/^[0-9a-f]{40}$/.test(j.sha)) throw new Fail(400, 'bad'); body = JSON.stringify({ sha: j.sha, force: false }); }   // 기록을 지우며 덮는 것은 안 됨
+  else if (body && /^\/(?:git\/commits|contents\/)/.test(path)) { const j = J(), m = String(j.message || '').slice(0, 2000); j.message = m.includes(tag) ? m : m + ' · ' + tag; body = JSON.stringify(j); }   // 누가 했는지 저장 기록에
+  const r = await fetch(`https://api.github.com/repos/${repo}${path}${U.search}`, { method: req.method, body, headers: { Authorization: 'Bearer ' + String(env.GITHUB_TOKEN || '').trim(), 'User-Agent': 'scoreworks-worker', Accept: /raw/.test(req.headers.get('Accept') || '') ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(body ? { 'Content-Type': 'application/json' } : {}) } });
+  if (r.status === 401) { if (r.body) await r.body.cancel(); throw new Fail(502, 'token'); }   // 401은 '초대가 끝남'에만 씀
+  if (r.ok && req.method === 'PATCH') mem.at = 0;
+  return new Response(r.body, { status: r.status, headers: { 'Content-Type': r.headers.get('Content-Type') || 'application/json' } });
 }
 
 // 연결 확인(관리자 화면): 되는지 안 되는지만 알려 줌 — 악보·명단 내용은 안 나감
@@ -193,11 +211,12 @@ async function allowed(env, req, u, M, g) {
   let J = null; try { J = JSON.parse(await (await blob(env, by)).text()); } catch (e) { if (e instanceof Fail) throw e; }
   return !!J && J.fileId === g[2];
 }
-const me = u => ({ id: u.id, name: u.name, inst: u.inst, leader: u.leader });
+const me = u => ({ id: u.id, name: u.name, inst: u.inst, leader: u.leader, v: VERSION });
 async function route(req, env) {
-  const p = new URL(req.url).pathname, get = req.method === 'GET';
+  const U = new URL(req.url), p = U.pathname, get = req.method === 'GET';
   if (get && p === '/') return { app: 'scoreworks', v: VERSION };
   if (get && p === '/check') return check(env);
+  if (p.startsWith('/gh/repos/')) return proxy(req, env, await who(req, await load(env, req.method === 'PATCH')), U);   // 보관함을 바꾸는 마지막 걸음에서는 명단을 새로 봄(막힌 사람이 30초 안에 저장하지 못하게)
   if (!/^\/(me|songs|file\/[0-9a-f]{40}|edit\/[0-9a-f]{40}|edit|people|grant)$/.test(p)) throw new Fail(404, 'none');
   const M = await load(env), u = await who(req, M);
   if (get && p === '/me') return me(u);
@@ -217,7 +236,7 @@ export default {
   async fetch(req, env) {
     const allow = String(env.ORIGIN || DEF_ORIGIN).split(',').map(s => s.trim()), o = req.headers.get('Origin');
     const H = { 'Access-Control-Allow-Origin': allow.includes(o) ? o : allow[0], Vary: 'Origin', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
-    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...H, 'Access-Control-Allow-Methods': 'GET, PUT, DELETE', 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Max-Age': '86400' } });
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...H, 'Access-Control-Allow-Methods': 'GET, PUT, DELETE, POST, PATCH', 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Max-Age': '86400' } });
     let r; try { r = await route(req, env); } catch (e) { const f = e instanceof Fail ? e : new Fail(500, 'error'); r = Response.json({ error: f.code, ...f.more }, { status: f.status }); }
     if (!(r instanceof Response)) r = Response.json(r);
     for (const k in H) r.headers.set(k, H[k]);

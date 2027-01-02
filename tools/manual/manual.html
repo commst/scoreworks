@@ -1176,7 +1176,7 @@ th { background: var(--soft); font-weight: 700; }
 <table>
   <tr><th>누구</th><th>볼 수 있는 것</th><th>저장할 수 있는 것</th></tr>
   <tr><td><b>단원</b></td><td>내 악기 파트보와 그 악기 편집본</td><td>내 악기 편집본</td></tr>
-  <tr><td><b>파트장</b></td><td>총보 · 모든 파트보 · 모든 편집본</td><td>내 악기 편집본</td></tr>
+  <tr><td><b>파트장</b></td><td>모두</td><td>모두(서버 설정만 관리자)</td></tr>
   <tr><td><b>관리자</b></td><td>모두</td><td>모두</td></tr>
 </table>
 <h3 id="s20-1">20-1. 처음 들어오기 (단원 · 파트장)</h3>
@@ -1201,24 +1201,25 @@ th { background: var(--soft); font-weight: 700; }
   <li><b>원본이 새로 바뀌면</b> 곡 페이지에 알림이 나옵니다. 예전에 고친 편집본은 예전 악보와 함께 그대로 열립니다.</li>
 </ul>
 <h3 id="s20-3">20-3. 파트장</h3>
-<p>총보와 모든 파트보, 모든 악기의 편집본을 열 수 있습니다. 총보나 다른 악기는 관리자가 편집을 허용한 것이 아니면, 고친 것이 이 기기에만 남습니다.</p>
-<figure><img src="img/92_ps_leader.png"><figcaption>파트장의 곡 페이지</figcaption></figure>
+<p>초대 링크로 들어오면 관리자와 같은 <b>악보 보관함</b>(18장)이 나옵니다. 켜지 않은 곡까지 모두 보이고, 총보와 모든 파트보를 고쳐 편집본으로 저장합니다. <span class="btn">단원 공유</span>에서 단원을 초대하고 보여 줄 곡을 고릅니다(20-5). <b>서버 설정</b>만 관리자가 합니다. 바꾼 것은 모두에게 적용되고 저장 기록에 이름이 남습니다.</p>
+<div class="box tip"><span class="t">켠 곡만 보인다면</span> 서버 코드가 예전 것입니다. 관리자가 단원 공유 → 서버 설정의 <b>서버 코드 복사</b>로 새 코드를 복사해, Cloudflare의 Edit code에 모두 지우고 붙여 넣은 뒤 Deploy를 누르면 됩니다.</div>
+<figure><img src="img/92_ps_leader.png"><figcaption>파트장의 첫 화면 — 위에 내 이름, 아래에 보관함의 모든 곡</figcaption></figure>
 <h3 id="s20-6">단원에게 다른 악보 허용하기 (파트장 · 관리자)</h3>
-<p>단원에게 <b>특정 곡의 총보나 다른 악기</b> 악보를 열어 줄 수 있습니다. 파트장은 곡 화면의 <span class="btn">단원에게 허용</span>, 관리자는 단원 명단의 <span class="btn">다른 악보</span>나 보관함 곡 페이지의 <span class="btn">단원에게 허용</span>을 누릅니다.</p>
+<p>단원에게 <b>특정 곡의 총보나 다른 악기</b> 악보를 열어 줄 수 있습니다. 단원 명단의 <span class="btn">다른 악보</span>나 보관함 곡 페이지의 <span class="btn">단원에게 허용</span>을 누릅니다.</p>
 <ol class="steps">
   <li>단원과 악보(총보 또는 악기)를 고릅니다.</li>
   <li><b>열람과 편집</b> 또는 <b>열람만</b>을 고르고 <span class="btn pri">허용하기</span>를 누릅니다. 30초쯤 뒤부터 그 단원의 그 곡 안에 ‘허용받은 악보’로 나옵니다.</li>
   <li>그만 보여 주려면 같은 창에서 <span class="btn">거두기</span>를 누릅니다. 그 단원이 저장한 편집본은 보관함에 그대로 남습니다.</li>
 </ol>
-<p>편집을 허용해도 원본은 바뀌지 않고 <b>파일명_이름</b> 편집본으로 저장됩니다. ‘보여 줄 곡’에서 끈 곡은 허용해 두었어도 보이지 않습니다. 파트장은 단원에게만 허용할 수 있습니다.</p>
+<p>편집을 허용해도 원본은 바뀌지 않고 <b>파일명_이름</b> 편집본으로 저장됩니다. ‘보여 줄 곡’에서 끈 곡은 허용해 두었어도 보이지 않습니다.</p>
 <figure><img src="img/96_ps_grant.png"><figcaption>다른 악보 허용 — 위는 지금까지 허용한 것, 아래에서 새로 허용</figcaption></figure>
 <figure><img src="img/97_ps_guide.png"><figcaption>단원 화면 — 처음 나오는 사용법 안내, 허용받은 총보가 표시된 곡, 곡 안의 ‘허용받은 악보’</figcaption></figure>
 <h3 id="s20-4">20-4. 서버 연결하기 (관리자, 한 번)</h3>
 <p>보관함 위 <span class="btn">단원 공유</span>를 누르면 네 단계가 나옵니다. 단원이 볼 수 있는 것만 꺼내 주는 작은 서버를 Cloudflare(무료)에 두는 일입니다.</p>
 <figure><img src="img/95_ps_server.png"><figcaption>서버 연결하기 — 단계마다 필요한 단추가 오른쪽에 있음</figcaption></figure>
 <div class="box tip"><span class="t">토큰은 Cloudflare에만</span> 3번의 토큰은 이 서버만 쓰는 것으로 새로 만들어 Cloudflare의 비밀 값(Secret) 칸에만 넣습니다. 앱이나 대화에는 적지 않습니다.</div>
-<h3 id="s20-5">20-5. 보여 줄 곡 · 단원 명단 (관리자)</h3>
-<figure><img src="img/93_ps_songs.png"><figcaption>보여 줄 곡 — 켠 곡만 단원과 파트장에게 보임. 이름으로 악기를 알 수 없는 파일은 여기서 골라 줌</figcaption></figure>
+<h3 id="s20-5">20-5. 보여 줄 곡 · 단원 명단 (관리자 · 파트장)</h3>
+<figure><img src="img/93_ps_songs.png"><figcaption>보여 줄 곡 — 켠 곡만 단원에게 보임(파트장은 모두 봄). 이름으로 악기를 알 수 없는 파일은 여기서 골라 줌</figcaption></figure>
 <figure><img src="img/94_ps_people.png"><figcaption>단원 명단 — 이름·악기·역할을 적으면 그 사람만의 초대 링크와 QR이 나옴</figcaption></figure>
 <ul>
   <li>제목의 <b>이름 · 악기 · 역할</b>을 누르면 그 차례로 정렬하고, 한 번 더 누르면 거꾸로 정렬합니다.</li>

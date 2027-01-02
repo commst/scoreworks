@@ -41,7 +41,7 @@ function sgOpen() {
 function sgAuto() {   // 저절로 띄울 때인지
   const B = document.body.classList; let seen = ''; try { seen = sessionStorage.getItem(SG_KEY) || ''; } catch (e) {}
   if (!/^https?:$/.test(location.protocol) || sgOff() || seen || hasRealScore() || !B.contains('welcome') || B.contains('help-open') || document.querySelector('.edit-back')) return false;
-  if (PS.join || /#join=/.test(location.hash) || (PS.me && !(psLsJ('guide') || {})[PS.me.leader ? 'leader' : 'member'])) return false;
+  if (PS.join || /#join=/.test(location.hash) || (PS.me && !(psLsJ('guide') || {})[psLead() ? 'lead' : PS.me.leader ? 'leader' : 'member'])) return false;
   try { sessionStorage.setItem(SG_KEY, '1'); } catch (e) {} sgOpen(); return true;
 }
 window.__sg = { open: sgOpen, auto: sgAuto };
