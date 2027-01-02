@@ -498,17 +498,26 @@ function psLinkUrl(code) { return 'https://commst.github.io/scoreworks/#join=' +
 function psNewRos() { return { format: 'scoreworks-members', v: 1, server: '', members: [], songs: {} }; }
 async function psRosTake(tree) { await psRosRead(tree); psRosKeep(); }   // libLoad가 파일 목록을 받은 뒤
 // 465번: 확인된 서버 주소는 이 기기에도 적어 둠(hapju-ps-srv) — 보관함에 저장하지 못했어도 새로 고친 뒤 다시 묻지 않고, 목록을 받을 때마다 다시 저장해 봄
+// 466번: 저장하지 못한 명단·보여 줄 곡도 이 기기에 적어 두고(hapju-ps-draft = { repo, base 고치기 전 보관함 것, ros 고친 것 }) 새로 고치면 되살려 다시 저장
+function psDraftPut() { if (PS.rosQ.length) psLs('draft', { repo: libRepo(), base: PS.rosBase || null, ros: PS.ros }); else psLs('draft', null); }
+function psRosMerge(J, b, l) {   // 이 기기에서 바뀐 것만(사람·곡마다) 지금 보관함 것에 입힘 — 그사이 다른 관리자가 고친 것은 그대로
+  b = b || psNewRos(); const js = x => JSON.stringify(x), by = L => new Map((L || []).map(m => [m.id, m])), B = by(b.members), L = by(l.members);
+  for (const [id, m] of L) if (js(m) !== js(B.get(id))) { const i = J.members.findIndex(x => x.id === id); if (i >= 0) J.members[i] = JSON.parse(js(m)); else if (!B.has(id)) J.members.push(JSON.parse(js(m))); }
+  J.members = J.members.filter(m => !B.has(m.id) || L.has(m.id));
+  const S = b.songs || {}; for (const [k, v] of Object.entries(l.songs || {})) if (js(v) !== js(S[k])) J.songs[k] = JSON.parse(js(v)); if (l.server && l.server !== b.server) J.server = l.server;
+}
 function psRosKeep() {
   const srv = psLs('srv'); if (PS.rosBusy || PS.rosBad || PS.rosNet) return;
+  const D = PS.rosQ.length ? null : psLsJ('draft'); if (D && D.repo === libRepo() && D.ros && Array.isArray(D.ros.members)) { psRosEdit(J => psRosMerge(J, D.base, D.ros), '단원 명단·보여 줄 곡 이어서 저장', 0); return; }
   if (PS.ros && PS.ros.server && !PS.rosQ.length) { psLs('srv', null); return; }
   if (PS.rosQ.length) { clearTimeout(PS.rosT); PS.rosT = setTimeout(psRosFlush, 0); } else if (srv) psRosEdit(J => { if (!J.server) J.server = srv; }, '단원 공유 서버 연결', 0);
 }
 async function psRosRead(tree) {
-  const t = (tree || []).find(t => t.type === 'blob' && PS_CLS.nfc(t.path) === PS_ROSTER); PS.rosBad = PS.rosNet = false; if (!t) { if (!PS.rosQ.length && !PS.rosBusy) PS.ros = null; return; }
-  try { const J = await libJson(t.sha); if (!J || J.format !== 'scoreworks-members' || !Array.isArray(J.members)) throw Object.assign(new Error(), { ros: 1 }); if (!J.songs || typeof J.songs !== 'object') J.songs = {}; if (!PS.rosQ.length && !PS.rosBusy) PS.ros = J; } catch (e) { if (PS.ros) return; if (e && (e.bad || !e.code && e.ros)) PS.rosBad = true; else PS.rosNet = true; }   // 463번: 인터넷이 끊겨 못 받은 것을 '파일이 깨졌다'고 하지 않게
+  const t = (tree || []).find(t => t.type === 'blob' && PS_CLS.nfc(t.path) === PS_ROSTER); PS.rosBad = PS.rosNet = false; if (!t) { if (!PS.rosQ.length && !PS.rosBusy) PS.ros = PS.rosBase = null; return; }
+  try { const J = await libJson(t.sha); if (!J || J.format !== 'scoreworks-members' || !Array.isArray(J.members)) throw Object.assign(new Error(), { ros: 1 }); if (!J.songs || typeof J.songs !== 'object') J.songs = {}; if (!PS.rosQ.length && !PS.rosBusy) { PS.ros = J; PS.rosBase = JSON.parse(JSON.stringify(J)); } } catch (e) { if (PS.ros) return; if (e && (e.bad || !e.code && e.ros)) PS.rosBad = true; else PS.rosNet = true; }   // 463번: 인터넷이 끊겨 못 받은 것을 '파일이 깨졌다'고 하지 않게
 }
 // 명단 고치기: 화면에 먼저 보이고, 잠깐 모았다가 커밋 하나로(다른 기기가 먼저 고쳤으면 그 위에 다시)
-function psRosEdit(fn, msg, wait) { if (!PS.ros) PS.ros = psNewRos(); fn(PS.ros); PS.rosQ.push({ fn, msg }); PS.rosMsg = ''; clearTimeout(PS.rosT); const p = new Promise(res => { (PS.rosW || (PS.rosW = [])).push(res); }); PS.rosT = setTimeout(psRosFlush, wait === undefined ? 1200 : wait); psAdminRender(); return p; }
+function psRosEdit(fn, msg, wait) { if (!PS.ros) PS.ros = psNewRos(); fn(PS.ros); PS.rosQ.push({ fn, msg }); psDraftPut(); PS.rosMsg = ''; clearTimeout(PS.rosT); const p = new Promise(res => { (PS.rosW || (PS.rosW = [])).push(res); }); PS.rosT = setTimeout(psRosFlush, wait === undefined ? 1200 : wait); psAdminRender(); return p; }
 async function psRosFlush() {
   if (PS.rosBusy || !PS.rosQ.length) return; PS.rosBusy = true; const Q = PS.rosQ.splice(0), W = PS.rosW || []; PS.rosW = []; let ok = false; psRosState();
   try {
@@ -516,7 +525,7 @@ async function psRosFlush() {
       const head = await libHead(), g = await libGetJson(PS_ROSTER, head.commit); let J = g && g.J; if (g && (!J || J.format !== 'scoreworks-members' || !Array.isArray(J.members))) throw new Error(`보관함의 ${PS_ROSTER} 파일을 읽지 못해 고치지 않았습니다. GitHub의 History에서 이전 것으로 되돌려 주세요.`);
       J = J || psNewRos(); if (!J.songs) J.songs = {}; for (const q of Q) q.fn(J);
       const nc = await libCommit(head, [[PS_ROSTER, JSON.stringify(J, null, 1)]], [...new Set(Q.map(q => q.msg))].slice(0, 4).join(' · ') + ' · ' + libDevice()); if (nc === 'retry') { if (n < 4) continue; throw new Error('그사이 보관함이 계속 바뀌어 저장하지 못했습니다.'); }
-      for (const q of PS.rosQ) q.fn(J); PS.ros = J; break;
+      PS.rosBase = JSON.parse(JSON.stringify(J)); for (const q of PS.rosQ) q.fn(J); PS.ros = J; psDraftPut(); break;
     }
     ok = true; PS.rosMsg = ''; psLs('srv', null); LIB.noWrite = ''; LIB.canWrite = true;
   } catch (e) { PS.rosQ = Q.concat(PS.rosQ); PS.rosMsg = (e && e.code !== 0 && e.message && !/fetch|network|load failed/i.test(e.message) ? e.message : '인터넷에 연결하지 못했습니다.') + ' 이 화면의 바뀐 것은 아직 단원에게 닿지 않았습니다.'; }
@@ -535,7 +544,7 @@ function psAdminRender(soft) {
   if (PS.rosNet && !PS.ros) { const m = tipNode('div', 'lib-msg err', '단원 명단을 받지 못했습니다. 인터넷을 확인해 주세요. '); m.append(psBtn('btn', 'refresh-cw', '다시 받기', () => libLoad(true).then(() => psAdminRender()))); v.append(m); return; }
   if (psSrvOld()) { const m = psCard('triangle-alert', 'warn', '서버 코드를 새 것으로 바꿔 주세요', "Cloudflare의 서버가 예전 코드라 '다른 악보 허용'이 아직 되지 않습니다. 새 코드를 복사해 Cloudflare의 Edit code에 모두 지우고 붙여 넣은 뒤 Deploy를 누르면 됩니다. 토큰과 초대 링크는 그대로 쓸 수 있습니다."), b = tipNode('div', 'lib-act'); b.append(psCodeBtn(), psBtn('btn', 'refresh-cw', '바꿨어요', () => { PS.srvAsk = ''; PS.srvV = 0; psSrvCheck(); psAdminRender(); })); m.append(b); v.append(m); }
   if (PS.rosMsg) {   // 465번: 아래 작은 글씨로만 알리던 것을 맨 위 카드로
-    const no = LIB.noWrite && LIB.noWrite === ghToken(), m = psCard('triangle-alert', 'warn', '보관함에 저장하지 못했습니다', no ? `이 기기에 넣은 GitHub 토큰이 보관함 저장소(${libRepo()})를 읽기만 할 수 있습니다. Cloudflare 서버에 넣은 토큰이 아니라, 이 앱에 넣은 토큰을 고쳐야 합니다. GitHub에서 그 토큰을 눌러 [Edit] → Repository permissions의 Contents를 Read and write로 바꾸고 맨 아래 [Update]를 누른 뒤, 여기서 [다시 저장]을 눌러 주세요.` : PS.rosMsg), b = tipNode('div', 'lib-act'), a = tipNode('a', 'btn'); m.classList.add('ps-nosave');
+    const no = LIB.noWrite && LIB.noWrite === ghToken(), m = psCard('triangle-alert', 'warn', '보관함에 저장하지 못했습니다', no ? `이 기기에 넣은 GitHub 토큰이 보관함 저장소(${libRepo()})를 읽기만 할 수 있습니다. 적은 것은 이 기기에 남아 있고, 저장되면 그대로 이어집니다. Cloudflare 서버에 넣은 토큰이 아니라, 이 앱에 넣은 토큰을 고쳐야 합니다. GitHub에서 그 토큰을 눌러 [Edit] → Repository permissions의 Contents를 Read and write로 바꾸고 맨 아래 [Update]를 누른 뒤, 여기서 [다시 저장]을 눌러 주세요.` : PS.rosMsg), b = tipNode('div', 'lib-act'), a = tipNode('a', 'btn'); m.classList.add('ps-nosave');
     a.href = 'https://github.com/settings/personal-access-tokens'; a.target = '_blank'; a.rel = 'noopener'; a.innerHTML = IC('external-link'); a.append(' GitHub 토큰 열기'); if (no) b.append(a); b.append(psBtn('btn primary', 'refresh-cw', '다시 저장', psRosFlush)); m.append(b); v.append(m);
   }
   const st = tipNode('p', 'ps-rs', ''); st.setAttribute('role', 'status'); ({ songs: psASongs, people: psAPeople, server: psAServer })[PS.ap](v); if (PS.ap !== 'server') v.append(st); psRosState(); if (!PS.rosMsg && !PS.rosBusy && !PS.rosQ.length) st.textContent = '';
@@ -586,7 +595,7 @@ function psAPeople(v) {
   two.append(A); const LN = PS.link && M.find(x => x.id === PS.link.id), code = LN && psCodes()[LN.id];
   if (LN && code) {
     const B = tipNode('section', 'lib-box ps-lk'), url = psLinkUrl(code), q = tipNode('div', 'ps-qr'), t = tipNode('div', 'ps-lt'), ld = LN.role === 'leader'; q.innerHTML = psQrSvg(url); q.setAttribute('role', 'img'); q.setAttribute('aria-label', '초대 링크 QR'); const cp = psBtn('btn primary', 'copy', '링크 복사', async () => { let ok = false; try { await navigator.clipboard.writeText(url); ok = true; } catch (e) { inp.select(); try { ok = document.execCommand('copy'); } catch (x) {} } cp.innerHTML = IC(ok ? 'check' : 'copy'); cp.append(ok ? ' 복사했어요' : ' 아래 링크를 길게 눌러 복사하세요'); }), inp = document.createElement('input'); inp.readOnly = true; inp.value = url; inp.className = 'ps-url'; inp.setAttribute('aria-label', '초대 링크'); inp.addEventListener('focus', () => inp.select());
-    t.append(tipNode('b', '', ld ? '이 링크로는 총보와 모든 파트보가 열립니다.' : `이 링크로는 ${LN.inst} 파트보만 열립니다.`), tipNode('p', '', `${LN.name} 님에게 카카오톡으로 보내거나, 만났을 때 QR을 찍게 하세요.`), cp, psBtn('btn', 'qr-code', 'QR 크게 보기', () => { const { dlg, close } = psSheet(`${LN.name} 님(${LN.inst})`, 'QR 크게 보기'); dlg.classList.add('ps-qrb'); const b = tipNode('div', 'ps-qr'); b.innerHTML = psQrSvg(url); dlg.append(b, psBtn('btn', '', '닫기', close)); }), inp);
+    t.append(tipNode('b', '', ld ? '이 링크로는 총보와 모든 파트보가 열립니다.' : `이 링크로는 ${LN.inst} 파트보만 열립니다.`), tipNode('p', PS.rosMsg ? 'lib-tok-m' : '', PS.rosMsg ? '아직 보관함에 저장되지 않아 이 링크는 열리지 않습니다. 위의 안내대로 저장한 뒤 보내 주세요.' : `${LN.name} 님에게 카카오톡으로 보내거나, 만났을 때 QR을 찍게 하세요.`), cp, psBtn('btn', 'qr-code', 'QR 크게 보기', () => { const { dlg, close } = psSheet(`${LN.name} 님(${LN.inst})`, 'QR 크게 보기'); dlg.classList.add('ps-qrb'); const b = tipNode('div', 'ps-qr'); b.innerHTML = psQrSvg(url); dlg.append(b, psBtn('btn', '', '닫기', close)); }), inp);
     const g = tipNode('div', 'ps-lg'); g.append(q, t); B.append(tipNode('h3', '', `${LN.name} 님(${LN.inst})의 초대 링크`), g); two.append(B);
   } else two.append(Object.assign(psCard('link', '', '초대 링크', '이름과 악기를 적고 [초대 링크 만들기]를 누르면 여기에 링크와 QR이 나옵니다. 링크는 사람마다 하나씩이라, 한 사람만 막거나 바꿀 수 있어요.'), {}));
   v.append(two); const box = tipNode('div', 'ps-tbl ps-ppl'), hd = tipNode('div', 'ps-tr ps-th'); const SO = psLsJ('sort') || { k: 'inst', d: 1 }; for (const [k, t] of [['name', '이름'], ['inst', '악기'], ['role', '역할']]) { const on = SO.k === k, x = tipNode('button', 'ps-so' + (on ? ' on' : '')); x.type = 'button'; x.append(t); if (on) x.insertAdjacentHTML('beforeend', IC(SO.d > 0 ? 'chevron-up' : 'chevron-down')); x.setAttribute('aria-label', `${t}별 정렬` + (on ? SO.d > 0 ? ' (지금: 차례로)' : ' (지금: 거꾸로)' : '')); x.dataset.k = k; x.addEventListener('click', () => { psLs('sort', { k, d: on ? -SO.d : 1 }); psAdminRender(); const y = document.querySelector(`.ps-so[data-k=${k}]`); if (y) y.focus(); }); hd.append(x); } hd.append(tipNode('span', '', '')); box.append(hd); box.setAttribute('role', 'list');

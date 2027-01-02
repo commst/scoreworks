@@ -612,7 +612,7 @@ python3 tools/gen_outline_templates.py <fonts 폴더> src/outline-templates.js
 | `node test/pw455.cjs [1~6]` | 455번 보기·인쇄·내보내기·첫 화면 깊은 점검(약 2분, 번호마다 따로 돌리면 함께 약 1분): 1 글꼴 없는 글이 원본 그림에 보임·'2nd time only' 주인·해금 악센트 2 미락흘 해금 PDF 3 돌려 놓은 쪽(연변목가) 악기 PDF·메모 PDF 4 MusicXML 이음줄 번호·꺾쇠 짝 5 휴대폰 360px 창·표 겹침 6 암호 PDF(`CANTOO=` @cantoo/pdf-lib의 pdf-lib.min.js)·옛 한글 글꼴(python3 pikepdf) |
 | `node test/server_test.mjs` | 460번 단원 공유 서버 규칙 96가지(`MINIFLARE=`이면 진짜 Workers 실행기) |
 | `node test/pw462.cjs [그림 폴더]` | 462번 첫 접속 화면 안내(약 30초): 기기 크기 일곱·밀기·다시 보지 않기·단원 사용법과 겹치지 않음 |
-| `for g in 1 2 3 4 5 6; do node test/pw460.cjs $g & done; wait` | 460번 단원별 파트보 공유(진짜 worker.js + 가짜 GitHub, 여섯 묶음 함께 약 1분): 1 관리자 2 단원 3 인터넷 없음·파트장·링크 4 다른 악보 허용·명단 정렬·사용법 팝업 5 끊김·막았다 풀기·두 창 등 464번 버그 6 보관함에 쓰지 못하는 토큰(465번). `JSQR=`이면 QR 읽기도, `SHOT=`이면 화면 저장 |
+| `for g in 1 2 3 4 5 6; do node test/pw460.cjs $g & done; wait` | 460번 단원별 파트보 공유(진짜 worker.js + 가짜 GitHub, 여섯 묶음 함께 약 1분): 1 관리자 2 단원 3 인터넷 없음·파트장·링크 4 다른 악보 허용·명단 정렬·사용법 팝업 5 끊김·막았다 풀기·두 창 등 464번 버그 6 보관함에 쓰지 못하는 토큰(465·466번). `JSQR=`이면 QR 읽기도, `SHOT=`이면 화면 저장 |
 | `for g in 1 2 3 4; do node test/pw456.cjs $g & done; wait` | 456번 원본·편집본(네 묶음 함께 약 45초, `APP=` 다른 판, 가짜 GitHub·기기 여러 대는 `test/fakelib.cjs` — pw450과 함께 씀): 1 이 기기(고르기·이름·임시·이름 바꾸기·지우기·파일 이름) 2 예전 기록 옮기기·다시 열기·꽉 찬 저장 공간·파트보와 함께 3 보관함 두 기기·곡 페이지·지우기·이때로·옛 모양·예전 악보 4 단원 공유·설정 파일 |
 | `node test/pw457.cjs` | 457번 도돌이 안의 코다(약 20초): 아름다운 나라 연주 순서·실제 재생 47 → 70마디·MusicXML로 내보내 다시 열기·대금 파트보 |
 | `node test/pw449.cjs [html]` | 449번(약 1분): 소리 만드는 중 ⏹·연주모드 나가기, [▶ 이 마디] 뒤 재생, 설정 받은 뒤 되돌리기, 장구 '덩', 선율 26줄 MIDI 채널, 쓰던 메모·막 바꾼 설정이 화면을 닫아도 남는지, 서버 오류 때 기억한 판 |
